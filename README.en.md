@@ -1,7 +1,7 @@
-# GAME-F-B
+# study
 
 #### Description
-{**When you're done, you can delete the content in this README and update the file with details for others getting started with your repository**}
+编程教学考试平台
 
 #### Software Architecture
 Software architecture description

@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>2.7.0</version>
+		<relativePath/>
+	</parent>
+
+	<groupId>com.YLZ.game</groupId>
+	<artifactId>GAME-F-B</artifactId>
+	<version>1.0.0</version>
+	<packaging>jar</packaging>
+
+	<name>game-web-server</name>
+	<description>Service for game-web-server.</description>
+
+	<properties>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+		<java.version>1.8</java.version>
+		<skipTests>true</skipTests>
+		<knife4j-spring-boot-starter.version>2.0.9</knife4j-spring-boot-starter.version>
+		<knife4j-spring-ui.version>2.0.9</knife4j-spring-ui.version>
+	</properties>
+
+	<dependencies>
+		<dependency>
+			<groupId>com.YLZ.game</groupId>
+			<artifactId>GAME-B-B</artifactId>
+			<version>1.0</version>
+		</dependency>
+
+        <dependency>
+            <groupId>org.mybatis.spring.boot</groupId>
+            <artifactId>mybatis-spring-boot-starter</artifactId>
+            <version>2.2.2</version>
+        </dependency>
+		<dependency>
+			<groupId>com.auth0</groupId>
+			<artifactId>java-jwt</artifactId>
+			<version>3.8.3</version>
+		</dependency>
+
+		<!-- knife4j -->
+		<dependency>
+			<groupId>com.github.xiaoymin</groupId>
+			<artifactId>knife4j-spring-boot-starter</artifactId>
+			<version>${knife4j-spring-boot-starter.version}</version>
+		</dependency>
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk15on</artifactId>
+            <version>1.64</version>
+        </dependency>
+        <dependency>
+            <groupId>com.google.protobuf</groupId>
+            <artifactId>protobuf-java</artifactId>
+            <version>3.11.4</version>
+        </dependency>
+        <dependency>
+            <groupId>com.google.guava</groupId>
+            <artifactId>guava</artifactId>
+            <version>30.1-jre</version>
+        </dependency>
+        <dependency>
+            <groupId>commons-codec</groupId>
+            <artifactId>commons-codec</artifactId>
+            <version>1.14</version>
+        </dependency>
+        <!--		&lt;!&ndash; commons &ndash;&gt;-->
+<!--		<dependency>-->
+<!--			<groupId>commons-io</groupId>-->
+<!--			<artifactId>commons-io</artifactId>-->
+<!--			<version>${commons.version}</version>-->
+<!--		</dependency>-->
+<!--		<dependency>-->
+<!--			<groupId>com.github.oshi</groupId>-->
+<!--			<artifactId>oshi-core</artifactId>-->
+<!--			<version>3.5.0</version>-->
+<!--		</dependency>-->
+		<!-- https://mvnrepository.com/artifact/com.github.tronprotocol/java-tron -->
+
+	</dependencies>
+    <repositories>
+        <repository>
+            <id>rdc-releases</id>
+            <url>https://packages.aliyun.com/maven/repository/2354507-release-B2aCM7/</url>
+            <!--            该仓库为 gj-util 私有仓库-->
+            <!--            使用该仓库办法：-->
+            <!--            修改setting.xml-->
+            <!--            加入 mirror-->
+            <!--            <mirror>-->
+            <!--                <id>mirror</id>-->
+            <!--                <mirrorOf>central,jcenter,!rdc-releases,!rdc-snapshots</mirrorOf>-->
+            <!--                <name>mirror</name>-->
+            <!--                <url>https://maven.aliyun.com/nexus/content/groups/public</url>-->
+            <!--            </mirror>-->
+            <!--            加入servers-->
+            <!--            <servers>-->
+            <!--                <server>-->
+            <!--                    <id>rdc-releases</id>-->
+            <!--                    <username>641a72923cecdaec3a1214d9</username>-->
+            <!--                    <password>IB5gVNB7QRvG</password>-->
+            <!--                </server>-->
+            <!--                <server>-->
+            <!--                    <id>rdc-snapshots</id>-->
+            <!--                    <username>641a72923cecdaec3a1214d9</username>-->
+            <!--                    <password>IB5gVNB7QRvG</password>-->
+            <!--                </server>-->
+            <!--            </servers>-->
+        </repository>
+    </repositories>
+
+	<profiles>
+		<profile>
+			<id>dev</id>
+			<activation>
+				<activeByDefault>true</activeByDefault>
+			</activation>
+			<properties>
+				<!--当前环境-->
+				<profile.name>dev</profile.name>
+				<!--配置文件前缀-->
+				<prefix.name>jeecg</prefix.name>
+				<!--Nacos配置中心地址-->
+				<config.server-addr>127.0.0.1:8848</config.server-addr>
+				<!--Nacos配置中心命名空间,用于支持多环境.这里必须使用ID，不能使用名称,默认为空-->
+				<config.namespace></config.namespace>
+				<!--Nacos配置分组名称-->
+				<config.group>DEFAULT_GROUP</config.group>
+				<!--Nacos服务发现地址-->
+				<discovery.server-addr>127.0.0.1:8848</discovery.server-addr>
+			</properties>
+		</profile>
+	</profiles>
+
+	<build>
+		<resources>
+			<resource>
+				<directory>src/main/resources</directory>
+				<filtering>true</filtering>
+			</resource>
+			<resource>
+				<directory>src/main/java</directory>
+				<includes>
+					<include>**/*.xml</include>
+					<!--<include>**/*.json</include>-->
+					<!--<include>**/*.ftl</include>-->
+				</includes>
+			</resource>
+		</resources>
+	</build>
+
+
+</project>

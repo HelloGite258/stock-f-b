@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: hash-game-server
+  profiles:
+    active: @profile.name@
