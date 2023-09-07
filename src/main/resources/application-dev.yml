@@ -36,7 +36,7 @@ tron:
 
 logging:
   level:
-    com.hash: info
+    com.game: info
 
 fb:
   save-path: E://data//hash//privateKeys
