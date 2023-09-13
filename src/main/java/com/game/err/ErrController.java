@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
-import javax.validation.ConstraintViolationException;
+//import javax.validation.ConstraintViolationException;
 
 /**
  * @author GUIJING
@@ -43,16 +43,16 @@ public class ErrController {
         return ProResult.error("文件大小超出限制");
     }
 
-    /**
-     * 接口参数校验异常
-     *
-     * @param e 接口参数校验异常
-     * @return 普通异常消息体
-     */
-    @ExceptionHandler(ConstraintViolationException.class)
-    public ProResult<?> arithmeticExceptionHandle(ConstraintViolationException e) {
-        return ProResult.error(getConstraintViolationExceptionErr(e.getMessage()));
-    }
+//    /**
+//     * 接口参数校验异常
+//     *
+//     * @param e 接口参数校验异常
+//     * @return 普通异常消息体
+//     */
+//    @ExceptionHandler(ConstraintViolationException.class)
+//    public ProResult<?> arithmeticExceptionHandle(ConstraintViolationException e) {
+//        return ProResult.error(getConstraintViolationExceptionErr(e.getMessage()));
+//    }
 
     /**
      * 处理参数校验异常消息
@@ -91,16 +91,27 @@ public class ErrController {
         return ProResult.noLoginError(e.getMessage());
     }
 
+    /**
+     * 用户密钥异常
+     *
+     * @param e 用户密钥异常
+     * @return 用户密钥异常返回结果
+     */
+    @ExceptionHandler(EadException.class)
+    public ProResult<?> arithmeticExceptionHandle(EadException e) {
+        return ProResult.eadError();
+    }
+
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ProResult<?> arithmeticExceptionHandle(HttpMessageNotReadableException e) {
-        e.printStackTrace();
+        logger.error(e.getMessage(), e);
         //post body参数缺失
         return ProResult.errorMessage("Incorrect request parameters!");
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProResult<?> arithmeticExceptionHandle(MethodArgumentNotValidException e) {
-        e.printStackTrace();
+        logger.error(e.getMessage(), e);
         //post body参数缺失
         return ProResult.errorMessage("Incorrect request parameters!");
     }

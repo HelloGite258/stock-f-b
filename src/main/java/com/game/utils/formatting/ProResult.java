@@ -14,6 +14,7 @@ public class ProResult<T> {
 
     final static Integer CODE_NO_AUTH_ERROR = 403;
     final static Integer CODE_NO_LOGIN_ERROR = 401;
+    final static Integer CODE_EAD_ERROR = 409;
 
     /**
      * 成功标志
@@ -59,9 +60,9 @@ public class ProResult<T> {
         return data;
     }
 
-    public void setData(T data) {
-        this.data = data;
-    }
+//    public void setData(T data) {
+//        this.data = data;
+//    }
 
     /**
      * 成功
@@ -85,8 +86,8 @@ public class ProResult<T> {
     /**
      * 成功-数据
      *
-     * @param data    数据
-     * @param <T>     数据类型
+     * @param data 数据
+     * @param <T>  数据类型
      * @return 异常返回体
      */
     public static <T> ProResult<T> success(T data) {
@@ -127,8 +128,8 @@ public class ProResult<T> {
     /**
      * 普通异常-携带数据
      *
-     * @param data    数据
-     * @param <T>     数据类型
+     * @param data 数据
+     * @param <T>  数据类型
      * @return 异常返回体
      */
     public static <T> ProResult<T> error(T data) {
@@ -166,6 +167,13 @@ public class ProResult<T> {
      */
     public static ProResult<?> noLoginError(String msg) {
         return new ProResult<>(false, CODE_NO_LOGIN_ERROR, msg, null);
+    }
+
+    /**
+     * 用户未登录访问返回结果
+     */
+    public static ProResult<?> eadError() {
+        return new ProResult<>(false, CODE_EAD_ERROR, null, null);
     }
 
 }
