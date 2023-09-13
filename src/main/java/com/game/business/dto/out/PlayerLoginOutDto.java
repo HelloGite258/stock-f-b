@@ -1,6 +1,5 @@
 package com.game.business.dto.out;
 
-import com.gj.util.annotation.remark.Remark;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -16,25 +15,10 @@ public class PlayerLoginOutDto {
     private String accountId;
 
     private String token;
-
-    /**
-     * 支付密码状态
-     */
-    private String pwdStatus;
-
-    String chainWalletAddress;//站内钱包地址
-
-    String hashWalletAddress;//玩家钱包地址
-
     /**
      * 真金
      */
     private BigDecimal realBalance;
-
-    /**
-     * 彩金
-     */
-    private BigDecimal activityBalance;
 
     /**
      * 账号状态
@@ -42,6 +26,5 @@ public class PlayerLoginOutDto {
     private Integer status;
 
 
-    @Remark("推广码标识")
     private String referralCode;
 }
