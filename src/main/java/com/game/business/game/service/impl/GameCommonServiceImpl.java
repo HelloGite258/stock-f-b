@@ -1,12 +1,13 @@
 package com.game.business.game.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.game.business.dto.CustomerListOutDto;
 import com.game.business.dto.in.PlayerLoginInDto;
 import com.game.business.dto.out.PlayerLoginOutDto;
+import com.game.business.dto.out.QueryActityListOutDto;
 import com.game.business.game.service.GameCommonService;
 import com.game.utils.IpUtils;
 import com.game.utils.PlayerLoginUtils;
-import org.apache.commons.lang3.StringUtils;
+import com.game.utils.TokenUtils;
 import org.jeecg.common.enums.CommonAuthErrorCode;
 import org.jeecg.common.exception.CommonAuthException;
 import org.jeecg.common.util.RedisUtil;
@@ -25,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.servlet.http.HttpServletRequest;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -97,6 +99,55 @@ public class GameCommonServiceImpl implements GameCommonService {
         outDto.setStatus(playerInfo.getStatus());
         outDto.setReferralCode(playerInfo.getReferralId());
         return outDto;
+    }
+
+    @Override
+    public void playerLoginOut(HttpServletRequest servletRequest) {
+        BrazilPlayerInfo player = TokenUtils.verifyTokenAndGetPlayerInfo(servletRequest, brazilPlayerInfoService, redisUtil);
+        PlayerLoginUtils.playerLoginOut(player, redisUtil);
+    }
+
+    @Override
+    public PlayerLoginOutDto queryPlayerBaseInfo(HttpServletRequest servletRequest) {
+        BrazilPlayerInfo playerInfo = TokenUtils.verifyTokenAndGetPlayerInfo(servletRequest, brazilPlayerInfoService, redisUtil);
+        //返回对象
+        PlayerLoginOutDto outDto = new PlayerLoginOutDto();
+        outDto.setRealBalance(playerInfo.getMoney());
+        outDto.setToken(TokenUtils.getTokenByRequest(servletRequest));
+        outDto.setAccountId(playerInfo.getCustId());
+        outDto.setStatus(playerInfo.getStatus());
+        outDto.setReferralCode(playerInfo.getReferralId());
+        return outDto;
+    }
+
+    @Override
+    public List<CustomerListOutDto> getCustomerServiceContactInformation(HttpServletRequest servletRequest) {
+        String domain=servletRequest.getHeader("Origin");
+        AgentInfo agentInfo=brazilAgentGameDomainService.queryAgentInfoByDomain(domain);
+        if (agentInfo==null){
+            throw new CommonAuthException(CommonAuthErrorCode.ERROR1021);
+        }
+        return null;
+    }
+
+    @Override
+    public List<String> queryGameCarouseList(HttpServletRequest servletRequest) {
+        String domain=servletRequest.getHeader("Origin");
+        AgentInfo agentInfo=brazilAgentGameDomainService.queryAgentInfoByDomain(domain);
+        if (agentInfo==null){
+            throw new CommonAuthException(CommonAuthErrorCode.ERROR1021);
+        }
+        return null;
+    }
+
+    @Override
+    public List<QueryActityListOutDto> queryActityList(HttpServletRequest servletRequest) {
+        String domain=servletRequest.getHeader("Origin");
+        AgentInfo agentInfo=brazilAgentGameDomainService.queryAgentInfoByDomain(domain);
+        if (agentInfo==null){
+            throw new CommonAuthException(CommonAuthErrorCode.ERROR1021);
+        }
+        return null;
     }
 
 
