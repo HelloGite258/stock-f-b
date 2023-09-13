@@ -1,8 +1,5 @@
 package com.game;
 
-import com.gj.util.mybatis.MyBatisPlus;
-import com.game.util.spring.SpringUtil;
-import org.mybatis.spring.annotation.MapperScan;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.SpringApplication;
@@ -21,9 +18,6 @@ import java.net.UnknownHostException;
  */
 @SpringBootApplication
 @EnableScheduling
-@MyBatisPlus(basePackage = "com.hash")
-@ComponentScan(basePackages = {"com.game.*"}, excludeFilters = {@ComponentScan.Filter(type = FilterType.REGEX, pattern = "com.hash.interceptor.WebConfig")})
-@MapperScan(basePackages = {"com.game.business.*.mapper", "com.game.business.mapper"})
 public class HashFbApiApplication {
 
 	private final static Logger log = LoggerFactory.getLogger(HashFbApiApplication.class);
@@ -31,7 +25,7 @@ public class HashFbApiApplication {
 	public static void main(String[] args) throws UnknownHostException {
 		ConfigurableApplicationContext configurableApplicationContext = SpringApplication.run(HashFbApiApplication.class, args);
 		log.info("设置了全局spring容器:SpringUtil");
-		SpringUtil.runTimeSetConfigurableApplicationContext(configurableApplicationContext);
+//		SpringUtil.runTimeSetConfigurableApplicationContext(configurableApplicationContext);
 		Environment env = configurableApplicationContext.getEnvironment();
 		String ip = InetAddress.getLocalHost().getHostAddress();
 		String port = env.getProperty("server.port");

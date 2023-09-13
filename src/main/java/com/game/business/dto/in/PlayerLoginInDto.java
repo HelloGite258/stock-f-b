@@ -1,9 +1,6 @@
 package com.game.business.dto.in;
 
-import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
-
-import javax.validation.constraints.NotBlank;
 
 /**
  * @author Yu
@@ -13,12 +10,8 @@ import javax.validation.constraints.NotBlank;
 @Data
 public class PlayerLoginInDto {
 
-    @ApiModelProperty(value = "账户")
-    @NotBlank
     String account;
 
-    @ApiModelProperty(value = "密码")
-    @NotBlank
     String password;
 
 }

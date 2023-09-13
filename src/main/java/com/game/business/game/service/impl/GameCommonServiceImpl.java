@@ -5,12 +5,12 @@ import com.game.business.dto.in.PlayerLoginInDto;
 import com.game.business.dto.out.PlayerLoginOutDto;
 import com.game.business.dto.out.QueryActityListOutDto;
 import com.game.business.game.service.GameCommonService;
+import com.game.err.NoAgentInfoException;
+import com.game.err.ServiceException;
 import com.game.utils.IpUtils;
 import com.game.utils.PlayerLoginUtils;
+import com.game.utils.RedisUtil;
 import com.game.utils.TokenUtils;
-import org.jeecg.common.enums.CommonAuthErrorCode;
-import org.jeecg.common.exception.CommonAuthException;
-import org.jeecg.common.util.RedisUtil;
 import org.jeecg.modules.brazil.area.service.BrazilAgentGameDomainService;
 import org.jeecg.modules.brazil.base.constants.CodeContast;
 import org.jeecg.modules.brazil.player.service.BrazilPlayerInfoService;
@@ -19,10 +19,10 @@ import org.jeecg.modules.system.brazil.area.entity.AgentInfo;
 import org.jeecg.modules.system.dto.RegisterPlayerInDto;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerLoginLogInfo;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
@@ -39,25 +39,25 @@ import java.util.Locale;
 @Service
 public class GameCommonServiceImpl implements GameCommonService {
 
-    @Autowired
+    @Resource
     private RedisUtil redisUtil;
 
-    @Autowired
+    @Resource
     private BrazilPlayerInfoService brazilPlayerInfoService;
 
-    @Autowired
+    @Resource
     private BrazilAgentGameDomainService brazilAgentGameDomainService;
 
-    @Autowired
+    @Resource
     private BrazilPlayerLoginLogInfoService brazilPlayerLoginLogInfoService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void registerPlayer(RegisterPlayerInDto dto, HttpServletRequest servletRequest) {
-        String domain=servletRequest.getHeader("Origin");
-        AgentInfo agentInfo=brazilAgentGameDomainService.queryAgentInfoByDomain(domain);
-        if (agentInfo==null){
-            throw new CommonAuthException(CommonAuthErrorCode.ERROR1021);
+        String domain = servletRequest.getHeader("Origin");
+        AgentInfo agentInfo = brazilAgentGameDomainService.queryAgentInfoByDomain(domain);
+        if (agentInfo == null) {
+            throw new NoAgentInfoException("Agent Info error!");
         }
         dto.setAgentId(agentInfo.getId());
         brazilPlayerInfoService.registerPlayer(dto);
@@ -66,25 +66,25 @@ public class GameCommonServiceImpl implements GameCommonService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public PlayerLoginOutDto playerLogin(PlayerLoginInDto dto, HttpServletRequest servletRequest) {
-        String domain=servletRequest.getHeader("Origin");
-        AgentInfo agentInfo=brazilAgentGameDomainService.queryAgentInfoByDomain(domain);
-        if (agentInfo==null){
-            throw new CommonAuthException(CommonAuthErrorCode.ERROR1021);
+        String domain = servletRequest.getHeader("Origin");
+        AgentInfo agentInfo = brazilAgentGameDomainService.queryAgentInfoByDomain(domain);
+        if (agentInfo == null) {
+            throw new NoAgentInfoException("Agent Info error!");
         }
-        String playerAccount=dto.getAccount().replaceAll(" ","").toLowerCase(Locale.ROOT);
-        BrazilPlayerInfo playerInfo=brazilPlayerInfoService.queryByVcustId(agentInfo.getId()+"_"+playerAccount);
-        if(playerInfo==null){
-            throw new CommonAuthException(CommonAuthErrorCode.ERROR1022);
+        String playerAccount = dto.getAccount().replaceAll(" ", "").toLowerCase(Locale.ROOT);
+        BrazilPlayerInfo playerInfo = brazilPlayerInfoService.queryByVcustId(agentInfo.getId() + "_" + playerAccount);
+        if (playerInfo == null) {
+            throw new ServiceException("username Or Password Is Incorrect");
         }
         //密码校验
-        String password=CodeContast.getMd5ByPassword(playerInfo.getSalt(), dto.getPassword());
-        if(!password.equals(playerInfo.getPassword())){
-            throw new CommonAuthException(CommonAuthErrorCode.ERROR1022);
+        String password = CodeContast.getMd5ByPassword(playerInfo.getSalt(), dto.getPassword());
+        if (!password.equals(playerInfo.getPassword())) {
+            throw new ServiceException("username Or Password Is Incorrect");
         }
         //玩家账号状态校验
         PlayerLoginUtils.verifyPlayerStatus(playerInfo);
         //记录玩家登录信息
-        BrazilPlayerLoginLogInfo loginLog=new BrazilPlayerLoginLogInfo();
+        BrazilPlayerLoginLogInfo loginLog = new BrazilPlayerLoginLogInfo();
         loginLog.setPlayerId(playerInfo.getId());
         loginLog.setLoginTime(Timestamp.valueOf(LocalDateTime.now()));
         loginLog.setLoginIp(IpUtils.getIpAddr(servletRequest));
@@ -122,30 +122,30 @@ public class GameCommonServiceImpl implements GameCommonService {
 
     @Override
     public List<CustomerListOutDto> getCustomerServiceContactInformation(HttpServletRequest servletRequest) {
-        String domain=servletRequest.getHeader("Origin");
-        AgentInfo agentInfo=brazilAgentGameDomainService.queryAgentInfoByDomain(domain);
-        if (agentInfo==null){
-            throw new CommonAuthException(CommonAuthErrorCode.ERROR1021);
+        String domain = servletRequest.getHeader("Origin");
+        AgentInfo agentInfo = brazilAgentGameDomainService.queryAgentInfoByDomain(domain);
+        if (agentInfo == null) {
+            throw new NoAgentInfoException("Agent Info error!");
         }
         return null;
     }
 
     @Override
     public List<String> queryGameCarouseList(HttpServletRequest servletRequest) {
-        String domain=servletRequest.getHeader("Origin");
-        AgentInfo agentInfo=brazilAgentGameDomainService.queryAgentInfoByDomain(domain);
-        if (agentInfo==null){
-            throw new CommonAuthException(CommonAuthErrorCode.ERROR1021);
+        String domain = servletRequest.getHeader("Origin");
+        AgentInfo agentInfo = brazilAgentGameDomainService.queryAgentInfoByDomain(domain);
+        if (agentInfo == null) {
+            throw new NoAgentInfoException("Agent Info error!");
         }
         return null;
     }
 
     @Override
     public List<QueryActityListOutDto> queryActityList(HttpServletRequest servletRequest) {
-        String domain=servletRequest.getHeader("Origin");
-        AgentInfo agentInfo=brazilAgentGameDomainService.queryAgentInfoByDomain(domain);
-        if (agentInfo==null){
-            throw new CommonAuthException(CommonAuthErrorCode.ERROR1021);
+        String domain = servletRequest.getHeader("Origin");
+        AgentInfo agentInfo = brazilAgentGameDomainService.queryAgentInfoByDomain(domain);
+        if (agentInfo == null) {
+            throw new NoAgentInfoException("Agent Info error!");
         }
         return null;
     }

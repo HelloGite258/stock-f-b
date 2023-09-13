@@ -3,7 +3,7 @@ package com.game.config;
 
 import com.game.common.annotation.token.PassToken;
 import com.game.err.NoLoginException;
-import org.apache.commons.lang3.StringUtils;
+import com.game.utils.EAD;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Primary;
@@ -38,6 +38,10 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         if ("OPTIONS".equals(request.getMethod())) {
             return true;
         }
+//        MultiReadHttpServletRequestWrapper requestWrapper = new MultiReadHttpServletRequestWrapper(request);
+//        if (requestWrapper.getBody()!=null && !requestWrapper.getBody().isEmpty()) {
+//            requestWrapper.setBody(EAD.decrypt(requestWrapper.getBody()));
+//        }
         // 如果不是映射到方法直接通过
         if (!(handler instanceof HandlerMethod)) {
             return true;
@@ -53,7 +57,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         }
         //检查token是否为空
         String token = request.getHeader("X-T");
-        if (StringUtils.isBlank(token)) {
+        if (token == null) {
             throw new NoLoginException("Token is empty!");
         }
         return true;
@@ -69,4 +73,5 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) {
 
     }
+
 }
