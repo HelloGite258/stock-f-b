@@ -1,5 +1,6 @@
 package com.game;
 
+import org.mybatis.spring.annotation.MapperScan;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.SpringApplication;
@@ -18,6 +19,8 @@ import java.net.UnknownHostException;
  */
 @SpringBootApplication
 @EnableScheduling
+@ComponentScan(basePackages = {"com.game.*"}, excludeFilters = {@ComponentScan.Filter(type = FilterType.REGEX, pattern = "com.hash.interceptor.WebConfig")})
+@MapperScan(basePackages = {"com.game.business.*.mapper", "com.game.business.mapper"})
 public class HashFbApiApplication {
 
 	private final static Logger log = LoggerFactory.getLogger(HashFbApiApplication.class);
@@ -25,7 +28,7 @@ public class HashFbApiApplication {
 	public static void main(String[] args) throws UnknownHostException {
 		ConfigurableApplicationContext configurableApplicationContext = SpringApplication.run(HashFbApiApplication.class, args);
 		log.info("设置了全局spring容器:SpringUtil");
-//		SpringUtil.runTimeSetConfigurableApplicationContext(configurableApplicationContext);
+		//SpringUtil.runTimeSetConfigurableApplicationContext(configurableApplicationContext);
 		Environment env = configurableApplicationContext.getEnvironment();
 		String ip = InetAddress.getLocalHost().getHostAddress();
 		String port = env.getProperty("server.port");
@@ -35,7 +38,7 @@ public class HashFbApiApplication {
 		mThread1.start();*/
 
 		log.info("\n----------------------------------------------------------\n\t" +
-				"Application HASH-F-B Service is running! Access URLs:\n\t" +
+				"Application GAME-F-B Service is running! Access URLs:\n\t" +
 				"Local: \t\thttp://localhost:" + port + "/\n\t" +
 				"External: \thttp://" + ip + ":" + port + "/\n\t" +
 //				"swagger-ui: \thttp://" + ip + ":" + port + path + "/swagger-ui.html\n\t" +

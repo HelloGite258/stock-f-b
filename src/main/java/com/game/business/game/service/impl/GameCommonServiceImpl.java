@@ -1,5 +1,6 @@
 package com.game.business.game.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.dto.CustomerListOutDto;
 import com.game.business.dto.in.PlayerLoginInDto;
 import com.game.business.dto.out.PlayerLoginOutDto;
@@ -9,8 +10,11 @@ import com.game.err.NoAgentInfoException;
 import com.game.err.ServiceException;
 import com.game.utils.IpUtils;
 import com.game.utils.PlayerLoginUtils;
-import com.game.utils.RedisUtil;
 import com.game.utils.TokenUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.jeecg.common.enums.CommonAuthErrorCode;
+import org.jeecg.common.exception.CommonAuthException;
+import org.jeecg.common.util.RedisUtil;
 import org.jeecg.modules.brazil.area.service.BrazilAgentGameDomainService;
 import org.jeecg.modules.brazil.base.constants.CodeContast;
 import org.jeecg.modules.brazil.player.service.BrazilPlayerInfoService;
@@ -54,10 +58,10 @@ public class GameCommonServiceImpl implements GameCommonService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void registerPlayer(RegisterPlayerInDto dto, HttpServletRequest servletRequest) {
-        String domain = servletRequest.getHeader("Origin");
-        AgentInfo agentInfo = brazilAgentGameDomainService.queryAgentInfoByDomain(domain);
-        if (agentInfo == null) {
-            throw new NoAgentInfoException("Agent Info error!");
+        String domain=servletRequest.getHeader("Origin");
+        AgentInfo agentInfo=brazilAgentGameDomainService.queryAgentInfoByDomain(domain);
+        if (agentInfo==null){
+            throw new CommonAuthException(CommonAuthErrorCode.ERROR1021);
         }
         dto.setAgentId(agentInfo.getId());
         brazilPlayerInfoService.registerPlayer(dto);
@@ -71,6 +75,9 @@ public class GameCommonServiceImpl implements GameCommonService {
         if (agentInfo == null) {
             throw new NoAgentInfoException("Agent Info error!");
         }
+        //代理账号状态校验
+        PlayerLoginUtils.verifyAgentStatus(agentInfo);
+        //获取玩家
         String playerAccount = dto.getAccount().replaceAll(" ", "").toLowerCase(Locale.ROOT);
         BrazilPlayerInfo playerInfo = brazilPlayerInfoService.queryByVcustId(agentInfo.getId() + "_" + playerAccount);
         if (playerInfo == null) {
@@ -88,6 +95,8 @@ public class GameCommonServiceImpl implements GameCommonService {
         loginLog.setPlayerId(playerInfo.getId());
         loginLog.setLoginTime(Timestamp.valueOf(LocalDateTime.now()));
         loginLog.setLoginIp(IpUtils.getIpAddr(servletRequest));
+        loginLog.setPlayerAccount(playerAccount);
+        loginLog.setAgentId(playerInfo.getAgentId());
         brazilPlayerLoginLogInfoService.save(loginLog);
         //生成玩家token
         String token = PlayerLoginUtils.attachPlayerInfo(playerInfo, redisUtil);

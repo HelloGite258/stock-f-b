@@ -1,11 +1,13 @@
 package com.game.utils;
 
+import com.game.err.NoLoginException;
 import org.apache.commons.lang3.StringUtils;
 import org.jeecg.common.constant.CommonConstant;
 import org.jeecg.common.enums.CommonAuthErrorCode;
 import org.jeecg.common.exception.CommonAuthException;
 import org.jeecg.common.system.util.JwtUtil;
 import org.jeecg.common.util.RedisUtil;
+import org.jeecg.modules.system.brazil.area.entity.AgentInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 
 /**
@@ -14,6 +16,17 @@ import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
  * @since 2023-03-04 17:05
  */
 public class PlayerLoginUtils {
+
+    public static void verifyAgentStatus(AgentInfo agentInfo) {
+        if (agentInfo.getLockFlag()) {
+            //账号已被禁用
+            throw new NoLoginException("");
+        }
+        if (agentInfo.getAreaFlag()) {
+            //账号已被删除
+            throw new NoLoginException("");
+        }
+    }
 
     /**
      * 玩家账号状态校验
