@@ -18,7 +18,7 @@ public class PlayerLoginUtils {
             throw new NoLoginException("");
         }
         if (agentInfo.getAreaFlag()) {
-            //账号已被删除
+            //账号已被禁用
             throw new NoLoginException("");
         }
     }
@@ -67,6 +67,7 @@ public class PlayerLoginUtils {
             redisUtil.del(StaticConstant.PREFIX_USER_TOKEN + token);
             //LL:清空登录用户唯一缓存
             redisUtil.del(StaticConstant.PREFIX_ONLY_USER_TOKEN + player.getVCustId());
+            redisUtil.hdel(StaticConstant.ONLINE_PLAYER_CACHE,player.getVCustId());
         }
     }
 
@@ -77,6 +78,7 @@ public class PlayerLoginUtils {
             redisUtil.del(StaticConstant.PREFIX_USER_TOKEN + token);
             //LL:清空登录用户唯一缓存
             redisUtil.del(StaticConstant.PREFIX_ONLY_USER_TOKEN + player.getVCustId());
+            redisUtil.hdel(StaticConstant.ONLINE_PLAYER_CACHE,player.getVCustId());
         }
     }
 
