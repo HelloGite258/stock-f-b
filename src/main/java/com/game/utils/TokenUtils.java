@@ -1,5 +1,6 @@
 package com.game.utils;
 
+import com.game.business.player.PlayerServiceImpl;
 import com.game.err.NoLoginException;
 import org.jeecg.modules.brazil.player.service.BrazilPlayerInfoService;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
@@ -73,7 +74,7 @@ public class TokenUtils {
     /**
      * 验证Token并获取玩家信息
      */
-    public static BrazilPlayerInfo verifyTokenAndGetPlayerInfo(HttpServletRequest servletRequest, BrazilPlayerInfoService playerService, RedisUtil redisUtil) {
+    public static BrazilPlayerInfo verifyTokenAndGetPlayerInfo(HttpServletRequest servletRequest, PlayerServiceImpl playerService, RedisUtil redisUtil) {
         String authToken = TokenUtils.getTokenByRequest(servletRequest);
         if (StringUtils.isBlank(authToken)) {
             throw new NoLoginException("Token cannot be empty!");

@@ -1,4 +1,4 @@
-package com.game.business.dto.in;
+package com.game.business.player.dto.in;
 
 import lombok.Data;
 
