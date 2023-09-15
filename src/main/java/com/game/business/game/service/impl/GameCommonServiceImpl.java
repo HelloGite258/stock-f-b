@@ -28,7 +28,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.sql.Date;
 import java.sql.Timestamp;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
@@ -93,10 +95,11 @@ public class GameCommonServiceImpl implements GameCommonService {
         //记录玩家登录信息
         BrazilPlayerLoginLogInfo loginLog = new BrazilPlayerLoginLogInfo();
         loginLog.setPlayerId(playerInfo.getId());
-        loginLog.setLoginTime(Timestamp.valueOf(LocalDateTime.now()));
+        loginLog.setLoginTime(Date.valueOf(LocalDate.now()));
         loginLog.setLoginIp(IpUtils.getIpAddr(servletRequest));
         loginLog.setPlayerAccount(playerAccount);
         loginLog.setAgentId(playerInfo.getAgentId());
+        loginLog.setLoginDomain(domain);
         brazilPlayerLoginLogInfoService.save(loginLog);
         //生成玩家token
         String token = PlayerLoginUtils.attachPlayerInfo(playerInfo, redisUtil);
