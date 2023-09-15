@@ -1,20 +1,17 @@
 package com.game.business.game.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.dto.CustomerListOutDto;
 import com.game.business.dto.in.PlayerLoginInDto;
 import com.game.business.dto.out.PlayerLoginOutDto;
 import com.game.business.dto.out.QueryActityListOutDto;
 import com.game.business.game.service.GameCommonService;
 import com.game.err.NoAgentInfoException;
+import com.game.err.NoLoginException;
 import com.game.err.ServiceException;
 import com.game.utils.IpUtils;
 import com.game.utils.PlayerLoginUtils;
+import com.game.utils.RedisUtil;
 import com.game.utils.TokenUtils;
-import org.apache.commons.lang3.StringUtils;
-import org.jeecg.common.enums.CommonAuthErrorCode;
-import org.jeecg.common.exception.CommonAuthException;
-import org.jeecg.common.util.RedisUtil;
 import org.jeecg.modules.brazil.area.service.BrazilAgentGameDomainService;
 import org.jeecg.modules.brazil.base.constants.CodeContast;
 import org.jeecg.modules.brazil.player.service.BrazilPlayerInfoService;
@@ -60,10 +57,10 @@ public class GameCommonServiceImpl implements GameCommonService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void registerPlayer(RegisterPlayerInDto dto, HttpServletRequest servletRequest) {
-        String domain=servletRequest.getHeader("Origin");
-        AgentInfo agentInfo=brazilAgentGameDomainService.queryAgentInfoByDomain(domain);
-        if (agentInfo==null){
-            throw new CommonAuthException(CommonAuthErrorCode.ERROR1021);
+        String domain = servletRequest.getHeader("Origin");
+        AgentInfo agentInfo = brazilAgentGameDomainService.queryAgentInfoByDomain(domain);
+        if (agentInfo == null) {
+            throw new NoLoginException("");
         }
         dto.setAgentId(agentInfo.getId());
         brazilPlayerInfoService.registerPlayer(dto);
