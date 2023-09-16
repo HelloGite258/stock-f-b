@@ -2,6 +2,7 @@ package com.game.business.customer;
 
 import com.game.business.game.dto.out.CustomerListOutDto;
 import com.game.err.NoAgentInfoException;
+import org.jeecg.modules.brazil.agentDomainName.mapper.BrazilAgentGameDomainNameBaseMapper;
 import org.jeecg.modules.brazil.area.service.BrazilAgentGameDomainService;
 import org.jeecg.modules.system.brazil.area.entity.AgentInfo;
 import org.springframework.stereotype.Service;
@@ -18,12 +19,12 @@ import java.util.List;
 public class CustomerServiceImpl implements CustomerService {
 
     @Resource
-    private BrazilAgentGameDomainService brazilAgentGameDomainService;
+    private BrazilAgentGameDomainNameBaseMapper brazilAgentGameDomainNameBaseMapper;
 
     @Override
     public List<CustomerListOutDto> getCustomerServiceContactInformation(HttpServletRequest servletRequest) {
         String domain = servletRequest.getHeader("Origin");
-        AgentInfo agentInfo = brazilAgentGameDomainService.queryAgentInfoByDomain(domain);
+        AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(domain);
         if (agentInfo == null) {
             throw new NoAgentInfoException("Agent Info error!");
         }

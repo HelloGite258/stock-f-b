@@ -7,19 +7,12 @@ import com.game.err.NoAgentInfoException;
 import com.game.err.NoLoginException;
 import com.game.err.ServiceException;
 import com.game.utils.*;
-import org.jeecg.modules.brazil.area.service.BrazilAgentGameDomainService;
 import org.jeecg.modules.brazil.base.constants.CodeContast;
-import org.jeecg.modules.brazil.player.service.BrazilPlayerAttachBankInfoService;
-import org.jeecg.modules.brazil.player.service.BrazilPlayerLoginLogInfoService;
-import org.jeecg.modules.brazil.player.service.BrazilPlayerReferralInfoService;
-import org.jeecg.modules.brazil.player.service.BrazilPlayerWalletInfoService;
 import org.jeecg.modules.system.brazil.area.entity.AgentInfo;
+import org.jeecg.modules.brazil.agentDomainName.mapper.BrazilAgentGameDomainNameBaseMapper;
 import org.jeecg.modules.system.dto.RegisterPlayerInDto;
-import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachBankInfo;
-import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
-import org.jeecg.modules.system.entity.brazil.BrazilPlayerLoginLogInfo;
-import org.jeecg.modules.system.entity.brazil.BrazilPlayerReferralInfo;
-import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
+import org.jeecg.modules.system.entity.brazil.*;
+import org.jeecg.modules.system.mapper.brazil.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,25 +39,25 @@ public class PlayerServiceImpl implements PlayerService {
     private BrazilPlayerInfoMapper brazilPlayerInfoMapper;
 
     @Resource
-    private BrazilPlayerWalletInfoService brazilPlayerWalletInfoService;
+    private BrazilPlayerWalletInfoMapper brazilPlayerWalletInfoMapper;
 
     @Resource
-    private BrazilPlayerAttachBankInfoService brazilPlayerAttachBankInfoService;
+    private BrazilPlayerAttachBankInfoMapper brazilPlayerAttachBankInfoMapper;
 
     @Resource
-    private BrazilPlayerReferralInfoService brazilPlayerReferralInfoService;
+    private BrazilPlayerReferralInfoMapper brazilPlayerReferralInfoMapper;
 
     @Resource
-    private BrazilAgentGameDomainService brazilAgentGameDomainService;
+    private BrazilAgentGameDomainNameBaseMapper brazilAgentGameDomainNameBaseMapper;
 
     @Resource
-    private BrazilPlayerLoginLogInfoService brazilPlayerLoginLogInfoService;
+    private BrazilPlayerLoginLogInfoMapper brazilPlayerLoginLogInfoMapper;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void registerPlayer(RegisterPlayerInDto dto, HttpServletRequest servletRequest) {
         String domain = servletRequest.getHeader("Origin");
-        AgentInfo agentInfo = brazilAgentGameDomainService.queryAgentInfoByDomain(domain);
+        AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(domain);
         if (agentInfo == null) {
             throw new NoLoginException("");
         }
@@ -76,7 +69,7 @@ public class PlayerServiceImpl implements PlayerService {
     @Transactional(rollbackFor = Exception.class)
     public PlayerLoginOutDto playerLogin(PlayerLoginInDto dto, HttpServletRequest servletRequest) {
         String domain = servletRequest.getHeader("Origin");
-        AgentInfo agentInfo = brazilAgentGameDomainService.queryAgentInfoByDomain(domain);
+        AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(domain);
         if (agentInfo == null) {
             throw new NoAgentInfoException("Agent Info error!");
         }
@@ -103,7 +96,7 @@ public class PlayerServiceImpl implements PlayerService {
         loginLog.setPlayerAccount(playerAccount);
         loginLog.setAgentId(playerInfo.getAgentId());
 //        loginLog.setLoginDomain(domain);
-        brazilPlayerLoginLogInfoService.save(loginLog);
+        brazilPlayerLoginLogInfoMapper.insert(loginLog);
         //生成玩家token
         String token = PlayerLoginUtils.attachPlayerInfo(playerInfo, redisUtil);
         //返回对象
@@ -157,12 +150,15 @@ public class PlayerServiceImpl implements PlayerService {
         playerInfoData.setLockFlag(0);
         playerInfoData.setDelFlag(0);
         brazilPlayerInfoMapper.insert(playerInfoData);
-        //TODO 生成玩家钱包数据
-        brazilPlayerWalletInfoService.createPlayerWallet(playerInfoData.getId(), BigDecimal.ZERO);
-        //TODO 生成银行卡信息
+        // 生成玩家钱包数据
+        BrazilPlayerWalletInfo data = new BrazilPlayerWalletInfo();
+        data.setPlayerId(playerInfoData.getId());
+        data.setMoney(BigDecimal.ZERO);
+        brazilPlayerWalletInfoMapper.insert(data);
+        // 生成银行卡信息
         String bankCode = dto.getBankCode().replaceAll(" ", "");
         //判重
-        long bankCodeCount = brazilPlayerAttachBankInfoService.count(
+        long bankCodeCount = brazilPlayerAttachBankInfoMapper.selectCount(
                 new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
                         .eq(BrazilPlayerAttachBankInfo::getBankCode, bankCode)
         );
@@ -175,8 +171,8 @@ public class PlayerServiceImpl implements PlayerService {
         bankInfo.setBankCode(dto.getBankCode());
         bankInfo.setBankName(dto.getBankName());
         bankInfo.setRealName(dto.getRealName());
-        brazilPlayerAttachBankInfoService.save(bankInfo);
-        //TODO 生成转介信息
+        brazilPlayerAttachBankInfoMapper.insert(bankInfo);
+        // 生成转介信息
         if (StringUtils.isNotBlank(dto.getReferralCode())) {
             //判断转介账号是否是自己
             String referralCode = dto.getReferralCode().replaceAll(" ", "").toLowerCase(Locale.ROOT);
@@ -195,7 +191,7 @@ public class PlayerServiceImpl implements PlayerService {
             referralInfo.setPlayerId(playerInfoData.getId());
             referralInfo.setParentPlayerId(parentPlayer.getId());
             referralInfo.setParentPlayerAccount(parentPlayer.getCustId());
-            brazilPlayerReferralInfoService.save(referralInfo);
+            brazilPlayerReferralInfoMapper.insert(referralInfo);
         }
     }
 
@@ -221,4 +217,6 @@ public class PlayerServiceImpl implements PlayerService {
             throw new ServiceException("This account already exists!");
         }
     }
+
+
 }

@@ -25,21 +25,6 @@ import java.net.UnknownHostException;
 @SpringBootApplication
 @EnableScheduling
 @ComponentScan(basePackages = {"com.game.*"})
-@ComponentScan(
-        basePackages = {
-                "org.jeecg.modules.brazil.*.service",
-                "org.jeecg.modules.brazil.log.coinlog.service",
-                "org.jeecg.common.api"},
-        excludeFilters = {@ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, value =
-                {
-                        BrazilAgentInfoServiceImpl.class,
-                        BrazilWebsiteInformationConfigurationServiceImpl.class,
-                        BrazilPlayerInfoServiceImpl.class,
-                        BrazilPayBankGroupInfoServiceServiceImpl.class,
-                        BrazilMessageTemplateServiceImpl.class
-                }
-        )}
-)
 @MapperScan(
         basePackages = {"com.game.business.*.mapper",
                 "org.jeecg.modules.system.brazil.area.mapper",

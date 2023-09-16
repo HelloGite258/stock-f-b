@@ -2,7 +2,7 @@ package com.game.business.activity;
 
 import com.game.business.activity.dto.out.QueryActivityListOutDto;
 import com.game.err.NoAgentInfoException;
-import org.jeecg.modules.brazil.area.service.BrazilAgentGameDomainService;
+import org.jeecg.modules.brazil.agentDomainName.mapper.BrazilAgentGameDomainNameBaseMapper;
 import org.jeecg.modules.system.brazil.area.entity.AgentInfo;
 import org.springframework.stereotype.Service;
 
@@ -19,12 +19,12 @@ import java.util.List;
 public class ActivityServiceImpl implements ActivityService {
 
     @Resource
-    private BrazilAgentGameDomainService brazilAgentGameDomainService;
+    private BrazilAgentGameDomainNameBaseMapper brazilAgentGameDomainNameBaseMapper;
 
     @Override
     public List<String> queryGameCarouseList(HttpServletRequest servletRequest) {
         String domain = servletRequest.getHeader("Origin");
-        AgentInfo agentInfo = brazilAgentGameDomainService.queryAgentInfoByDomain(domain);
+        AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(domain);
         if (agentInfo == null) {
             throw new NoAgentInfoException("Agent Info error!");
         }
@@ -34,7 +34,7 @@ public class ActivityServiceImpl implements ActivityService {
     @Override
     public List<QueryActivityListOutDto> queryActityList(HttpServletRequest servletRequest) {
         String domain = servletRequest.getHeader("Origin");
-        AgentInfo agentInfo = brazilAgentGameDomainService.queryAgentInfoByDomain(domain);
+        AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(domain);
         if (agentInfo == null) {
             throw new NoAgentInfoException("Agent Info error!");
         }
