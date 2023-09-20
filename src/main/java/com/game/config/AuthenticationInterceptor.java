@@ -2,8 +2,11 @@ package com.game.config;
 
 
 import com.game.common.annotation.token.PassToken;
+import com.game.err.NoAgentInfoException;
 import com.game.err.NoLoginException;
 import com.game.utils.EAD;
+import org.jeecg.modules.brazil.agentDomainName.mapper.BrazilAgentGameDomainNameBaseMapper;
+import org.jeecg.modules.system.brazil.area.entity.AgentInfo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Primary;
@@ -12,6 +15,7 @@ import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.ModelAndView;
 
+import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.lang.reflect.Method;
@@ -24,6 +28,9 @@ import java.lang.reflect.Method;
 public class AuthenticationInterceptor implements HandlerInterceptor {
 
     private final Logger log = LoggerFactory.getLogger(AuthenticationInterceptor.class);
+
+    @Resource
+    BrazilAgentGameDomainNameBaseMapper brazilAgentGameDomainNameBaseMapper;
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
@@ -46,6 +53,13 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         if (!(handler instanceof HandlerMethod)) {
             return true;
         }
+//        if (!origin.isEmpty()) {
+//            AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(origin);
+//            if (agentInfo == null) {
+//                throw new NoAgentInfoException("agent info error!");
+//            }
+//            ThreadLocalUserData.setAgent(agentInfo);
+//        }
         HandlerMethod handlerMethod = (HandlerMethod) handler;
         Method method = handlerMethod.getMethod();
         //检查是否有passToken注释，有则跳过认证

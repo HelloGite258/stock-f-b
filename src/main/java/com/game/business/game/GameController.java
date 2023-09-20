@@ -1,0 +1,29 @@
+package com.game.business.game;
+
+import com.game.common.annotation.token.PassToken;
+import com.game.utils.formatting.ProResult;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import javax.annotation.Resource;
+
+@RestController
+@RequestMapping("game")
+public class GameController {
+
+    @Resource
+    GameService gameService;
+
+    @PassToken
+    @RequestMapping("getGameCategoryList")
+    public ProResult<?> getGameCategoryList() {
+        return ProResult.success(gameService.getGameCategoryList());
+    }
+
+    @PassToken
+    @RequestMapping("getGameList")
+    public ProResult<?> getGameList(Integer categoryId) {
+        return ProResult.success(gameService.getGameList(categoryId));
+    }
+
+}

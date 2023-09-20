@@ -1,4 +1,4 @@
-package com.game.business.game.dto.out;
+package com.game.business.customer.dto.out;
 
 import lombok.Data;
 

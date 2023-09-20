@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.game.business.game.mapper.AgentGameGameMapper">
+
+    <select id="getAgentGameList" resultType="org.jeecg.modules.brazil.game.entity.AgentGameEntity">
+        SELECT goag.id,
+               gogi.id         AS gameRealId,
+               gogi.game_id    AS gameId,
+               gogi.game_name  AS gameName,
+               gogi.game_img   AS gameImg,
+               gogb.brand_name AS brandName,
+               gogb.brand_img  AS brandImg
+        FROM game_oc_game_info gogi
+                 LEFT JOIN game_oc_agent_game goag ON goag.game_real_id = gogi.id
+                 LEFT JOIN game_oc_game_brand gogb ON gogb.id = gogi.game_brand
+        WHERE game_is_delete = FALSE
+          AND goag.game_status = TRUE
+          AND goag.agent_id = #{agentId}
+          AND gogi.game_categoty = #{categoryId}
+        ORDER BY game_order
+    </select>
+</mapper>

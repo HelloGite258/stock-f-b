@@ -29,7 +29,7 @@ import java.net.UnknownHostException;
         basePackages = {"com.game.business.*.mapper",
                 "org.jeecg.modules.system.brazil.area.mapper",
                 "org.jeecg.modules.system.mapper.brazil",
-                "org.jeecg.modules.brazil.agentDomainName.mapper"
+                "org.jeecg.modules.brazil.*.mapper"
         }
 )
 public class HashFbApiApplication {

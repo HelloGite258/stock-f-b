@@ -1,6 +1,6 @@
 package com.game.business.customer;
 
-import com.game.business.game.dto.out.CustomerListOutDto;
+import com.game.business.customer.dto.out.CustomerListOutDto;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.List;

@@ -1,7 +1,9 @@
 package com.game.config;
 
 import com.game.err.EadException;
+import com.game.err.NoAgentInfoException;
 import com.game.err.ServiceException;
+import org.jeecg.modules.system.brazil.area.entity.AgentInfo;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -15,6 +17,7 @@ public class ThreadLocalUserData {
     public static final String USER_IP = "userIP";
     public static final String USER_ORIGIN = "origin";
     public static final String USER_EAD = "ead";
+    public static final String AGENT = "agent";
     public static final String UN_KNOW = "UnKnow";
 
     private static final ThreadLocal<Map<String, Object>> MAP_THREAD_LOCAL = new ThreadLocal<>();
@@ -64,9 +67,9 @@ public class ThreadLocalUserData {
     }
 
     /**
-     * 获取登录用户的ORIGIN
+     * 获取登录用户的加密常量
      *
-     * @return ORIGIN
+     * @return 加密常量
      */
     public static String getEad() throws ServiceException {
         if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(USER_EAD)) {
@@ -77,7 +80,20 @@ public class ThreadLocalUserData {
     }
 
     /**
-     * 设置当前线程的存的变量
+     * 获取请求的agent
+     *
+     * @return 加密常量
+     */
+    public static AgentInfo getAgent() throws ServiceException {
+        if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(AGENT)) {
+            return (AgentInfo) MAP_THREAD_LOCAL.get().get(AGENT);
+        } else {
+            throw new NoAgentInfoException("agent info error!");
+        }
+    }
+
+    /**
+     * 设置当前线程的存的变量 userId
      */
     public static void setUserId(Integer userId) {
         if (userId != null) {
@@ -92,7 +108,7 @@ public class ThreadLocalUserData {
     }
 
     /**
-     * 设置当前线程的存的变量
+     * 设置当前线程的存的变量 userIp
      */
     public static void setUserIp(String ip) {
         if (ip != null) {
@@ -107,7 +123,7 @@ public class ThreadLocalUserData {
     }
 
     /**
-     * 设置当前线程的存的变量
+     * 设置当前线程的存的变量 origin
      */
     public static void setOrigin(String origin) {
         if (origin != null) {
@@ -122,7 +138,7 @@ public class ThreadLocalUserData {
     }
 
     /**
-     * 设置当前线程的存的变量
+     * 设置当前线程的存的变量 ead
      */
     public static void setEad(String ead) {
         if (ead != null) {
@@ -132,6 +148,21 @@ public class ThreadLocalUserData {
                 }});
             } else {
                 MAP_THREAD_LOCAL.get().put(USER_ORIGIN, ead);
+            }
+        }
+    }
+
+    /**
+     * 设置当前线程的存的变量 agent
+     */
+    public static void setAgent(AgentInfo agentInfo) {
+        if (agentInfo != null) {
+            if (MAP_THREAD_LOCAL.get() == null) {
+                MAP_THREAD_LOCAL.set(new HashMap<String, Object>(1) {{
+                    put(AGENT, agentInfo);
+                }});
+            } else {
+                MAP_THREAD_LOCAL.get().put(AGENT, agentInfo);
             }
         }
     }

@@ -1,6 +1,6 @@
 package com.game.business.customer;
 
-import com.game.business.game.dto.out.CustomerListOutDto;
+import com.game.business.customer.dto.out.CustomerListOutDto;
 import com.game.err.NoAgentInfoException;
 import org.jeecg.modules.brazil.agentDomainName.mapper.BrazilAgentGameDomainNameBaseMapper;
 import org.jeecg.modules.brazil.area.service.BrazilAgentGameDomainService;
