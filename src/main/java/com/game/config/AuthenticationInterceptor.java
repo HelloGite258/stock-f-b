@@ -10,6 +10,7 @@ import com.game.err.NoLoginException;
 import com.game.utils.IpUtils;
 import com.game.utils.PlayerLoginUtils;
 import com.game.utils.RedisUtil;
+import com.game.utils.StringUtils;
 import org.jeecg.modules.brazil.agentDomainName.mapper.BrazilAgentGameDomainNameBaseMapper;
 import org.jeecg.modules.system.brazil.area.entity.AgentInfo;
 import org.slf4j.Logger;
@@ -84,11 +85,11 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         }
         //检查token是否为空
         String token = request.getHeader("X-T");
-        if (token == null) {
+        if (StringUtils.isEmpty(token)) {
             throw new NoLoginException("Not Login!");
         }
         String s = (String) redisUtil.get(StaticConstant.PREFIX_USER_TOKEN + token);
-        if (s == null || s.isEmpty()) {
+        if (StringUtils.isEmpty(s)) {
             throw new NoLoginException("Login expires!");
         }
         // 校验操作ip是否与登录ip一致
@@ -107,11 +108,6 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         }
         PlayerLoginUtils.flushedLapseTime(token, playerRedisEntity, redisUtil);
         return true;
-    }
-
-
-    private void verifyToken(String token, String ip) {
-
     }
 
     @Override
