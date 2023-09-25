@@ -244,6 +244,9 @@ public class RedisUtil {
             return false;
         }
     }
+    public long getHashSize(String key) {
+        return redisTemplate.opsForHash().size(key);
+    }
 
     /**
      * 向一张hash表中放入数据,如果不存在将创建

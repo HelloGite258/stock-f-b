@@ -7,11 +7,17 @@ package com.game.common.constant;
  * @since 2023/2/28
  */
 public class StaticConstant {
-    public static final String PREFIX_ONLY_USER_TOKEN="auth_";
-    /** 登录用户Token令牌缓存KEY前缀 */
-    public static final String PREFIX_USER_TOKEN  = "prefix_user_token_";
+    public static final String PREFIX_ONLY_USER_TOKEN = "auth_";
+    /**
+     * 登录用户Token令牌缓存KEY前缀
+     */
+    public static final String PREFIX_USER_TOKEN = "prefix_user_token_";
 
-    public static final String ONLINE_PLAYER_CACHE="online:player:";
+    public static final String ONLINE_PLAYER_CACHE = "online:player:";
+    /**
+     * 在线IP玩家限制
+     */
+    public static final String ONLINE_PLAYER_IP_RESTRICTIONS = "online:restrictions";
     /**
      * 正常状态
      */

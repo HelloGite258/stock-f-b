@@ -98,7 +98,7 @@ public class PlayerServiceImpl implements PlayerService {
 //        loginLog.setLoginDomain(domain);
         brazilPlayerLoginLogInfoMapper.insert(loginLog);
         //生成玩家token
-        String token = PlayerLoginUtils.attachPlayerInfo(playerInfo, redisUtil);
+        String token = PlayerLoginUtils.attachPlayerInfo(playerInfo, redisUtil, brazilPlayerInfoMapper);
         //返回对象
         PlayerLoginOutDto outDto = new PlayerLoginOutDto();
         outDto.setRealBalance(playerInfo.getMoney());
@@ -112,7 +112,7 @@ public class PlayerServiceImpl implements PlayerService {
     @Override
     public void playerLoginOut(HttpServletRequest servletRequest) {
         BrazilPlayerInfo player = TokenUtils.verifyTokenAndGetPlayerInfo(servletRequest, this, redisUtil);
-        PlayerLoginUtils.playerLoginOut(player, redisUtil);
+        PlayerLoginUtils.deleteUserCache(player.getVCustId(), redisUtil);
     }
 
     @Override
