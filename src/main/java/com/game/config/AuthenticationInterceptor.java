@@ -11,8 +11,9 @@ import com.game.utils.IpUtils;
 import com.game.utils.PlayerLoginUtils;
 import com.game.utils.RedisUtil;
 import com.game.utils.StringUtils;
-import org.jeecg.modules.brazil.agentDomainName.mapper.BrazilAgentGameDomainNameBaseMapper;
+import org.jeecg.modules.system.brazil.agentDomainName.mapper.BrazilAgentGameDomainNameBaseMapper;
 import org.jeecg.modules.system.brazil.area.entity.AgentInfo;
+import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Primary;
@@ -26,7 +27,6 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.lang.reflect.Method;
 import java.time.LocalDateTime;
-import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -45,7 +45,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
     RedisUtil redisUtil;
 
     @Override
-    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, @NotNull Object handler) {
         String origin = request.getHeader("Origin");
         String ip = IpUtils.getIpAddr(request);
         ThreadLocalUserData.setUserIp(ip);
@@ -111,12 +111,12 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
     }
 
     @Override
-    public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler, ModelAndView modelAndView) {
+    public void postHandle(@NotNull HttpServletRequest request,@NotNull  HttpServletResponse response,@NotNull  Object handler, ModelAndView modelAndView) {
 
     }
 
     @Override
-    public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) {
+    public void afterCompletion(@NotNull HttpServletRequest request,@NotNull  HttpServletResponse response,@NotNull  Object handler, Exception ex) {
 
     }
 

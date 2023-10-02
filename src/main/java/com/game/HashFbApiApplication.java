@@ -1,10 +1,5 @@
 package com.game;
 
-import org.jeecg.modules.brazil.area.service.impl.BrazilAgentInfoServiceImpl;
-import org.jeecg.modules.brazil.area.service.impl.BrazilMessageTemplateServiceImpl;
-import org.jeecg.modules.brazil.area.service.impl.BrazilWebsiteInformationConfigurationServiceImpl;
-import org.jeecg.modules.brazil.pay.service.impl.BrazilPayBankGroupInfoServiceServiceImpl;
-import org.jeecg.modules.brazil.player.service.impl.BrazilPlayerInfoServiceImpl;
 import org.mybatis.spring.annotation.MapperScan;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,7 +7,6 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.ComponentScan;
-import org.springframework.context.annotation.FilterType;
 import org.springframework.core.env.Environment;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
@@ -27,7 +21,7 @@ import java.net.UnknownHostException;
 @ComponentScan(basePackages = {"com.game.*"})
 @MapperScan(
         basePackages = {"com.game.business.*.mapper",
-                "org.jeecg.modules.system.brazil.area.mapper",
+                "org.jeecg.modules.system.brazil.*.mapper",
                 "org.jeecg.modules.system.mapper.brazil",
                 "org.jeecg.modules.brazil.*.mapper"
         }

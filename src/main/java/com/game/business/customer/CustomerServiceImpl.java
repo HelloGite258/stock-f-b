@@ -2,8 +2,7 @@ package com.game.business.customer;
 
 import com.game.business.customer.dto.out.CustomerListOutDto;
 import com.game.err.NoAgentInfoException;
-import org.jeecg.modules.brazil.agentDomainName.mapper.BrazilAgentGameDomainNameBaseMapper;
-import org.jeecg.modules.brazil.area.service.BrazilAgentGameDomainService;
+import org.jeecg.modules.system.brazil.agentDomainName.mapper.BrazilAgentGameDomainNameBaseMapper;
 import org.jeecg.modules.system.brazil.area.entity.AgentInfo;
 import org.springframework.stereotype.Service;
 

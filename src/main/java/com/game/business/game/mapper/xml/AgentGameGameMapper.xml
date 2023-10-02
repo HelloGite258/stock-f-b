@@ -16,7 +16,7 @@
         WHERE game_is_delete = FALSE
           AND goag.game_status = TRUE
           AND goag.agent_id = #{agentId}
-          AND gogi.game_categoty = #{categoryId}
+          AND gogi.game_category = #{categoryId}
         ORDER BY game_order
     </select>
 </mapper>

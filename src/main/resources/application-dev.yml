@@ -7,7 +7,7 @@ spring:
 
 #mybatis plus 设置
 mybatis-plus:
-  mapper-locations: classpath*:com/game/business/**/xml/*Mapper.xml,classpath*:org/jeecg/modules/brazil/*/mapper/xml/*Mapper.xml
+  mapper-locations: classpath*:com/game/business/**/xml/*Mapper.xml,classpath*:org/jeecg/modules/system/brazil/*/mapper/xml/*Mapper.xml
   global-config:
     # 关闭MP3.0自带的banner
     banner: false
@@ -31,12 +31,6 @@ gj-mybatis-plus:
   test-enable: false
   column-order: true
 
-tron:
-  api-key: 5a15147b-3633-4f7e-be56-75b425f50ce8
-
 logging:
   level:
     com.game: info
-
-fb:
-  save-path: E://data//hash//privateKeys
