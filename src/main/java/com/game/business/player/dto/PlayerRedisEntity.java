@@ -12,5 +12,5 @@ public class PlayerRedisEntity {
     private LocalDateTime lapseTime;
     private String ip;
     private String agent;
-
+    private Long agentId;
 }

@@ -49,7 +49,7 @@ public class PlayerLoginUtils {
         String password = player.getPassword();
         String userName = player.getVCustId();
         String token = JwtUtil.sign(userName, password);
-        deleteUserCache(player.getVCustId(), redisUtil);
+        deleteUserCache(player.getVCustId(),player.getAgentId(), redisUtil);
         PlayerRedisEntity playerRedisEntity = new PlayerRedisEntity();
         playerRedisEntity.setVCustId(player.getVCustId());
         playerRedisEntity.setLoginTime(LocalDateTime.now());
@@ -70,6 +70,7 @@ public class PlayerLoginUtils {
         redisUtil.set(StaticConstant.PREFIX_ONLY_USER_TOKEN + player.getVCustId(), token);
         //设置一个集合-用于获取在线用户数
         redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE, player.getVCustId(), 1);
+        redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE+player.getAgentId(), player.getVCustId(), 1);
         return token;
     }
 
@@ -79,7 +80,7 @@ public class PlayerLoginUtils {
         redisUtil.set(StaticConstant.PREFIX_USER_TOKEN + token, JSONObject.toJSONString(playerRedisEntity));
     }
 
-    public static void deleteUserCache(String vCustId, RedisUtil redisUtil) {
+    public static void deleteUserCache(String vCustId,Long agentId, RedisUtil redisUtil) {
         //获取用户token
         String token;
         if (redisUtil.hasKey(StaticConstant.PREFIX_ONLY_USER_TOKEN + vCustId)) {
@@ -100,6 +101,7 @@ public class PlayerLoginUtils {
             redisUtil.del(StaticConstant.PREFIX_ONLY_USER_TOKEN + vCustId);
             // 删除在线用户
             redisUtil.hdel(StaticConstant.ONLINE_PLAYER_CACHE, vCustId);
+            redisUtil.hdel(StaticConstant.ONLINE_PLAYER_CACHE+agentId, vCustId);
             PlayerRedisEntity playerRedisEntity = JSONObject.parseObject(s, PlayerRedisEntity.class);
             // 删除ip登录数量限制
             redisUtil.hdel(StaticConstant.ONLINE_PLAYER_CACHE + playerRedisEntity.getAgent() + ":" + playerRedisEntity.getIp(), playerRedisEntity.getVCustId());

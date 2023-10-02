@@ -97,13 +97,13 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         // 校验操作时间
         if (LocalDateTime.now().isAfter(playerRedisEntity.getLapseTime())) {
             // 将token失效 从redis删除
-            PlayerLoginUtils.deleteUserCache(playerRedisEntity.getVCustId(), redisUtil);
+            PlayerLoginUtils.deleteUserCache(playerRedisEntity.getVCustId(),playerRedisEntity.getAgentId(), redisUtil);
             throw new NoLoginException("Login expires!");
         }
         // 校验登录ip与操作ip是否一致
         if (!Objects.equals(playerRedisEntity.getIp(), ip)) {
             // 将token失效 从redis删除
-            PlayerLoginUtils.deleteUserCache(playerRedisEntity.getVCustId(), redisUtil);
+            PlayerLoginUtils.deleteUserCache(playerRedisEntity.getVCustId(),playerRedisEntity.getAgentId(), redisUtil);
             throw new NoLoginException("Login expires!");
         }
         PlayerLoginUtils.flushedLapseTime(token, playerRedisEntity, redisUtil);

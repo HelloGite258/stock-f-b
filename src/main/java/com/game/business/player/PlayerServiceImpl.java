@@ -112,7 +112,7 @@ public class PlayerServiceImpl implements PlayerService {
     @Override
     public void playerLoginOut(HttpServletRequest servletRequest) {
         BrazilPlayerInfo player = TokenUtils.verifyTokenAndGetPlayerInfo(servletRequest, this, redisUtil);
-        PlayerLoginUtils.deleteUserCache(player.getVCustId(), redisUtil);
+        PlayerLoginUtils.deleteUserCache(player.getVCustId(),player.getAgentId(), redisUtil);
     }
 
     @Override
