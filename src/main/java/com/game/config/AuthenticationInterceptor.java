@@ -53,7 +53,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         response.setHeader("Access-Control-Allow-Origin", origin);
         response.setHeader("Access-Control-Allow-Methods", "POST, GET, OPTIONS, DELETE, PUT");
         response.setHeader("Access-Control-Max-Age", "3600");
-        response.setHeader("Access-Control-Allow-Headers", "Origin,X-Requested-With,Content-Type,X-Access-Token,Authorization");
+        response.setHeader("Access-Control-Allow-Headers", "Origin,X-Requested-With,Content-Type,X-T,Authorization");
         response.setHeader("Access-Control-Allow-Credentials", "true");
         if ("OPTIONS".equals(request.getMethod())) {
             return true;
@@ -97,13 +97,13 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         // 校验操作时间
         if (LocalDateTime.now().isAfter(playerRedisEntity.getLapseTime())) {
             // 将token失效 从redis删除
-            PlayerLoginUtils.deleteUserCache(playerRedisEntity.getVCustId(),playerRedisEntity.getAgentId(), redisUtil);
+            PlayerLoginUtils.deleteUserCache(playerRedisEntity.getVCustId(), playerRedisEntity.getAgentId(), redisUtil);
             throw new NoLoginException("Login expires!");
         }
         // 校验登录ip与操作ip是否一致
         if (!Objects.equals(playerRedisEntity.getIp(), ip)) {
             // 将token失效 从redis删除
-            PlayerLoginUtils.deleteUserCache(playerRedisEntity.getVCustId(),playerRedisEntity.getAgentId(), redisUtil);
+            PlayerLoginUtils.deleteUserCache(playerRedisEntity.getVCustId(), playerRedisEntity.getAgentId(), redisUtil);
             throw new NoLoginException("Login expires!");
         }
         PlayerLoginUtils.flushedLapseTime(token, playerRedisEntity, redisUtil);
@@ -111,13 +111,13 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
     }
 
     @Override
-    public void postHandle(@NotNull HttpServletRequest request,@NotNull  HttpServletResponse response,@NotNull  Object handler, ModelAndView modelAndView) {
+    public void postHandle(@NotNull HttpServletRequest request, @NotNull HttpServletResponse response, @NotNull Object handler, ModelAndView modelAndView) {
 
     }
 
     @Override
-    public void afterCompletion(@NotNull HttpServletRequest request,@NotNull  HttpServletResponse response,@NotNull  Object handler, Exception ex) {
-
+    public void afterCompletion(@NotNull HttpServletRequest request, @NotNull HttpServletResponse response, @NotNull Object handler, Exception ex) {
+        ThreadLocalUserData.remove();
     }
 
 }

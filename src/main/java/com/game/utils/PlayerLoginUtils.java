@@ -35,11 +35,11 @@ public class PlayerLoginUtils {
      * @param player 玩家
      */
     public static void verifyPlayerStatus(BrazilPlayerInfo player) {
-        if (!player.getStatus().equals(StaticConstant.STATUS_NORMAL)) {
+        if (!StaticConstant.STATUS_NORMAL.equals(player.getStatus())) {
             //账号已被禁用
             throw new NoLoginException("");
         }
-        if (!player.getDelFlag().equals(StaticConstant.DEL_FLAG_0)) {
+        if (!StaticConstant.DEL_FLAG_0.equals(player.getDelFlag())) {
             //账号已被删除
             throw new NoLoginException("");
         }

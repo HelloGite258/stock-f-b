@@ -12,7 +12,7 @@ public interface PlayerService {
      * 玩家注册
      * @param dto
      */
-    void registerPlayer(RegisterPlayerInDto dto, HttpServletRequest servletRequest);
+    void registerPlayer(RegisterPlayerInDto dto);
 
     /**
      * 玩家登录
@@ -20,7 +20,7 @@ public interface PlayerService {
      * @param dto
      * @return
      */
-    PlayerLoginOutDto playerLogin(PlayerLoginInDto dto, HttpServletRequest servletRequest);
+    PlayerLoginOutDto playerLogin(PlayerLoginInDto dto);
 
 
     /**

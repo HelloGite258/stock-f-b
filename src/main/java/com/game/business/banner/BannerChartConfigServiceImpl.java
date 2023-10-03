@@ -16,10 +16,10 @@ import java.util.List;
 public class BannerChartConfigServiceImpl implements BannerChartConfigService {
 
     @Resource
-    private BannerChartConfigMapper bannerChartConfigList;
+    private BannerChartConfigMapper bannerChartConfigMapper;
 
     @Override
     public List<BannerChartConfigOutDto> bannerChartConfigList() {
-        return bannerChartConfigList.bannerChartConfigList();
+        return bannerChartConfigMapper.bannerChartConfigList();
     }
 }

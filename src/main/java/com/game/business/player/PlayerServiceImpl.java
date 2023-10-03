@@ -3,6 +3,8 @@ package com.game.business.player;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.player.dto.in.PlayerLoginInDto;
 import com.game.business.player.dto.out.PlayerLoginOutDto;
+import com.game.common.constant.StaticConstant;
+import com.game.config.ThreadLocalUserData;
 import com.game.err.NoAgentInfoException;
 import com.game.err.NoLoginException;
 import com.game.err.ServiceException;
@@ -21,6 +23,7 @@ import javax.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Locale;
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -55,92 +58,20 @@ public class PlayerServiceImpl implements PlayerService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void registerPlayer(RegisterPlayerInDto dto, HttpServletRequest servletRequest) {
-        String domain = servletRequest.getHeader("Origin");
-        AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(domain);
-        if (agentInfo == null) {
-            throw new NoLoginException("");
-        }
-        dto.setAgentId(agentInfo.getId());
-        registerPlayer(dto);
-    }
-
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public PlayerLoginOutDto playerLogin(PlayerLoginInDto dto, HttpServletRequest servletRequest) {
-        String domain = servletRequest.getHeader("Origin");
-        AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(domain);
-        if (agentInfo == null) {
-            throw new NoAgentInfoException("Agent Info error!");
-        }
-        //代理账号状态校验
-        PlayerLoginUtils.verifyAgentStatus(agentInfo);
-        //获取玩家
-        String playerAccount = dto.getAccount().replaceAll(" ", "").toLowerCase(Locale.ROOT);
-        BrazilPlayerInfo playerInfo = queryByVcustId(agentInfo.getId() + "_" + playerAccount);
-        if (playerInfo == null) {
-            throw new ServiceException("username Or Password Is Incorrect");
-        }
-        //密码校验
-        String password = CodeContast.getMd5ByPassword(playerInfo.getSalt(), dto.getPassword());
-        if (!password.equals(playerInfo.getPassword())) {
-            throw new ServiceException("username Or Password Is Incorrect");
-        }
-        //玩家账号状态校验
-        PlayerLoginUtils.verifyPlayerStatus(playerInfo);
-        //记录玩家登录信息
-        BrazilPlayerLoginLogInfo loginLog = new BrazilPlayerLoginLogInfo();
-        loginLog.setPlayerId(playerInfo.getId());
-        loginLog.setLoginTime(LocalDateTime.now());
-        loginLog.setLoginIp(IpUtils.getIpAddr(servletRequest));
-        loginLog.setPlayerAccount(playerAccount);
-        loginLog.setAgentId(playerInfo.getAgentId());
-//        loginLog.setLoginDomain(domain);
-        brazilPlayerLoginLogInfoMapper.insert(loginLog);
-        //生成玩家token
-        String token = PlayerLoginUtils.attachPlayerInfo(playerInfo, redisUtil, brazilPlayerInfoMapper);
-        //返回对象
-        PlayerLoginOutDto outDto = new PlayerLoginOutDto();
-        outDto.setRealBalance(playerInfo.getMoney());
-        outDto.setToken(token);
-        outDto.setAccountId(playerInfo.getCustId());
-        outDto.setStatus(playerInfo.getStatus());
-        outDto.setReferralCode(playerInfo.getReferralId());
-        return outDto;
-    }
-
-    @Override
-    public void playerLoginOut(HttpServletRequest servletRequest) {
-        BrazilPlayerInfo player = TokenUtils.verifyTokenAndGetPlayerInfo(servletRequest, this, redisUtil);
-        PlayerLoginUtils.deleteUserCache(player.getVCustId(),player.getAgentId(), redisUtil);
-    }
-
-    @Override
-    public PlayerLoginOutDto queryPlayerBaseInfo(HttpServletRequest servletRequest) {
-        BrazilPlayerInfo playerInfo = TokenUtils.verifyTokenAndGetPlayerInfo(servletRequest, this, redisUtil);
-        //返回对象
-        PlayerLoginOutDto outDto = new PlayerLoginOutDto();
-        outDto.setRealBalance(playerInfo.getMoney());
-        outDto.setToken(TokenUtils.getTokenByRequest(servletRequest));
-        outDto.setAccountId(playerInfo.getCustId());
-        outDto.setStatus(playerInfo.getStatus());
-        outDto.setReferralCode(playerInfo.getReferralId());
-        return outDto;
-    }
-
-
-    @Transactional(rollbackFor = Exception.class)
     public void registerPlayer(RegisterPlayerInDto dto) {
+        AgentInfo agentInfo = ThreadLocalUserData.getAgent();
+        dto.setAgentId(agentInfo.getId());
         //用户账号转小写、去除空格
         dto.setPlayerAccount(dto.getPlayerAccount().replaceAll(" ", "").toLowerCase(Locale.ROOT));
         //判断玩家账号是否重复
         checkPlayerAccount(dto.getPlayerAccount(), dto.getAgentId());
         //TODO 生成玩家账号
         BrazilPlayerInfo playerInfoData = new BrazilPlayerInfo();
-        playerInfoData.setAccountId(CodeContast.getUserAccountCode(""));
+        playerInfoData.setAccountId(UUID.randomUUID().toString());
         String salt = StringUtils.randomGen(8);
         playerInfoData.setSalt(salt);
-        playerInfoData.setPassword(CodeContast.getMd5ByPassword(salt, dto.getPassword()));
+        String url = "password=" + dto.getPassword() + "&salt" + salt;
+        playerInfoData.setPassword(MD5Util.MD5Encode(url, "utf8"));
         playerInfoData.setCurrencyId(0L);
         playerInfoData.setAreaId(0L);
         playerInfoData.setAgentId(dto.getAgentId());
@@ -148,8 +79,10 @@ public class PlayerServiceImpl implements PlayerService {
         playerInfoData.setCustId(playerAccount);
         playerInfoData.setReferralId(playerAccount);
         playerInfoData.setLockFlag(0);
+        playerInfoData.setStatus(StaticConstant.STATUS_NORMAL);
         playerInfoData.setDelFlag(0);
         brazilPlayerInfoMapper.insert(playerInfoData);
+//        playerInfoData.setVCustId(playerInfoData.getId() + playerAccount);
         // 生成玩家钱包数据
         BrazilPlayerWalletInfo data = new BrazilPlayerWalletInfo();
         data.setPlayerId(playerInfoData.getId());
@@ -171,6 +104,7 @@ public class PlayerServiceImpl implements PlayerService {
         bankInfo.setBankCode(dto.getBankCode());
         bankInfo.setBankName(dto.getBankName());
         bankInfo.setRealName(dto.getRealName());
+        bankInfo.setAgentId(agentInfo.getId());
         brazilPlayerAttachBankInfoMapper.insert(bankInfo);
         // 生成转介信息
         if (StringUtils.isNotBlank(dto.getReferralCode())) {
@@ -194,6 +128,67 @@ public class PlayerServiceImpl implements PlayerService {
             brazilPlayerReferralInfoMapper.insert(referralInfo);
         }
     }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public PlayerLoginOutDto playerLogin(PlayerLoginInDto dto) {
+        AgentInfo agentInfo = ThreadLocalUserData.getAgent();
+        //代理账号状态校验
+//        PlayerLoginUtils.verifyAgentStatus(agentInfo);
+        //获取玩家
+        String playerAccount = dto.getAccount().replaceAll(" ", "").toLowerCase(Locale.ROOT);
+        BrazilPlayerInfo playerInfo = queryByVcustId(agentInfo.getId() + "_" + playerAccount);
+        if (playerInfo == null) {
+            throw new ServiceException("username Or Password Is Incorrect");
+        }
+        String url = "password=" + dto.getPassword() + "&salt" + playerInfo.getSalt();
+        //密码校验
+        String password = MD5Util.MD5Encode(url, "utf8");
+        if (!password.equals(playerInfo.getPassword())) {
+            throw new ServiceException("username Or Password Is Incorrect");
+        }
+        //玩家账号状态校验
+        PlayerLoginUtils.verifyPlayerStatus(playerInfo);
+        //记录玩家登录信息
+        BrazilPlayerLoginLogInfo loginLog = new BrazilPlayerLoginLogInfo();
+        loginLog.setPlayerId(playerInfo.getId());
+        loginLog.setLoginTime(LocalDateTime.now());
+        loginLog.setLoginIp(ThreadLocalUserData.getUserIp());
+        loginLog.setPlayerAccount(playerAccount);
+        loginLog.setAgentId(playerInfo.getAgentId());
+//        loginLog.setLoginDomain(domain);
+        brazilPlayerLoginLogInfoMapper.insert(loginLog);
+        //生成玩家token
+        String token = PlayerLoginUtils.attachPlayerInfo(playerInfo, redisUtil, brazilPlayerInfoMapper);
+        //返回对象
+        PlayerLoginOutDto outDto = new PlayerLoginOutDto();
+        outDto.setRealBalance(playerInfo.getMoney());
+        outDto.setToken(token);
+        outDto.setAccountId(playerInfo.getCustId());
+        outDto.setStatus(playerInfo.getStatus());
+        outDto.setReferralCode(playerInfo.getReferralId());
+        return outDto;
+    }
+
+    @Override
+    public void playerLoginOut(HttpServletRequest servletRequest) {
+        BrazilPlayerInfo player = TokenUtils.verifyTokenAndGetPlayerInfo(servletRequest, this, redisUtil);
+        PlayerLoginUtils.deleteUserCache(player.getVCustId(), player.getAgentId(), redisUtil);
+    }
+
+    @Override
+    public PlayerLoginOutDto queryPlayerBaseInfo(HttpServletRequest servletRequest) {
+        BrazilPlayerInfo playerInfo = TokenUtils.verifyTokenAndGetPlayerInfo(servletRequest, this, redisUtil);
+        //返回对象
+        PlayerLoginOutDto outDto = new PlayerLoginOutDto();
+        outDto.setRealBalance(playerInfo.getMoney());
+        outDto.setToken(TokenUtils.getTokenByRequest(servletRequest));
+        outDto.setAccountId(playerInfo.getCustId());
+        outDto.setStatus(playerInfo.getStatus());
+        outDto.setReferralCode(playerInfo.getReferralId());
+        return outDto;
+    }
+
 
     public BrazilPlayerInfo queryByVcustId(String vcustId) {
         return brazilPlayerInfoMapper.queryByVcustId(vcustId);

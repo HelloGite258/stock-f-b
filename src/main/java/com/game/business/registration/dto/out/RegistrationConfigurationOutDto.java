@@ -3,7 +3,7 @@ package com.game.business.registration.dto.out;
 import lombok.Data;
 
 @Data
-public class RegistrationConfigurationfoOutDto {
+public class RegistrationConfigurationOutDto {
 
     private String name;
 
