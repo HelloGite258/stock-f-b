@@ -10,6 +10,7 @@ import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 /**
  * @author Yu
@@ -21,7 +22,7 @@ public class PlayerLoginUtils {
     public static void verifyAgentStatus(AgentInfo agentInfo) {
         if (agentInfo.getLockFlag()) {
             //账号已被禁用
-            throw new NoLoginException("");
+            throw new NoLoginException("Agent is Locked");
         }
         if (agentInfo.getAreaFlag()) {
             //账号已被禁用
@@ -46,10 +47,8 @@ public class PlayerLoginUtils {
     }
 
     public static String attachPlayerInfo(BrazilPlayerInfo player, RedisUtil redisUtil, BrazilPlayerInfoMapper brazilPlayerInfoMapper) {
-        String password = player.getPassword();
-        String userName = player.getVCustId();
-        String token = JwtUtil.sign(userName, password);
-        deleteUserCache(player.getVCustId(),player.getAgentId(), redisUtil);
+        String token = UUID.randomUUID().toString();
+        deleteUserCache(player.getVCustId(), player.getAgentId(), redisUtil);
         PlayerRedisEntity playerRedisEntity = new PlayerRedisEntity();
         playerRedisEntity.setVCustId(player.getVCustId());
         playerRedisEntity.setLoginTime(LocalDateTime.now());

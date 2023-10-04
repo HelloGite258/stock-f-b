@@ -112,18 +112,11 @@
             <version>4.4.0</version>
         </dependency>
 
-        <!--		&lt;!&ndash; commons &ndash;&gt;-->
-<!--		<dependency>-->
-<!--			<groupId>commons-io</groupId>-->
-<!--			<artifactId>commons-io</artifactId>-->
-<!--			<version>${commons.version}</version>-->
-<!--		</dependency>-->
-<!--		<dependency>-->
-<!--			<groupId>com.github.oshi</groupId>-->
-<!--			<artifactId>oshi-core</artifactId>-->
-<!--			<version>3.5.0</version>-->
-<!--		</dependency>-->
-		<!-- https://mvnrepository.com/artifact/com.github.tronprotocol/java-tron -->
+        <dependency>
+            <groupId>com.unimtx</groupId>
+            <artifactId>uni-sdk</artifactId>
+            <version>0.3.0</version>
+        </dependency>
 
 	</dependencies>
     <repositories>

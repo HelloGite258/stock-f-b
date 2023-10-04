@@ -2,6 +2,7 @@ package com.game.config;
 
 import com.game.err.EadException;
 import com.game.err.NoAgentInfoException;
+import com.game.err.NoLoginException;
 import com.game.err.ServiceException;
 import org.jeecg.modules.system.brazil.area.entity.AgentInfo;
 
@@ -13,7 +14,7 @@ import java.util.Map;
  */
 public class ThreadLocalUserData {
 
-    public static final String USER_ID = "userId";
+    public static final String USER_VCUST_ID = "VCustId";
     public static final String USER_IP = "userIP";
     public static final String USER_ORIGIN = "origin";
     public static final String USER_EAD = "ead";
@@ -31,12 +32,11 @@ public class ThreadLocalUserData {
      *
      * @return userId
      */
-    public static Integer getUserId() throws ServiceException {
-        if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(USER_ID)) {
-            return (Integer) MAP_THREAD_LOCAL.get().get(USER_ID);
+    public static String getUserVCustId() throws ServiceException {
+        if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(USER_VCUST_ID)) {
+            return (String) MAP_THREAD_LOCAL.get().get(USER_VCUST_ID);
         } else {
-            //throw new ServiceException("未获取到当前用户信息！");
-            return 0;
+            throw new NoLoginException("未获取到当前用户信息！");
         }
     }
 
@@ -95,14 +95,14 @@ public class ThreadLocalUserData {
     /**
      * 设置当前线程的存的变量 userId
      */
-    public static void setUserId(Integer userId) {
-        if (userId != null) {
+    public static void setUserVcustId(String VCustId) {
+        if (VCustId != null) {
             if (MAP_THREAD_LOCAL.get() == null) {
                 MAP_THREAD_LOCAL.set(new HashMap<String, Object>(1) {{
-                    put(USER_ID, userId);
+                    put(USER_VCUST_ID, VCustId);
                 }});
             } else {
-                MAP_THREAD_LOCAL.get().put(USER_ID, userId);
+                MAP_THREAD_LOCAL.get().put(USER_VCUST_ID, VCustId);
             }
         }
     }

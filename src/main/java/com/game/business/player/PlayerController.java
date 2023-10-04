@@ -1,20 +1,37 @@
 package com.game.business.player;
 
 import com.game.business.player.dto.in.PlayerLoginInDto;
+import com.game.business.player.dto.in.RegisterPlayerInDto;
 import com.game.common.annotation.token.PassToken;
 import com.game.utils.formatting.ProResult;
-import org.jeecg.modules.system.dto.RegisterPlayerInDto;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
 
 @RestController
 @RequestMapping("player")
 public class PlayerController {
     @Resource
     PlayerService playerService;
+
+    @PassToken
+    @RequestMapping("sendCode")
+    public ProResult<?> sendCode(String phone) {
+        playerService.sendCode(phone);
+        return ProResult.success();
+    }
+
+    @PassToken
+    @RequestMapping("getLoginVerificationCode/{id}")
+    public ProResult<?> getLoginVerificationCode(@PathVariable("id") String id, HttpServletResponse response) throws IOException {
+        playerService.getLoginVerificationCode(id, response);
+        return ProResult.success();
+    }
 
     @PassToken
     @RequestMapping("register")
@@ -29,5 +46,9 @@ public class PlayerController {
         return ProResult.success(playerService.playerLogin(dto));
     }
 
+    @RequestMapping("getPlayerInfo")
+    public ProResult<?> getPlayerInfo() {
+        return ProResult.success(playerService.queryPlayerBaseInfo());
+    }
 
 }

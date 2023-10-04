@@ -2,24 +2,32 @@ package com.game.business.player;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.player.dto.in.PlayerLoginInDto;
+import com.game.business.player.dto.in.RegisterPlayerInDto;
 import com.game.business.player.dto.out.PlayerLoginOutDto;
 import com.game.common.constant.StaticConstant;
 import com.game.config.ThreadLocalUserData;
-import com.game.err.NoAgentInfoException;
-import com.game.err.NoLoginException;
 import com.game.err.ServiceException;
-import com.game.utils.*;
-import org.jeecg.modules.brazil.base.constants.CodeContast;
-import org.jeecg.modules.system.brazil.agentDomainName.mapper.BrazilAgentGameDomainNameBaseMapper;
+import com.game.utils.MD5Util;
+import com.game.utils.PlayerLoginUtils;
+import com.game.utils.RedisUtil;
+import com.game.utils.StringUtils;
+import com.unimtx.Uni;
+import com.unimtx.UniResponse;
+import com.unimtx.model.UniMessage;
+import com.unimtx.model.UniOtp;
 import org.jeecg.modules.system.brazil.area.entity.AgentInfo;
-import org.jeecg.modules.system.dto.RegisterPlayerInDto;
 import org.jeecg.modules.system.entity.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.*;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
+import javax.imageio.ImageIO;
+import javax.servlet.http.HttpServletResponse;
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Locale;
@@ -51,21 +59,34 @@ public class PlayerServiceImpl implements PlayerService {
     private BrazilPlayerReferralInfoMapper brazilPlayerReferralInfoMapper;
 
     @Resource
-    private BrazilAgentGameDomainNameBaseMapper brazilAgentGameDomainNameBaseMapper;
-
-    @Resource
     private BrazilPlayerLoginLogInfoMapper brazilPlayerLoginLogInfoMapper;
+
+    @Value("unimtx.key")
+    private String ACCESS_KEY_ID;
+    @Value("unimtx.secret")
+    private String ACCESS_KEY_SECRET;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void registerPlayer(RegisterPlayerInDto dto) {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         dto.setAgentId(agentInfo.getId());
-        //用户账号转小写、去除空格
+        // 用户账号转小写、去除空格
         dto.setPlayerAccount(dto.getPlayerAccount().replaceAll(" ", "").toLowerCase(Locale.ROOT));
-        //判断玩家账号是否重复
+        // 判断玩家账号是否重复
         checkPlayerAccount(dto.getPlayerAccount(), dto.getAgentId());
-        //TODO 生成玩家账号
+
+        String key = PHONE_CODE_KEY + dto.getPhone();
+        if (!redisUtil.hasKey(key)) {
+            throw new ServiceException("Verification code expired!");
+        }
+
+        String verificationCode = (String) redisUtil.get(key);
+        if (!dto.getVerificationCode().equals(verificationCode)) {
+            throw new ServiceException("Verification code wrong!");
+        }
+
+        // 生成玩家账号
         BrazilPlayerInfo playerInfoData = new BrazilPlayerInfo();
         playerInfoData.setAccountId(UUID.randomUUID().toString());
         String salt = StringUtils.randomGen(8);
@@ -82,7 +103,6 @@ public class PlayerServiceImpl implements PlayerService {
         playerInfoData.setStatus(StaticConstant.STATUS_NORMAL);
         playerInfoData.setDelFlag(0);
         brazilPlayerInfoMapper.insert(playerInfoData);
-//        playerInfoData.setVCustId(playerInfoData.getId() + playerAccount);
         // 生成玩家钱包数据
         BrazilPlayerWalletInfo data = new BrazilPlayerWalletInfo();
         data.setPlayerId(playerInfoData.getId());
@@ -90,7 +110,7 @@ public class PlayerServiceImpl implements PlayerService {
         brazilPlayerWalletInfoMapper.insert(data);
         // 生成银行卡信息
         String bankCode = dto.getBankCode().replaceAll(" ", "");
-        //判重
+        // 判重
         long bankCodeCount = brazilPlayerAttachBankInfoMapper.selectCount(
                 new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
                         .eq(BrazilPlayerAttachBankInfo::getBankCode, bankCode)
@@ -108,7 +128,7 @@ public class PlayerServiceImpl implements PlayerService {
         brazilPlayerAttachBankInfoMapper.insert(bankInfo);
         // 生成转介信息
         if (StringUtils.isNotBlank(dto.getReferralCode())) {
-            //判断转介账号是否是自己
+            // 判断转介账号是否是自己
             String referralCode = dto.getReferralCode().replaceAll(" ", "").toLowerCase(Locale.ROOT);
             if (referralCode.equals(playerAccount)) {
                 throw new ServiceException("The referral code is invalid!");
@@ -133,11 +153,18 @@ public class PlayerServiceImpl implements PlayerService {
     @Transactional(rollbackFor = Exception.class)
     public PlayerLoginOutDto playerLogin(PlayerLoginInDto dto) {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
-        //代理账号状态校验
-//        PlayerLoginUtils.verifyAgentStatus(agentInfo);
+        if (!redisUtil.hasKey(LOGIN_CODE_KEY + dto.getCodeId())) {
+            throw new ServiceException("code expired!");
+        }
+        String code = (String) redisUtil.get(LOGIN_CODE_KEY + dto.getCodeId());
+        if (!code.equals(dto.getCode())) {
+            throw new ServiceException("code wrong!");
+        }
+        // 代理账号状态校验
+        PlayerLoginUtils.verifyAgentStatus(agentInfo);
         //获取玩家
         String playerAccount = dto.getAccount().replaceAll(" ", "").toLowerCase(Locale.ROOT);
-        BrazilPlayerInfo playerInfo = queryByVcustId(agentInfo.getId() + "_" + playerAccount);
+        BrazilPlayerInfo playerInfo = brazilPlayerInfoMapper.queryByVcustId(agentInfo.getId() + "_" + playerAccount);
         if (playerInfo == null) {
             throw new ServiceException("username Or Password Is Incorrect");
         }
@@ -156,7 +183,6 @@ public class PlayerServiceImpl implements PlayerService {
         loginLog.setLoginIp(ThreadLocalUserData.getUserIp());
         loginLog.setPlayerAccount(playerAccount);
         loginLog.setAgentId(playerInfo.getAgentId());
-//        loginLog.setLoginDomain(domain);
         brazilPlayerLoginLogInfoMapper.insert(loginLog);
         //生成玩家token
         String token = PlayerLoginUtils.attachPlayerInfo(playerInfo, redisUtil, brazilPlayerInfoMapper);
@@ -171,35 +197,30 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     @Override
-    public void playerLoginOut(HttpServletRequest servletRequest) {
-        BrazilPlayerInfo player = TokenUtils.verifyTokenAndGetPlayerInfo(servletRequest, this, redisUtil);
+    public void playerLoginOut() {
+        BrazilPlayerInfo player = brazilPlayerInfoMapper.queryByVcustId(ThreadLocalUserData.getUserVCustId());
         PlayerLoginUtils.deleteUserCache(player.getVCustId(), player.getAgentId(), redisUtil);
     }
 
     @Override
-    public PlayerLoginOutDto queryPlayerBaseInfo(HttpServletRequest servletRequest) {
-        BrazilPlayerInfo playerInfo = TokenUtils.verifyTokenAndGetPlayerInfo(servletRequest, this, redisUtil);
-        //返回对象
+    public PlayerLoginOutDto queryPlayerBaseInfo() {
+        BrazilPlayerInfo player = brazilPlayerInfoMapper.queryByVcustId(ThreadLocalUserData.getUserVCustId());
+        PlayerLoginUtils.verifyPlayerStatus(player);
+        // 返回对象
         PlayerLoginOutDto outDto = new PlayerLoginOutDto();
-        outDto.setRealBalance(playerInfo.getMoney());
-        outDto.setToken(TokenUtils.getTokenByRequest(servletRequest));
-        outDto.setAccountId(playerInfo.getCustId());
-        outDto.setStatus(playerInfo.getStatus());
-        outDto.setReferralCode(playerInfo.getReferralId());
+        outDto.setRealBalance(player.getMoney());
+        outDto.setAccountId(player.getCustId());
+        outDto.setStatus(player.getStatus());
+        outDto.setReferralCode(player.getReferralId());
         return outDto;
-    }
-
-
-    public BrazilPlayerInfo queryByVcustId(String vcustId) {
-        return brazilPlayerInfoMapper.queryByVcustId(vcustId);
     }
 
     public void checkPlayerAccount(String playerAccount, Long agentId) {
         //用户名正则表达式-大小写英文、数字、下划线
         Pattern pattern = Pattern.compile("^[a-zA-Z0-9_]+$");
         Matcher matcher = pattern.matcher(playerAccount);
-        boolean usernameVaild = matcher.matches();
-        if (!usernameVaild) {
+        boolean usernameValid = matcher.matches();
+        if (!usernameValid) {
             throw new ServiceException("Account only support uppercase or lowercase English, numbers, and underscores!");
         }
         //判断用户名是否已注册
@@ -213,5 +234,49 @@ public class PlayerServiceImpl implements PlayerService {
         }
     }
 
+    private static final String PHONE_CODE_KEY = "PHONE_CODE_KEY:";
+
+    @Override
+    public void sendCode(String phone) {
+        Uni.init(ACCESS_KEY_ID, ACCESS_KEY_SECRET);
+        String code = StringUtils.randomGen(6);
+        redisUtil.set(PHONE_CODE_KEY + phone, code, 5 * 60);
+        UniMessage.build()
+                .setTo(phone)
+                .setSignature(ACCESS_KEY_SECRET)
+                .setContent("your verification code:" + code + ". Valid within 5 minutes.");
+    }
+
+    private static final String LOGIN_CODE_KEY = "LOGIN_CODE_KEY:";
+
+    @Override
+    public void getLoginVerificationCode(String id, HttpServletResponse response) throws IOException {
+        BufferedImage image = new BufferedImage(80, 32, BufferedImage.TYPE_3BYTE_BGR);
+        //编辑图像
+        //获取绘图对象
+        Graphics g = image.getGraphics();
+        g.setColor(new Color(239, 239, 239));
+        g.fillRect(0, 0, 80, 32);
+        //设置字体颜色
+        g.setColor(new Color(49, 49, 49));
+        //设置字体
+        g.setFont(new Font("SimSong", Font.ITALIC, 20));
+        //绘制字符串；
+        StringBuilder text = new StringBuilder();
+        for (int i = 0; i < 4; i++) {
+            text.append((int) (Math.random() * 10));
+        }
+        //字符串输出内容，水平起始坐标，垂直起始坐标。
+        g.drawString(text.toString(), 17, 24);
+        //画线条
+        for (int i = 0; i < 10; i++) {
+            g.setColor(new Color((int) (Math.random() * 255), (int) (Math.random() * 255), (int) (Math.random() * 255)));
+            g.drawLine((int) (Math.random() * 50), (int) (Math.random() * 30), (int) (Math.random() * 80), (int) (Math.random() * 80));
+        }
+        //输出图像
+        ImageIO.write(image, "png", response.getOutputStream());
+        g.dispose();
+        redisUtil.set(LOGIN_CODE_KEY + id, text, 5 * 30);
+    }
 
 }

@@ -67,7 +67,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         if (!(handler instanceof HandlerMethod)) {
             return true;
         }
-        if (!origin.isEmpty()) {
+        if (origin != null && !origin.isEmpty()) {
             AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(origin);
             if (agentInfo == null) {
                 throw new NoAgentInfoException("agent info error!");
@@ -106,7 +106,9 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
             PlayerLoginUtils.deleteUserCache(playerRedisEntity.getVCustId(), playerRedisEntity.getAgentId(), redisUtil);
             throw new NoLoginException("Login expires!");
         }
+        // 刷新token
         PlayerLoginUtils.flushedLapseTime(token, playerRedisEntity, redisUtil);
+        ThreadLocalUserData.setUserVcustId(playerRedisEntity.getVCustId());
         return true;
     }
 

@@ -14,4 +14,8 @@ public class PlayerLoginInDto {
 
     String password;
 
+    String code;
+
+    String codeId;
+
 }

@@ -1,40 +1,43 @@
 package com.game.business.player;
 
 import com.game.business.player.dto.in.PlayerLoginInDto;
+import com.game.business.player.dto.in.RegisterPlayerInDto;
 import com.game.business.player.dto.out.PlayerLoginOutDto;
-import org.jeecg.modules.system.dto.RegisterPlayerInDto;
 
-import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
 
 public interface PlayerService {
 
     /**
      * 玩家注册
-     * @param dto
+     *
+     * @param dto 注册信息
      */
     void registerPlayer(RegisterPlayerInDto dto);
 
     /**
      * 玩家登录
      *
-     * @param dto
-     * @return
+     * @param dto 登录信息
+     * @return 用户登录dto
      */
     PlayerLoginOutDto playerLogin(PlayerLoginInDto dto);
 
 
     /**
      * 玩家退出登录
-     *
-     * @param servletRequest
      */
-    void playerLoginOut(HttpServletRequest servletRequest);
+    void playerLoginOut();
 
     /**
      * 查询玩家基础信息
      *
-     * @param servletRequest
-     * @return
+     * @return 用户基本信息
      */
-    PlayerLoginOutDto queryPlayerBaseInfo(HttpServletRequest servletRequest);
+    PlayerLoginOutDto queryPlayerBaseInfo();
+
+    void sendCode(String phone);
+
+    void getLoginVerificationCode(String id, HttpServletResponse response) throws IOException;
 }
