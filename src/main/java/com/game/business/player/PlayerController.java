@@ -22,8 +22,7 @@ public class PlayerController {
     @PassToken
     @RequestMapping("sendCode")
     public ProResult<?> sendCode(String phone) {
-        playerService.sendCode(phone);
-        return ProResult.success();
+        return ProResult.success(playerService.sendCode(phone));
     }
 
     @PassToken

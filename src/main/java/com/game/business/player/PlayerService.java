@@ -37,7 +37,7 @@ public interface PlayerService {
      */
     PlayerLoginOutDto queryPlayerBaseInfo();
 
-    void sendCode(String phone);
+    Integer sendCode(String phone);
 
     void getLoginVerificationCode(String id, HttpServletResponse response) throws IOException;
 }

@@ -241,8 +241,12 @@ public class PlayerServiceImpl implements PlayerService {
     private static final String ACCESS_KEY_SECRET = "UNIMTX_ACCESS_KEY_SECRET";
 
     @Override
-    public void sendCode(String phone) {
+    public Integer sendCode(String phone) {
         AgentInfo agent = ThreadLocalUserData.getAgent();
+        String key = PHONE_CODE_KEY + agent.getId() + ":" + phone;
+        if (redisUtil.hasKey(key)) {
+            return Math.toIntExact(redisUtil.getExpire(key));
+        }
         WebsiteInformationConfiguration websiteInformationConfiguration_KEY_ID = brazilWebsiteInformationConfigurationMapper
                 .selectOne(new LambdaQueryWrapper<WebsiteInformationConfiguration>()
                         .eq(WebsiteInformationConfiguration::getName, ACCESS_KEY_ID)
@@ -260,7 +264,7 @@ public class PlayerServiceImpl implements PlayerService {
         try {
             Uni.init(websiteInformationConfiguration_KEY_ID.getAttrValue(), websiteInformationConfiguration_KEY_SECRET.getAttrValue());
             String code = StringUtils.randomGen(6);
-            redisUtil.set(PHONE_CODE_KEY + agent.getId() + ":" + phone, code, 5 * 60);
+            redisUtil.set(key, code, 60);
             UniMessage.build()
                     .setTo(phone)
                     .setSignature(ACCESS_KEY_SECRET)
@@ -269,6 +273,7 @@ public class PlayerServiceImpl implements PlayerService {
             log.error(e.getMessage(), e);
             throw new ServiceException("send code error");
         }
+        return null;
     }
 
     private static final String LOGIN_CODE_KEY = "LOGIN_CODE_KEY:";
