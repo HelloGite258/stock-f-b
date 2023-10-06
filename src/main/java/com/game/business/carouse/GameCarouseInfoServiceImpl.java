@@ -1,9 +1,9 @@
 package com.game.business.carouse;
 
-import com.game.business.agentGame.mapper.AgentGameDomainNameBaseMapper;
 import com.game.business.carouse.dto.out.GameCarouseInfoOutDto;
 import com.game.business.carouse.mapper.GameCarouseInfoMapper;
 import com.game.err.NoAgentInfoException;
+import org.jeecg.modules.system.brazil.agentDomainName.mapper.BrazilAgentGameDomainNameBaseMapper;
 import org.jeecg.modules.system.brazil.area.entity.AgentInfo;
 import org.springframework.stereotype.Service;
 
@@ -15,7 +15,7 @@ import java.util.List;
 public class GameCarouseInfoServiceImpl implements GameCarouseInfoService {
 
     @Resource
-    private AgentGameDomainNameBaseMapper agentGameDomainNameBaseMapper;
+    private BrazilAgentGameDomainNameBaseMapper brazilAgentGameDomainNameBaseMapper;
 
     @Resource
     private GameCarouseInfoMapper gameCarouseInfoMapper;
@@ -23,7 +23,7 @@ public class GameCarouseInfoServiceImpl implements GameCarouseInfoService {
     @Override
     public List<GameCarouseInfoOutDto> gameCarouseInfoList(HttpServletRequest servletRequest) {
         String domain = servletRequest.getHeader("Origin");
-        AgentInfo agentInfo = agentGameDomainNameBaseMapper.queryAgentInfoByDomain(domain);
+        AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(domain);
         if (agentInfo == null) {
             throw new NoAgentInfoException("Agent Info error!");
         }
