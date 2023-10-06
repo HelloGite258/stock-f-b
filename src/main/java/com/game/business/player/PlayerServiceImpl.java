@@ -12,13 +12,14 @@ import com.game.utils.PlayerLoginUtils;
 import com.game.utils.RedisUtil;
 import com.game.utils.StringUtils;
 import com.unimtx.Uni;
-import com.unimtx.UniResponse;
 import com.unimtx.model.UniMessage;
-import com.unimtx.model.UniOtp;
 import org.jeecg.modules.system.brazil.area.entity.AgentInfo;
+import org.jeecg.modules.system.brazil.area.entity.WebsiteInformationConfiguration;
+import org.jeecg.modules.system.brazil.area.mapper.BrazilWebsiteInformationConfigurationMapper;
 import org.jeecg.modules.system.entity.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.*;
-import org.springframework.beans.factory.annotation.Value;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,6 +44,8 @@ import java.util.regex.Pattern;
 @Service
 public class PlayerServiceImpl implements PlayerService {
 
+    private final static Logger log = LoggerFactory.getLogger(PlayerServiceImpl.class);
+
     @Resource
     private RedisUtil redisUtil;
 
@@ -61,10 +64,8 @@ public class PlayerServiceImpl implements PlayerService {
     @Resource
     private BrazilPlayerLoginLogInfoMapper brazilPlayerLoginLogInfoMapper;
 
-    @Value("unimtx.key")
-    private String ACCESS_KEY_ID;
-    @Value("unimtx.secret")
-    private String ACCESS_KEY_SECRET;
+    @Resource
+    BrazilWebsiteInformationConfigurationMapper brazilWebsiteInformationConfigurationMapper;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -76,7 +77,7 @@ public class PlayerServiceImpl implements PlayerService {
         // 判断玩家账号是否重复
         checkPlayerAccount(dto.getPlayerAccount(), dto.getAgentId());
 
-        String key = PHONE_CODE_KEY + dto.getPhone();
+        String key = PHONE_CODE_KEY + agentInfo.getId() + ":" + dto.getPhone();
         if (!redisUtil.hasKey(key)) {
             throw new ServiceException("Verification code expired!");
         }
@@ -236,15 +237,38 @@ public class PlayerServiceImpl implements PlayerService {
 
     private static final String PHONE_CODE_KEY = "PHONE_CODE_KEY:";
 
+    private static final String ACCESS_KEY_ID = "UNIMTX_ACCESS_KEY_ID";
+    private static final String ACCESS_KEY_SECRET = "UNIMTX_ACCESS_KEY_SECRET";
+
     @Override
     public void sendCode(String phone) {
-        Uni.init(ACCESS_KEY_ID, ACCESS_KEY_SECRET);
-        String code = StringUtils.randomGen(6);
-        redisUtil.set(PHONE_CODE_KEY + phone, code, 5 * 60);
-        UniMessage.build()
-                .setTo(phone)
-                .setSignature(ACCESS_KEY_SECRET)
-                .setContent("your verification code:" + code + ". Valid within 5 minutes.");
+        AgentInfo agent = ThreadLocalUserData.getAgent();
+        WebsiteInformationConfiguration websiteInformationConfiguration_KEY_ID = brazilWebsiteInformationConfigurationMapper
+                .selectOne(new LambdaQueryWrapper<WebsiteInformationConfiguration>()
+                        .eq(WebsiteInformationConfiguration::getName, ACCESS_KEY_ID)
+                        .eq(WebsiteInformationConfiguration::getAgentId, agent.getId()));
+        if (websiteInformationConfiguration_KEY_ID == null || websiteInformationConfiguration_KEY_ID.getAttrValue() == null) {
+            throw new ServiceException(ACCESS_KEY_ID + " unset");
+        }
+        WebsiteInformationConfiguration websiteInformationConfiguration_KEY_SECRET = brazilWebsiteInformationConfigurationMapper
+                .selectOne(new LambdaQueryWrapper<WebsiteInformationConfiguration>()
+                        .eq(WebsiteInformationConfiguration::getName, ACCESS_KEY_SECRET)
+                        .eq(WebsiteInformationConfiguration::getAgentId, agent.getId()));
+        if (websiteInformationConfiguration_KEY_SECRET == null || websiteInformationConfiguration_KEY_SECRET.getAttrValue() == null) {
+            throw new ServiceException(ACCESS_KEY_SECRET + " unset");
+        }
+        try {
+            Uni.init(websiteInformationConfiguration_KEY_ID.getAttrValue(), websiteInformationConfiguration_KEY_SECRET.getAttrValue());
+            String code = StringUtils.randomGen(6);
+            redisUtil.set(PHONE_CODE_KEY + agent.getId() + ":" + phone, code, 5 * 60);
+            UniMessage.build()
+                    .setTo(phone)
+                    .setSignature(ACCESS_KEY_SECRET)
+                    .setContent("your verification code:" + code + ". Valid within 5 minutes.");
+        } catch (Exception e) {
+            log.error(e.getMessage(), e);
+            throw new ServiceException("send code error");
+        }
     }
 
     private static final String LOGIN_CODE_KEY = "LOGIN_CODE_KEY:";

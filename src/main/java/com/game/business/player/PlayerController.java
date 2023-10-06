@@ -46,6 +46,13 @@ public class PlayerController {
         return ProResult.success(playerService.playerLogin(dto));
     }
 
+    @PassToken
+    @RequestMapping("loginOut")
+    public ProResult<?> loginOut() {
+        playerService.playerLoginOut();
+        return ProResult.success();
+    }
+
     @RequestMapping("getPlayerInfo")
     public ProResult<?> getPlayerInfo() {
         return ProResult.success(playerService.queryPlayerBaseInfo());
