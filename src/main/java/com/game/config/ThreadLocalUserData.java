@@ -1,5 +1,6 @@
 package com.game.config;
 
+import com.game.business.player.dto.PlayerRedisEntity;
 import com.game.err.EadException;
 import com.game.err.NoAgentInfoException;
 import com.game.err.NoLoginException;
@@ -14,7 +15,7 @@ import java.util.Map;
  */
 public class ThreadLocalUserData {
 
-    public static final String USER_VCUST_ID = "VCustId";
+    public static final String USER = "user";
     public static final String USER_IP = "userIP";
     public static final String USER_ORIGIN = "origin";
     public static final String USER_EAD = "ead";
@@ -32,9 +33,9 @@ public class ThreadLocalUserData {
      *
      * @return userId
      */
-    public static String getUserVCustId() throws ServiceException {
-        if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(USER_VCUST_ID)) {
-            return (String) MAP_THREAD_LOCAL.get().get(USER_VCUST_ID);
+    public static PlayerRedisEntity getUser() throws ServiceException {
+        if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(USER)) {
+            return (PlayerRedisEntity) MAP_THREAD_LOCAL.get().get(USER);
         } else {
             throw new NoLoginException("未获取到当前用户信息！");
         }
@@ -95,14 +96,14 @@ public class ThreadLocalUserData {
     /**
      * 设置当前线程的存的变量 userId
      */
-    public static void setUserVcustId(String VCustId) {
-        if (VCustId != null) {
+    public static void setUser(PlayerRedisEntity player) {
+        if (player != null) {
             if (MAP_THREAD_LOCAL.get() == null) {
                 MAP_THREAD_LOCAL.set(new HashMap<String, Object>(1) {{
-                    put(USER_VCUST_ID, VCustId);
+                    put(USER, player);
                 }});
             } else {
-                MAP_THREAD_LOCAL.get().put(USER_VCUST_ID, VCustId);
+                MAP_THREAD_LOCAL.get().put(USER, player);
             }
         }
     }

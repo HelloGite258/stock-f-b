@@ -199,13 +199,13 @@ public class PlayerServiceImpl implements PlayerService {
 
     @Override
     public void playerLoginOut() {
-        BrazilPlayerInfo player = brazilPlayerInfoMapper.queryByVcustId(ThreadLocalUserData.getUserVCustId());
+        BrazilPlayerInfo player = brazilPlayerInfoMapper.queryByVcustId(ThreadLocalUserData.getUser().getVCustId());
         PlayerLoginUtils.deleteUserCache(player.getVCustId(), player.getAgentId(), redisUtil);
     }
 
     @Override
     public PlayerLoginOutDto queryPlayerBaseInfo() {
-        BrazilPlayerInfo player = brazilPlayerInfoMapper.queryByVcustId(ThreadLocalUserData.getUserVCustId());
+        BrazilPlayerInfo player = brazilPlayerInfoMapper.queryByVcustId(ThreadLocalUserData.getUser().getVCustId());
         PlayerLoginUtils.verifyPlayerStatus(player);
         // 返回对象
         PlayerLoginOutDto outDto = new PlayerLoginOutDto();

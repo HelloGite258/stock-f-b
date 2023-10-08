@@ -92,7 +92,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         if (StringUtils.isEmpty(s)) {
             throw new NoLoginException("Login expires!");
         }
-        // 校验操作ip是否与登录ip一致
+
         PlayerRedisEntity playerRedisEntity = JSONObject.parseObject(s, PlayerRedisEntity.class);
         // 校验操作时间
         if (LocalDateTime.now().isAfter(playerRedisEntity.getLapseTime())) {
@@ -108,7 +108,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         }
         // 刷新token
         PlayerLoginUtils.flushedLapseTime(token, playerRedisEntity, redisUtil);
-        ThreadLocalUserData.setUserVcustId(playerRedisEntity.getVCustId());
+        ThreadLocalUserData.setUser(playerRedisEntity);
         return true;
     }
 
