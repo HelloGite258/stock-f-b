@@ -67,6 +67,7 @@ public class PlayerLoginUtils {
         redisUtil.set(StaticConstant.PREFIX_USER_TOKEN + token, JSONObject.toJSONString(playerRedisEntity));
         // 玩家登录唯一校验key
         redisUtil.set(StaticConstant.PREFIX_ONLY_USER_TOKEN + player.getVCustId(), token);
+        redisUtil.expire(StaticConstant.PREFIX_ONLY_USER_TOKEN + player.getVCustId(), JwtUtil.EXPIRE_TIME * 2 / 1000);
         //设置一个集合-用于获取在线用户数
         redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE, player.getVCustId(), 1);
         redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE+player.getAgentId(), player.getVCustId(), 1);
