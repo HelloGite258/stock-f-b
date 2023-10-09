@@ -15,9 +15,15 @@ public class DepositController {
     @Resource
     DepositService depositService;
 
+    /**
+     * 玩家充值
+     *
+     * @param deposit 充值参数
+     * @return 生成的订单
+     */
     @RequestMapping("submitDeposit")
     public ProResult<?> submitDeposit(@RequestBody DepositInDto deposit) {
-        return ProResult.success();
+        return ProResult.success(depositService.submitDeposit(deposit));
     }
 
 }
