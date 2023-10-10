@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RestController;
 import javax.annotation.Resource;
 
 @RestController
-@RequestMapping("webComfig")
+@RequestMapping("webConfig")
 public class WebConfigController {
 
     @Resource

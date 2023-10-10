@@ -26,4 +26,16 @@ public class DepositController {
         return ProResult.success(depositService.submitDeposit(deposit));
     }
 
+    /**
+     * 玩家充值
+     *
+     * @param page     分页参数
+     * @param pageSize 分页参数
+     * @return 生成的订单
+     */
+    @RequestMapping("getDepositOrderHistory")
+    public ProResult<?> getDepositOrderHistory(Integer page, Integer pageSize) {
+        return ProResult.success(depositService.getDepositOrderHistory(page, pageSize));
+    }
+
 }

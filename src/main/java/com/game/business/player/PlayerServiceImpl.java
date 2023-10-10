@@ -262,18 +262,22 @@ public class PlayerServiceImpl implements PlayerService {
             throw new ServiceException(ACCESS_KEY_SECRET + " unset");
         }
         try {
-            Uni.init(websiteInformationConfiguration_KEY_ID.getAttrValue(), websiteInformationConfiguration_KEY_SECRET.getAttrValue());
             String code = StringUtils.randomGen(6);
-            redisUtil.set(key, code, 60);
-            UniMessage.build()
-                    .setTo(phone)
-                    .setSignature(ACCESS_KEY_SECRET)
-                    .setContent("your verification code:" + code + ". Valid within 5 minutes.");
+            sendCode(key, phone, code, websiteInformationConfiguration_KEY_ID.getAttrValue(), websiteInformationConfiguration_KEY_SECRET.getAttrValue());
         } catch (Exception e) {
             log.error(e.getMessage(), e);
             throw new ServiceException("send code error");
         }
         return null;
+    }
+
+    public void sendCode(String key,String phone, String code, String accessKeyId, String accessKeySecret) {
+        Uni.init(accessKeyId, accessKeySecret);
+        UniMessage.build()
+                .setTo(phone)
+                .setSignature(accessKeySecret)
+                .setContent("your verification code:" + code + ". Valid within 5 minutes.");
+        redisUtil.set(key, code, 60);
     }
 
     private static final String LOGIN_CODE_KEY = "LOGIN_CODE_KEY:";

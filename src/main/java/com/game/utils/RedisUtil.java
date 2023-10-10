@@ -725,8 +725,7 @@ public class RedisUtil {
     public Boolean tryLock(String key, String value, long expireTime) {
         try {
             //SET命令返回OK ，则证明获取锁成功
-            Boolean ret = redisTemplate.opsForValue().setIfAbsent(key, value, expireTime, TimeUnit.SECONDS);
-            return ret;
+            return redisTemplate.opsForValue().setIfAbsent(key, value, expireTime, TimeUnit.SECONDS);
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
             return false;
