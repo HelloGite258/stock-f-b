@@ -2,14 +2,30 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.game.business.game.mapper.GameAgentGameMapper">
 
-    <select id="getAgentGameList" resultType="org.jeecg.modules.system.entity.brazil.AgentGameEntity">
+    <select id="getBrandList" resultType="com.game.business.game.dto.GameOrBrandDtoOut">
+        SELECT gogb.id,
+               gogb.brand_name AS name,
+               gogb.brand_img  AS image,
+               1               AS type
+        FROM game_oc_game_info gogi
+                 LEFT JOIN game_oc_agent_game goag ON goag.game_real_id = gogi.id
+                 LEFT JOIN game_oc_game_brand gogb ON gogb.id = gogi.game_brand
+        WHERE game_is_delete = FALSE
+          AND goag.game_status = TRUE
+          AND gogb.available = TRUE
+          AND goag.agent_id = #{agentId}
+          AND gogi.game_category = #{categoryId}
+        GROUP BY gogb.id, gogb.brand_order
+        ORDER BY brand_order
+    </select>
+
+    <select id="getAgentGameList" resultType="com.game.business.game.dto.GameOrBrandDtoOut">
         SELECT goag.id,
-               gogi.id         AS gameRealId,
-               gogi.game_id    AS gameId,
-               gogi.game_name  AS gameName,
-               gogi.game_img   AS gameImg,
-               gogb.brand_name AS brandName,
-               gogb.brand_img  AS brandImg
+               gogi.id        AS gameRealId,
+               gogi.game_id   AS gameId,
+               gogi.game_name AS name,
+               gogi.game_img  AS image,
+               2              AS type
         FROM game_oc_game_info gogi
                  LEFT JOIN game_oc_agent_game goag ON goag.game_real_id = gogi.id
                  LEFT JOIN game_oc_game_brand gogb ON gogb.id = gogi.game_brand
@@ -17,6 +33,7 @@
           AND goag.game_status = TRUE
           AND goag.agent_id = #{agentId}
           AND gogi.game_category = #{categoryId}
+          AND gogi.game_brand = #{brandId}
         ORDER BY game_order
     </select>
 </mapper>

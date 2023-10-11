@@ -21,9 +21,15 @@ public class GameController {
     }
 
     @PassToken
+    @RequestMapping("getBrandList")
+    public ProResult<?> getBrandList(Integer categoryId) {
+        return ProResult.success(gameService.getBrandList(categoryId));
+    }
+
+    @PassToken
     @RequestMapping("getGameList")
-    public ProResult<?> getGameList(Integer categoryId) {
-        return ProResult.success(gameService.getGameList(categoryId));
+    public ProResult<?> getGameList(Integer categoryId, Integer brandId) {
+        return ProResult.success(gameService.getGameList(categoryId, brandId));
     }
 
 }

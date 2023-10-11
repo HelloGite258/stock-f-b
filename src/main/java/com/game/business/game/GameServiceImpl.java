@@ -1,10 +1,10 @@
 package com.game.business.game;
 
+import com.game.business.game.dto.GameOrBrandDtoOut;
 import com.game.business.game.mapper.GameAgentGameMapper;
 import com.game.business.game.mapper.GameCategoryGameMapper;
 import com.game.config.ThreadLocalUserData;
 import org.jeecg.modules.system.brazil.area.entity.AgentInfo;
-import org.jeecg.modules.system.entity.brazil.AgentGameEntity;
 import org.jeecg.modules.system.entity.brazil.GameCategoryEntity;
 import org.springframework.stereotype.Service;
 
@@ -30,8 +30,14 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
-    public List<AgentGameEntity> getGameList(Integer categoryId) {
+    public List<GameOrBrandDtoOut> getBrandList(Integer categoryId) {
         AgentInfo agent = ThreadLocalUserData.getAgent();
-        return gameAgentGameMapper.getAgentGameList(agent.getId(), categoryId);
+        return gameAgentGameMapper.getBrandList(agent.getId(), categoryId);
+    }
+
+    @Override
+    public List<GameOrBrandDtoOut> getGameList(Integer categoryId, Integer brandId) {
+        AgentInfo agent = ThreadLocalUserData.getAgent();
+        return gameAgentGameMapper.getAgentGameList(agent.getId(), categoryId, brandId);
     }
 }
