@@ -6,5 +6,5 @@ import java.util.Map;
 public interface ChangePlayerInfoService {
     Map changePlayerInfoCount(HttpServletRequest request);
 
-    Map effectiveBetting(HttpServletRequest request,String year,String month);
+    Map effectiveBetting(HttpServletRequest request,Long searchDay);
 }
