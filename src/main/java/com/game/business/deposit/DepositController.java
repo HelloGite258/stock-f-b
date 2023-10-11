@@ -34,8 +34,8 @@ public class DepositController {
      * @return 生成的订单
      */
     @RequestMapping("getDepositOrderHistory")
-    public ProResult<?> getDepositOrderHistory(Integer page, Integer pageSize) {
-        return ProResult.success(depositService.getDepositOrderHistory(page, pageSize));
+    public ProResult<?> getDepositOrderHistory(Integer orderType, Integer page, Integer pageSize) {
+        return ProResult.success(depositService.getDepositOrderHistory(orderType, page, pageSize));
     }
 
 }

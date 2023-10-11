@@ -9,5 +9,5 @@ public interface DepositService {
 
     DepositOutDto submitDeposit(DepositInDto depositInDto);
 
-    List<DepositOutDto> getDepositOrderHistory(Integer page, Integer pageSize);
+    List<DepositOutDto> getDepositOrderHistory(Integer orderType, Integer page, Integer pageSize);
 }

@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 @Data
 public class PlayerRedisEntity {
 
-    private String playerId;
+    private Long playerId;
     private String vCustId;
     private LocalDateTime loginTime;
     private LocalDateTime lapseTime;

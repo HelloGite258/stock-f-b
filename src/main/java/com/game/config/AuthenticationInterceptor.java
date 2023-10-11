@@ -58,7 +58,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         if ("OPTIONS".equals(request.getMethod())) {
             return true;
         }
-        log.info("origin{} ----> url{} -- ip{}", origin, request.getRequestURI(), ip);
+        log.info("origin:{} ----> url{} -- ip{}", origin, request.getRequestURI(), ip);
 //        MultiReadHttpServletRequestWrapper requestWrapper = new MultiReadHttpServletRequestWrapper(request);
 //        if (requestWrapper.getBody()!=null && !requestWrapper.getBody().isEmpty()) {
 //            requestWrapper.setBody(EAD.decrypt(requestWrapper.getBody()));

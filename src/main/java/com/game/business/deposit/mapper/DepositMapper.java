@@ -9,5 +9,9 @@ import java.util.List;
 @Mapper
 public interface DepositMapper {
 
-    List<DepositOutDto> getDepositOrderHistory(@Param("playerId") String playerId, @Param("page") Integer page, @Param("pageSize") Integer pageSize);
+    List<DepositOutDto> getDepositOrderHistory(@Param("playerId") Long playerId,
+                                               @Param("orderType") Integer orderType,
+                                               @Param("page") Integer page,
+                                               @Param("pageSize") Integer pageSize);
+
 }

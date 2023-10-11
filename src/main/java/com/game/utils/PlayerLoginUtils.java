@@ -50,6 +50,7 @@ public class PlayerLoginUtils {
         String token = UUID.randomUUID().toString();
         deleteUserCache(player.getVCustId(), player.getAgentId(), redisUtil);
         PlayerRedisEntity playerRedisEntity = new PlayerRedisEntity();
+        playerRedisEntity.setPlayerId(player.getId());
         playerRedisEntity.setVCustId(player.getVCustId());
         playerRedisEntity.setLoginTime(LocalDateTime.now());
         playerRedisEntity.setLapseTime(LocalDateTime.now().plusSeconds(JwtUtil.EXPIRE_TIME * 2 / 1000));

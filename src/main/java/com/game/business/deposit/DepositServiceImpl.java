@@ -163,6 +163,7 @@ public class DepositServiceImpl implements DepositService {
         }
         BrazilVirtualExchangeLogInfo brazilVirtualExchangeLogInfo = new BrazilVirtualExchangeLogInfo();
         brazilVirtualExchangeLogInfo.setAgentId(agent.getId());
+        brazilVirtualExchangeLogInfo.setPlayerId(player.getId());
         brazilVirtualExchangeLogInfo.setPlayerAccount(player.getCustId());
         brazilVirtualExchangeLogInfo.setOrderType(BaseConstants.DW_COMMON_DEPOSIT);
         brazilVirtualExchangeLogInfo.setOperateStatus(BaseConstants.COMMON_ORDER_STATUS_WAIT);
@@ -186,7 +187,7 @@ public class DepositServiceImpl implements DepositService {
         }
         brazilVirtualExchangeLogInfo.setOperateSourceAddress(dto.getVirtualAddress());
         // 设置手续费
-        brazilVirtualExchangeLogInfo.setExchangeFee(dto.getDepositAmount().multiply(brazilVirtualPayConfigInfo.getVirtualExchangeFeeRate()));
+        brazilVirtualExchangeLogInfo.setExchangeFee(dto.getDepositAmount().multiply(brazilVirtualPayConfigInfo.getVirtualExchangeFeeRate().divide(new BigDecimal(100), 4, RoundingMode.UNNECESSARY)));
         // 真实金额 - 手续费
         brazilVirtualExchangeLogInfo.setOperateAmount(dto.getDepositAmount().subtract(brazilVirtualExchangeLogInfo.getExchangeFee()));
         BigDecimal multiply = dto.getDepositAmount().multiply(brazilVirtualExchangeLogInfo.getExchangeRate());
@@ -221,8 +222,8 @@ public class DepositServiceImpl implements DepositService {
     }
 
     @Override
-    public List<DepositOutDto> getDepositOrderHistory(Integer page, Integer pageSize) {
-        return depositMapper.getDepositOrderHistory(ThreadLocalUserData.getUser().getPlayerId(), page, pageSize);
+    public List<DepositOutDto> getDepositOrderHistory(Integer orderType, Integer page, Integer pageSize) {
+        return depositMapper.getDepositOrderHistory(ThreadLocalUserData.getUser().getPlayerId(), orderType, (page - 1) * pageSize, pageSize);
     }
 
     private static final String EXCHANGE_RATE_REDIS_KEY = "EXCHANGE_RATE";
