@@ -75,12 +75,11 @@ public class BankInfoServiceImpl implements BankInfoService {
 
     @Override
     public BrazilPlayerAttachBankInfo queryPlayerAttachBankInfo(Long playerId, String bankCode,String bankName) {
-        BrazilPlayerAttachBankInfo info=brazilPlayerAttachBankInfoMapper.selectOne(
+        return brazilPlayerAttachBankInfoMapper.selectOne(
                 new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
                         .eq(BrazilPlayerAttachBankInfo::getPlayerId,playerId)
                         .eq(BrazilPlayerAttachBankInfo::getBankCode,bankCode)
                         .eq(BrazilPlayerAttachBankInfo::getBankName,bankName)
         );
-        return info;
     }
 }

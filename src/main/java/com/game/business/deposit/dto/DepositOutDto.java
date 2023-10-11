@@ -4,13 +4,6 @@ import lombok.Data;
 
 import java.math.BigDecimal;
 
-/**
- * @author Yu
- * date 2023-10-09 10:32
- * Version 1.0
- * @ClassName DepositOutDto
- * @Description TODO
- */
 @Data
 public class DepositOutDto {
     // 订单编码
@@ -27,4 +20,14 @@ public class DepositOutDto {
     Integer status;
     // 订单生成日期--过期时间五分钟
     Long orderTime;
+    // 订单类型
+    Integer orderType;
+    // 货币类型
+    String currencyCode;
+    // 虚拟币金额
+    BigDecimal virtualAmount;
+    // 虚拟地址
+    String virtualAddress;
+    // 虚拟地址二维码
+    String virtualImg;
 }
