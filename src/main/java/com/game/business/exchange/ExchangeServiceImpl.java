@@ -6,16 +6,17 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.exchange.dto.in.ExchangeInDto;
 import com.game.common.constant.StaticConstant;
 import com.game.err.NoLoginException;
+import com.game.utils.MD5Util;
 import com.game.utils.RedisUtil;
 import com.game.utils.StringUtils;
 import org.jeecg.modules.system.brazil.area.constants.BrazilConstants;
-import org.jeecg.modules.system.brazil.area.constants.Constants;
 import org.jeecg.modules.system.brazil.area.entity.GiftPackUsageRecord;
 import org.jeecg.modules.system.brazil.area.entity.GiftPackageCode;
 import org.jeecg.modules.system.brazil.area.mapper.BrazilGiftPackUsageRecordMapper;
 import org.jeecg.modules.system.brazil.area.mapper.BrazilGiftPackageCodeMapper;
+import org.jeecg.modules.system.entity.brazil.BrazilCoinChangeLog;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
-import org.jeecg.modules.system.entity.brazil.BrazilPlayerWalletInfo;
+import org.jeecg.modules.system.mapper.brazil.BrazilCoinChangeLogMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerWalletInfoMapper;
 import org.springframework.stereotype.Service;
@@ -46,6 +47,9 @@ public class ExchangeServiceImpl implements ExchangeService {
 
     @Resource
     BrazilPlayerWalletInfoMapper brazilPlayerWalletInfoMapper;
+
+    @Resource
+    private BrazilCoinChangeLogMapper brazilCoinChangeLogMapper;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -104,6 +108,7 @@ public class ExchangeServiceImpl implements ExchangeService {
      * @param giftPackageCode
      */
     private void giftPackUsageRecordUpdate(BrazilPlayerInfo brazilPlayerInfo, GiftPackageCode giftPackageCode) {
+        BigDecimal balanceAfter = brazilPlayerInfo.getMoney().add(giftPackageCode.getAmountOfMoney());
         //添加使用记录
         GiftPackUsageRecord giftPackUsageRecord = new GiftPackUsageRecord();
         giftPackUsageRecord.setGiftPackageCodeId(giftPackageCode.getId());
@@ -116,5 +121,21 @@ public class ExchangeServiceImpl implements ExchangeService {
         giftPackageCodeMapper.giftPackageCodeUadateById(giftPackageCode.getId());
         //操作用户余额
         brazilPlayerWalletInfoMapper.updateMoney(giftPackageCode.getAmountOfMoney(), brazilPlayerInfo.getId());
+        //设置订单id
+        String txid = MD5Util.MD5Encode(brazilPlayerInfo.getId() + ":" + System.currentTimeMillis(), "utf8");
+        //创建金币日志
+        BrazilCoinChangeLog logEntity = new BrazilCoinChangeLog();
+        logEntity.setPlayerId(brazilPlayerInfo.getId());
+        logEntity.setAgentId(brazilPlayerInfo.getAgentId());
+        logEntity.setBalanceBefore(brazilPlayerInfo.getMoney());
+        logEntity.setOperateAmount(giftPackageCode.getAmountOfMoney());
+        logEntity.setBalanceAfter(balanceAfter);
+        logEntity.setOperateType(BrazilConstants.GIFT_PAC_CODE);
+        logEntity.setOperator(brazilPlayerInfo.getCustId());
+        logEntity.setOperateTime(new Date());
+        logEntity.setOperateDate(logEntity.getOperateTime());
+        logEntity.setOperateSource("Gift Pack Redemption");
+        logEntity.setGameTransactionPkId(txid);
+        brazilCoinChangeLogMapper.insert(logEntity);
     }
 }
