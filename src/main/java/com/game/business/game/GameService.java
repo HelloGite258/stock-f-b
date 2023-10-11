@@ -1,7 +1,8 @@
 package com.game.business.game;
 
-import org.jeecg.modules.brazil.game.entity.AgentGameEntity;
-import org.jeecg.modules.brazil.game.entity.GameCategoryEntity;
+
+import org.jeecg.modules.system.entity.brazil.AgentGameEntity;
+import org.jeecg.modules.system.entity.brazil.GameCategoryEntity;
 
 import java.util.List;
 

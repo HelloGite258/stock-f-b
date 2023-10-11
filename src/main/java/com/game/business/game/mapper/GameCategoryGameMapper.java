@@ -2,7 +2,7 @@ package com.game.business.game.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
-import org.jeecg.modules.brazil.game.entity.GameCategoryEntity;
+import org.jeecg.modules.system.entity.brazil.GameCategoryEntity;
 
 import java.util.List;
 

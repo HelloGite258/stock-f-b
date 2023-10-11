@@ -1,11 +1,11 @@
 package com.game.business.game;
 
-import com.game.business.game.mapper.AgentGameGameMapper;
+import com.game.business.game.mapper.GameAgentGameMapper;
 import com.game.business.game.mapper.GameCategoryGameMapper;
 import com.game.config.ThreadLocalUserData;
-import org.jeecg.modules.brazil.game.entity.AgentGameEntity;
-import org.jeecg.modules.brazil.game.entity.GameCategoryEntity;
 import org.jeecg.modules.system.brazil.area.entity.AgentInfo;
+import org.jeecg.modules.system.entity.brazil.AgentGameEntity;
+import org.jeecg.modules.system.entity.brazil.GameCategoryEntity;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -21,17 +21,17 @@ public class GameServiceImpl implements GameService {
     GameCategoryGameMapper gameCategoryGameMapper;
 
     @Resource
-    AgentGameGameMapper agentGameGameMapper;
+    GameAgentGameMapper gameAgentGameMapper;
 
     @Override
     public List<GameCategoryEntity> getGameCategoryList() {
-//        AgentInfo agent = ThreadLocalUserData.getAgent();
-        return gameCategoryGameMapper.getGameCategoryList(1L);
+        AgentInfo agent = ThreadLocalUserData.getAgent();
+        return gameCategoryGameMapper.getGameCategoryList(agent.getId());
     }
 
     @Override
     public List<AgentGameEntity> getGameList(Integer categoryId) {
-//        AgentInfo agent = ThreadLocalUserData.getAgent();
-        return agentGameGameMapper.getAgentGameList(1L, categoryId);
+        AgentInfo agent = ThreadLocalUserData.getAgent();
+        return gameAgentGameMapper.getAgentGameList(agent.getId(), categoryId);
     }
 }
