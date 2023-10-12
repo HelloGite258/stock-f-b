@@ -22,8 +22,6 @@ import java.util.List;
 @Service
 public class BankInfoServiceImpl implements BankInfoService {
 
-    @Resource
-    BrazilPlayerAttachBankInfoMapper playerAttachBankInfoMapper;
 
     @Resource
     BrazilPayBankActiveInfoMapper brazilPayBankActiveInfoMapper;
@@ -35,22 +33,13 @@ public class BankInfoServiceImpl implements BankInfoService {
     private BrazilPlayerAttachBankInfoMapper brazilPlayerAttachBankInfoMapper;
 
     @Override
-    public List<BrazilPlayerAttachBankInfo> getBankInfoList() {
-        AgentInfo agent = ThreadLocalUserData.getAgent();
-        PlayerRedisEntity user = ThreadLocalUserData.getUser();
-        return playerAttachBankInfoMapper.selectList(new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
-                .eq(BrazilPlayerAttachBankInfo::getAgentId, agent.getId())
-                .eq(BrazilPlayerAttachBankInfo::getPlayerId, user.getPlayerId()));
-    }
-
-    @Override
-    public Boolean queryDepositBankAvailable(Long agentId,String bankName) {
-        BrazilPayBankActiveInfo bankActiveInfo=brazilPayBankActiveInfoMapper.selectOne(
+    public Boolean queryDepositBankAvailable(Long agentId, String bankName) {
+        BrazilPayBankActiveInfo bankActiveInfo = brazilPayBankActiveInfoMapper.selectOne(
                 new LambdaQueryWrapper<BrazilPayBankActiveInfo>()
-                        .eq(BrazilPayBankActiveInfo::getAgentId,agentId)
-                        .eq(BrazilPayBankActiveInfo::getBankName,bankName)
+                        .eq(BrazilPayBankActiveInfo::getAgentId, agentId)
+                        .eq(BrazilPayBankActiveInfo::getBankName, bankName)
         );
-        if(bankActiveInfo==null){
+        if (bankActiveInfo == null) {
             throw new ServiceException("Bank is unavailable!");
         }
         return bankActiveInfo.getDepositAvailable();
@@ -58,11 +47,11 @@ public class BankInfoServiceImpl implements BankInfoService {
 
     @Override
     public BrazilPayBankLimitInfo queryBankLimit(Long agentId) {
-        BrazilPayBankLimitInfo limitInfo=brazilPayBankLimitMapper.selectOne(
+        BrazilPayBankLimitInfo limitInfo = brazilPayBankLimitMapper.selectOne(
                 new LambdaQueryWrapper<BrazilPayBankLimitInfo>()
-                        .eq(BrazilPayBankLimitInfo::getAgentId,agentId)
+                        .eq(BrazilPayBankLimitInfo::getAgentId, agentId)
         );
-        if(limitInfo==null){
+        if (limitInfo == null) {
             throw new ServiceException("Bank limit is unavailable!");
         }
         return limitInfo;
@@ -74,12 +63,12 @@ public class BankInfoServiceImpl implements BankInfoService {
     }
 
     @Override
-    public BrazilPlayerAttachBankInfo queryPlayerAttachBankInfo(Long playerId, String bankCode,String bankName) {
+    public BrazilPlayerAttachBankInfo queryPlayerAttachBankInfo(Long playerId, String bankCode, String bankName) {
         return brazilPlayerAttachBankInfoMapper.selectOne(
                 new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
-                        .eq(BrazilPlayerAttachBankInfo::getPlayerId,playerId)
-                        .eq(BrazilPlayerAttachBankInfo::getBankCode,bankCode)
-                        .eq(BrazilPlayerAttachBankInfo::getBankName,bankName)
+                        .eq(BrazilPlayerAttachBankInfo::getPlayerId, playerId)
+                        .eq(BrazilPlayerAttachBankInfo::getBankCode, bankCode)
+                        .eq(BrazilPlayerAttachBankInfo::getBankName, bankName)
         );
     }
 }

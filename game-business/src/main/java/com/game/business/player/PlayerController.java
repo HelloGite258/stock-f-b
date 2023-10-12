@@ -57,4 +57,17 @@ public class PlayerController {
         return ProResult.success(playerService.queryPlayerBaseInfo());
     }
 
+
+    @RequestMapping("getPlayerBankInfoList")
+    public ProResult<?> getPlayerBankInfoList() {
+        return ProResult.success(playerService.getPlayerBankInfoList());
+    }
+
+
+    @RequestMapping("getPlayerAttachVirtualInfoList")
+    public ProResult<?> getPlayerAttachVirtualInfoList() {
+        return ProResult.success(playerService.getPlayerAttachVirtualInfoList());
+    }
+
+
 }

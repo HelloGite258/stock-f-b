@@ -4,12 +4,10 @@ import org.jeecg.modules.system.dto.QueryDepositBankInfoInDto;
 import org.jeecg.modules.system.entity.brazil.BrazilPayBankLimitInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPayBankListInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachBankInfo;
-import org.jeecg.modules.system.entity.brazil.BrazilTranscationLogInfo;
 
 import java.util.List;
 
 public interface BankInfoService {
-    List<BrazilPlayerAttachBankInfo> getBankInfoList();
 
     /**
      * 获取该银行是否充值可用

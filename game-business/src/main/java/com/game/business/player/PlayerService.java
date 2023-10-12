@@ -3,9 +3,12 @@ package com.game.business.player;
 import com.game.business.player.dto.in.PlayerLoginInDto;
 import com.game.business.player.dto.in.RegisterPlayerInDto;
 import com.game.business.player.dto.out.PlayerLoginOutDto;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachBankInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachVirtualInfo;
 
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.List;
 
 public interface PlayerService {
 
@@ -40,4 +43,8 @@ public interface PlayerService {
     Integer sendCode(String phone);
 
     void getLoginVerificationCode(String id, HttpServletResponse response) throws IOException;
+
+    List<BrazilPlayerAttachBankInfo> getPlayerBankInfoList();
+
+    List<BrazilPlayerAttachVirtualInfo> getPlayerAttachVirtualInfoList();
 }
