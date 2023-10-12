@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.game.business.carouse.mapper.GameCarouseInfoMapper">
+
+    <select id="gameCarouseInfoList" resultType="com.game.business.carouse.dto.out.GameCarouseInfoOutDto"
+            parameterType="com.game.business.carouse.dto.in.GameCarouseInfoInDto">
+        select id,activity_name,img_url,description from game_oc_carousel_info
+        where agent_id=#{id}
+    </select>
+    <select id="gameCarouseInfoById" resultType="com.game.business.carouse.dto.out.GameCarouseInfoOutDto"
+            parameterType="java.lang.Long">
+        select activity_name,img_url,description from game_oc_carousel_info
+        where id=#{id}
+    </select>
+</mapper>

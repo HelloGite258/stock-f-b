@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.game.business.exchange.mapper.ExchangeMapper">
+
+    <select id="exchangeCode" resultType="org.jeecg.modules.system.brazil.area.entity.GiftPackageCode"
+            parameterType="java.lang.String">
+        select * from game_oc_gift_package_code where gift_package_code =#{giftPackageCode}
+    </select>
+</mapper>

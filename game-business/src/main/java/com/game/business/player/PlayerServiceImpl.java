@@ -1,0 +1,315 @@
+package com.game.business.player;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.game.business.player.dto.in.PlayerLoginInDto;
+import com.game.business.player.dto.in.RegisterPlayerInDto;
+import com.game.business.player.dto.out.PlayerLoginOutDto;
+import com.game.common.constant.StaticConstant;
+import com.game.config.ThreadLocalUserData;
+import com.game.err.ServiceException;
+import com.game.utils.MD5Util;
+import com.game.utils.PlayerLoginUtils;
+import com.game.utils.RedisUtil;
+import com.game.utils.StringUtils;
+import com.unimtx.Uni;
+import com.unimtx.model.UniMessage;
+import org.jeecg.modules.system.brazil.area.entity.AgentInfo;
+import org.jeecg.modules.system.brazil.area.entity.WebsiteInformationConfiguration;
+import org.jeecg.modules.system.brazil.area.mapper.BrazilWebsiteInformationConfigurationMapper;
+import org.jeecg.modules.system.entity.brazil.*;
+import org.jeecg.modules.system.mapper.brazil.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.annotation.Resource;
+import javax.imageio.ImageIO;
+import javax.servlet.http.HttpServletResponse;
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.Locale;
+import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * @author Yu
+ * @version 1.0
+ * @since 2023-09-13 18:31
+ */
+@Service
+public class PlayerServiceImpl implements PlayerService {
+
+    private final static Logger log = LoggerFactory.getLogger(PlayerServiceImpl.class);
+
+    @Resource
+    private RedisUtil redisUtil;
+
+    @Resource
+    private BrazilPlayerInfoMapper brazilPlayerInfoMapper;
+
+    @Resource
+    private BrazilPlayerWalletInfoMapper brazilPlayerWalletInfoMapper;
+
+    @Resource
+    private BrazilPlayerAttachBankInfoMapper brazilPlayerAttachBankInfoMapper;
+
+    @Resource
+    private BrazilPlayerReferralInfoMapper brazilPlayerReferralInfoMapper;
+
+    @Resource
+    private BrazilPlayerLoginLogInfoMapper brazilPlayerLoginLogInfoMapper;
+
+    @Resource
+    BrazilWebsiteInformationConfigurationMapper brazilWebsiteInformationConfigurationMapper;
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void registerPlayer(RegisterPlayerInDto dto) {
+        AgentInfo agentInfo = ThreadLocalUserData.getAgent();
+        dto.setAgentId(agentInfo.getId());
+        // 用户账号转小写、去除空格
+        dto.setPlayerAccount(dto.getPlayerAccount().replaceAll(" ", "").toLowerCase(Locale.ROOT));
+        // 判断玩家账号是否重复
+        checkPlayerAccount(dto.getPlayerAccount(), dto.getAgentId());
+
+        String key = PHONE_CODE_KEY + agentInfo.getId() + ":" + dto.getPhone();
+        if (!redisUtil.hasKey(key)) {
+            throw new ServiceException("Verification code expired!");
+        }
+
+        String verificationCode = (String) redisUtil.get(key);
+        if (!dto.getVerificationCode().equals(verificationCode)) {
+            throw new ServiceException("Verification code wrong!");
+        }
+
+        // 生成玩家账号
+        BrazilPlayerInfo playerInfoData = new BrazilPlayerInfo();
+        playerInfoData.setAccountId(UUID.randomUUID().toString());
+        String salt = StringUtils.randomGen(8);
+        playerInfoData.setSalt(salt);
+        String url = "password=" + dto.getPassword() + "&salt" + salt;
+        playerInfoData.setPassword(MD5Util.MD5Encode(url, "utf8"));
+        playerInfoData.setCurrencyId(0L);
+        playerInfoData.setAreaId(0L);
+        playerInfoData.setAgentId(dto.getAgentId());
+        String playerAccount = dto.getPlayerAccount();
+        playerInfoData.setCustId(playerAccount);
+        playerInfoData.setReferralId(playerAccount);
+        playerInfoData.setLockFlag(0);
+        playerInfoData.setStatus(StaticConstant.STATUS_NORMAL);
+        playerInfoData.setDelFlag(0);
+        brazilPlayerInfoMapper.insert(playerInfoData);
+        // 生成玩家钱包数据
+        BrazilPlayerWalletInfo data = new BrazilPlayerWalletInfo();
+        data.setPlayerId(playerInfoData.getId());
+        data.setMoney(BigDecimal.ZERO);
+        brazilPlayerWalletInfoMapper.insert(data);
+        // 生成银行卡信息
+        String bankCode = dto.getBankCode().replaceAll(" ", "");
+        // 判重
+        long bankCodeCount = brazilPlayerAttachBankInfoMapper.selectCount(
+                new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
+                        .eq(BrazilPlayerAttachBankInfo::getBankCode, bankCode)
+        );
+        if (bankCodeCount > 0) {
+            throw new ServiceException("Bank account already exists!");
+        }
+        BrazilPlayerAttachBankInfo bankInfo = new BrazilPlayerAttachBankInfo();
+        bankInfo.setPlayerId(playerInfoData.getId());
+        bankInfo.setBankAddress(dto.getBankAddress());
+        bankInfo.setBankCode(dto.getBankCode());
+        bankInfo.setBankName(dto.getBankName());
+        bankInfo.setRealName(dto.getRealName());
+        bankInfo.setAgentId(agentInfo.getId());
+        brazilPlayerAttachBankInfoMapper.insert(bankInfo);
+        // 生成转介信息
+        if (StringUtils.isNotBlank(dto.getReferralCode())) {
+            // 判断转介账号是否是自己
+            String referralCode = dto.getReferralCode().replaceAll(" ", "").toLowerCase(Locale.ROOT);
+            if (referralCode.equals(playerAccount)) {
+                throw new ServiceException("The referral code is invalid!");
+            }
+            //获取推荐人信息
+            BrazilPlayerInfo parentPlayer = brazilPlayerInfoMapper.selectOne(
+                    new LambdaQueryWrapper<BrazilPlayerInfo>()
+                            .eq(BrazilPlayerInfo::getVCustId, dto.getAgentId() + "_" + referralCode)
+            );
+            if (parentPlayer == null) {
+                throw new ServiceException("The referral code is invalid!");
+            }
+            BrazilPlayerReferralInfo referralInfo = new BrazilPlayerReferralInfo();
+            referralInfo.setPlayerId(playerInfoData.getId());
+            referralInfo.setParentPlayerId(parentPlayer.getId());
+            referralInfo.setParentPlayerAccount(parentPlayer.getCustId());
+            brazilPlayerReferralInfoMapper.insert(referralInfo);
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public PlayerLoginOutDto playerLogin(PlayerLoginInDto dto) {
+        AgentInfo agentInfo = ThreadLocalUserData.getAgent();
+        if (!redisUtil.hasKey(LOGIN_CODE_KEY + dto.getCodeId())) {
+            throw new ServiceException("code expired!");
+        }
+        String code = (String) redisUtil.get(LOGIN_CODE_KEY + dto.getCodeId());
+        if (!code.equals(dto.getCode())) {
+            throw new ServiceException("code wrong!");
+        }
+        // 代理账号状态校验
+        PlayerLoginUtils.verifyAgentStatus(agentInfo);
+        //获取玩家
+        String playerAccount = dto.getAccount().replaceAll(" ", "").toLowerCase(Locale.ROOT);
+        BrazilPlayerInfo playerInfo = brazilPlayerInfoMapper.queryByVcustId(agentInfo.getId() + "_" + playerAccount);
+        if (playerInfo == null) {
+            throw new ServiceException("username Or Password Is Incorrect");
+        }
+        String url = "password=" + dto.getPassword() + "&salt" + playerInfo.getSalt();
+        //密码校验
+        String password = MD5Util.MD5Encode(url, "utf8");
+        if (!password.equals(playerInfo.getPassword())) {
+            throw new ServiceException("username Or Password Is Incorrect");
+        }
+        //玩家账号状态校验
+        PlayerLoginUtils.verifyPlayerStatus(playerInfo);
+        //记录玩家登录信息
+        BrazilPlayerLoginLogInfo loginLog = new BrazilPlayerLoginLogInfo();
+        loginLog.setPlayerId(playerInfo.getId());
+        loginLog.setLoginTime(LocalDateTime.now());
+        loginLog.setLoginIp(ThreadLocalUserData.getUserIp());
+        loginLog.setPlayerAccount(playerAccount);
+        loginLog.setAgentId(playerInfo.getAgentId());
+        brazilPlayerLoginLogInfoMapper.insert(loginLog);
+        //生成玩家token
+        String token = PlayerLoginUtils.attachPlayerInfo(playerInfo, redisUtil, brazilPlayerInfoMapper);
+        //返回对象
+        PlayerLoginOutDto outDto = new PlayerLoginOutDto();
+        outDto.setRealBalance(playerInfo.getMoney());
+        outDto.setToken(token);
+        outDto.setAccountId(playerInfo.getCustId());
+        outDto.setStatus(playerInfo.getStatus());
+        outDto.setReferralCode(playerInfo.getReferralId());
+        return outDto;
+    }
+
+    @Override
+    public void playerLoginOut() {
+        BrazilPlayerInfo player = brazilPlayerInfoMapper.queryByVcustId(ThreadLocalUserData.getUser().getVCustId());
+        PlayerLoginUtils.deleteUserCache(player.getVCustId(), player.getAgentId(), redisUtil);
+    }
+
+    @Override
+    public PlayerLoginOutDto queryPlayerBaseInfo() {
+        BrazilPlayerInfo player = brazilPlayerInfoMapper.queryByVcustId(ThreadLocalUserData.getUser().getVCustId());
+        PlayerLoginUtils.verifyPlayerStatus(player);
+        // 返回对象
+        PlayerLoginOutDto outDto = new PlayerLoginOutDto();
+        outDto.setRealBalance(player.getMoney());
+        outDto.setAccountId(player.getCustId());
+        outDto.setStatus(player.getStatus());
+        outDto.setReferralCode(player.getReferralId());
+        return outDto;
+    }
+
+    public void checkPlayerAccount(String playerAccount, Long agentId) {
+        //用户名正则表达式-大小写英文、数字、下划线
+        Pattern pattern = Pattern.compile("^[a-zA-Z0-9_]+$");
+        Matcher matcher = pattern.matcher(playerAccount);
+        boolean usernameValid = matcher.matches();
+        if (!usernameValid) {
+            throw new ServiceException("Account only support uppercase or lowercase English, numbers, and underscores!");
+        }
+        //判断用户名是否已注册
+        Long count = brazilPlayerInfoMapper.selectCount(
+                new LambdaQueryWrapper<BrazilPlayerInfo>()
+                        .eq(BrazilPlayerInfo::getCustId, playerAccount)
+                        .eq(BrazilPlayerInfo::getAgentId, agentId)
+        );
+        if (count > 0) {
+            throw new ServiceException("This account already exists!");
+        }
+    }
+
+    private static final String PHONE_CODE_KEY = "PHONE_CODE_KEY:";
+
+    private static final String ACCESS_KEY_ID = "UNIMTX_ACCESS_KEY_ID";
+    private static final String ACCESS_KEY_SECRET = "UNIMTX_ACCESS_KEY_SECRET";
+
+    @Override
+    public Integer sendCode(String phone) {
+        AgentInfo agent = ThreadLocalUserData.getAgent();
+        String key = PHONE_CODE_KEY + agent.getId() + ":" + phone;
+        if (redisUtil.hasKey(key)) {
+            return Math.toIntExact(redisUtil.getExpire(key));
+        }
+        WebsiteInformationConfiguration websiteInformationConfiguration_KEY_ID = brazilWebsiteInformationConfigurationMapper
+                .selectOne(new LambdaQueryWrapper<WebsiteInformationConfiguration>()
+                        .eq(WebsiteInformationConfiguration::getName, ACCESS_KEY_ID)
+                        .eq(WebsiteInformationConfiguration::getAgentId, agent.getId()));
+        if (websiteInformationConfiguration_KEY_ID == null || websiteInformationConfiguration_KEY_ID.getAttrValue() == null) {
+            throw new ServiceException(ACCESS_KEY_ID + " unset");
+        }
+        WebsiteInformationConfiguration websiteInformationConfiguration_KEY_SECRET = brazilWebsiteInformationConfigurationMapper
+                .selectOne(new LambdaQueryWrapper<WebsiteInformationConfiguration>()
+                        .eq(WebsiteInformationConfiguration::getName, ACCESS_KEY_SECRET)
+                        .eq(WebsiteInformationConfiguration::getAgentId, agent.getId()));
+        if (websiteInformationConfiguration_KEY_SECRET == null || websiteInformationConfiguration_KEY_SECRET.getAttrValue() == null) {
+            throw new ServiceException(ACCESS_KEY_SECRET + " unset");
+        }
+        try {
+            String code = StringUtils.randomGen(6);
+            sendCode(key, phone, code, websiteInformationConfiguration_KEY_ID.getAttrValue(), websiteInformationConfiguration_KEY_SECRET.getAttrValue());
+        } catch (Exception e) {
+            log.error(e.getMessage(), e);
+            throw new ServiceException("send code error");
+        }
+        return null;
+    }
+
+    public void sendCode(String key,String phone, String code, String accessKeyId, String accessKeySecret) {
+        Uni.init(accessKeyId, accessKeySecret);
+        UniMessage.build()
+                .setTo(phone)
+                .setSignature(accessKeySecret)
+                .setContent("your verification code:" + code + ". Valid within 5 minutes.");
+        redisUtil.set(key, code, 60);
+    }
+
+    private static final String LOGIN_CODE_KEY = "LOGIN_CODE_KEY:";
+
+    @Override
+    public void getLoginVerificationCode(String id, HttpServletResponse response) throws IOException {
+        BufferedImage image = new BufferedImage(80, 32, BufferedImage.TYPE_3BYTE_BGR);
+        //编辑图像
+        //获取绘图对象
+        Graphics g = image.getGraphics();
+        g.setColor(new Color(239, 239, 239));
+        g.fillRect(0, 0, 80, 32);
+        //设置字体颜色
+        g.setColor(new Color(49, 49, 49));
+        //设置字体
+        g.setFont(new Font("SimSong", Font.ITALIC, 20));
+        //绘制字符串；
+        StringBuilder text = new StringBuilder();
+        for (int i = 0; i < 4; i++) {
+            text.append((int) (Math.random() * 10));
+        }
+        //字符串输出内容，水平起始坐标，垂直起始坐标。
+        g.drawString(text.toString(), 17, 24);
+        //画线条
+        for (int i = 0; i < 10; i++) {
+            g.setColor(new Color((int) (Math.random() * 255), (int) (Math.random() * 255), (int) (Math.random() * 255)));
+            g.drawLine((int) (Math.random() * 50), (int) (Math.random() * 30), (int) (Math.random() * 80), (int) (Math.random() * 80));
+        }
+        //输出图像
+        ImageIO.write(image, "png", response.getOutputStream());
+        g.dispose();
+        redisUtil.set(LOGIN_CODE_KEY + id, text, 5 * 30);
+    }
+
+}
