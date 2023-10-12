@@ -44,11 +44,11 @@ public class BankInfoServiceImpl implements BankInfoService {
     }
 
     @Override
-    public Boolean queryDepositBankAvailable(Long agentId,String bankName) {
-        BrazilPayBankActiveInfo bankActiveInfo=brazilPayBankActiveInfoMapper.selectOne(
+    public Boolean queryDepositBankAvailable(Long agentId, String bankName) {
+        BrazilPayBankActiveInfo bankActiveInfo = brazilPayBankActiveInfoMapper.selectOne(
                 new LambdaQueryWrapper<BrazilPayBankActiveInfo>()
-                        .eq(BrazilPayBankActiveInfo::getAgentId,agentId)
-                        .eq(BrazilPayBankActiveInfo::getBankName,bankName)
+                        .eq(BrazilPayBankActiveInfo::getAgentId, agentId)
+                        .eq(BrazilPayBankActiveInfo::getBankName, bankName)
         );
         if(bankActiveInfo==null){
             throw new ServiceException("Bank is unavailable!");

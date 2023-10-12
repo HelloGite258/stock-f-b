@@ -1,0 +1,112 @@
+package com.game.utils;
+
+import com.alibaba.fastjson.JSONObject;
+import com.game.config.PlayerRedisEntity;
+import com.game.common.constant.StaticConstant;
+import com.game.config.ThreadLocalUserData;
+import com.game.err.NoLoginException;
+import org.jeecg.modules.system.brazil.area.entity.AgentInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
+import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+/**
+ * @author Yu
+ * @version 1.0
+ * @since 2023-03-04 17:05
+ */
+public class PlayerLoginUtils {
+
+    public static void verifyAgentStatus(AgentInfo agentInfo) {
+        if (agentInfo.getLockFlag()) {
+            //账号已被禁用
+            throw new NoLoginException("Agent is Locked");
+        }
+        if (agentInfo.getAreaFlag()) {
+            //账号已被禁用
+            throw new NoLoginException("账号已被禁用");
+        }
+    }
+
+    /**
+     * 玩家账号状态校验
+     *
+     * @param player 玩家
+     */
+    public static void verifyPlayerStatus(BrazilPlayerInfo player) {
+        if (!StaticConstant.STATUS_NORMAL.equals(player.getStatus())) {
+            //账号已被禁用
+            throw new NoLoginException("账号已被禁用");
+        }
+        if (!StaticConstant.DEL_FLAG_0.equals(player.getDelFlag())) {
+            //账号已被删除
+            throw new NoLoginException("账号已被删除");
+        }
+    }
+
+    public static String attachPlayerInfo(BrazilPlayerInfo player, RedisUtil redisUtil, BrazilPlayerInfoMapper brazilPlayerInfoMapper) {
+        String token = UUID.randomUUID().toString();
+        deleteUserCache(player.getVCustId(), player.getAgentId(), redisUtil);
+        PlayerRedisEntity playerRedisEntity = new PlayerRedisEntity();
+        playerRedisEntity.setPlayerId(player.getId());
+        playerRedisEntity.setVCustId(player.getVCustId());
+        playerRedisEntity.setLoginTime(LocalDateTime.now());
+        playerRedisEntity.setLapseTime(LocalDateTime.now().plusSeconds(JwtUtil.EXPIRE_TIME * 2 / 1000));
+        playerRedisEntity.setIp(ThreadLocalUserData.getUserIp());
+        playerRedisEntity.setAgent(ThreadLocalUserData.getAgent().getId().toString());
+        // 判断ip用户校验集合是否大于三个
+        String key = StaticConstant.ONLINE_PLAYER_IP_RESTRICTIONS + ThreadLocalUserData.getAgent().getId() + ":" + ThreadLocalUserData.getUserIp();
+        if (redisUtil.getHashSize(key) >= 3) {
+            player.setStatus(StaticConstant.STATUS_DISABLE);
+            brazilPlayerInfoMapper.updateById(player);
+            throw new NoLoginException("player logon status is abnormal!");
+        }
+        redisUtil.hset(key, playerRedisEntity.getVCustId(), 1);
+        // 玩家登录key
+        redisUtil.set(StaticConstant.PREFIX_USER_TOKEN + token, JSONObject.toJSONString(playerRedisEntity));
+        // 玩家登录唯一校验key
+        redisUtil.set(StaticConstant.PREFIX_ONLY_USER_TOKEN + player.getVCustId(), token);
+        redisUtil.expire(StaticConstant.PREFIX_ONLY_USER_TOKEN + player.getVCustId(), JwtUtil.EXPIRE_TIME * 2 / 1000);
+        //设置一个集合-用于获取在线用户数
+        redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE, player.getVCustId(), 1);
+        redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE+player.getAgentId(), player.getVCustId(), 1);
+        return token;
+    }
+
+    public static void flushedLapseTime(String token, PlayerRedisEntity playerRedisEntity, RedisUtil redisUtil) {
+        playerRedisEntity.setLapseTime(LocalDateTime.now().plusSeconds(JwtUtil.EXPIRE_TIME * 2 / 1000));
+        // 玩家登录key
+        redisUtil.set(StaticConstant.PREFIX_USER_TOKEN + token, JSONObject.toJSONString(playerRedisEntity));
+    }
+
+    public static void deleteUserCache(String vCustId,Long agentId, RedisUtil redisUtil) {
+        //获取用户token
+        String token;
+        if (redisUtil.hasKey(StaticConstant.PREFIX_ONLY_USER_TOKEN + vCustId)) {
+            token = redisUtil.get(StaticConstant.PREFIX_ONLY_USER_TOKEN + vCustId).toString();
+            //校验Token有效性
+            //用户退出逻辑
+            if (StringUtils.isEmpty(token)) {
+                //退出登录出错
+                return;
+            }
+            String s = (String) redisUtil.get(StaticConstant.PREFIX_USER_TOKEN + token);
+            if (s == null || s.isEmpty()) {
+                return;
+            }
+            // 删除用户校验token
+            redisUtil.del(StaticConstant.PREFIX_USER_TOKEN + token);
+            // 清空登录用户唯一缓存
+            redisUtil.del(StaticConstant.PREFIX_ONLY_USER_TOKEN + vCustId);
+            // 删除在线用户
+            redisUtil.hdel(StaticConstant.ONLINE_PLAYER_CACHE, vCustId);
+            redisUtil.hdel(StaticConstant.ONLINE_PLAYER_CACHE+agentId, vCustId);
+            PlayerRedisEntity playerRedisEntity = JSONObject.parseObject(s, PlayerRedisEntity.class);
+            // 删除ip登录数量限制
+            redisUtil.hdel(StaticConstant.ONLINE_PLAYER_CACHE + playerRedisEntity.getAgent() + ":" + playerRedisEntity.getIp(), playerRedisEntity.getVCustId());
+        }
+    }
+
+}

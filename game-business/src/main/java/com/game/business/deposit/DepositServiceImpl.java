@@ -37,6 +37,10 @@ public class DepositServiceImpl implements DepositService {
     @Resource
     private BrazilPlayerInfoMapper brazilPlayerInfoMapper;
     @Resource
+    private BrazilPlayerAttachBankInfoMapper brazilPlayerAttachBankInfoMapper;
+    @Resource
+    private BrazilPlayerAttachVirtualInfoMapper brazilPlayerAttachVirtualInfoMapper;
+    @Resource
     private BankInfoService bankInfoService;
     @Resource
     private BrazilTranscationLogInfoMapper brazilTranscationLogInfoMapper;
@@ -88,7 +92,11 @@ public class DepositServiceImpl implements DepositService {
     private DepositOutDto createBankOrder(DepositInDto dto, BrazilPlayerInfo player) {
         Date reqDate = new Date();
         //获取校验玩家的银行卡信息
-        BrazilPlayerAttachBankInfo playerAttachBankInfo = bankInfoService.queryPlayerAttachBankInfo(player.getId(), dto.getBankCode(), dto.getBankName());
+        BrazilPlayerAttachBankInfo playerAttachBankInfo = brazilPlayerAttachBankInfoMapper.selectOne(
+                new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
+                        .eq(BrazilPlayerAttachBankInfo::getPlayerId, player.getId())
+                        .eq(BrazilPlayerAttachBankInfo::getId, dto.getPayId())
+        );
         if (playerAttachBankInfo == null) {
             throw new ServiceException("Your bank card information is wrong");
         }
@@ -97,7 +105,7 @@ public class DepositServiceImpl implements DepositService {
             throw new ServiceException("Invalid recharge amount!");
         }
         //校验对应充值银行是否可用
-        if (!bankInfoService.queryDepositBankAvailable(player.getAgentId(), dto.getBankName())) {
+        if (!bankInfoService.queryDepositBankAvailable(player.getAgentId(), playerAttachBankInfo.getBankName())) {
             throw new ServiceException("Bank is unavailable!");
         }
         //限额判断
@@ -111,7 +119,7 @@ public class DepositServiceImpl implements DepositService {
         //根据玩家分组随机获取对应的卡池
         QueryDepositBankInfoInDto depositBankInfoInDto = new QueryDepositBankInfoInDto();
         depositBankInfoInDto.setAgentId(player.getAgentId());
-        depositBankInfoInDto.setBankName(dto.getBankName());
+        depositBankInfoInDto.setBankName(playerAttachBankInfo.getBankName());
         depositBankInfoInDto.setPlayerGroup(player.getPlayerGroup());
         BrazilPayBankListInfo brazilPayBankListInfo = bankInfoService.queryDepositBankInfo(depositBankInfoInDto);
         if (brazilPayBankListInfo == null) {
@@ -160,6 +168,13 @@ public class DepositServiceImpl implements DepositService {
         if (dto.getDepositAmount().compareTo(BigDecimal.ZERO) < 1) {
             throw new ServiceException("Invalid recharge amount!");
         }
+        BrazilPlayerAttachVirtualInfo brazilPlayerAttachVirtualInfo = brazilPlayerAttachVirtualInfoMapper.selectOne(new LambdaQueryWrapper<BrazilPlayerAttachVirtualInfo>()
+                .eq(BrazilPlayerAttachVirtualInfo::getId, dto.getPayId())
+                .eq(BrazilPlayerAttachVirtualInfo::getPlayerId, player.getId()));
+        if (brazilPlayerAttachVirtualInfo == null) {
+            throw new ServiceException("Your Virtual Address information is wrong");
+        }
+
         BrazilVirtualExchangeLogInfo brazilVirtualExchangeLogInfo = new BrazilVirtualExchangeLogInfo();
         brazilVirtualExchangeLogInfo.setAgentId(agent.getId());
         brazilVirtualExchangeLogInfo.setPlayerId(player.getId());
@@ -184,7 +199,7 @@ public class DepositServiceImpl implements DepositService {
         } else {
             brazilVirtualExchangeLogInfo.setExchangeRate(brazilVirtualPayConfigInfo.getVirtualExchangeRealRate());
         }
-        brazilVirtualExchangeLogInfo.setOperateSourceAddress(dto.getVirtualAddress());
+        brazilVirtualExchangeLogInfo.setOperateSourceAddress(brazilPlayerAttachVirtualInfo.getAddress());
         // 设置手续费
         brazilVirtualExchangeLogInfo.setExchangeFee(dto.getDepositAmount().multiply(brazilVirtualPayConfigInfo.getVirtualExchangeFeeRate().divide(new BigDecimal(100), 4, RoundingMode.UNNECESSARY)));
         // 真实金额 - 手续费
@@ -198,7 +213,6 @@ public class DepositServiceImpl implements DepositService {
         brazilVirtualExchangeLogInfoMapper.insert(brazilVirtualExchangeLogInfo);
         QueryDepositBankInfoInDto depositBankInfoInDto = new QueryDepositBankInfoInDto();
         depositBankInfoInDto.setAgentId(player.getAgentId());
-        depositBankInfoInDto.setBankName(dto.getBankName());
         depositBankInfoInDto.setPlayerGroup(player.getPlayerGroup());
         // 随机一个虚拟货币地址
         BrazilVirtualPayInfo randomOne = brazilVirtualPayInfoMapper.getRandomOne(player.getPlayerGroup(), agent.getId());

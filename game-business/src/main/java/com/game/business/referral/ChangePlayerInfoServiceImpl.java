@@ -16,6 +16,8 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -51,13 +53,15 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
     }
 
     @Override
-    public Map effectiveBetting(HttpServletRequest request, String year, String month) {
+    public Map effectiveBetting(HttpServletRequest request, Long searchDay) {
         Map map = new HashMap();
         BrazilPlayerInfo brazilPlayerInfo = this.playerInfoBy(request);
         //获取好友有效投注
-        BigDecimal operateAmountMoney = new BigDecimal(brazilPlayerReferralInfoMapper.transcationLogInfoCount(brazilPlayerInfo.getId(), year, month));
+        BigDecimal operateAmountMoney = new BigDecimal(0);
         //获取累计返利
         BigDecimal accumulatedRebateMoney = new BigDecimal(0);
+        Map<String, Date> dateMap = this.timeQuery(searchDay);
+        brazilPlayerReferralInfoMapper.transcationLogInfoCount(brazilPlayerInfo.getId(), dateMap.get("startTime"), dateMap.get("endTime"));
         map.put("operateAmountMoney", operateAmountMoney);
         map.put("accumulatedRebateMoney", accumulatedRebateMoney);
         return map;
@@ -84,4 +88,58 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         return brazilPlayerInfo;
     }
 
+    private Map<String, Date> timeQuery(Long searchDay) {
+        Map<String, Date> map = new HashMap<>();
+        Calendar calendarStartTime = Calendar.getInstance();
+        calendarStartTime.set(Calendar.HOUR_OF_DAY, 0);
+        calendarStartTime.set(Calendar.MINUTE, 0);
+        calendarStartTime.set(Calendar.SECOND, 0);
+        calendarStartTime.set(Calendar.MILLISECOND, 0);
+
+        Calendar calendarEndTime = Calendar.getInstance();
+        calendarEndTime.set(Calendar.HOUR_OF_DAY, 23);
+        calendarEndTime.set(Calendar.MINUTE, 59);
+        calendarEndTime.set(Calendar.SECOND, 59);
+        calendarEndTime.set(Calendar.MILLISECOND, 999);
+        Date startTime;
+        Date endTime;
+        if (searchDay == 2L) {
+            //获取本周时间
+            calendarStartTime.set(Calendar.DAY_OF_WEEK, calendarStartTime.getActualMinimum(Calendar.DAY_OF_WEEK));
+            startTime = calendarStartTime.getTime();
+            map.put("startTime", startTime);
+
+            calendarEndTime.set(Calendar.DAY_OF_WEEK, calendarEndTime.getActualMaximum(Calendar.DAY_OF_WEEK));
+            endTime = calendarEndTime.getTime();
+            map.put("endTime", endTime);
+        } else if (searchDay == 3L) {
+            //获取当月时间
+            calendarStartTime.set(Calendar.DAY_OF_MONTH, 1);
+            startTime = calendarStartTime.getTime();
+            map.put("startTime", startTime);
+
+            calendarEndTime.add(Calendar.DAY_OF_MONTH, -1);
+            endTime = calendarEndTime.getTime();
+            map.put("endTime", endTime);
+        } else if (searchDay == 4L) {
+            //获取上月时间
+            calendarStartTime.add(Calendar.MONTH, -1);
+            calendarStartTime.set(Calendar.DAY_OF_MONTH, 1);
+            startTime = calendarStartTime.getTime();
+            map.put("startTime", startTime);
+
+            int month = calendarEndTime.get(Calendar.MONTH);
+            calendarEndTime.set(Calendar.MONTH, month - 1);
+            calendarEndTime.set(Calendar.DAY_OF_MONTH, calendarEndTime.getActualMaximum(Calendar.DAY_OF_MONTH));
+            endTime = calendarEndTime.getTime();
+            map.put("endTime", endTime);
+        } else {
+            //获取当天时间
+            startTime = calendarStartTime.getTime();
+            endTime = calendarEndTime.getTime();
+            map.put("startTime", startTime);
+            map.put("endTime", endTime);
+        }
+        return map;
+    }
 }

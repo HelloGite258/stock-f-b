@@ -5,6 +5,7 @@ import com.game.business.player.dto.in.PlayerLoginInDto;
 import com.game.business.player.dto.in.RegisterPlayerInDto;
 import com.game.business.player.dto.out.PlayerLoginOutDto;
 import com.game.common.constant.StaticConstant;
+import com.game.config.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.err.ServiceException;
 import com.game.utils.MD5Util;
@@ -31,6 +32,7 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.regex.Matcher;
@@ -66,6 +68,11 @@ public class PlayerServiceImpl implements PlayerService {
 
     @Resource
     BrazilWebsiteInformationConfigurationMapper brazilWebsiteInformationConfigurationMapper;
+
+    @Resource
+    BrazilPlayerAttachBankInfoMapper playerAttachBankInfoMapper;
+    @Resource
+    BrazilPlayerAttachVirtualInfoMapper playerAttachVirtualInfoMapper;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -167,13 +174,13 @@ public class PlayerServiceImpl implements PlayerService {
         String playerAccount = dto.getAccount().replaceAll(" ", "").toLowerCase(Locale.ROOT);
         BrazilPlayerInfo playerInfo = brazilPlayerInfoMapper.queryByVcustId(agentInfo.getId() + "_" + playerAccount);
         if (playerInfo == null) {
-            throw new ServiceException("username Or Password Is Incorrect");
+            throw new ServiceException("Username Or Password Is Incorrect");
         }
         String url = "password=" + dto.getPassword() + "&salt" + playerInfo.getSalt();
         //密码校验
         String password = MD5Util.MD5Encode(url, "utf8");
         if (!password.equals(playerInfo.getPassword())) {
-            throw new ServiceException("username Or Password Is Incorrect");
+            throw new ServiceException("Username Or Password Is Incorrect");
         }
         //玩家账号状态校验
         PlayerLoginUtils.verifyPlayerStatus(playerInfo);
@@ -310,6 +317,24 @@ public class PlayerServiceImpl implements PlayerService {
         ImageIO.write(image, "png", response.getOutputStream());
         g.dispose();
         redisUtil.set(LOGIN_CODE_KEY + id, text, 5 * 30);
+    }
+
+    @Override
+    public List<BrazilPlayerAttachBankInfo> getPlayerBankInfoList() {
+        AgentInfo agent = ThreadLocalUserData.getAgent();
+        PlayerRedisEntity user = ThreadLocalUserData.getUser();
+        return playerAttachBankInfoMapper.selectList(new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
+                .eq(BrazilPlayerAttachBankInfo::getAgentId, agent.getId())
+                .eq(BrazilPlayerAttachBankInfo::getPlayerId, user.getPlayerId()));
+    }
+
+    @Override
+    public List<BrazilPlayerAttachVirtualInfo> getPlayerAttachVirtualInfoList() {
+        AgentInfo agent = ThreadLocalUserData.getAgent();
+        PlayerRedisEntity user = ThreadLocalUserData.getUser();
+        return playerAttachVirtualInfoMapper.selectList(new LambdaQueryWrapper<BrazilPlayerAttachVirtualInfo>()
+                .eq(BrazilPlayerAttachVirtualInfo::getAgentId, agent.getId())
+                .eq(BrazilPlayerAttachVirtualInfo::getPlayerId, user.getPlayerId()));
     }
 
 }

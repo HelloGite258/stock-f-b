@@ -7,16 +7,11 @@
         <artifactId>GAME-F-B</artifactId>
         <version>1.0.0</version>
     </parent>
+
     <artifactId>game-base</artifactId>
+    <packaging>jar</packaging>
     <name>game-base</name>
 
-
-    <properties>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <java.version>1.8</java.version>
-        <skipTests>true</skipTests>
-    </properties>
 
     <dependencies>
         <dependency>
@@ -113,4 +108,5 @@
         </dependency>
 
     </dependencies>
+
 </project>
