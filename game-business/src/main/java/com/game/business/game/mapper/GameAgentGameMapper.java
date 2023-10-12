@@ -1,0 +1,20 @@
+package com.game.business.game.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.game.business.game.dto.GameOrBrandDtoOut;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+import org.jeecg.modules.system.entity.brazil.AgentGameEntity;
+
+import java.util.List;
+
+@Mapper
+public interface GameAgentGameMapper extends BaseMapper<AgentGameEntity> {
+
+    List<GameOrBrandDtoOut> getBrandList(@Param("agentId") Long agentId,
+                                         @Param("categoryId") Integer categoryId);
+
+    List<GameOrBrandDtoOut> getAgentGameList(@Param("agentId") Long agentId,
+                                           @Param("categoryId") Integer categoryId,
+                                           @Param("brandId") Integer brandId);
+}

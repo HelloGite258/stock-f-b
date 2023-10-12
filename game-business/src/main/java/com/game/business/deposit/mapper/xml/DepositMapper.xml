@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.game.business.deposit.mapper.DepositMapper">
+
+    <select id="getDepositOrderHistory" resultType="com.game.business.deposit.dto.DepositOutDto">
+        <if test="orderType == 1">
+            SELECT TRANSACTION_ID AS orderCode,
+            OPERATE_AMOUNT AS depositAmount,
+            TARGET_SOURCE_BANK AS targetSourceBank,
+            TARGET_SOURCE_BANK_ACCOUNT_NUM AS targetSourceBankAccountNum,
+            TARGET_SOURCE_BANK_ACCOUNT_NAME AS targetSourceBankAccountName,
+            OPERATE_STATUS AS status,
+            OPERATE_TIME AS orderTime FROM game_oc_transcation_log
+            WHERE player_id = #{playerId}
+            AND ORDER_TYPE = 1
+            LIMIT #{page}, #{pageSize}
+        </if>
+        <if test="orderType == 2">
+            SELECT TRANSACTION_ID AS orderCode,
+            OPERATE_AMOUNT AS depositAmount,
+            OPERATE_REAL_AMOUNT AS virtualAmount,
+            TARGET_SOURCE_ADDRESS AS virtualAddress,
+            currency_in AS currencyCode,
+            OPERATE_STATUS AS status,
+            OPERATE_TIME AS orderTime,
+            exchange_rate,
+            exchange_fee
+            FROM game_oc_transcation_virtual_log
+            WHERE player_id = #{playerId}
+            AND ORDER_TYPE = 1
+            LIMIT #{page}, #{pageSize}
+        </if>
+
+    </select>
+</mapper>

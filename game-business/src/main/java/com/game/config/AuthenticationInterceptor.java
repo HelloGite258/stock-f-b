@@ -1,0 +1,124 @@
+package com.game.config;
+
+
+import com.alibaba.fastjson.JSONObject;
+import com.game.common.annotation.token.PassToken;
+import com.game.common.constant.StaticConstant;
+import com.game.err.NoAgentInfoException;
+import com.game.err.NoLoginException;
+import com.game.utils.IpUtils;
+import com.game.utils.PlayerLoginUtils;
+import com.game.utils.RedisUtil;
+import com.game.utils.StringUtils;
+import org.jeecg.modules.system.brazil.agentDomainName.mapper.BrazilAgentGameDomainNameBaseMapper;
+import org.jeecg.modules.system.brazil.area.entity.AgentInfo;
+import org.jetbrains.annotations.NotNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.context.annotation.Primary;
+import org.springframework.stereotype.Component;
+import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.web.servlet.ModelAndView;
+
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.lang.reflect.Method;
+import java.time.LocalDateTime;
+import java.util.Objects;
+
+/**
+ * Token验证拦截器
+ */
+@Component
+@Primary
+public class AuthenticationInterceptor implements HandlerInterceptor {
+
+    private final Logger log = LoggerFactory.getLogger(AuthenticationInterceptor.class);
+
+    @Resource
+    BrazilAgentGameDomainNameBaseMapper brazilAgentGameDomainNameBaseMapper;
+
+    @Resource
+    RedisUtil redisUtil;
+
+    @Override
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, @NotNull Object handler) {
+        String origin = request.getHeader("Origin");
+        String ip = IpUtils.getIpAddr(request);
+        ThreadLocalUserData.setUserIp(ip);
+        // 跨域
+        response.setHeader("Access-Control-Allow-Origin", origin);
+        response.setHeader("Access-Control-Allow-Methods", "POST, GET, OPTIONS, DELETE, PUT");
+        response.setHeader("Access-Control-Max-Age", "3600");
+        response.setHeader("Access-Control-Allow-Headers", "Origin,X-Requested-With,Content-Type,X-T,Authorization");
+        response.setHeader("Access-Control-Allow-Credentials", "true");
+        if ("OPTIONS".equals(request.getMethod())) {
+            return true;
+        }
+        log.info("origin:{} ----> url{} -- ip{}", origin, request.getRequestURI(), ip);
+//        MultiReadHttpServletRequestWrapper requestWrapper = new MultiReadHttpServletRequestWrapper(request);
+//        if (requestWrapper.getBody()!=null && !requestWrapper.getBody().isEmpty()) {
+//            requestWrapper.setBody(EAD.decrypt(requestWrapper.getBody()));
+//        }
+        // 如果不是映射到方法直接通过
+        if (!(handler instanceof HandlerMethod)) {
+            return true;
+        }
+        if (origin != null && !origin.isEmpty()) {
+            AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(origin);
+            if (agentInfo == null) {
+                throw new NoAgentInfoException("agent info error!");
+            }
+            ThreadLocalUserData.setAgent(agentInfo);
+        }
+        HandlerMethod handlerMethod = (HandlerMethod) handler;
+        Method method = handlerMethod.getMethod();
+        //检查是否有passToken注释，有则跳过认证
+        if (method.isAnnotationPresent(PassToken.class)) {
+            PassToken passToken = method.getAnnotation(PassToken.class);
+            if (passToken.required()) {
+                return true;
+            }
+        }
+        //检查token是否为空
+        String token = request.getHeader("X-T");
+        if (StringUtils.isEmpty(token)) {
+            throw new NoLoginException("Not Login!");
+        }
+        String s = (String) redisUtil.get(StaticConstant.PREFIX_USER_TOKEN + token);
+        if (StringUtils.isEmpty(s)) {
+            throw new NoLoginException("Login expires!");
+        }
+
+        PlayerRedisEntity playerRedisEntity = JSONObject.parseObject(s, PlayerRedisEntity.class);
+        // 校验操作时间
+        if (LocalDateTime.now().isAfter(playerRedisEntity.getLapseTime())) {
+            // 将token失效 从redis删除
+            PlayerLoginUtils.deleteUserCache(playerRedisEntity.getVCustId(), playerRedisEntity.getAgentId(), redisUtil);
+            throw new NoLoginException("Login expires!");
+        }
+        // 校验登录ip与操作ip是否一致
+        if (!Objects.equals(playerRedisEntity.getIp(), ip)) {
+            // 将token失效 从redis删除
+            PlayerLoginUtils.deleteUserCache(playerRedisEntity.getVCustId(), playerRedisEntity.getAgentId(), redisUtil);
+            throw new NoLoginException("Login expires!");
+        }
+        // 刷新token
+        PlayerLoginUtils.flushedLapseTime(token, playerRedisEntity, redisUtil);
+        ThreadLocalUserData.setUser(playerRedisEntity);
+        return true;
+    }
+
+    @Override
+    public void postHandle(@NotNull HttpServletRequest request, @NotNull HttpServletResponse response, @NotNull Object handler, ModelAndView modelAndView) {
+
+    }
+
+    @Override
+    public void afterCompletion(@NotNull HttpServletRequest request, @NotNull HttpServletResponse response, @NotNull Object handler, Exception ex) {
+        ThreadLocalUserData.remove();
+    }
+
+}

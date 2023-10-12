@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.game.business.registration.mapper.RegistrationConfigurationMapper">
+
+
+    <select id="RegistrationConfigurationList"
+            resultType="com.game.business.registration.dto.out.RegistrationConfigurationOutDto">
+        select name,display_or_not,is_it_mandatory from game_oc_registration_configuration
+    </select>
+</mapper>
