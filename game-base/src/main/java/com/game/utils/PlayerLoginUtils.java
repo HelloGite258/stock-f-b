@@ -24,10 +24,10 @@ public class PlayerLoginUtils {
             //账号已被禁用
             throw new NoLoginException("Agent is Locked");
         }
-//        if (agentInfo.getAreaFlag()) {
-//            //账号已被禁用
-//            throw new NoLoginException("账号已被禁用");
-//        }
+        if (agentInfo.getAreaFlag()) {
+            //账号已被禁用
+            throw new NoLoginException("账号已被禁用");
+        }
     }
 
     /**
@@ -36,10 +36,10 @@ public class PlayerLoginUtils {
      * @param player 玩家
      */
     public static void verifyPlayerStatus(BrazilPlayerInfo player) {
-//        if (!StaticConstant.STATUS_NORMAL.equals(player.getStatus())) {
-//            //账号已被禁用
-//            throw new NoLoginException("账号已被禁用");
-//        }
+        if (!StaticConstant.STATUS_NORMAL.equals(player.getStatus())) {
+            //账号已被禁用
+            throw new NoLoginException("账号已被禁用");
+        }
         if (!StaticConstant.DEL_FLAG_0.equals(player.getDelFlag())) {
             //账号已被删除
             throw new NoLoginException("账号已被删除");
