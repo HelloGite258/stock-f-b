@@ -93,10 +93,17 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         BrazilPayBankLimitInfo limitInfo = bankInfoService.queryBankLimit(player.getAgentId(), dto.getWithdrawalType());
         LocalTime now = LocalTime.now();
         DateTimeFormatter localTimeFormat = DateTimeFormatter.ofPattern("HH:mm:ss");
-        LocalTime start = LocalTime.parse(limitInfo.getWithdrawStartTime(), localTimeFormat);
-        LocalTime end = LocalTime.parse(limitInfo.getWithdrawEndTime(), localTimeFormat);
-        if (start.isAfter(now) || now.isAfter(end)) {
-            throw new ServiceException("The withdraw time is " + limitInfo.getWithdrawStartTime() + " - " + limitInfo.getWithdrawEndTime() + " !");
+        if (limitInfo.getWithdrawStartTime() != null) {
+            LocalTime start = LocalTime.parse(limitInfo.getWithdrawStartTime(), localTimeFormat);
+            if (start.isAfter(now)) {
+                throw new ServiceException("The withdraw time is after" + limitInfo.getWithdrawStartTime() + " !");
+            }
+        }
+        if (limitInfo.getWithdrawEndTime() != null) {
+            LocalTime end = LocalTime.parse(limitInfo.getWithdrawEndTime(), localTimeFormat);
+            if (end.isBefore(now)) {
+                throw new ServiceException("The withdraw time is before" + limitInfo.getWithdrawEndTime() + " !");
+            }
         }
         // 限额判断
         if (limitInfo.getWithdrawMin().compareTo(dto.getWithdrawalAmount()) > 0) {
