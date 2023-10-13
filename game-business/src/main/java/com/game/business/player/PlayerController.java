@@ -4,6 +4,8 @@ import com.game.business.player.dto.in.PlayerLoginInDto;
 import com.game.business.player.dto.in.RegisterPlayerInDto;
 import com.game.common.annotation.token.PassToken;
 import com.game.utils.formatting.ProResult;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachBankInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachVirtualInfo;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -64,9 +66,15 @@ public class PlayerController {
     }
 
 
-    @RequestMapping("getPlayerVirtualInfoList")
-    public ProResult<?> getPlayerVirtualInfoList() {
-        return ProResult.success(playerService.getPlayerVirtualInfoList());
+    @RequestMapping("addPlayerBankInfo")
+    public ProResult<?> addPlayerBankInfo(@RequestBody BrazilPlayerAttachBankInfo bankInfo) {
+        playerService.addPlayerBankInfo(bankInfo);
+        return ProResult.success();
+    }
+    @RequestMapping("addPlayerVirtualInfo")
+    public ProResult<?> addPlayerVirtualInfo(@RequestBody BrazilPlayerAttachVirtualInfo virtualInfo) {
+        playerService.addPlayerVirtualInfo(virtualInfo);
+        return ProResult.success();
     }
 
 

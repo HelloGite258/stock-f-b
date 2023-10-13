@@ -59,6 +59,8 @@ public class PlayerServiceImpl implements PlayerService {
 
     @Resource
     private BrazilPlayerAttachBankInfoMapper brazilPlayerAttachBankInfoMapper;
+    @Resource
+    private BrazilPlayerAttachVirtualInfoMapper brazilPlayerAttachVirtualInfoMapper;
 
     @Resource
     private BrazilPlayerReferralInfoMapper brazilPlayerReferralInfoMapper;
@@ -278,7 +280,7 @@ public class PlayerServiceImpl implements PlayerService {
         return null;
     }
 
-    public void sendCode(String key,String phone, String code, String accessKeyId, String accessKeySecret) {
+    public void sendCode(String key, String phone, String code, String accessKeyId, String accessKeySecret) {
         Uni.init(accessKeyId, accessKeySecret);
         UniMessage.build()
                 .setTo(phone)
@@ -335,6 +337,32 @@ public class PlayerServiceImpl implements PlayerService {
         return playerAttachVirtualInfoMapper.selectList(new LambdaQueryWrapper<BrazilPlayerAttachVirtualInfo>()
                 .eq(BrazilPlayerAttachVirtualInfo::getAgentId, agent.getId())
                 .eq(BrazilPlayerAttachVirtualInfo::getPlayerId, user.getPlayerId()));
+    }
+
+    @Override
+    public void addPlayerBankInfo(BrazilPlayerAttachBankInfo bankInfo) {
+        if (brazilPlayerAttachBankInfoMapper.selectCount(
+                new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
+                        .eq(BrazilPlayerAttachBankInfo::getPlayerId, ThreadLocalUserData.getUser().getPlayerId())
+                        .eq(BrazilPlayerAttachBankInfo::getBankCode, bankInfo.getBankCode())
+        ) > 0) {
+            throw new ServiceException("Bank Info already exist!");
+        }
+        bankInfo.setAgentId(ThreadLocalUserData.getAgent().getId());
+        bankInfo.setPlayerId(ThreadLocalUserData.getUser().getPlayerId());
+        brazilPlayerAttachBankInfoMapper.insert(bankInfo);
+    }
+
+    @Override
+    public void addPlayerVirtualInfo(BrazilPlayerAttachVirtualInfo virtualInfo) {
+        if (brazilPlayerAttachVirtualInfoMapper.selectCount(new LambdaQueryWrapper<BrazilPlayerAttachVirtualInfo>()
+                .eq(BrazilPlayerAttachVirtualInfo::getPlayerId, ThreadLocalUserData.getUser().getPlayerId())
+                .eq(BrazilPlayerAttachVirtualInfo::getAddress, virtualInfo.getAddress())) > 0) {
+            throw new ServiceException("Virtual address already exist!");
+        }
+        virtualInfo.setAgentId(ThreadLocalUserData.getAgent().getId());
+        virtualInfo.setPlayerId(ThreadLocalUserData.getUser().getPlayerId());
+        brazilPlayerAttachVirtualInfoMapper.insert(virtualInfo);
     }
 
 }

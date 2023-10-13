@@ -46,4 +46,8 @@ public interface PlayerService {
     List<BrazilPlayerAttachBankInfo> getPlayerBankInfoList();
 
     List<BrazilPlayerAttachVirtualInfo> getPlayerVirtualInfoList();
+
+    void addPlayerBankInfo(BrazilPlayerAttachBankInfo bankInfo);
+
+    void addPlayerVirtualInfo(BrazilPlayerAttachVirtualInfo virtualInfo);
 }
