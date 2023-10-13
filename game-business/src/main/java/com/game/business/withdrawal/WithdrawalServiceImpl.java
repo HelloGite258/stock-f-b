@@ -12,11 +12,11 @@ import com.game.utils.ExchangeRate;
 import com.game.utils.MD5Util;
 import org.jeecg.modules.brazil.base.constants.BaseConstants;
 import org.jeecg.modules.brazil.exchangeRate.dto.GetExchangeRateDto;
-import org.jeecg.modules.system.brazil.area.entity.AgentInfo;
-import org.jeecg.modules.system.brazil.currency.entity.CurrencyInfo;
-import org.jeecg.modules.system.brazil.currency.mapper.BrazilCurrencyInfoMapper;
 import org.jeecg.modules.system.entity.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.*;
+import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
+import org.jeecg.modules.system.mapper.brazil.currency.entity.CurrencyInfo;
+import org.jeecg.modules.system.mapper.brazil.currency.mapper.BrazilCurrencyInfoMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
