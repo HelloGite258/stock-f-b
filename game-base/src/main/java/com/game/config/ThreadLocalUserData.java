@@ -4,7 +4,7 @@ import com.game.err.EadException;
 import com.game.err.NoAgentInfoException;
 import com.game.err.NoLoginException;
 import com.game.err.ServiceException;
-import org.jeecg.modules.system.brazil.area.entity.AgentInfo;
+import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 
 import java.util.HashMap;
 import java.util.Map;

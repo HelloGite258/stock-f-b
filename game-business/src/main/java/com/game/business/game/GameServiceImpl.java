@@ -4,7 +4,7 @@ import com.game.business.game.dto.GameOrBrandDtoOut;
 import com.game.business.game.mapper.GameAgentGameMapper;
 import com.game.business.game.mapper.GameCategoryGameMapper;
 import com.game.config.ThreadLocalUserData;
-import org.jeecg.modules.system.brazil.area.entity.AgentInfo;
+import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jeecg.modules.system.entity.brazil.GameCategoryEntity;
 import org.springframework.stereotype.Service;
 

@@ -5,7 +5,7 @@ import com.game.business.player.dto.PlayerRedisEntity;
 import com.game.common.constant.StaticConstant;
 import com.game.config.ThreadLocalUserData;
 import com.game.err.NoLoginException;
-import org.jeecg.modules.system.brazil.area.entity.AgentInfo;
+import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
 

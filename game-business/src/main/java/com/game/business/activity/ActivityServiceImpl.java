@@ -3,7 +3,7 @@ package com.game.business.activity;
 import com.game.business.activity.dto.out.QueryActivityListOutDto;
 import com.game.config.ThreadLocalUserData;
 import com.game.err.NoAgentInfoException;
-import org.jeecg.modules.system.brazil.area.entity.AgentInfo;
+import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.springframework.stereotype.Service;
 
 import javax.servlet.http.HttpServletRequest;

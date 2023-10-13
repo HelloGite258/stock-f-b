@@ -5,9 +5,9 @@ import com.game.config.PlayerRedisEntity;
 import com.game.common.constant.StaticConstant;
 import com.game.config.ThreadLocalUserData;
 import com.game.err.NoLoginException;
-import org.jeecg.modules.system.brazil.area.entity.AgentInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
+import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
