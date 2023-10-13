@@ -57,12 +57,13 @@ public class BankInfoServiceImpl implements BankInfoService {
     }
 
     @Override
-    public BrazilPayBankLimitInfo queryBankLimit(Long agentId) {
-        BrazilPayBankLimitInfo limitInfo=brazilPayBankLimitMapper.selectOne(
+    public BrazilPayBankLimitInfo queryBankLimit(Long agentId, Integer limitType) {
+        BrazilPayBankLimitInfo limitInfo = brazilPayBankLimitMapper.selectOne(
                 new LambdaQueryWrapper<BrazilPayBankLimitInfo>()
-                        .eq(BrazilPayBankLimitInfo::getAgentId,agentId)
+                        .eq(BrazilPayBankLimitInfo::getAgentId, agentId)
+                        .eq(BrazilPayBankLimitInfo::getLimitType, limitType)
         );
-        if(limitInfo==null){
+        if (limitInfo == null) {
             throw new ServiceException("Bank limit is unavailable!");
         }
         return limitInfo;

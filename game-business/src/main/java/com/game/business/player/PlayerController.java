@@ -64,9 +64,9 @@ public class PlayerController {
     }
 
 
-    @RequestMapping("getPlayerAttachVirtualInfoList")
-    public ProResult<?> getPlayerAttachVirtualInfoList() {
-        return ProResult.success(playerService.getPlayerAttachVirtualInfoList());
+    @RequestMapping("getPlayerVirtualInfoList")
+    public ProResult<?> getPlayerVirtualInfoList() {
+        return ProResult.success(playerService.getPlayerVirtualInfoList());
     }
 
 

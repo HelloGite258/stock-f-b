@@ -24,7 +24,7 @@ public interface BankInfoService {
      * @param agentId
      * @return
      */
-    BrazilPayBankLimitInfo queryBankLimit(Long agentId);
+    BrazilPayBankLimitInfo queryBankLimit(Long agentId, Integer limitType);
 
     /**
      * 获取充值银行卡
