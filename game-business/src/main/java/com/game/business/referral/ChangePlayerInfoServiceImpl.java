@@ -57,14 +57,20 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         Map map = new HashMap();
         BrazilPlayerInfo brazilPlayerInfo = this.playerInfoBy(request);
         //获取好友有效投注
-        BigDecimal operateAmountMoney = new BigDecimal(0);
+        BigDecimal operateAmountMoney;
         //获取累计返利
         BigDecimal accumulatedRebateMoney = new BigDecimal(0);
         Map<String, Date> dateMap = this.timeQuery(searchDay);
-        brazilPlayerReferralInfoMapper.transcationLogInfoCount(brazilPlayerInfo.getId(), dateMap.get("startTime"), dateMap.get("endTime"));
+        Long operateAmountMoneyLong = brazilPlayerReferralInfoMapper.transcationLogInfoCount(brazilPlayerInfo.getId(), dateMap.get("startTime"), dateMap.get("endTime"));
+        operateAmountMoney = new BigDecimal(operateAmountMoneyLong);
         map.put("operateAmountMoney", operateAmountMoney);
         map.put("accumulatedRebateMoney", accumulatedRebateMoney);
         return map;
+    }
+
+    @Override
+    public BrazilPlayerInfo playerInfoByInfo(HttpServletRequest request) {
+        return this.playerInfoBy(request);
     }
 
     /**

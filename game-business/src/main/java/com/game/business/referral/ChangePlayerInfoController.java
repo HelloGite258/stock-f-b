@@ -19,7 +19,7 @@ public class ChangePlayerInfoController {
     }
 
     @GetMapping("effectiveBetting")
-    public ProResult<?> effectiveBetting(HttpServletRequest request, @RequestParam("year") Long year){
-        return ProResult.success(changePlayerInfoService.effectiveBetting(request,year));
+    public ProResult<?> effectiveBetting(HttpServletRequest request, @RequestParam("searchDay") Long searchDay){
+        return ProResult.success(changePlayerInfoService.effectiveBetting(request,searchDay));
     }
 }
