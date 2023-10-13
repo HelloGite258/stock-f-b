@@ -1,13 +1,13 @@
 package com.game.business.deposit;
 
 import com.game.business.deposit.dto.DepositInDto;
-import com.game.business.deposit.dto.DepositOutDto;
+import com.game.business.transaction.dto.TransactionOutDto;
 
 import java.util.List;
 
 public interface DepositService {
 
-    DepositOutDto submitDeposit(DepositInDto depositInDto);
+    TransactionOutDto submitDeposit(DepositInDto depositInDto);
 
-    List<DepositOutDto> getDepositOrderHistory(Integer orderType, Integer page, Integer pageSize);
+    List<TransactionOutDto> getDepositOrderHistory(Integer orderType, Integer page, Integer pageSize);
 }

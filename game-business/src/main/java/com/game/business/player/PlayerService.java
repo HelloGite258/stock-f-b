@@ -27,7 +27,6 @@ public interface PlayerService {
      */
     PlayerLoginOutDto playerLogin(PlayerLoginInDto dto);
 
-
     /**
      * 玩家退出登录
      */
@@ -46,5 +45,5 @@ public interface PlayerService {
 
     List<BrazilPlayerAttachBankInfo> getPlayerBankInfoList();
 
-    List<BrazilPlayerAttachVirtualInfo> getPlayerAttachVirtualInfoList();
+    List<BrazilPlayerAttachVirtualInfo> getPlayerVirtualInfoList();
 }

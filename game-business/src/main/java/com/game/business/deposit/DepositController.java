@@ -27,11 +27,11 @@ public class DepositController {
     }
 
     /**
-     * 玩家充值
+     * 玩家获取充值历史
      *
      * @param page     分页参数
      * @param pageSize 分页参数
-     * @return 生成的订单
+     * @return 充值历史
      */
     @RequestMapping("getDepositOrderHistory")
     public ProResult<?> getDepositOrderHistory(Integer orderType, Integer page, Integer pageSize) {

@@ -329,7 +329,7 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     @Override
-    public List<BrazilPlayerAttachVirtualInfo> getPlayerAttachVirtualInfoList() {
+    public List<BrazilPlayerAttachVirtualInfo> getPlayerVirtualInfoList() {
         AgentInfo agent = ThreadLocalUserData.getAgent();
         PlayerRedisEntity user = ThreadLocalUserData.getUser();
         return playerAttachVirtualInfoMapper.selectList(new LambdaQueryWrapper<BrazilPlayerAttachVirtualInfo>()
