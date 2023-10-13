@@ -49,7 +49,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
     private BrazilPlayerAttachVirtualInfoMapper brazilPlayerAttachVirtualInfoMapper;
     @Resource
     private BrazilVirtualPayConfigInfoMapper brazilVirtualPayConfigInfoMapper;
-    ;
+
     @Resource
     private BrazilVirtualExchangeLogInfoMapper brazilVirtualExchangeLogInfoMapper;
     @Resource
