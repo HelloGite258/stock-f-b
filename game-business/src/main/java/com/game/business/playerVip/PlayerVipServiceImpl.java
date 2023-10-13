@@ -33,15 +33,16 @@ public class PlayerVipServiceImpl implements PlayerVipService {
         List<BrazilPlayerVipInfo> brazilPlayerVipInfoList = brazilPlayerVipInfoMapper.queryBankGroupSelectList(brazilPlayerInfo.getAgentId());
 
         //获取当前玩家存款总金额
-        BigDecimal operateAmountMoney = new BigDecimal(0);
+        BigDecimal operateAmountMoney;
         Long operateAmountMoneyLong = brazilCoinChangeLogMapper.recordLog(brazilPlayerInfo.getId(), 6L);
         operateAmountMoney = new BigDecimal(operateAmountMoneyLong);
 
         //获取当前玩家投注总金额
-        BigDecimal bettingRecordMoney = new BigDecimal(0);
+        BigDecimal bettingRecordMoney;
         Long bettingRecordMoneyLong = brazilCoinChangeLogMapper.recordLog(brazilPlayerInfo.getId(), 3L);
         bettingRecordMoney = new BigDecimal(bettingRecordMoneyLong);
-
+        Boolean percentage = false;
+        BigDecimal percentageMoney = new BigDecimal(0);
         //玩家等级
         Integer vipLevel = 0;
         if (!brazilPlayerVipInfoList.isEmpty()) {
@@ -49,13 +50,24 @@ public class PlayerVipServiceImpl implements PlayerVipService {
                 BrazilPlayerVipInfo brazilPlayerVipInfo = brazilPlayerVipInfoList.get(i);
                 Integer operateAmountMoneyResult = operateAmountMoney.compareTo(brazilPlayerVipInfo.getLevelUpDepositAmount());
                 Integer bettingRecordMoneyResult = bettingRecordMoney.compareTo(brazilPlayerVipInfo.getLevelUpWaterAmount());
+                if (percentage) {
+                    percentage = false;
+                    percentageMoney = operateAmountMoney.divide(brazilPlayerVipInfo.getLevelUpDepositAmount());
+                    map.put("levelUpWaterAmount", brazilPlayerVipInfo.getLevelUpWaterAmount());
+                    map.put("rewardAmount", brazilPlayerVipInfo.getRewardAmount());
+                    break;
+                }
                 if (operateAmountMoneyResult >= 0 && bettingRecordMoneyResult >= 0) {
                     vipLevel = brazilPlayerVipInfo.getVipLevel();
+                    percentage = true;
                 }
             }
         }
-        map.put("brazilPlayerVipInfoList", brazilPlayerVipInfoList);
+
+        map.put("percentageMoney", percentageMoney);
         map.put("vipLevel", vipLevel);
+        map.put("bettingRecordMoney", bettingRecordMoney);
+        map.put("operateAmountMoney", operateAmountMoney);
         return map;
     }
 }
