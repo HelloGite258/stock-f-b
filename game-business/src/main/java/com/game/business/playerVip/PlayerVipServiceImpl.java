@@ -1,5 +1,7 @@
 package com.game.business.playerVip;
 
+import com.game.business.playerVip.dto.out.PlayerVipInfoOutDto;
+import com.game.business.playerVip.dto.out.PlayerVipOutDto;
 import com.game.business.referral.ChangePlayerInfoService;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerVipInfo;
@@ -10,6 +12,7 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,48 +29,60 @@ public class PlayerVipServiceImpl implements PlayerVipService {
     private ChangePlayerInfoService changePlayerInfoService;
 
     @Override
-    public Map playerVipLevel(HttpServletRequest request) {
-        Map map = new HashMap();
+    public PlayerVipOutDto playerVipLevel(HttpServletRequest request) {
+        PlayerVipOutDto playerVipOutDto = new PlayerVipOutDto();
+        List<PlayerVipInfoOutDto> playerVipInfoOutDtoList = new ArrayList<>();
         BrazilPlayerInfo brazilPlayerInfo = changePlayerInfoService.playerInfoByInfo(request);
         //获取代理VIP等级信息
         List<BrazilPlayerVipInfo> brazilPlayerVipInfoList = brazilPlayerVipInfoMapper.queryBankGroupSelectList(brazilPlayerInfo.getAgentId());
 
-        //获取当前玩家存款总金额
-        BigDecimal operateAmountMoney;
-        Long operateAmountMoneyLong = brazilCoinChangeLogMapper.recordLog(brazilPlayerInfo.getId(), 6L);
-        operateAmountMoney = new BigDecimal(operateAmountMoneyLong);
-
         //获取当前玩家投注总金额
         BigDecimal bettingRecordMoney;
+        //有效玩家数量
+        BigDecimal effectivePlayerNum;
         Long bettingRecordMoneyLong = brazilCoinChangeLogMapper.recordLog(brazilPlayerInfo.getId(), 3L);
         bettingRecordMoney = new BigDecimal(bettingRecordMoneyLong);
         Boolean percentage = false;
         BigDecimal percentageMoney = new BigDecimal(0);
+        //有效玩家数量
+        Long effectivePlayerCount = changePlayerInfoService.effectivePlayer(brazilPlayerInfo.getId());
+        effectivePlayerNum = new BigDecimal(effectivePlayerCount);
+        //玩家实际成长值
+        bettingRecordMoney = bettingRecordMoney.add(effectivePlayerNum);
         //玩家等级
         Integer vipLevel = 0;
         if (!brazilPlayerVipInfoList.isEmpty()) {
             for (int i = 0; i < brazilPlayerVipInfoList.size(); i++) {
+                PlayerVipInfoOutDto playerVipInfoOutDto = this.playerVipInfoOutDtoConvert(brazilPlayerVipInfoList.get(i));
+                playerVipInfoOutDtoList.add(playerVipInfoOutDto);
                 BrazilPlayerVipInfo brazilPlayerVipInfo = brazilPlayerVipInfoList.get(i);
-                Integer operateAmountMoneyResult = operateAmountMoney.compareTo(brazilPlayerVipInfo.getLevelUpDepositAmount());
-                Integer bettingRecordMoneyResult = bettingRecordMoney.compareTo(brazilPlayerVipInfo.getLevelUpWaterAmount());
+                Integer operateAmountMoneyResult = bettingRecordMoney.compareTo(brazilPlayerVipInfo.getLevelUpDepositAmount());
                 if (percentage) {
                     percentage = false;
-                    percentageMoney = operateAmountMoney.divide(brazilPlayerVipInfo.getLevelUpDepositAmount());
-                    map.put("levelUpWaterAmount", brazilPlayerVipInfo.getLevelUpWaterAmount());
-                    map.put("rewardAmount", brazilPlayerVipInfo.getRewardAmount());
-                    break;
+                    percentageMoney = bettingRecordMoney.divide(brazilPlayerVipInfo.getLevelUpDepositAmount());
+                    playerVipOutDto.setLevelUpDepositAmount(brazilPlayerVipInfo.getLevelUpDepositAmount());
                 }
-                if (operateAmountMoneyResult >= 0 && bettingRecordMoneyResult >= 0) {
+                if (operateAmountMoneyResult >= 0) {
                     vipLevel = brazilPlayerVipInfo.getVipLevel();
                     percentage = true;
                 }
             }
         }
+        playerVipOutDto.setBettingRecordMoney(bettingRecordMoney);
+        playerVipOutDto.setPercentageMoney(percentageMoney);
+        playerVipOutDto.setVipLevel(vipLevel);
+        playerVipOutDto.setPlayerVipInfoOutDtos(playerVipInfoOutDtoList);
+        return playerVipOutDto;
+    }
 
-        map.put("percentageMoney", percentageMoney);
-        map.put("vipLevel", vipLevel);
-        map.put("bettingRecordMoney", bettingRecordMoney);
-        map.put("operateAmountMoney", operateAmountMoney);
-        return map;
+    private PlayerVipInfoOutDto playerVipInfoOutDtoConvert(BrazilPlayerVipInfo brazilPlayerVipInfo) {
+        PlayerVipInfoOutDto playerVipInfoOutDto = new PlayerVipInfoOutDto();
+        playerVipInfoOutDto.setLevelUpDepositAmount(brazilPlayerVipInfo.getLevelUpDepositAmount());
+        playerVipInfoOutDto.setLevelUpWaterAmount(brazilPlayerVipInfo.getLevelUpWaterAmount());
+        playerVipInfoOutDto.setRewardAmount(brazilPlayerVipInfo.getRewardAmount());
+        playerVipInfoOutDto.setVipLevel(brazilPlayerVipInfo.getVipLevel());
+        playerVipInfoOutDto.setCommission(brazilPlayerVipInfo.getCommission());
+        playerVipInfoOutDto.setBettingRebate(brazilPlayerVipInfo.getBettingRebate());
+        return playerVipInfoOutDto;
     }
 }

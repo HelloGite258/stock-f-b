@@ -45,7 +45,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         Long changePlayerInfoCount = brazilPlayerReferralInfoMapper.selectCount(lambdaQueryWrapper);
 
         //获取有效邀请玩家数量
-        Long effectivePlayerCount = brazilPlayerReferralInfoMapper.transcationLogInfoCount(brazilPlayerInfo.getId());
+        Long effectivePlayerCount = this.effectiveNumberOfPlayers(brazilPlayerInfo.getId());
 
         map.put("changePlayerInfoCount", changePlayerInfoCount);
         map.put("effectivePlayerCount", effectivePlayerCount);
@@ -71,6 +71,11 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
     @Override
     public BrazilPlayerInfo playerInfoByInfo(HttpServletRequest request) {
         return this.playerInfoBy(request);
+    }
+
+    @Override
+    public Long effectivePlayer(Long id) {
+        return this.effectiveNumberOfPlayers(id);
     }
 
     /**
@@ -147,5 +152,10 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
             map.put("endTime", endTime);
         }
         return map;
+    }
+
+    private Long effectiveNumberOfPlayers(Long id){
+        Long effectivePlayerCount = brazilPlayerReferralInfoMapper.transcationLogInfoCount(id);
+        return effectivePlayerCount;
     }
 }
