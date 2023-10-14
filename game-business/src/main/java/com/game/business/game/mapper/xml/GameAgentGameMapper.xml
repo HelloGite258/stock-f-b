@@ -7,33 +7,31 @@
                gogb.brand_name AS name,
                gogb.brand_img  AS image,
                1               AS type
-        FROM game_oc_game_info gogi
-                 LEFT JOIN game_oc_agent_game goag ON goag.game_real_id = gogi.id
-                 LEFT JOIN game_oc_game_brand gogb ON gogb.id = gogi.game_brand
-        WHERE game_is_delete = FALSE
-          AND goag.game_status = TRUE
-          AND gogb.available = TRUE
-          AND goag.agent_id = #{agentId}
-          AND gogi.game_category = #{categoryId}
-        GROUP BY gogb.id, gogb.brand_order
-        ORDER BY brand_order
+        FROM  game_oc_game_brand gogb
+        WHERE
+           gogb.available = TRUE
+          AND FIND_IN_SET(#{categoryId}, gogb.game_category)
+        ORDER BY gogb.brand_order
     </select>
 
     <select id="getAgentGameList" resultType="com.game.business.game.dto.GameOrBrandDtoOut">
-        SELECT goag.id,
-               gogi.id        AS gameRealId,
-               gogi.game_id   AS gameId,
-               gogi.game_name AS name,
-               gogi.game_img  AS image,
-               2              AS type
-        FROM game_oc_game_info gogi
-                 LEFT JOIN game_oc_agent_game goag ON goag.game_real_id = gogi.id
-                 LEFT JOIN game_oc_game_brand gogb ON gogb.id = gogi.game_brand
-        WHERE game_is_delete = FALSE
-          AND goag.game_status = TRUE
-          AND goag.agent_id = #{agentId}
-          AND gogi.game_category = #{categoryId}
-          AND gogi.game_brand = #{brandId}
-        ORDER BY game_order
+        select * from (
+                          SELECT goag.id,
+                                 gogi.id        AS gameRealId,
+                                 gogi.game_id   AS gameId,
+                                 gogi.game_name AS `name`,
+                                 gogi.game_img  AS image,
+                                 2              AS `type`,
+                                 ifnull(goag.game_status,false) as cGameStatus,
+                                 ifnull(goag.game_order,0) as gameOrder
+                          FROM game_oc_game_info gogi
+                                   LEFT JOIN game_oc_agent_game goag ON goag.game_real_id = gogi.id and goag.agent_id = ${agentId}
+                          WHERE gogi.is_delete = FALSE
+                            AND gogi.is_close = FALSE
+                            AND gogi.game_category = ${categoryId}
+                            AND gogi.game_brand = ${brandId}
+        ) as alltb
+        where cGameStatus=false
+        ORDER BY gameOrder,id
     </select>
 </mapper>

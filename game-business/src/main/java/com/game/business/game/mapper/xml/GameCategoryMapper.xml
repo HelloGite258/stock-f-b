@@ -8,6 +8,7 @@
                category_img,
                category_order
         FROM game_oc_game_category
+        where available=true
         ORDER BY category_order
     </select>
 </mapper>
