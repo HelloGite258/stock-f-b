@@ -56,6 +56,7 @@ public class PlayerLoginUtils {
         playerRedisEntity.setLapseTime(LocalDateTime.now().plusSeconds(JwtUtil.EXPIRE_TIME * 2 / 1000));
         playerRedisEntity.setIp(ThreadLocalUserData.getUserIp());
         playerRedisEntity.setAgent(ThreadLocalUserData.getAgent().getId().toString());
+        playerRedisEntity.setAgentId(player.getAgentId());
         // 判断ip用户校验集合是否大于三个
         String key = StaticConstant.ONLINE_PLAYER_IP_RESTRICTIONS + ThreadLocalUserData.getAgent().getId() + ":" + ThreadLocalUserData.getUserIp();
         if (redisUtil.getHashSize(key) >= 3) {

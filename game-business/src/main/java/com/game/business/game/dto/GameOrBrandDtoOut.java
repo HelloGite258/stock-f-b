@@ -9,6 +9,8 @@ public class GameOrBrandDtoOut {
 
     private String name;
 
+    private String gameCode;
+
     private String image;
 
     private Integer type;
@@ -16,5 +18,7 @@ public class GameOrBrandDtoOut {
     private Integer gameRealId;
 
     private Integer gameId;
+
+    private Integer gameBrand;
 
 }

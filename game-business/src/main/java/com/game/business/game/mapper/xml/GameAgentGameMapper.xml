@@ -20,8 +20,10 @@
                                  gogi.id        AS gameRealId,
                                  gogi.game_id   AS gameId,
                                  gogi.game_name AS `name`,
+                                 gogi.game_code AS `gameCode`,
                                  gogi.game_img  AS image,
                                  2              AS `type`,
+                                 gogi.game_brand as gameBrand,
                                  ifnull(goag.game_status,false) as cGameStatus,
                                  ifnull(goag.game_order,0) as gameOrder
                           FROM game_oc_game_info gogi
