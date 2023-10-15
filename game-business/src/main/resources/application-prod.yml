@@ -2,7 +2,7 @@ spring:
   datasource:
     username: bz_office
     password: pkN6CMGP1ABw6WRJYhfo
-    url: jdbc:mysql://database-1.cesqdkayqqgq.us-east-1.rds.amazonaws.com/game_brazil?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=UTC
+    url: jdbc:mysql://database-office.cesqdkayqqgq.us-east-1.rds.amazonaws.com/game_brazil?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=UTC
     driver-class-name: com.mysql.cj.jdbc.Driver
   redis:
     database: 1
