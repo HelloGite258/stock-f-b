@@ -1,8 +1,8 @@
 spring:
   application:
-    name: hash-game-server
+    name: brazil-game-server
   profiles:
-    active: dev
+    active: prod
   datasource:
     hikari:
       connection-timeout: 10000

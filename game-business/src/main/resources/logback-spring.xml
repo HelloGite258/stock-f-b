@@ -2,7 +2,7 @@
 <configuration debug="false">
 	<!--定义日志文件的存储地址 -->
 	<property name="LOG_HOME" value="/data/logs" />
-	<property name="PACKAGE_NAME" value="hash-api" />
+	<property name="PACKAGE_NAME" value="brazil-game-server" />
 	<!--<property name="COLOR_PATTERN" value="%black(%contextName-) %red(%d{yyyy-MM-dd HH:mm:ss}) %green([%thread]) %highlight(%-5level) %boldMagenta( %replace(%caller{1}){'\t|Caller.{1}0|\r\n', ''})- %gray(%msg%xEx%n)" />-->
 	<!-- 控制台输出 -->
 	<appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
@@ -67,7 +67,7 @@
 	<logger name="java.sql.PreparedStatement" level="DEBUG" />
 	<logger name="com.alibaba.nacos.client" level="OFF"/>
 	<!-- 日志输出级别 -->
-	<root level="info">
+	<root level="DEBUG">
 		<appender-ref ref="STDOUT" />
 		<appender-ref ref="FILE" />
 		<appender-ref ref="HTML" />
