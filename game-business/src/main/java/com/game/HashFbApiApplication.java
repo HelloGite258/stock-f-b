@@ -21,6 +21,8 @@ import java.net.UnknownHostException;
 @ComponentScan(basePackages = {"com.game.*"})
 @MapperScan(
         basePackages = {"com.game.business.*.mapper",
+                "org.jeecg.modules.system.mapper.brazil.area.mapper",
+                "org.jeecg.modules.system.mapper.brazil.currency.mapper",
                 "org.jeecg.modules.system.mapper.brazil",
         }
 )
