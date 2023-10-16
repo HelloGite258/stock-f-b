@@ -1,0 +1,53 @@
+package com.game.business.transaction.controller;
+
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.game.business.transaction.dto.*;
+import com.game.business.transaction.service.TranscationService;
+import com.game.utils.formatting.ProResult;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import javax.annotation.Resource;
+import java.util.List;
+
+/**
+ * @author Yu
+ * date 2023-10-16 11:08
+ * Version 1.0
+ * @ClassName TransactionController
+ * @Description TODO
+ */
+@RestController
+@RequestMapping("/transaction")
+public class TransactionController {
+
+    @Resource
+    private TranscationService transcationService;
+
+
+    @PostMapping("/queryCoinTranscationOpTypeSelectList")
+    @ApiOperation(value = "查询玩家金币明细类型下拉列表", notes = "查询玩家金币明细类型下拉列表")
+    public ProResult<List<QueryCoinTranscationOpTypeSelectListOutDto>> queryCoinTranscationOpTypeSelectList() {
+        return ProResult.success(transcationService.queryCoinTranscationOpTypeSelectList());
+    }
+
+    @PostMapping("/queryCoinTranscationLog")
+    @ApiOperation(value = "查询玩家金币明细日志", notes = "查询玩家金币明细日志")
+    public ProResult<IPage<QueryTranscationCoinLogOutDto>> queryCoinTranscationLog(@RequestBody @Validated QueryTranscationCoinLogInDto dto) {
+        Page<QueryTranscationCoinLogOutDto> page=new Page<>(dto.getPageNo(),dto.getPageSize());
+        return ProResult.success(transcationService.queryCoinTranscationLog(page,dto));
+    }
+
+    @PostMapping("/queryTranscationBetLog")
+    @ApiOperation(value = "查询玩家投注交易日志", notes = "查询玩家投注交易日志")
+    public ProResult<IPage<QueryTranscationBetLogOutDto>> queryTranscationBetLog(@RequestBody @Validated QueryTranscationBetLogInDto dto) {
+        Page<QueryTranscationBetLogOutDto> page=new Page<>(dto.getPageNo(),dto.getPageSize());
+        return ProResult.success(transcationService.queryTranscationBetLog(page,dto));
+    }
+
+}

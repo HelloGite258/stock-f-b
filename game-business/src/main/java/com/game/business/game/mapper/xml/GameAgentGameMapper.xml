@@ -36,4 +36,12 @@
         where cGameStatus=false
         ORDER BY gameOrder,id
     </select>
+
+    <select id="queryBrandSelectList" resultType="com.game.business.game.dto.GameBrandSelectListOutDto">
+        select id as brandId,brankd_name as BrandName
+        from game_oc_game_brand
+        WHERE
+            available = TRUE
+        order by brand_order
+    </select>
 </mapper>

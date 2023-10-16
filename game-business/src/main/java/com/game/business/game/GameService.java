@@ -1,6 +1,7 @@
 package com.game.business.game;
 
 
+import com.game.business.game.dto.GameBrandSelectListOutDto;
 import com.game.business.game.dto.GameOrBrandDtoOut;
 import com.game.business.game.dto.GetGameLinkInDto;
 import org.jeecg.modules.system.entity.brazil.GameCategoryEntity;
@@ -17,4 +18,5 @@ public interface GameService {
 
     String getGameLink(GetGameLinkInDto dto);
 
+    List<GameBrandSelectListOutDto> queryBrandSelectList();
 }

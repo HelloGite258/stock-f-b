@@ -1,26 +1,22 @@
 package com.game.business.game;
 
 import com.alibaba.fastjson.JSONObject;
+import com.game.business.game.dto.GameBrandSelectListOutDto;
 import com.game.business.game.dto.GameOrBrandDtoOut;
 import com.game.business.game.dto.GetGameLinkInDto;
 import com.game.business.game.dto.GetPgGameLinkReqDto;
 import com.game.business.game.mapper.GameAgentGameMapper;
 import com.game.business.game.mapper.GameCategoryGameMapper;
+import com.game.common.constant.CacheConstant;
 import com.game.config.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.err.ServiceException;
-import com.game.utils.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.*;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jeecg.modules.system.entity.brazil.GameCategoryEntity;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.ResponseEntity;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
 import java.io.IOException;
@@ -101,5 +97,11 @@ public class GameServiceImpl implements GameService {
                 throw new ServiceException("Invaild game!");
         }
         return url;
+    }
+
+    @Override
+    @Cacheable(value = CacheConstant.API_GAME_BRAND_SELECT_LIST_CACHE,key="1")
+    public List<GameBrandSelectListOutDto> queryBrandSelectList() {
+        return gameAgentGameMapper.queryBrandSelectList();
     }
 }

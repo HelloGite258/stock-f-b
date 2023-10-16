@@ -36,4 +36,30 @@
         </if>
 
     </select>
+
+    <select id="queryCoinTranscationLog" resultType="com.game.business.transaction.dto.QueryTranscationCoinLogOutDto">
+            select
+            operate_type as opType,
+            operate_time as opTime,
+            operate_amount as opAmount,
+            game_transaction_pk_id as gameTransactionPkId
+            from game_oc_coin_change_log
+            <where>
+                agent_id=${data.agentId}
+                and player_id = ${data.playerId}
+                <if test="data.opType!=null">
+                    and operate_type = ${data.opType}
+                </if>
+                <if test="(data.startDate!=null and data.startDate!='') and (data.endDate!=null and data.endDate!='')">
+                    and operate_date between #{data.startDate} and #{endDate}
+                </if>
+            </where>
+            order by opTime desc
+    </select>
+    <select id="queryCoinTranscationOpTypeSelectList" resultType="com.game.business.transaction.dto.QueryCoinTranscationOpTypeSelectListOutDto">
+        select item_value as `value`,item_english_text as `name`
+        from sys_dict_item
+        where dict_id = '1584445575198466049' and `status` = 1
+        order by sort_order asc
+    </select>
 </mapper>

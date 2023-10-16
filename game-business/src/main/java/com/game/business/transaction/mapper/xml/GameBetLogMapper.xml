@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.game.business.transaction.mapper.GameBetLogMapper">
+
+    <select id="queryPgBetGameLog" resultType="com.game.business.transaction.dto.QueryTranscationBetLogOutDto">
+            select
+            #{data.gameBrandName} as gameBrandName,
+            gameInfo.game_name as gameName,
+            gameLog.bet_amount as betAmount,
+            (gameLog.win_amount-gameLog.bet_amount) as winloseAmount,
+            gameLog.game_time as betTime
+            from game_oc_pg_game_log as gameLog
+            left join game_oc_game_info as gameInfo on gameInfo.game_brand=gameLog.game_type and gameLog.game_id=gameInfo.game_id
+            <where>
+                gameLog.agent_info_pk_id=${data.agentId}
+                and gameLog.player_info_pk_id = ${data.playerId}
+                <if test="(data.startDate!=null and data.startDate!='') and (data.endDate!=null and data.endDate!='')">
+                    and gameLog.game_date between #{data.startDate} and #{endDate}
+                </if>
+            </where>
+            order by betTime desc
+    </select>
+</mapper>
