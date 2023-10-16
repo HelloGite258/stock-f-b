@@ -11,4 +11,6 @@ public interface ChangePlayerInfoService {
     Map effectiveBetting(HttpServletRequest request,Long searchDay);
 
     BrazilPlayerInfo playerInfoByInfo(HttpServletRequest request);
+
+    Long effectivePlayer(Long id);
 }

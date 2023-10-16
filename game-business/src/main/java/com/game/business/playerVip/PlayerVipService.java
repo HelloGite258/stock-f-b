@@ -1,8 +1,10 @@
 package com.game.business.playerVip;
 
+import com.game.business.playerVip.dto.out.PlayerVipOutDto;
+
 import javax.servlet.http.HttpServletRequest;
 import java.util.Map;
 
 public interface PlayerVipService {
-    Map playerVipLevel(HttpServletRequest request);
+    PlayerVipOutDto playerVipLevel(HttpServletRequest request);
 }
