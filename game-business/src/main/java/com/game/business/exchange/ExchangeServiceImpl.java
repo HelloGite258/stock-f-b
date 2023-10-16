@@ -79,9 +79,9 @@ public class ExchangeServiceImpl implements ExchangeService {
             BrazilPlayerInfo brazilPlayerInfo = JSONObject.parseObject(s, BrazilPlayerInfo.class);
             brazilPlayerInfo = playerInfoMapper.queryByVcustId(brazilPlayerInfo.getVCustId());
             if (BrazilConstants.DELETE_DEL_FLAG.equals(giftPackageCode.getGiftPackageType())) {
-                if (giftPackageCode.getOnState()) {
+                /*if (giftPackageCode.getOnState()) {
                     return false;
-                }
+                }*/
                 this.giftPackUsageRecordUpdate(brazilPlayerInfo, giftPackageCode);
                 return true;
             }

@@ -59,7 +59,7 @@
     <select id="queryCoinTranscationOpTypeSelectList" resultType="com.game.business.transaction.dto.QueryCoinTranscationOpTypeSelectListOutDto">
         select item_value as `value`,item_english_text as `name`
         from sys_dict_item
-        where dict_id = '1584445575198466049' and `status` = 1
+        where dict_id = '1713873526177411074' and `status` = 1
         order by sort_order asc
     </select>
 
@@ -68,6 +68,7 @@
         (
                (
                 select
+                    1 as transferType,
                 order_type as orderType,
                 operate_time as opTime,
                 operate_amount as opAmount,
@@ -89,6 +90,7 @@
                    union all
                    (
                    select
+                   2 as transferType,
                    order_type as orderType,
                    operate_time as opTime,
                    operate_amount as opAmount,

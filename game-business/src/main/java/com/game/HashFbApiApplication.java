@@ -9,6 +9,7 @@ import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.core.env.Environment;
 import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 
 import java.net.InetAddress;
 import java.net.UnknownHostException;
@@ -26,6 +27,7 @@ import java.net.UnknownHostException;
                 "org.jeecg.modules.system.mapper.brazil",
         }
 )
+@EnableWebMvc
 public class HashFbApiApplication {
 
     private final static Logger log = LoggerFactory.getLogger(HashFbApiApplication.class);
@@ -46,7 +48,7 @@ public class HashFbApiApplication {
                 "Application GAME-F-B Service is running! Access URLs:\n\t" +
                 "Local: \t\thttp://localhost:" + port + "/\n\t" +
                 "External: \thttp://" + ip + ":" + port + "/\n\t" +
-//				"swagger-ui: \thttp://" + ip + ":" + port + path + "/swagger-ui.html\n\t" +
+				"swagger-ui: \thttp://" + ip + ":" + port  + "/doc.html\n\t" +
 //				"Doc: \t\thttp://" + ip + ":" + port + path + "/doc.html\n" +
                 "----------------------------------------------------------");
     }

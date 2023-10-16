@@ -1,5 +1,6 @@
 package org.jeecg.common.system.vo;
 
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 /**
@@ -11,7 +12,11 @@ import lombok.Data;
  */
 @Data
 public class PageListVo {
+
+    @ApiModelProperty(value = "页标")
     Integer pageNo;
+
+    @ApiModelProperty(value = "页码")
     Integer pageSize;
 
     public Integer getPageNo() {

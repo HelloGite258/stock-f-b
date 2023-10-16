@@ -1,5 +1,6 @@
 package com.game.business.transaction.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import org.jeecg.common.system.vo.PageListVo;
@@ -25,11 +26,13 @@ public class QueryTranscationDwLogInDto extends PageListVo {
     String endDate;//结束时间
 
 
-    @ApiModelProperty(value = "交易订单类型 1存款、2提现")
+    @ApiModelProperty(value = "交易订单类型 1存款、2提现...")
     @NotNull
     Integer orderType;//交易类型 1存款、2提现
 
+    @JsonIgnore
     Long playerId;//玩家id
 
+    @JsonIgnore
     Long agentId;//代理id
 }

@@ -4,12 +4,11 @@ import com.game.business.player.dto.in.PlayerLoginInDto;
 import com.game.business.player.dto.in.RegisterPlayerInDto;
 import com.game.common.annotation.token.PassToken;
 import com.game.utils.formatting.ProResult;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachBankInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachVirtualInfo;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
@@ -17,61 +16,70 @@ import java.io.IOException;
 
 @RestController
 @RequestMapping("player")
+@Api(tags="玩家相关功能")
 public class PlayerController {
     @Resource
     PlayerService playerService;
 
     @PassToken
-    @RequestMapping("sendCode")
+    @GetMapping("sendCode")
     public ProResult<?> sendCode(String phone) {
         return ProResult.success(playerService.sendCode(phone));
     }
 
     @PassToken
-    @RequestMapping("getLoginVerificationCode/{id}")
+    @GetMapping("getLoginVerificationCode/{id}")
+    @ApiOperation(value = "获取登录验证码", notes = "获取登录验证码")
     public ProResult<?> getLoginVerificationCode(@PathVariable("id") String id, HttpServletResponse response) throws IOException {
         playerService.getLoginVerificationCode(id, response);
         return ProResult.success();
     }
 
     @PassToken
-    @RequestMapping("register")
+    @PostMapping("register")
+    @ApiOperation(value = "注册", notes = "注册")
     public ProResult<?> register(@RequestBody RegisterPlayerInDto dto) {
         playerService.registerPlayer(dto);
         return ProResult.success();
     }
 
     @PassToken
-    @RequestMapping("login")
+    @PostMapping("login")
+    @ApiOperation(value = "登录", notes = "登录")
     public ProResult<?> login(@RequestBody PlayerLoginInDto dto) {
         return ProResult.success(playerService.playerLogin(dto));
     }
 
     @PassToken
-    @RequestMapping("loginOut")
+    @GetMapping("loginOut")
+    @ApiOperation(value = "退出登录", notes = "退出登录")
     public ProResult<?> loginOut() {
         playerService.playerLoginOut();
         return ProResult.success();
     }
 
-    @RequestMapping("getPlayerInfo")
+    @GetMapping("getPlayerInfo")
+    @ApiOperation(value = "获取玩家信息", notes = "获取玩家信息")
     public ProResult<?> getPlayerInfo() {
         return ProResult.success(playerService.queryPlayerBaseInfo());
     }
 
 
-    @RequestMapping("getPlayerBankInfoList")
+    @GetMapping("getPlayerBankInfoList")
+    @ApiOperation(value = "获取玩家账户信息", notes = "获取玩家账户信息")
     public ProResult<?> getPlayerBankInfoList() {
         return ProResult.success(playerService.getPlayerBankInfoList());
     }
 
 
-    @RequestMapping("addPlayerBankInfo")
+    @PostMapping("addPlayerBankInfo")
+    @ApiOperation(value = "添加银行卡", notes = "添加银行卡")
     public ProResult<?> addPlayerBankInfo(@RequestBody BrazilPlayerAttachBankInfo bankInfo) {
         playerService.addPlayerBankInfo(bankInfo);
         return ProResult.success();
     }
-    @RequestMapping("addPlayerVirtualInfo")
+    @PostMapping("addPlayerVirtualInfo")
+    @ApiOperation(value = "添加虚拟钱包地址", notes = "添加虚拟钱包地址")
     public ProResult<?> addPlayerVirtualInfo(@RequestBody BrazilPlayerAttachVirtualInfo virtualInfo) {
         playerService.addPlayerVirtualInfo(virtualInfo);
         return ProResult.success();

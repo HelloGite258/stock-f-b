@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.game.business.transaction.dto.*;
 import com.game.business.transaction.service.TranscationService;
 import com.game.utils.formatting.ProResult;
+import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -24,14 +25,15 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/transaction")
+@Api(tags="玩家交易数据")
 public class TransactionController {
 
     @Resource
     private TranscationService transcationService;
 
 
-    @PostMapping("/queryCoinTranscationOpTypeSelectList")
-    @ApiOperation(value = "查询玩家金币明细类型下拉列表", notes = "查询玩家金币明细类型下拉列表")
+    @PostMapping("/queryTranscationOpTypeSelectList")
+    @ApiOperation(value = "查询玩家交易订单类型下拉列表", notes = "查询玩家交易订单类型下拉列表")
     public ProResult<List<QueryCoinTranscationOpTypeSelectListOutDto>> queryCoinTranscationOpTypeSelectList() {
         return ProResult.success(transcationService.queryCoinTranscationOpTypeSelectList());
     }

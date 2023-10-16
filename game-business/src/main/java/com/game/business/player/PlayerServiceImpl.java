@@ -163,13 +163,13 @@ public class PlayerServiceImpl implements PlayerService {
     @Transactional(rollbackFor = Exception.class)
     public PlayerLoginOutDto playerLogin(PlayerLoginInDto dto) {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
-        if (!redisUtil.hasKey(LOGIN_CODE_KEY + dto.getCodeId())) {
+/*        if (!redisUtil.hasKey(LOGIN_CODE_KEY + dto.getCodeId())) {
             throw new ServiceException("code expired!");
         }
         String code = (String) redisUtil.get(LOGIN_CODE_KEY + dto.getCodeId());
         if (!code.equals(dto.getCode())) {
             throw new ServiceException("code wrong!");
-        }
+        }*/
         // 代理账号状态校验
         PlayerLoginUtils.verifyAgentStatus(agentInfo);
         //获取玩家

@@ -12,10 +12,10 @@
             from game_oc_pg_game_log as gameLog
             left join game_oc_game_info as gameInfo on gameInfo.game_brand=gameLog.game_type and gameLog.game_id=gameInfo.game_id
             <where>
-                gameLog.agent_info_pk_id=${data.agentId}
-                and gameLog.player_info_pk_id = ${data.playerId}
+                gameLog.agent_info_pkid=${data.agentId}
+                and gameLog.player_info_pkid = ${data.playerId}
                 <if test="(data.startDate!=null and data.startDate!='') and (data.endDate!=null and data.endDate!='')">
-                    and gameLog.game_date between #{data.startDate} and #{endDate}
+                    and gameLog.game_date between #{data.startDate} and #{data.endDate}
                 </if>
             </where>
             order by betTime desc

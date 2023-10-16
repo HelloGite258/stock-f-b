@@ -37,4 +37,5 @@ public class StaticConstant {
      * 未删除
      */
     public static final Integer DEL_FLAG_0 = 0;
+
 }
