@@ -26,7 +26,15 @@ public interface TransactionMapper {
     IPage<QueryTranscationCoinLogOutDto> queryCoinTranscationLog(Page<QueryTranscationCoinLogOutDto> page,@Param("data") QueryTranscationCoinLogInDto dto);
 
     /**
-     * 直接获取字典表
+     * 查询充提交易数据
+     * @param page
+     * @param dto
+     * @return
+     */
+    IPage<QueryTranscationDwLogOutDto> queryTranscationDwLog(Page<QueryTranscationDwLogOutDto> page,@Param("data") QueryTranscationDwLogInDto dto);
+
+    /**
+     * 金币日志操作类型直接获取字典表
      * @return
      */
     List<QueryCoinTranscationOpTypeSelectListOutDto> queryCoinTranscationOpTypeSelectList();

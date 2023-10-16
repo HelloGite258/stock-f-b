@@ -1,5 +1,6 @@
 package com.game.business.transaction.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.game.business.transaction.dto.*;
@@ -11,8 +12,12 @@ import com.game.config.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.err.ServiceException;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilTranscationLogInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilVirtualExchangeLogInfo;
 import org.jeecg.modules.system.entity.brazil.GameBrandEntity;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
+import org.jeecg.modules.system.mapper.brazil.BrazilTranscationLogInfoMapper;
+import org.jeecg.modules.system.mapper.brazil.BrazilVirtualExchangeLogInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.GameBrandMapper;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -32,6 +37,10 @@ public class TranscationServiceImpl implements TranscationService {
 
     @Resource
     private BrazilPlayerInfoMapper brazilPlayerInfoMapper;
+    @Resource
+    private BrazilTranscationLogInfoMapper brazilTranscationLogInfoMapper;
+    @Resource
+    private BrazilVirtualExchangeLogInfoMapper brazilVirtualExchangeLogInfoMapper;
     @Resource
     private TransactionMapper transactionMapper;
     @Resource
@@ -56,6 +65,67 @@ public class TranscationServiceImpl implements TranscationService {
         dto.setAgentId(player.getAgentId());
         IPage<QueryTranscationCoinLogOutDto> pageList=transactionMapper.queryCoinTranscationLog(page,dto);
         return pageList;
+    }
+
+    @Override
+    public IPage<QueryTranscationDwLogOutDto> queryTranscationDwLog(Page<QueryTranscationDwLogOutDto> page, QueryTranscationDwLogInDto dto) {
+        // 获取玩家信息
+        PlayerRedisEntity player=ThreadLocalUserData.getUser();
+        if(player==null){
+            throw new ServiceException("Player is not exist!");
+        }
+        dto.setPlayerId(player.getPlayerId());
+        dto.setAgentId(player.getAgentId());
+        IPage<QueryTranscationDwLogOutDto> pageList;
+        switch (dto.getOrderType()){
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+                pageList=transactionMapper.queryTranscationDwLog(page,dto);
+                break;
+            default:
+                throw new ServiceException("Unknow type!");
+        }
+        return pageList;
+    }
+
+    @Override
+    public QueryDwDetailInfoOutDto queryDwDetailInfo(QueryDwDetailInfoInDto dto) {
+        // 获取玩家信息
+        PlayerRedisEntity player=ThreadLocalUserData.getUser();
+        if(player==null){
+            throw new ServiceException("Player is not exist!");
+        }
+        QueryDwDetailInfoOutDto outDto;
+        //根据交易类型查询对应的记录表
+        if(dto.getTransferType()==1){//银行转账
+            BrazilTranscationLogInfo transcationLogInfo=brazilTranscationLogInfoMapper.selectOne(
+                    new LambdaQueryWrapper<BrazilTranscationLogInfo>()
+                            .eq(BrazilTranscationLogInfo::getTransactionId,dto.getTxid())
+                            .eq(BrazilTranscationLogInfo::getPlayerId,player.getPlayerId())
+                            .eq(BrazilTranscationLogInfo::getAgentId,player.getAgentId())
+            );
+            if(transcationLogInfo==null){
+                throw new ServiceException("Order is not exist!");
+            }
+            outDto=new QueryDwDetailInfoOutDto(transcationLogInfo);
+        }else  if(dto.getTransferType()==2){//虚拟货币
+            BrazilVirtualExchangeLogInfo virtualLogInfo=brazilVirtualExchangeLogInfoMapper.selectOne(
+                    new LambdaQueryWrapper<BrazilVirtualExchangeLogInfo>()
+                            .eq(BrazilVirtualExchangeLogInfo::getTransactionId,dto.getTxid())
+                            .eq(BrazilVirtualExchangeLogInfo::getPlayerId,player.getPlayerId())
+                            .eq(BrazilVirtualExchangeLogInfo::getAgentId,player.getAgentId())
+            );
+            if(virtualLogInfo==null){
+                throw new ServiceException("Order is not exist!");
+            }
+            outDto=new QueryDwDetailInfoOutDto(virtualLogInfo);
+        }else{
+            throw new ServiceException("Wrong parameter transfer type!");
+        }
+
+        return outDto;
     }
 
     @Override

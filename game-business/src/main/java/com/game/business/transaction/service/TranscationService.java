@@ -12,6 +12,11 @@ public interface TranscationService {
 
     IPage<QueryTranscationCoinLogOutDto> queryCoinTranscationLog(Page<QueryTranscationCoinLogOutDto> page, QueryTranscationCoinLogInDto dto);
 
+    IPage<QueryTranscationDwLogOutDto> queryTranscationDwLog(Page<QueryTranscationDwLogOutDto> page, QueryTranscationDwLogInDto dto);
+
+    QueryDwDetailInfoOutDto queryDwDetailInfo(QueryDwDetailInfoInDto dto);
+
+
     IPage<QueryTranscationBetLogOutDto> queryTranscationBetLog(Page<QueryTranscationBetLogOutDto> page, QueryTranscationBetLogInDto dto);
 
 }

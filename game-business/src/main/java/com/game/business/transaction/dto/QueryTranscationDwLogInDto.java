@@ -1,0 +1,35 @@
+package com.game.business.transaction.dto;
+
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+import org.jeecg.common.system.vo.PageListVo;
+
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
+
+/**
+ * @author Yu
+ * date 2023-10-16 10:42
+ * Version 1.0
+ * @ClassName QueryTranscationCoinLogInDto
+ * @Description TODO
+ */
+@Data
+public class QueryTranscationDwLogInDto extends PageListVo {
+    @NotBlank
+    @ApiModelProperty(value = "开始时间")
+    String startDate;//开始时间
+
+    @NotBlank
+    @ApiModelProperty(value = "结束时间")
+    String endDate;//结束时间
+
+
+    @ApiModelProperty(value = "交易订单类型 1存款、2提现")
+    @NotNull
+    Integer orderType;//交易类型 1存款、2提现
+
+    Long playerId;//玩家id
+
+    Long agentId;//代理id
+}

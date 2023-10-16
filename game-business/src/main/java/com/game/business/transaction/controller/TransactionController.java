@@ -35,13 +35,24 @@ public class TransactionController {
     public ProResult<List<QueryCoinTranscationOpTypeSelectListOutDto>> queryCoinTranscationOpTypeSelectList() {
         return ProResult.success(transcationService.queryCoinTranscationOpTypeSelectList());
     }
-
-    @PostMapping("/queryCoinTranscationLog")
+/*    @PostMapping("/queryCoinTranscationLog")
     @ApiOperation(value = "查询玩家金币明细日志", notes = "查询玩家金币明细日志")
     public ProResult<IPage<QueryTranscationCoinLogOutDto>> queryCoinTranscationLog(@RequestBody @Validated QueryTranscationCoinLogInDto dto) {
         Page<QueryTranscationCoinLogOutDto> page=new Page<>(dto.getPageNo(),dto.getPageSize());
         return ProResult.success(transcationService.queryCoinTranscationLog(page,dto));
+    }*/
+    @PostMapping("/queryTranscationDwLog")
+    @ApiOperation(value = "查询玩家充提交易日志", notes = "查询玩家充提日志")
+    public ProResult<IPage<QueryTranscationDwLogOutDto>> queryTranscationDwLog(@RequestBody @Validated QueryTranscationDwLogInDto dto) {
+        Page<QueryTranscationDwLogOutDto> page=new Page<>(dto.getPageNo(),dto.getPageSize());
+        return ProResult.success(transcationService.queryTranscationDwLog(page,dto));
     }
+    @PostMapping("/queryDwDetailInfo")
+    @ApiOperation(value = "查询玩家充提交易明细", notes = "查询玩家充提交易明细")
+    public ProResult<QueryDwDetailInfoOutDto> queryDwDetailInfo(@RequestBody @Validated QueryDwDetailInfoInDto dto) {
+        return ProResult.success(transcationService.queryDwDetailInfo(dto));
+    }
+
 
     @PostMapping("/queryTranscationBetLog")
     @ApiOperation(value = "查询玩家投注交易日志", notes = "查询玩家投注交易日志")

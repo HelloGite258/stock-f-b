@@ -51,7 +51,7 @@
                     and operate_type = ${data.opType}
                 </if>
                 <if test="(data.startDate!=null and data.startDate!='') and (data.endDate!=null and data.endDate!='')">
-                    and operate_date between #{data.startDate} and #{endDate}
+                    and operate_date between #{data.startDate} and #{data.endDate}
                 </if>
             </where>
             order by opTime desc
@@ -61,5 +61,55 @@
         from sys_dict_item
         where dict_id = '1584445575198466049' and `status` = 1
         order by sort_order asc
+    </select>
+
+    <select id="queryTranscationDwLog" resultType="com.game.business.transaction.dto.QueryTranscationDwLogOutDto">
+        select * from
+        (
+               (
+                select
+                order_type as orderType,
+                operate_time as opTime,
+                operate_amount as opAmount,
+                transaction_id as txid,
+                operate_status as orderStatus
+                from game_oc_transcation_log
+                <where>
+                    agent_id=${data.agentId}
+                    and player_id = ${data.playerId}
+                    <if test="data.orderType!=null">
+                        and order_type = ${data.orderType}
+                    </if>
+                    <if test="(data.startDate!=null and data.startDate!='') and (data.endDate!=null and data.endDate!='')">
+                        and operate_time between concat(#{data.startDate},' 00:00:00') and concat(#{data.endDate},' 23:59:59')
+                    </if>
+                </where>
+                   )
+               <if test="data.orderType==1 or data.orderType==2">
+                   union all
+                   (
+                   select
+                   order_type as orderType,
+                   operate_time as opTime,
+                   operate_amount as opAmount,
+                   transaction_id as txid,
+                   operate_status as orderStatus
+                   from game_oc_transcation_virtual_log
+                   <where>
+                       agent_id=${data.agentId}
+                       and player_id = ${data.playerId}
+                       <if test="data.orderType!=null">
+                           and order_type = ${data.orderType}
+                       </if>
+                       <if test="(data.startDate!=null and data.startDate!='') and (data.endDate!=null and data.endDate!='')">
+                           and operate_time between concat(#{data.startDate},' 00:00:00') and concat(#{data.endDate},' 23:59:59')
+                       </if>
+                   </where>
+                   )
+               </if>
+
+        ) as alltb
+        order by opTime desc
+
     </select>
 </mapper>
