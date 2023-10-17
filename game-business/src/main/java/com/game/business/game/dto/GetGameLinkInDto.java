@@ -1,5 +1,6 @@
 package com.game.business.game.dto;
 
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 /**
@@ -11,9 +12,13 @@ import lombok.Data;
  */
 @Data
 public class GetGameLinkInDto {
+    @ApiModelProperty(value = "游戏第三方标识id")
     Integer gameId;
+    @ApiModelProperty(value = "游戏品牌")
     Integer gameBrand;
+    @ApiModelProperty(value = "游戏编码")
     String gameCode;
 
+    @ApiModelProperty(value = "语言")
     String language;
 }

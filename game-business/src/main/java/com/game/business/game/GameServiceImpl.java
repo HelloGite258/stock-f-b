@@ -1,10 +1,7 @@
 package com.game.business.game;
 
 import com.alibaba.fastjson.JSONObject;
-import com.game.business.game.dto.GameBrandSelectListOutDto;
-import com.game.business.game.dto.GameOrBrandDtoOut;
-import com.game.business.game.dto.GetGameLinkInDto;
-import com.game.business.game.dto.GetPgGameLinkReqDto;
+import com.game.business.game.dto.*;
 import com.game.business.game.mapper.GameAgentGameMapper;
 import com.game.business.game.mapper.GameCategoryGameMapper;
 import com.game.common.constant.CacheConstant;
@@ -48,13 +45,13 @@ public class GameServiceImpl implements GameService {
     private RestTemplate restTemplateOfServe;*/
 
     @Override
-    public List<GameCategoryEntity> getGameCategoryList() {
+    public List<GameCategoryOutDto> getGameCategoryList() {
         AgentInfo agent = ThreadLocalUserData.getAgent();
         return gameCategoryGameMapper.getGameCategoryList(agent.getId());
     }
 
     @Override
-    public List<GameOrBrandDtoOut> getBrandList(Integer categoryId) {
+    public List<GameBrandOutDto> getBrandList(Integer categoryId) {
         AgentInfo agent = ThreadLocalUserData.getAgent();
         return gameAgentGameMapper.getBrandList(agent.getId(), categoryId);
     }

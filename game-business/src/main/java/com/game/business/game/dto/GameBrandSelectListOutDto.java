@@ -1,5 +1,6 @@
 package com.game.business.game.dto;
 
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 /**
@@ -11,6 +12,8 @@ import lombok.Data;
  */
 @Data
 public class GameBrandSelectListOutDto {
+    @ApiModelProperty(value = "游戏品牌id")
     Integer brandId;
+    @ApiModelProperty(value = "游戏品牌名称")
     String brandName;
 }

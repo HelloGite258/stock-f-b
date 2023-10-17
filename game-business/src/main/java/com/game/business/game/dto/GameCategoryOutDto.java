@@ -1,0 +1,21 @@
+package com.game.business.game.dto;
+
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+/**
+ * @author Yu
+ * date 2023-10-17 17:25
+ * Version 1.0
+ * @ClassName GameCategoryOutDto
+ * @Description TODO
+ */
+@Data
+public class GameCategoryOutDto {
+    @ApiModelProperty(value = "数据id")
+    private Integer id;
+    @ApiModelProperty(value = "名称")
+    private String name;
+    @ApiModelProperty(value = "图片")
+    private String image;
+}

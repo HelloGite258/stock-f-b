@@ -2,6 +2,7 @@ package com.game.business.customer;
 
 import com.game.business.customer.dto.out.CustomerListOutDto;
 import com.game.business.customer.mapper.CustomerMapper;
+import com.game.config.ThreadLocalUserData;
 import com.game.err.NoAgentInfoException;
 import org.jeecg.modules.system.mapper.brazil.BrazilAgentGameDomainNameBaseMapper;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
@@ -28,8 +29,7 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     public Map<Integer,List<CustomerListOutDto>> getCustomerServiceContactInformation(HttpServletRequest servletRequest) {
-        String domain = servletRequest.getHeader("Origin");
-        AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(domain);
+        AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         if (agentInfo == null) {
             throw new NoAgentInfoException("Agent Info error!");
         }

@@ -52,6 +52,7 @@ public class PlayerLoginUtils {
         PlayerRedisEntity playerRedisEntity = new PlayerRedisEntity();
         playerRedisEntity.setPlayerId(player.getId());
         playerRedisEntity.setVCustId(player.getVCustId());
+        playerRedisEntity.setCustId(player.getCustId());
         playerRedisEntity.setLoginTime(LocalDateTime.now());
         playerRedisEntity.setLapseTime(LocalDateTime.now().plusSeconds(JwtUtil.EXPIRE_TIME * 2 / 1000));
         playerRedisEntity.setIp(ThreadLocalUserData.getUserIp());

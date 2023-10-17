@@ -2,6 +2,7 @@ package com.game.business.banner;
 
 import com.game.business.banner.dto.out.BannerChartConfigOutDto;
 import com.game.business.banner.mapper.BannerChartConfigMapper;
+import com.game.config.ThreadLocalUserData;
 import com.game.err.NoAgentInfoException;
 import org.jeecg.modules.system.mapper.brazil.BrazilAgentGameDomainNameBaseMapper;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
@@ -27,8 +28,7 @@ public class BannerChartConfigServiceImpl implements BannerChartConfigService {
 
     @Override
     public List<BannerChartConfigOutDto> bannerChartConfigList(HttpServletRequest servletRequest) {
-        String domain = servletRequest.getHeader("Origin");
-        AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(domain);
+        AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         if (agentInfo == null) {
             throw new NoAgentInfoException("Agent Info error!");
         }

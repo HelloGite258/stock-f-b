@@ -62,8 +62,7 @@ public class ExchangeServiceImpl implements ExchangeService {
         if(StringUtils.isEmpty(exchangeInDto.getGiftPackageCode())){
             throw new ServiceException("Code is empty!");
         }
-        String domain = request.getHeader("Origin");
-        AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(domain);
+        AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         if (agentInfo == null) {
             throw new NoAgentInfoException("Agent Info error!");
         }

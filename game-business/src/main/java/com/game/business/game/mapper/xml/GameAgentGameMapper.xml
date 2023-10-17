@@ -2,11 +2,11 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.game.business.game.mapper.GameAgentGameMapper">
 
-    <select id="getBrandList" resultType="com.game.business.game.dto.GameOrBrandDtoOut">
-        SELECT gogb.id,
-               gogb.brand_name AS name,
-               gogb.brand_img  AS image,
-               1               AS type
+    <select id="getBrandList" resultType="com.game.business.game.dto.GameBrandOutDto">
+        SELECT gogb.id as id,
+               gogb.brand_name AS `name`,
+               gogb.brand_img  AS `image`,
+               1               AS `type`
         FROM  game_oc_game_brand gogb
         WHERE
            gogb.available = TRUE
