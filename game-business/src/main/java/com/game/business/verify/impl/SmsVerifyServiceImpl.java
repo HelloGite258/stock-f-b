@@ -35,52 +35,75 @@ public class SmsVerifyServiceImpl implements SmsVerifyService {
 
     @Override
     public Integer sendCode(String phone, String type, int min) {
+        //获取代理
         AgentInfo agent = ThreadLocalUserData.getAgent();
-        //获取短信配置
-        Map<String, WebConfigOutDto> map= webConfigService.webConfigList(agent.getId());
-        //发送限制次数配置
-        String phoneCodeLimitCacheKey=agent.getId() + ":" + phone;
-        Integer sendNum=0;
-        WebConfigOutDto limitConfig=map.get(WebConfigConstants.SMS_SEND_LIMIT);
-        if(limitConfig!=null&&StringUtils.isNotBlank(limitConfig.getValue())){
-            Integer sendLimit=Integer.valueOf(limitConfig.getValue());
-            //发送限制判断
-            if(redisUtil.hasKey(phoneCodeLimitCacheKey)){
-                Object phoneCodeLimitObj=redisUtil.get(phoneCodeLimitCacheKey);
-                if(phoneCodeLimitObj!=null){
-                    sendNum=(Integer) phoneCodeLimitObj;
-                }
-            }
-            if(sendLimit>0&&sendNum>=sendLimit){
-                //发送过于频繁，请稍后再试
-                throw new ServiceException("Sent too frequently, please try again later!");
-            }
-        }
-
+        //判断是否已发送
         String key = type + agent.getId() + ":" + phone;
         if (redisUtil.hasKey(key)) {
             return Math.toIntExact(redisUtil.getExpire(key));
         }
-        WebConfigOutDto websiteInformationConfiguration_KEY_ID=map.get(RegisterConfigConstans.ACCESS_KEY_ID);
-        if (websiteInformationConfiguration_KEY_ID == null || StringUtils.isBlank(websiteInformationConfiguration_KEY_ID.getValue())) {
-            throw new ServiceException(RegisterConfigConstans.ACCESS_KEY_ID + " unset");
-        }
-        WebConfigOutDto websiteInformationConfiguration_KEY_SECRET=map.get( RegisterConfigConstans.ACCESS_KEY_SECRET);
-        if (websiteInformationConfiguration_KEY_SECRET == null || StringUtils.isBlank(websiteInformationConfiguration_KEY_SECRET.getValue())) {
-            throw new ServiceException(RegisterConfigConstans.ACCESS_KEY_SECRET + " unset");
-        }
+
+        Boolean isLock = false;
+        // 缓存锁
+        String taskExecuteCacheKey = "FB:PROCESS:SMS:" + key;
+        String taskExecuteCacheVal = "Locking...";
         try {
-            //生成验证码
-            String code = StringUtils.randomGen(6);
-            //发送验证码
-            this.sendCode(key, phone, code,min, websiteInformationConfiguration_KEY_ID.getValue(), websiteInformationConfiguration_KEY_SECRET.getValue());
-        } catch (Exception e) {
-            log.error(e.getMessage(), e);
-            throw new ServiceException("send code error");
+            // redis加锁-5分钟
+            isLock = redisUtil.tryLock(taskExecuteCacheKey, taskExecuteCacheVal, 60 * 5);
+            if (!isLock) {
+                throw new ServiceException("Sending, please wait！");
+            }
+            //获取短信配置
+            Map<String, WebConfigOutDto> map= webConfigService.webConfigList(agent.getId());
+            //发送限制次数配置
+            String phoneCodeLimitCacheKey=agent.getId() + ":" + phone;
+            Integer sendNum=0;
+            WebConfigOutDto limitConfig=map.get(WebConfigConstants.SMS_SEND_LIMIT);
+            if(limitConfig!=null&&StringUtils.isNotBlank(limitConfig.getValue())){
+                Integer sendLimit=Integer.valueOf(limitConfig.getValue());
+                //发送限制判断
+                if(redisUtil.hasKey(phoneCodeLimitCacheKey)){
+                    Object phoneCodeLimitObj=redisUtil.get(phoneCodeLimitCacheKey);
+                    if(phoneCodeLimitObj!=null){
+                        sendNum=(Integer) phoneCodeLimitObj;
+                    }
+                }
+                if(sendLimit>0&&sendNum>=sendLimit){
+                    //发送过于频繁，请稍后再试
+                    throw new ServiceException("Sent too frequently, please try again later!");
+                }
+            }
+            WebConfigOutDto websiteInformationConfiguration_KEY_ID=map.get(RegisterConfigConstans.ACCESS_KEY_ID);
+            if (websiteInformationConfiguration_KEY_ID == null || StringUtils.isBlank(websiteInformationConfiguration_KEY_ID.getValue())) {
+                throw new ServiceException(RegisterConfigConstans.ACCESS_KEY_ID + " unset");
+            }
+            WebConfigOutDto websiteInformationConfiguration_KEY_SECRET=map.get( RegisterConfigConstans.ACCESS_KEY_SECRET);
+            if (websiteInformationConfiguration_KEY_SECRET == null || StringUtils.isBlank(websiteInformationConfiguration_KEY_SECRET.getValue())) {
+                throw new ServiceException(RegisterConfigConstans.ACCESS_KEY_SECRET + " unset");
+            }
+            try {
+                //生成验证码
+                String code = StringUtils.randomGen(6);
+                //发送验证码
+                this.sendCode(key, phone, code,min, websiteInformationConfiguration_KEY_ID.getValue(), websiteInformationConfiguration_KEY_SECRET.getValue());
+            } catch (Exception e) {
+                log.error(e.getMessage(), e);
+                throw new ServiceException("send code error");
+            }
+            //手机短信验证码发送频率限制缓存
+            redisUtil.set(phoneCodeLimitCacheKey,sendNum+1,300);
+            return min*60;
+        }catch (Exception e){
+            log.error(e.getMessage(),e);
+            throw new ServiceException(e.getMessage());
+        }finally {
+            //解锁
+            if (isLock) {
+                redisUtil.unlock(taskExecuteCacheKey, taskExecuteCacheVal);
+            }
         }
-        //手机短信验证码发送频率限制缓存
-        redisUtil.set(phoneCodeLimitCacheKey,sendNum+1,300);
-        return min*60;
+
+
     }
 
     @Override
