@@ -3,6 +3,7 @@ package com.game.business.deposit;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.bankInfo.BankInfoService;
 import com.game.business.deposit.dto.DepositInDto;
+import com.game.business.transaction.dto.QueryDwDetailInfoOutDto;
 import com.game.business.transaction.dto.TransactionOutDto;
 import com.game.business.transaction.mapper.TransactionMapper;
 import com.game.config.ThreadLocalUserData;
@@ -60,7 +61,7 @@ public class DepositServiceImpl implements DepositService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public TransactionOutDto submitDeposit(DepositInDto dto) {
+    public QueryDwDetailInfoOutDto submitDeposit(DepositInDto dto) {
         // 获取玩家信息
         BrazilPlayerInfo player = brazilPlayerInfoMapper.queryByVcustId(ThreadLocalUserData.getUser().getVCustId());
         PlayerLoginUtils.verifyPlayerStatus(player);
@@ -99,7 +100,7 @@ public class DepositServiceImpl implements DepositService {
         }
     }
 
-    private TransactionOutDto createBankOrder(DepositInDto dto, BrazilPlayerInfo player) {
+    private QueryDwDetailInfoOutDto createBankOrder(DepositInDto dto, BrazilPlayerInfo player) {
         Date reqDate = new Date();
         //获取校验玩家的银行卡信息
         BrazilPlayerAttachBankInfo playerAttachBankInfo = brazilPlayerAttachBankInfoMapper.selectOne(
@@ -147,25 +148,12 @@ public class DepositServiceImpl implements DepositService {
         log.setProcessGroupIdx(player.getPlayerGroup());
         brazilTranscationLogInfoMapper.insert(log);
         //返回dto
-        TransactionOutDto outDto = new TransactionOutDto();
-        outDto.setOrderCode(txid);
-        outDto.setOperateAmount(dto.getDepositAmount());
-        outDto.setOrderTime(reqDate.getTime());
-
-        outDto.setOperateSourceBank(playerAttachBankInfo.getBankName());
-        outDto.setOperateSourceBankAccountName(playerAttachBankInfo.getRealName());
-        outDto.setOperateSourceBankAccountNum(playerAttachBankInfo.getBankCode());
-
-        outDto.setTargetSourceBank(brazilPayBankListInfo.getBankName());
-        outDto.setTargetSourceBankAccountName(brazilPayBankListInfo.getRealName());
-        outDto.setTargetSourceBankAccountNum(brazilPayBankListInfo.getBankCode());
-
-        outDto.setStatus(log.getOperateStatus());
+        QueryDwDetailInfoOutDto outDto = new QueryDwDetailInfoOutDto(log);
         return outDto;
     }
 
 
-    private TransactionOutDto createVirtualCurrencyOrder(DepositInDto dto, BrazilPlayerInfo player) {
+    private QueryDwDetailInfoOutDto createVirtualCurrencyOrder(DepositInDto dto, BrazilPlayerInfo player) {
         AgentInfo agent = ThreadLocalUserData.getAgent();
         Date reqDate = new Date();
         BrazilPlayerAttachVirtualInfo brazilPlayerAttachVirtualInfo = brazilPlayerAttachVirtualInfoMapper.selectOne(new LambdaQueryWrapper<BrazilPlayerAttachVirtualInfo>()
@@ -223,23 +211,8 @@ public class DepositServiceImpl implements DepositService {
             throw new ServiceException("No Address available yet!");
         }
         // 返回dto
-        TransactionOutDto outDto = new TransactionOutDto();
-        outDto.setOrderCode(txid);
-        outDto.setOperateAmount(dto.getDepositAmount());
-        outDto.setOrderTime(reqDate.getTime());
-        outDto.setVirtualAmount(brazilVirtualExchangeLogInfo.getOperateRealAmount());
-        outDto.setOperateVirtualAddress(brazilPlayerAttachVirtualInfo.getAddress());
-        outDto.setVirtualAddress(randomOne.getVirtualAddress());
-        outDto.setVirtualImg(randomOne.getVirtualImg());
-        outDto.setStatus(brazilVirtualExchangeLogInfo.getOperateStatus());
-        outDto.setCurrencyCode(brazilVirtualExchangeLogInfo.getCurrencyIn());
-        outDto.setOrderType(dto.getPaymentType());
+        QueryDwDetailInfoOutDto outDto = new QueryDwDetailInfoOutDto(brazilVirtualExchangeLogInfo);
         return outDto;
     }
 
-    @Override
-    public List<TransactionOutDto> getDepositOrderHistory(Integer payType, Integer page, Integer pageSize) {
-        return transactionMapper.getTransactionOrderHistory(ThreadLocalUserData.getUser().getPlayerId(),
-                payType, (page - 1) * pageSize, pageSize, 1);
-    }
 }

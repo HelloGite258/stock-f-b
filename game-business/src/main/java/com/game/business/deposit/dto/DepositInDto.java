@@ -1,17 +1,25 @@
 package com.game.business.deposit.dto;
 
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 
 @Data
 public class DepositInDto {
 
     // 支付类型 1 银行 2 虚拟货币
+    @ApiModelProperty(value = "支付类型 1 银行 2 虚拟货币")
+    @NotNull(message = "Please select payment type!")
     private Integer paymentType;
     // 支付方式 数据库id
+    @ApiModelProperty(value = "玩家账户数据id")
+    @NotNull(message = "Please select payment account!")
     private Integer payId;
     // 充值金额
+    @ApiModelProperty(value = "充值金额")
+    @NotNull(message = "Please enter the recharge amount!")
     private BigDecimal depositAmount;
 
 }
