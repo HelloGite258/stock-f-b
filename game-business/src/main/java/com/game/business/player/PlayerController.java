@@ -14,6 +14,7 @@ import io.swagger.annotations.ApiParam;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachBankInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachVirtualInfo;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -46,15 +47,15 @@ public class PlayerController {
 
     @PassToken
     @PostMapping("register")
-    @ApiOperation(value = "注册", notes = "注册")
-    public ProResult<?> register(@RequestBody RegisterPlayerInDto dto) {
+    @ApiOperation(value = "玩家注册", notes = "玩家注册")
+    public ProResult<?> register(@RequestBody @Validated RegisterPlayerInDto dto) {
         playerService.registerPlayer(dto);
         return ProResult.success();
     }
 
     @PassToken
     @PostMapping("login")
-    @ApiOperation(value = "登录", notes = "登录")
+    @ApiOperation(value = "玩家登录", notes = "玩家登录")
     public ProResult<?> login(@RequestBody PlayerLoginInDto dto) {
         return ProResult.success(playerService.playerLogin(dto));
     }

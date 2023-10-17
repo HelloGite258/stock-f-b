@@ -81,8 +81,8 @@ public class PlayerServiceImpl implements PlayerService {
     public void registerPlayer(RegisterPlayerInDto dto) {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         dto.setAgentId(agentInfo.getId());
-        // 用户账号转小写、去除空格
-        dto.setPlayerAccount(dto.getPlayerAccount().replaceAll(" ", "").toLowerCase(Locale.ROOT));
+        // 用户账号去除空格
+        dto.setPlayerAccount(dto.getPlayerAccount().replaceAll(" ", ""));
         // 判断玩家账号是否重复
         checkPlayerAccount(dto.getPlayerAccount(), dto.getAgentId());
 
@@ -163,13 +163,13 @@ public class PlayerServiceImpl implements PlayerService {
     @Transactional(rollbackFor = Exception.class)
     public PlayerLoginOutDto playerLogin(PlayerLoginInDto dto) {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
-/*        if (!redisUtil.hasKey(LOGIN_CODE_KEY + dto.getCodeId())) {
+        if (!redisUtil.hasKey(LOGIN_CODE_KEY + dto.getCodeId())) {
             throw new ServiceException("code expired!");
         }
         String code = (String) redisUtil.get(LOGIN_CODE_KEY + dto.getCodeId());
         if (!code.equals(dto.getCode())) {
             throw new ServiceException("code wrong!");
-        }*/
+        }
         // 代理账号状态校验
         PlayerLoginUtils.verifyAgentStatus(agentInfo);
         //获取玩家
@@ -233,11 +233,11 @@ public class PlayerServiceImpl implements PlayerService {
         if (!usernameValid) {
             throw new ServiceException("Account only support uppercase or lowercase English, numbers, and underscores!");
         }
+        String vcustId=agentId+"_"+playerAccount.toLowerCase(Locale.ROOT);
         //判断用户名是否已注册
         Long count = brazilPlayerInfoMapper.selectCount(
                 new LambdaQueryWrapper<BrazilPlayerInfo>()
-                        .eq(BrazilPlayerInfo::getCustId, playerAccount)
-                        .eq(BrazilPlayerInfo::getAgentId, agentId)
+                        .eq(BrazilPlayerInfo::getVCustId, vcustId)
         );
         if (count > 0) {
             throw new ServiceException("This account already exists!");
@@ -271,8 +271,10 @@ public class PlayerServiceImpl implements PlayerService {
             throw new ServiceException(ACCESS_KEY_SECRET + " unset");
         }
         try {
+            //生成验证码
             String code = StringUtils.randomGen(6);
-            sendCode(key, phone, code, websiteInformationConfiguration_KEY_ID.getAttrValue(), websiteInformationConfiguration_KEY_SECRET.getAttrValue());
+            //发送验证码
+            this.sendCode(key, phone, code,5, websiteInformationConfiguration_KEY_ID.getAttrValue(), websiteInformationConfiguration_KEY_SECRET.getAttrValue());
         } catch (Exception e) {
             log.error(e.getMessage(), e);
             throw new ServiceException("send code error");
@@ -280,13 +282,22 @@ public class PlayerServiceImpl implements PlayerService {
         return null;
     }
 
-    public void sendCode(String key, String phone, String code, String accessKeyId, String accessKeySecret) {
+    /**
+     *
+     * @param key 缓存key
+     * @param phone 手机号码
+     * @param code 验证码
+     * @param vaildTime 有效期 分钟
+     * @param accessKeyId 短信验证配置 key
+     * @param accessKeySecret 短信验证配置 密钥
+     */
+    public void sendCode(String key, String phone, String code,Integer vaildTime, String accessKeyId, String accessKeySecret) {
         Uni.init(accessKeyId, accessKeySecret);
         UniMessage.build()
                 .setTo(phone)
                 .setSignature(accessKeySecret)
-                .setContent("your verification code:" + code + ". Valid within 5 minutes.");
-        redisUtil.set(key, code, 60);
+                .setContent("your verification code:" + code + ". Valid within "+vaildTime+" minutes.");
+        redisUtil.set(key, code, vaildTime*60);
     }
 
     private static final String LOGIN_CODE_KEY = "LOGIN_CODE_KEY:";

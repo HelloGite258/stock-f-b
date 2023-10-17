@@ -19,6 +19,10 @@ import java.util.UUID;
  */
 public class PlayerLoginUtils {
 
+    /**
+     * 代理账号状态校验
+     * @param agentInfo
+     */
     public static void verifyAgentStatus(AgentInfo agentInfo) {
         if (agentInfo.getLockFlag()) {
             //账号已被禁用
@@ -26,7 +30,7 @@ public class PlayerLoginUtils {
         }
         if (agentInfo.getAreaFlag()) {
             //账号已被禁用
-            throw new NoLoginException("账号已被禁用");
+            throw new NoLoginException("Agent account is locked!");
         }
     }
 
@@ -38,11 +42,11 @@ public class PlayerLoginUtils {
     public static void verifyPlayerStatus(BrazilPlayerInfo player) {
         if (!StaticConstant.STATUS_NORMAL.equals(player.getStatus())) {
             //账号已被禁用
-            throw new NoLoginException("账号已被禁用");
+            throw new NoLoginException("Account is locked!");
         }
         if (!StaticConstant.DEL_FLAG_0.equals(player.getDelFlag())) {
             //账号已被删除
-            throw new NoLoginException("账号已被删除");
+            throw new NoLoginException("Account is deleted!");
         }
     }
 

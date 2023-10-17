@@ -15,7 +15,7 @@ public class TestController {
 
     @RequestMapping("sendCode")
     public void sendCode() {
-        playerService.sendCode("test", "15260950468", "test", "", "");
+        playerService.sendCode("test", "15260950468", "test",5, "", "");
     }
 
 }
