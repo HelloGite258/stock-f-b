@@ -3,6 +3,13 @@
 <mapper namespace="com.game.business.banner.mapper.BannerChartConfigMapper">
 
     <select id="bannerChartConfigList" resultType="com.game.business.banner.dto.out.BannerChartConfigOutDto">
-            select activity_name,activity_type,activity_img from game_oc_banner_chart_configuration
+            select activity_name as bannerName,
+                   activity_type as bannerLink,
+                   activity_img as bannerImg
+            from game_oc_banner_chart_configuration
+            <where>
+                agent_id = ${agentId}
+            </where>
+            order by activity_sort asc
     </select>
 </mapper>

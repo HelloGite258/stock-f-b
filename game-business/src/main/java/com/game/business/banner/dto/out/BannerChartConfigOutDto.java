@@ -1,16 +1,18 @@
 package com.game.business.banner.dto.out;
 
 
-import com.baomidou.mybatisplus.annotation.TableName;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 @Data
-@TableName("game_oc_banner_chart_configuration")
 public class BannerChartConfigOutDto {
 
-    private String activityName;
+    @ApiModelProperty(value = "banner名称-可不显示")
+    private String bannerName;
 
-    private String activityType;
+    @ApiModelProperty(value = "banner跳转地址")
+    private String bannerLink;
 
-    private String activityImg;
+    @ApiModelProperty(value = "banner图片地址")
+    private String bannerImg;
 }
