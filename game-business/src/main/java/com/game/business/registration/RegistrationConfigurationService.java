@@ -6,5 +6,5 @@ import java.util.List;
 import java.util.Map;
 
 public interface RegistrationConfigurationService {
-    Map<String, RegistrationConfigurationOutDto> RegistrationConfigurationList();
+    Map<String, RegistrationConfigurationOutDto> RegistrationConfigurationList(Long agentId);
 }

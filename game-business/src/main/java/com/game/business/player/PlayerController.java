@@ -2,18 +2,24 @@ package com.game.business.player;
 
 import com.game.business.player.dto.in.PlayerLoginInDto;
 import com.game.business.player.dto.in.RegisterPlayerInDto;
+import com.game.business.registration.RegistrationConfigurationService;
+import com.game.business.registration.dto.out.RegistrationConfigurationOutDto;
 import com.game.common.annotation.token.PassToken;
+import com.game.config.ThreadLocalUserData;
+import com.game.err.NoAgentInfoException;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachBankInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachVirtualInfo;
+import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Map;
 
 @RestController
 @RequestMapping("player")
@@ -21,6 +27,8 @@ import java.io.IOException;
 public class PlayerController {
     @Resource
     PlayerService playerService;
+    @Resource
+    RegistrationConfigurationService registrationConfigurationService;
 
     @PassToken
     @GetMapping("sendCode")
@@ -35,6 +43,17 @@ public class PlayerController {
     public ProResult<?> getLoginVerificationCode(@PathVariable("id") String id, HttpServletResponse response) throws IOException {
         playerService.getLoginVerificationCode(id, response);
         return ProResult.success();
+    }
+
+    @PassToken
+    @GetMapping("/registrationList")
+    @ApiOperation(value = "获取注册配置", notes = "获取注册配置")
+    public ProResult<Map<String, RegistrationConfigurationOutDto>> RegistrationConfigurationList(){
+        AgentInfo agentInfo= ThreadLocalUserData.getAgent();
+        if (agentInfo == null) {
+            throw new NoAgentInfoException("Agent Info error!");
+        }
+        return ProResult.success(registrationConfigurationService.RegistrationConfigurationList(agentInfo.getId()));
     }
 
     @PassToken

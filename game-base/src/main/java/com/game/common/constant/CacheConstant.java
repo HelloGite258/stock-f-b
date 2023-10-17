@@ -17,4 +17,8 @@ public class CacheConstant {
      * 金币日志操作类型下拉列表
      */
     public static final String API_COIN_OP_TYPE_SELECT_LIST_CACHE = "api:coin:opType:select:list";
+    /**
+     * 注册配置
+     */
+    public static final String API_REGISTER_CONFIG_CACHE = "api:register:config";
 }

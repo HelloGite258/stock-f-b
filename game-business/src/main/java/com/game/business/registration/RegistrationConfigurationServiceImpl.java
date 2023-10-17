@@ -2,6 +2,11 @@ package com.game.business.registration;
 
 import com.game.business.registration.dto.out.RegistrationConfigurationOutDto;
 import com.game.business.registration.mapper.RegistrationConfigurationMapper;
+import com.game.common.constant.CacheConstant;
+import com.game.config.ThreadLocalUserData;
+import com.game.err.NoAgentInfoException;
+import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -19,9 +24,10 @@ public class RegistrationConfigurationServiceImpl implements RegistrationConfigu
     private RegistrationConfigurationMapper registrationConfigurationMapper;
 
     @Override
-    public Map<String, RegistrationConfigurationOutDto> RegistrationConfigurationList() {
+    @Cacheable(value = CacheConstant.API_REGISTER_CONFIG_CACHE,key="#agentId")
+    public Map<String, RegistrationConfigurationOutDto> RegistrationConfigurationList(Long agentId) {
         return new HashMap<String, RegistrationConfigurationOutDto>() {{
-            registrationConfigurationMapper.RegistrationConfigurationList().forEach(x -> {
+            registrationConfigurationMapper.RegistrationConfigurationList(agentId).forEach(x -> {
                 put(x.getName(), x);
             });
         }};

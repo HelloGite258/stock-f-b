@@ -5,5 +5,5 @@ import com.game.business.registration.dto.out.RegistrationConfigurationOutDto;
 import java.util.List;
 
 public interface RegistrationConfigurationMapper {
-    List<RegistrationConfigurationOutDto> RegistrationConfigurationList();
+    List<RegistrationConfigurationOutDto> RegistrationConfigurationList(Long agentId);
 }
