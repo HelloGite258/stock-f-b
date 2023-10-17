@@ -4,15 +4,13 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.player.dto.in.PlayerLoginInDto;
 import com.game.business.player.dto.in.RegisterPlayerInDto;
 import com.game.business.player.dto.out.PlayerLoginOutDto;
+import com.game.business.registration.RegistrationConfigurationService;
 import com.game.common.constant.StaticConstant;
 import com.game.config.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.err.NoAgentInfoException;
 import com.game.err.ServiceException;
-import com.game.utils.MD5Util;
-import com.game.utils.PlayerLoginUtils;
-import com.game.utils.RedisUtil;
-import com.game.utils.StringUtils;
+import com.game.utils.*;
 import com.unimtx.Uni;
 import com.unimtx.model.UniMessage;
 import org.jeecg.modules.system.entity.brazil.*;
@@ -80,6 +78,10 @@ public class PlayerServiceImpl implements PlayerService {
 
     @Resource
     BrazilAgentGameDomainNameBaseMapper brazilAgentGameDomainNameBaseMapper;
+
+    @Resource
+    RegistrationConfigurationService registrationConfigurationService;
+
     @Override
     public Boolean playerAccountVaild(String playerAccount, HttpServletRequest request) {
         if(StringUtils.isEmpty(playerAccount)){
@@ -101,24 +103,38 @@ public class PlayerServiceImpl implements PlayerService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void registerPlayer(RegisterPlayerInDto dto) {
-        AgentInfo agentInfo = ThreadLocalUserData.getAgent();
+    public void registerPlayer(RegisterPlayerInDto dto,HttpServletRequest servletRequest) {
+        //设置代理信息
+        String origin = servletRequest.getHeader("Origin");
+        AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(origin);
+        if (agentInfo == null) {
+            throw new NoAgentInfoException("agent info error!");
+        }
         dto.setAgentId(agentInfo.getId());
+        //设置注册ip
+        dto.setIp(IpUtils.getIpAddr(servletRequest));
         // 用户账号去除空格
         dto.setPlayerAccount(dto.getPlayerAccount().replaceAll(" ", ""));
         // 判断玩家账号是否重复
         checkPlayerAccount(dto.getPlayerAccount(), dto.getAgentId());
-
-        String key = PHONE_CODE_KEY + agentInfo.getId() + ":" + dto.getPhone();
-        if (!redisUtil.hasKey(key)) {
-            throw new ServiceException("Verification code expired!");
+        //注册配置校验
+        registrationConfigurationService.playerRegisterVaildConfig(dto);
+        //手机验证码校验
+        if(dto.getVerificationType()==1&&StringUtils.isNotBlank(dto.getVerifyPhoneCode())&&StringUtils.isNotBlank(dto.getPhone())){
+            String key = PHONE_CODE_KEY + agentInfo.getId() + ":" + dto.getPhone();
+            if (!redisUtil.hasKey(key)) {
+                throw new ServiceException("Verification code expired!");
+            }
+            String verificationCode = (String) redisUtil.get(key);
+            if (!dto.getVerifyPhoneCode().equals(verificationCode)) {
+                throw new ServiceException("Verification code wrong!");
+            }
         }
-
-        String verificationCode = (String) redisUtil.get(key);
-        if (!dto.getVerificationCode().equals(verificationCode)) {
-            throw new ServiceException("Verification code wrong!");
+        //邮箱验证码校验
+        if(dto.getVerificationType()==2&&StringUtils.isNotBlank(dto.getEmail())&&StringUtils.isNotBlank(dto.getVerifiyMailCode())){
+            //暂不支持邮箱验证
+            throw new ServiceException("Email verification is not supported yet!");
         }
-
         // 生成玩家账号
         BrazilPlayerInfo playerInfoData = new BrazilPlayerInfo();
         playerInfoData.setAccountId(UUID.randomUUID().toString());
@@ -126,12 +142,15 @@ public class PlayerServiceImpl implements PlayerService {
         playerInfoData.setSalt(salt);
         String url = "password=" + dto.getPassword() + "&salt" + salt;
         playerInfoData.setPassword(MD5Util.MD5Encode(url, "utf8"));
-        playerInfoData.setCurrencyId(0L);
-        playerInfoData.setAreaId(0L);
+        playerInfoData.setCurrencyId(agentInfo.getCurrency());
+        playerInfoData.setAreaId(agentInfo.getAreaId());
         playerInfoData.setAgentId(dto.getAgentId());
+        playerInfoData.setRegisterIp(dto.getIp());
         String playerAccount = dto.getPlayerAccount();
         playerInfoData.setCustId(playerAccount);
         playerInfoData.setReferralId(playerAccount);
+        playerInfoData.setMailAddress(dto.getEmail());
+        playerInfoData.setMobile(dto.getPhone());
         playerInfoData.setLockFlag(0);
         playerInfoData.setStatus(StaticConstant.STATUS_NORMAL);
         playerInfoData.setDelFlag(0);
@@ -140,6 +159,7 @@ public class PlayerServiceImpl implements PlayerService {
         BrazilPlayerWalletInfo data = new BrazilPlayerWalletInfo();
         data.setPlayerId(playerInfoData.getId());
         data.setMoney(BigDecimal.ZERO);
+        data.setRewardMoney(BigDecimal.ZERO);
         brazilPlayerWalletInfoMapper.insert(data);
         // 生成银行卡信息
         String bankCode = dto.getBankCode().replaceAll(" ", "");

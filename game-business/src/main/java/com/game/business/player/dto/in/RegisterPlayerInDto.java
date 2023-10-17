@@ -1,5 +1,6 @@
 package com.game.business.player.dto.in;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -10,6 +11,14 @@ public class RegisterPlayerInDto extends org.jeecg.modules.system.dto.RegisterPl
     @ApiModelProperty(value = "验证方式 1手机号 2邮箱")
     Integer verificationType;
 
-    @ApiModelProperty(value = "验证码")
-    String verificationCode;
+    @ApiModelProperty(value = "手机验证码")
+    String verifyPhoneCode;
+
+    @ApiModelProperty(value = "邮箱验证码")
+    String verifiyMailCode;
+
+
+    @JsonIgnore
+    @ApiModelProperty(value = "注册ip-提交请求后set 用于注册校验是否允许同个ip注册")
+    String ip;
 }

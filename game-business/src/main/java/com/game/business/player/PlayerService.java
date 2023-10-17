@@ -20,7 +20,7 @@ public interface PlayerService {
      *
      * @param dto 注册信息
      */
-    void registerPlayer(RegisterPlayerInDto dto);
+    void registerPlayer(RegisterPlayerInDto dto,HttpServletRequest servletRequest);
 
     /**
      * 玩家登录

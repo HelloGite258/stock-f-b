@@ -56,8 +56,8 @@ public class PlayerController {
     @PassToken
     @PostMapping("register")
     @ApiOperation(value = "玩家注册", notes = "玩家注册")
-    public ProResult<?> register(@RequestBody @Validated RegisterPlayerInDto dto) {
-        playerService.registerPlayer(dto);
+    public ProResult<?> register(@RequestBody @Validated RegisterPlayerInDto dto,HttpServletRequest request) {
+        playerService.registerPlayer(dto,request);
         return ProResult.success();
     }
 
