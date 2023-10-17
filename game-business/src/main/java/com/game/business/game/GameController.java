@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 
 @RestController
@@ -46,8 +47,8 @@ public class GameController {
 
     @GetMapping("getGameLink")
     @ApiOperation(value = "获取游戏跳转链接", notes = "获取游戏跳转链接")
-    public ProResult<?> getGameLink(GetGameLinkInDto dto) {
-        return ProResult.success(gameService.getGameLink(dto));
+    public ProResult<?> getGameLink(GetGameLinkInDto dto, HttpServletRequest request) {
+        return ProResult.success(gameService.getGameLink(dto,request));
     }
 
     @GetMapping("queryBrandSelectList")
