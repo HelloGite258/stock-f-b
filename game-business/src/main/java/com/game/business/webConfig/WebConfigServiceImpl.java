@@ -1,8 +1,8 @@
 package com.game.business.webConfig;
 
+import com.YLZ.game.constants.CacheConstant;
 import com.game.business.webConfig.dto.out.WebConfigOutDto;
 import com.game.business.webConfig.mapper.WebConfigMapper;
-import com.game.common.constant.CacheConstant;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 

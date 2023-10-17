@@ -1,10 +1,10 @@
 package com.game.business.game;
 
+import com.YLZ.game.constants.CacheConstant;
 import com.alibaba.fastjson.JSONObject;
 import com.game.business.game.dto.*;
 import com.game.business.game.mapper.GameAgentGameMapper;
 import com.game.business.game.mapper.GameCategoryGameMapper;
-import com.game.common.constant.CacheConstant;
 import com.game.common.constant.StaticConstant;
 import com.game.config.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
@@ -12,7 +12,6 @@ import com.game.err.ServiceException;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.*;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
-import org.jeecg.modules.system.entity.brazil.GameCategoryEntity;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;

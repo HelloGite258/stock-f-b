@@ -1,5 +1,6 @@
 package com.game.business.transaction.service.impl;
 
+import com.YLZ.game.constants.CacheConstant;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -7,12 +8,9 @@ import com.game.business.transaction.dto.*;
 import com.game.business.transaction.mapper.GameBetLogMapper;
 import com.game.business.transaction.mapper.TransactionMapper;
 import com.game.business.transaction.service.TranscationService;
-import com.game.common.constant.CacheConstant;
-import com.game.common.constant.StaticConstant;
 import com.game.config.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.err.ServiceException;
-import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilTranscationLogInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilVirtualExchangeLogInfo;
 import org.jeecg.modules.system.entity.brazil.GameBrandEntity;
