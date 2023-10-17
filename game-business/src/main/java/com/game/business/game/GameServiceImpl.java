@@ -8,17 +8,21 @@ import com.game.business.game.dto.GetPgGameLinkReqDto;
 import com.game.business.game.mapper.GameAgentGameMapper;
 import com.game.business.game.mapper.GameCategoryGameMapper;
 import com.game.common.constant.CacheConstant;
+import com.game.common.constant.StaticConstant;
 import com.game.config.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.err.ServiceException;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.*;
+import org.jeecg.modules.brazil.base.constants.BaseConstants;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jeecg.modules.system.entity.brazil.GameCategoryEntity;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
@@ -36,6 +40,8 @@ public class GameServiceImpl implements GameService {
 
     @Resource
     GameAgentGameMapper gameAgentGameMapper;
+    @Value("${game.pgBaseUrl}")
+    String pgBsaeUrl;
 
 /*    @Autowired(required = false) // 这个可以解决idea报错
     @Qualifier("restTemplateOfServe") // 表示根据名称来找bean
@@ -60,12 +66,12 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
-    public String getGameLink(GetGameLinkInDto dto) {
+    public String getGameLink(GetGameLinkInDto dto, HttpServletRequest servletRequest) {
         PlayerRedisEntity player=ThreadLocalUserData.getUser();
         String url;
         switch (dto.getGameBrand()){
             case 2://获取pg游戏链接
-                String reqUrl="http://127.0.0.1:8101/pg/url/getPgUrl";
+                String reqUrl=pgBsaeUrl+"/url/getPgUrl";
                 OkHttpClient.Builder builder =
                         new OkHttpClient.Builder()
                                 .callTimeout(300, TimeUnit.SECONDS);
@@ -77,6 +83,7 @@ public class GameServiceImpl implements GameService {
                 RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"),JSONObject.toJSONString(reqDto));
                 Request request = new Request.Builder()
                         .url(reqUrl)
+                        .addHeader(StaticConstant.X_ACCESS_TOKEN,servletRequest.getHeader("X-T"))
                         .post(body)
                         .build();
                 OkHttpClient client = builder.build();
