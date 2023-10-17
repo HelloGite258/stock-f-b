@@ -7,6 +7,7 @@ import com.game.business.player.dto.out.PlayerLoginOutDto;
 import com.game.common.constant.StaticConstant;
 import com.game.config.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
+import com.game.err.NoAgentInfoException;
 import com.game.err.ServiceException;
 import com.game.utils.MD5Util;
 import com.game.utils.PlayerLoginUtils;
@@ -26,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import javax.imageio.ImageIO;
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -75,6 +77,27 @@ public class PlayerServiceImpl implements PlayerService {
     BrazilPlayerAttachBankInfoMapper playerAttachBankInfoMapper;
     @Resource
     BrazilPlayerAttachVirtualInfoMapper playerAttachVirtualInfoMapper;
+
+    @Resource
+    BrazilAgentGameDomainNameBaseMapper brazilAgentGameDomainNameBaseMapper;
+    @Override
+    public Boolean playerAccountVaild(String playerAccount, HttpServletRequest request) {
+        if(StringUtils.isEmpty(playerAccount)){
+            throw new ServiceException("Player account is empty!");
+        }
+        String origin = request.getHeader("Origin");
+        AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(origin);
+        if (agentInfo == null) {
+            throw new NoAgentInfoException("agent info error!");
+        }
+        playerAccount=agentInfo.getId()+"_"+playerAccount.toLowerCase(Locale.ROOT);
+        //判断用户名是否已注册
+        Long count = brazilPlayerInfoMapper.selectCount(
+                new LambdaQueryWrapper<BrazilPlayerInfo>()
+                        .eq(BrazilPlayerInfo::getVCustId, playerAccount)
+        );
+        return count>0;
+    }
 
     @Override
     @Transactional(rollbackFor = Exception.class)

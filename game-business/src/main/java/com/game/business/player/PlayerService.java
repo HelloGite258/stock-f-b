@@ -6,11 +6,14 @@ import com.game.business.player.dto.out.PlayerLoginOutDto;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachBankInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachVirtualInfo;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
 
 public interface PlayerService {
+
+    Boolean playerAccountVaild(String playerAccount, HttpServletRequest request);
 
     /**
      * 玩家注册

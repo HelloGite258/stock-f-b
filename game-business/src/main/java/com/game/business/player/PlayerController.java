@@ -18,6 +18,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Map;
@@ -28,6 +29,13 @@ import java.util.Map;
 public class PlayerController {
     @Resource
     PlayerService playerService;
+
+    @PassToken
+    @GetMapping("validAccount")
+    @ApiOperation(value = "注册时校验玩家账号是否重复", notes = "注册时校验玩家账号是否重复")
+    public ProResult<?> playerAccountVaild(String playerAccount, HttpServletRequest request) {
+        return ProResult.success(playerService.playerAccountVaild(playerAccount,request));
+    }
 
     @PassToken
     @GetMapping("sendCode")
