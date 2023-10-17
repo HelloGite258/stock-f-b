@@ -4,6 +4,8 @@
 
 
     <select id="webConfigList" resultType="com.game.business.webConfig.dto.out.WebConfigOutDto">
-        select name,attr_value,remark from game_oc_website_information_configuration where name like concat('%', 'WEBLoginPageImage', '%')
+        select config_key,attr_value
+        from game_oc_website_information_configuration
+        where agent_id=${agentId} and  name like concat('%', 'WEBLoginPageImage', '%')
     </select>
 </mapper>

@@ -5,9 +5,8 @@ import lombok.Data;
 @Data
 public class WebConfigOutDto {
 
-    private String name;
+    private String key;
 
-    private String attrValue;
+    private String value;
 
-    private String remark;
 }

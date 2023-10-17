@@ -2,10 +2,14 @@ package com.game.business.webConfig;
 
 import com.game.business.webConfig.dto.out.WebConfigOutDto;
 import com.game.business.webConfig.mapper.WebConfigMapper;
+import com.game.common.constant.CacheConstant;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class WebConfigServiceImpl implements WebConfigService{
@@ -15,7 +19,13 @@ public class WebConfigServiceImpl implements WebConfigService{
 
 
     @Override
-    public List<WebConfigOutDto> webConfigList() {
-        return webConfigMapper.webConfigList();
+    @Cacheable(value = CacheConstant.API_WEB_CONFIG_CACHE,key="#agentId")
+    public Map<String,Object> webConfigList(Long agentId) {
+        List<WebConfigOutDto> list=webConfigMapper.webConfigList(agentId);
+        Map<String,Object> map=new HashMap<>();
+        list.forEach(item->{
+            map.put(item.getKey(),item.getValue());
+        });
+        return map;
     }
 }

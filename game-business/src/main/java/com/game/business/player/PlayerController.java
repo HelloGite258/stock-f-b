@@ -27,8 +27,6 @@ import java.util.Map;
 public class PlayerController {
     @Resource
     PlayerService playerService;
-    @Resource
-    RegistrationConfigurationService registrationConfigurationService;
 
     @PassToken
     @GetMapping("sendCode")
@@ -45,16 +43,6 @@ public class PlayerController {
         return ProResult.success();
     }
 
-    @PassToken
-    @GetMapping("/registrationList")
-    @ApiOperation(value = "获取注册配置", notes = "获取注册配置")
-    public ProResult<Map<String, RegistrationConfigurationOutDto>> RegistrationConfigurationList(){
-        AgentInfo agentInfo= ThreadLocalUserData.getAgent();
-        if (agentInfo == null) {
-            throw new NoAgentInfoException("Agent Info error!");
-        }
-        return ProResult.success(registrationConfigurationService.RegistrationConfigurationList(agentInfo.getId()));
-    }
 
     @PassToken
     @PostMapping("register")

@@ -21,4 +21,8 @@ public class CacheConstant {
      * 注册配置
      */
     public static final String API_REGISTER_CONFIG_CACHE = "api:register:config";
+    /**
+     * 网站配置
+     */
+    public static final String API_WEB_CONFIG_CACHE = "api:web:config";
 }
