@@ -8,6 +8,7 @@ import com.game.business.transaction.mapper.GameBetLogMapper;
 import com.game.business.transaction.mapper.TransactionMapper;
 import com.game.business.transaction.service.TranscationService;
 import com.game.common.constant.CacheConstant;
+import com.game.common.constant.StaticConstant;
 import com.game.config.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.err.ServiceException;
@@ -78,7 +79,7 @@ public class TranscationServiceImpl implements TranscationService {
         dto.setAgentId(player.getAgentId());
         IPage<QueryTranscationDwLogOutDto> pageList;
         switch (dto.getOrderType()){
-            case 1:
+            //case StaticConstant.TRANSCATION_SELECT_TYPE_DEPOSIT:
             case 2:
             case 3:
             case 4:

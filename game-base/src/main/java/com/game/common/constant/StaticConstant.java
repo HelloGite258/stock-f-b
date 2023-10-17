@@ -40,4 +40,41 @@ public class StaticConstant {
 
 
     public final static String X_ACCESS_TOKEN = "X-T";
+
+    /**
+     * 玩家充值
+     */
+    public static final Integer TRANSCATION_SELECT_TYPE_DEPOSIT = 1;//
+    /**
+     * 玩家提现
+     */
+    public static final Integer TRANSCATION_SELECT_TYPE_WITHDRAW = 2;//
+    /**
+     * 系统补分
+     */
+    public static final Integer TRANSCATION_SELECT_TYPE_SYS_DEPOSIT = 3;
+    /**
+     * 系统扣分
+     */
+    public static final Integer TRANSCATION_SELECT_TYPE_SYS_WITHDRAW = 4;
+    /**
+     * 充值红利
+     */
+    public static final Integer TRANSCATION_SELECT_TYPE_RECHANGE_REWARD = 5;
+    /**
+     * 投注返利
+     */
+    public static final Integer TRANSCATION_SELECT_TYPE_BET_REBATE = 6;
+    /**
+     * 邀请奖励
+     */
+    public static final Integer TRANSCATION_SELECT_TYPE_INVITE_BONUS = 7;
+    /**
+     * 邮件奖金
+     */
+    public static final Integer TRANSCATION_SELECT_TYPE_EMAIL_BONUS = 8;
+    /**
+     * 礼包兑换奖金
+     */
+    public static final Integer TRANSCATION_SELECT_TYPE_GIFT_BOUNS = 9;
 }

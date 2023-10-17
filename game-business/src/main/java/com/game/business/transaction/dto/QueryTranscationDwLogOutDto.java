@@ -15,10 +15,10 @@ import java.util.Date;
  */
 @Data
 public class QueryTranscationDwLogOutDto {
-    @ApiModelProperty(value = "交易方式 1银行转账 2虚拟货币转账")
-    Integer transferType;//交易方式
     @ApiModelProperty(value = "交易类型")
     Integer orderType;//交易类型 1存款、2提现 3系统补分 4系统扣分
+    @ApiModelProperty(value = "交易方式 1银行转账 2虚拟货币转账(类型为充值提现时有效)")
+    Integer transferType;//交易方式
     @ApiModelProperty(value = "操作时间")
     Date opTime;//操作时间
     @ApiModelProperty(value = "操作金额")

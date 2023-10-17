@@ -3,7 +3,12 @@ package com.game.business.exchange;
 
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.game.business.exchange.dto.in.ExchangeInDto;
+import com.game.business.exchange.dto.in.QueryExchangeGiftListInDto;
+import com.game.business.exchange.dto.out.QueryExchangeGiftListOutDto;
+import com.game.business.exchange.mapper.ExchangeMapper;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.common.constant.StaticConstant;
 import com.game.config.PlayerRedisEntity;
@@ -56,6 +61,9 @@ public class ExchangeServiceImpl implements ExchangeService {
     @Resource
     BrazilPlayerWalletInfoService brazilPlayerWalletInfoService;
 
+    @Resource
+    private ExchangeMapper exchangeMapper;
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void exchangeCode(HttpServletRequest request, ExchangeInDto exchangeInDto) {
@@ -93,6 +101,15 @@ public class ExchangeServiceImpl implements ExchangeService {
         }
     }
 
+    @Override
+    public IPage<QueryExchangeGiftListOutDto> queryExchangeList(Page<QueryExchangeGiftListOutDto> page, QueryExchangeGiftListInDto dto) {
+        PlayerRedisEntity player=ThreadLocalUserData.getUser();
+        dto.setPlayerId(player.getPlayerId());
+        dto.setAgentId(player.getAgentId());
+        IPage<QueryExchangeGiftListOutDto> pageList=exchangeMapper.queryExchangeList(page,dto);
+        return pageList;
+    }
+
     /**
      * 操作兑换码使用记录和玩家余额
      *
@@ -117,7 +134,9 @@ public class ExchangeServiceImpl implements ExchangeService {
         giftPackUsageRecord.setGiftPackageCodeId(giftPackageCode.getId());
         giftPackUsageRecord.setGiftPackageCode(giftPackageCode.getGiftPackageCode());
         giftPackUsageRecord.setCustId(brazilPlayerInfo.getCustId());
-        giftPackUsageRecord.setUserId(brazilPlayerInfo.getPlayerId());
+        giftPackUsageRecord.setPlayerId(brazilPlayerInfo.getPlayerId());
+        giftPackUsageRecord.setAgentId(brazilPlayerInfo.getAgentId());
+        giftPackUsageRecord.setGiftAmount(opAmount);
         brazilGiftPackUsageRecordMapper.giftPackUsageRecordInsert(giftPackUsageRecord);
         //修改礼包码状态
         giftPackageCodeMapper.giftPackageCodeUadateById(giftPackageCode.getId());
