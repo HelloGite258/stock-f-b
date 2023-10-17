@@ -1,5 +1,6 @@
 package com.game.business.withdrawal;
 
+import com.YLZ.game.constants.BaseConstants;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.bankInfo.BankInfoService;
 import com.game.business.transaction.dto.TransactionOutDto;
@@ -10,7 +11,6 @@ import com.game.err.NoLoginException;
 import com.game.err.ServiceException;
 import com.game.utils.ExchangeRate;
 import com.game.utils.MD5Util;
-import org.jeecg.modules.brazil.base.constants.BaseConstants;
 import org.jeecg.modules.brazil.exchangeRate.dto.GetExchangeRateDto;
 import org.jeecg.modules.system.entity.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.*;

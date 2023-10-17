@@ -14,4 +14,4 @@ server:
   port: 801
   timezone: Asia/Shanghai
 game:
-  pgBaseUrl: http://127.0.0.1:8101/pg
+  pgBaseUrl: http://127.0.0.1:8101

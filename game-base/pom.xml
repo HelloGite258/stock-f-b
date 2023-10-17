@@ -119,6 +119,12 @@
             <artifactId>knife4j-spring-boot-starter</artifactId>
             <version>2.0.4</version>
         </dependency>
+        <dependency>
+            <groupId>com.YLZ.game</groupId>
+            <artifactId>game-brazli-base</artifactId>
+            <version>2.4.2</version>
+            <scope>compile</scope>
+        </dependency>
     </dependencies>
 
 </project>

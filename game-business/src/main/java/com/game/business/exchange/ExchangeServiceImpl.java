@@ -19,7 +19,6 @@ import com.game.err.ServiceException;
 import com.game.utils.MD5Util;
 import com.game.utils.RedisUtil;
 import com.game.utils.StringUtils;
-import org.jeecg.modules.brazil.base.constants.BaseConstants;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.entity.brazil.BrazilCoinChangeLog;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;

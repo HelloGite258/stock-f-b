@@ -11,7 +11,6 @@ import com.game.config.ThreadLocalUserData;
 import com.game.err.ServiceException;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.*;
-import org.jeecg.modules.brazil.base.constants.BaseConstants;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jeecg.modules.system.entity.brazil.GameCategoryEntity;
 import org.springframework.beans.factory.annotation.Value;

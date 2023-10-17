@@ -1,5 +1,6 @@
 package com.game.business.deposit;
 
+import com.YLZ.game.constants.BaseConstants;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.bankInfo.BankInfoService;
 import com.game.business.deposit.dto.DepositInDto;
@@ -13,7 +14,6 @@ import com.game.utils.MD5Util;
 import com.game.utils.PlayerLoginUtils;
 import com.game.utils.RedisUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.jeecg.modules.brazil.base.constants.BaseConstants;
 import org.jeecg.modules.brazil.exchangeRate.dto.GetExchangeRateDto;
 import org.jeecg.modules.system.dto.QueryDepositBankInfoInDto;
 import org.jeecg.modules.system.entity.brazil.*;
