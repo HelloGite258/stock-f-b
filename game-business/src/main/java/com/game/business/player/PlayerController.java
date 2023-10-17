@@ -6,6 +6,7 @@ import com.game.common.annotation.token.PassToken;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachBankInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachVirtualInfo;
 import org.springframework.web.bind.annotation.*;
@@ -23,7 +24,8 @@ public class PlayerController {
 
     @PassToken
     @GetMapping("sendCode")
-    public ProResult<?> sendCode(String phone) {
+    @ApiOperation(value = "注册发送验证码", notes = "注册发送验证码")
+    public ProResult<?> sendCode(@ApiParam("手机号码") String phone) {
         return ProResult.success(playerService.sendCode(phone));
     }
 
