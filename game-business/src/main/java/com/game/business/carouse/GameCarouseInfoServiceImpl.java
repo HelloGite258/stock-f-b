@@ -31,8 +31,4 @@ public class GameCarouseInfoServiceImpl implements GameCarouseInfoService {
         return gameCarouseInfoOutDtoList;
     }
 
-    @Override
-    public GameCarouseInfoOutDto gameCarouseInfoById(Long id) {
-        return gameCarouseInfoMapper.gameCarouseInfoById(id);
-    }
 }

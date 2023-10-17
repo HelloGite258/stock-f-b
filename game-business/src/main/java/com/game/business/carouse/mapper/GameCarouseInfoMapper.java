@@ -9,7 +9,6 @@ import java.util.List;
 @Mapper
 public interface GameCarouseInfoMapper {
 
-    List<GameCarouseInfoOutDto> gameCarouseInfoList(@Param("id")Long id);
+    List<GameCarouseInfoOutDto> gameCarouseInfoList(@Param("agentId")Long agentId);
 
-    GameCarouseInfoOutDto gameCarouseInfoById(@Param("id")Long id);
 }

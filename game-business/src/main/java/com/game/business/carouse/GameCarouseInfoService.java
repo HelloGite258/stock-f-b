@@ -8,5 +8,4 @@ import java.util.List;
 public interface GameCarouseInfoService {
     List<GameCarouseInfoOutDto> gameCarouseInfoList(HttpServletRequest servletRequest);
 
-    GameCarouseInfoOutDto gameCarouseInfoById(Long id);
 }
