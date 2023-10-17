@@ -4,17 +4,26 @@ package com.game.business.exchange;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.exchange.dto.in.ExchangeInDto;
+import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.common.constant.StaticConstant;
+import com.game.config.PlayerRedisEntity;
+import com.game.config.ThreadLocalUserData;
+import com.game.err.NoAgentInfoException;
 import com.game.err.NoLoginException;
+import com.game.err.ServiceException;
 import com.game.utils.MD5Util;
 import com.game.utils.RedisUtil;
 import com.game.utils.StringUtils;
+import org.jeecg.modules.brazil.base.constants.BaseConstants;
+import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.entity.brazil.BrazilCoinChangeLog;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
+import org.jeecg.modules.system.mapper.brazil.BrazilAgentGameDomainNameBaseMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilCoinChangeLogMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerWalletInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.constants.BrazilConstants;
+import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jeecg.modules.system.mapper.brazil.area.entity.GiftPackUsageRecord;
 import org.jeecg.modules.system.mapper.brazil.area.entity.GiftPackageCode;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilGiftPackUsageRecordMapper;
@@ -32,8 +41,6 @@ import java.util.Date;
  */
 @Service
 public class ExchangeServiceImpl implements ExchangeService {
-    @Resource
-    private RedisUtil redisUtil;
 
     @Resource
     private BrazilGiftPackUsageRecordMapper brazilGiftPackUsageRecordMapper;
@@ -42,63 +49,49 @@ public class ExchangeServiceImpl implements ExchangeService {
     @Resource
     private BrazilGiftPackageCodeMapper giftPackageCodeMapper;
 
-    @Resource
-    private BrazilPlayerInfoMapper playerInfoMapper;
 
     @Resource
-    BrazilPlayerWalletInfoMapper brazilPlayerWalletInfoMapper;
+    private BrazilAgentGameDomainNameBaseMapper brazilAgentGameDomainNameBaseMapper;
 
     @Resource
-    private BrazilCoinChangeLogMapper brazilCoinChangeLogMapper;
+    BrazilPlayerWalletInfoService brazilPlayerWalletInfoService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Boolean exchangeCode(HttpServletRequest request, ExchangeInDto exchangeInDto) {
-        LambdaQueryWrapper<GiftPackageCode> lambdaQueryWrapper = new LambdaQueryWrapper<>();
-        lambdaQueryWrapper.eq(GiftPackageCode::getGiftPackageCode,
-                exchangeInDto.getGiftPackageCode());
-        GiftPackageCode giftPackageCode = giftPackageCodeMapper.selectOne(lambdaQueryWrapper);
-        //判断兑换码是否存在
-        if (giftPackageCode != null) {
-            String token = request.getHeader("X-T");
-            if (StringUtils.isEmpty(token)) {
-                throw new NoLoginException("Not Login!");
-            }
-
-            String s = (String) redisUtil.get(StaticConstant.PREFIX_USER_TOKEN + token);
-            if (StringUtils.isEmpty(s)) {
-                throw new NoLoginException("Login expires!");
-            }
-
-            //判断使用状态
-            if (!giftPackageCode.getEnableState()) {
-                return false;
-            }
-
-            //获取登录用户
-            BrazilPlayerInfo brazilPlayerInfo = JSONObject.parseObject(s, BrazilPlayerInfo.class);
-            brazilPlayerInfo = playerInfoMapper.queryByVcustId(brazilPlayerInfo.getVCustId());
-            if (BrazilConstants.DELETE_DEL_FLAG.equals(giftPackageCode.getGiftPackageType())) {
-                /*if (giftPackageCode.getOnState()) {
-                    return false;
-                }*/
-                this.giftPackUsageRecordUpdate(brazilPlayerInfo, giftPackageCode);
-                return true;
-            }
-
-            if (BrazilConstants.ES_SEND_STATUS.equals(giftPackageCode.getGiftPackageType())) {
-                if (giftPackageCode.getUsedTimes() >= giftPackageCode.getUsableTimes()) {
-                    return false;
-                }
-                Integer count = brazilGiftPackUsageRecordMapper.giftPackUsageRecord(brazilPlayerInfo.getId(), giftPackageCode.getId());
-                if (count > 0) {
-                    return false;
-                }
-                this.giftPackUsageRecordUpdate(brazilPlayerInfo, giftPackageCode);
-                return true;
-            }
+    public void exchangeCode(HttpServletRequest request, ExchangeInDto exchangeInDto) {
+        if(StringUtils.isEmpty(exchangeInDto.getGiftPackageCode())){
+            throw new ServiceException("Code is empty!");
         }
-        return false;
+        String domain = request.getHeader("Origin");
+        AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(domain);
+        if (agentInfo == null) {
+            throw new NoAgentInfoException("Agent Info error!");
+        }
+        LambdaQueryWrapper<GiftPackageCode> lambdaQueryWrapper = new LambdaQueryWrapper<>();
+        lambdaQueryWrapper.eq(GiftPackageCode::getGiftPackageCode, exchangeInDto.getGiftPackageCode());
+        lambdaQueryWrapper.eq(GiftPackageCode::getAgentId, agentInfo.getId());
+        GiftPackageCode gift = giftPackageCodeMapper.selectOne(lambdaQueryWrapper);
+        if(gift==null){
+            throw new ServiceException("Code is invalid!");
+        }
+        //判断使用状态
+        if (!gift.getEnableState()) {
+            throw new ServiceException("Code is used!");
+        }
+
+        if (BrazilConstants.ES_SEND_STATUS.equals(gift.getGiftPackageType())) {
+            //判断使用次数
+            if (gift.getUsedTimes() >= gift.getUsableTimes()) {
+                throw new ServiceException("Code is invalid!");
+            }
+            //获取登录用户
+            PlayerRedisEntity player = ThreadLocalUserData.getUser();
+            Integer count = brazilGiftPackUsageRecordMapper.giftPackUsageRecord(player.getPlayerId(), gift.getId());
+            if (count > 0) {
+                throw new ServiceException("Code is used!");
+            }
+            this.giftPackUsageRecordUpdate(player, gift);
+        }
     }
 
     /**
@@ -107,35 +100,27 @@ public class ExchangeServiceImpl implements ExchangeService {
      * @param brazilPlayerInfo
      * @param giftPackageCode
      */
-    private void giftPackUsageRecordUpdate(BrazilPlayerInfo brazilPlayerInfo, GiftPackageCode giftPackageCode) {
-        BigDecimal balanceAfter = brazilPlayerInfo.getMoney().add(giftPackageCode.getAmountOfMoney());
+    private void giftPackUsageRecordUpdate(PlayerRedisEntity brazilPlayerInfo, GiftPackageCode giftPackageCode) {
+        //设置订单id
+        String txid = MD5Util.MD5Encode(brazilPlayerInfo.getPlayerId() + ":" + System.currentTimeMillis(), "utf8");
+        //操作用户余额
+        BigDecimal opAmount=giftPackageCode.getAmountOfMoney();
+        OpPlayerBalanceInDto dto=new OpPlayerBalanceInDto();
+        dto.setTransactionId(txid);
+        dto.setPlayerId(brazilPlayerInfo.getPlayerId());
+        dto.setAgentId(brazilPlayerInfo.getAgentId());
+        dto.setOpAmount(opAmount);
+        dto.setOperateType(BrazilConstants.GIFT_PAC_CODE);
+        dto.setOperateSource("Gift Pack Redemption");
+        brazilPlayerWalletInfoService.opPlayerBalance(dto);
         //添加使用记录
         GiftPackUsageRecord giftPackUsageRecord = new GiftPackUsageRecord();
         giftPackUsageRecord.setGiftPackageCodeId(giftPackageCode.getId());
         giftPackUsageRecord.setGiftPackageCode(giftPackageCode.getGiftPackageCode());
         giftPackUsageRecord.setCustId(brazilPlayerInfo.getCustId());
-        giftPackUsageRecord.setUserId(brazilPlayerInfo.getId());
-        giftPackUsageRecord.setCreateBy(brazilPlayerInfo.getCustId());
+        giftPackUsageRecord.setUserId(brazilPlayerInfo.getPlayerId());
         brazilGiftPackUsageRecordMapper.giftPackUsageRecordInsert(giftPackUsageRecord);
         //修改礼包码状态
         giftPackageCodeMapper.giftPackageCodeUadateById(giftPackageCode.getId());
-        //操作用户余额
-        brazilPlayerWalletInfoMapper.updateMoney(giftPackageCode.getAmountOfMoney(), brazilPlayerInfo.getId());
-        //设置订单id
-        String txid = MD5Util.MD5Encode(brazilPlayerInfo.getId() + ":" + System.currentTimeMillis(), "utf8");
-        //创建金币日志
-        BrazilCoinChangeLog logEntity = new BrazilCoinChangeLog();
-        logEntity.setPlayerId(brazilPlayerInfo.getId());
-        logEntity.setAgentId(brazilPlayerInfo.getAgentId());
-        logEntity.setBalanceBefore(brazilPlayerInfo.getMoney());
-        logEntity.setOperateAmount(giftPackageCode.getAmountOfMoney());
-        logEntity.setBalanceAfter(balanceAfter);
-        logEntity.setOperateType(BrazilConstants.GIFT_PAC_CODE);
-        logEntity.setOperator(brazilPlayerInfo.getCustId());
-        logEntity.setOperateTime(new Date());
-        logEntity.setOperateDate(logEntity.getOperateTime());
-        logEntity.setOperateSource("Gift Pack Redemption");
-        logEntity.setGameTransactionPkId(txid);
-        brazilCoinChangeLogMapper.insert(logEntity);
     }
 }
