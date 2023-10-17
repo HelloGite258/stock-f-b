@@ -80,6 +80,11 @@ public class PlayerLoginUtils {
         playerRedisEntity.setLapseTime(LocalDateTime.now().plusSeconds(JwtUtil.EXPIRE_TIME * 2 / 1000));
         // 玩家登录key
         redisUtil.set(StaticConstant.PREFIX_USER_TOKEN + token, JSONObject.toJSONString(playerRedisEntity),JwtUtil.EXPIRE_TIME * 2 / 1000);
+        // 玩家登录唯一校验key
+        redisUtil.expire(StaticConstant.PREFIX_ONLY_USER_TOKEN + playerRedisEntity.getVCustId(), JwtUtil.EXPIRE_TIME * 2 / 1000);
+        //设置一个集合-用于获取在线用户数
+        redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE, playerRedisEntity.getVCustId(), 1,JwtUtil.EXPIRE_TIME * 2 / 1000);
+        redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE+playerRedisEntity.getAgentId(), playerRedisEntity.getVCustId(), 1,JwtUtil.EXPIRE_TIME * 2 / 1000);
     }
 
     public static void deleteUserCache(String vCustId,Long agentId, RedisUtil redisUtil) {
