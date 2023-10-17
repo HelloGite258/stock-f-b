@@ -8,17 +8,16 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiModelProperty;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Value;
+import io.swagger.annotations.ApiParam;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 
 @RestController
 @RequestMapping("game")
-@Api(tags = "游戏相关")
 public class GameController {
 
     @Resource
@@ -31,21 +30,24 @@ public class GameController {
     }
 
     @PassToken
+    @ApiOperation(value = "获取游戏第二级 品牌", notes = "获取游戏第二级 品牌")
     @RequestMapping("getBrandList")
-    public ProResult<?> getBrandList(Integer categoryId) {
+    public ProResult<?> getBrandList(@ApiParam("大类id") Integer categoryId) {
         return ProResult.success(gameService.getBrandList(categoryId));
     }
 
     @PassToken
+    @ApiOperation(value = "获取游戏第三级 游戏", notes = "获取游戏第三级 游戏")
+
     @RequestMapping("getGameList")
-    public ProResult<?> getGameList(Integer categoryId, Integer brandId) {
+    public ProResult<?> getGameList(@ApiParam("大类id") Integer categoryId, @ApiParam("品牌id") Integer brandId) {
         return ProResult.success(gameService.getGameList(categoryId, brandId));
     }
 
     @GetMapping("getGameLink")
-    @ApiOperation(value = "获取游戏跳转连接", notes = "获取游戏跳转连接")
-    public ProResult<?> getGameLink(GetGameLinkInDto dto, HttpServletRequest servletRequest) {
-        return ProResult.success(gameService.getGameLink(dto,servletRequest));
+    @ApiOperation(value = "获取游戏跳转链接", notes = "获取游戏跳转链接")
+    public ProResult<?> getGameLink(GetGameLinkInDto dto) {
+        return ProResult.success(gameService.getGameLink(dto));
     }
 
     @GetMapping("queryBrandSelectList")

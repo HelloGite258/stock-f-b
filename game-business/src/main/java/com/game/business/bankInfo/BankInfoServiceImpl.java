@@ -35,15 +35,6 @@ public class BankInfoServiceImpl implements BankInfoService {
     private BrazilPlayerAttachBankInfoMapper brazilPlayerAttachBankInfoMapper;
 
     @Override
-    public List<BrazilPlayerAttachBankInfo> getBankInfoList() {
-        AgentInfo agent = ThreadLocalUserData.getAgent();
-        PlayerRedisEntity user = ThreadLocalUserData.getUser();
-        return playerAttachBankInfoMapper.selectList(new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
-                .eq(BrazilPlayerAttachBankInfo::getAgentId, agent.getId())
-                .eq(BrazilPlayerAttachBankInfo::getPlayerId, user.getPlayerId()));
-    }
-
-    @Override
     public Boolean queryDepositBankAvailable(Long agentId, String bankName) {
         BrazilPayBankActiveInfo bankActiveInfo = brazilPayBankActiveInfoMapper.selectOne(
                 new LambdaQueryWrapper<BrazilPayBankActiveInfo>()
