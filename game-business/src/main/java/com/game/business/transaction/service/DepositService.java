@@ -1,10 +1,7 @@
-package com.game.business.deposit;
+package com.game.business.transaction.service;
 
-import com.game.business.deposit.dto.DepositInDto;
+import com.game.business.transaction.dto.DepositInDto;
 import com.game.business.transaction.dto.QueryDwDetailInfoOutDto;
-import com.game.business.transaction.dto.TransactionOutDto;
-
-import java.util.List;
 
 public interface DepositService {
 

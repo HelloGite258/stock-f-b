@@ -10,12 +10,6 @@ import java.util.List;
 public interface TransactionMapper {
 
 
-    List<TransactionOutDto> getTransactionOrderHistory(@Param("playerId") Long playerId,
-                                                       @Param("payType") Integer payType,
-                                                       @Param("page") Integer page,
-                                                       @Param("pageSize") Integer pageSize,
-                                                       @Param("orderType") Integer orderType);
-
 
     /**
      * 查询玩家金币交易明细日志

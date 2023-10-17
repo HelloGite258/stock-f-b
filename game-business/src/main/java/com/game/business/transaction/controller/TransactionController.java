@@ -3,7 +3,9 @@ package com.game.business.transaction.controller;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.game.business.transaction.dto.*;
+import com.game.business.transaction.service.DepositService;
 import com.game.business.transaction.service.TranscationService;
+import com.game.business.transaction.service.WithdrawalService;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -25,12 +27,41 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/transaction")
-@Api(tags="玩家交易数据")
+@Api(tags="玩家交易相关")
 public class TransactionController {
 
     @Resource
     private TranscationService transcationService;
 
+    @Resource
+    private WithdrawalService withdrawalService;
+
+    @Resource
+    private DepositService depositService;
+
+    /**
+     * 玩家充值
+     *
+     * @param deposit 充值参数
+     * @return 生成的订单
+     */
+    @ApiOperation(value = "玩家充值", notes = "玩家充值")
+    @PostMapping("submitDeposit")
+    public ProResult<QueryDwDetailInfoOutDto> submitDeposit(@RequestBody @Validated DepositInDto deposit) {
+        return ProResult.success(depositService.submitDeposit(deposit));
+    }
+
+    /**
+     * 玩家提现
+     *
+     * @param withdrawal 提现数据
+     * @return 提现订单
+     */
+    @RequestMapping("subWithdrawal")
+    @ApiOperation(value = "玩家提现", notes = "玩家提现")
+    public ProResult<QueryDwDetailInfoOutDto> subWithdrawal(@RequestBody WithdrawalInDto withdrawal) {
+        return ProResult.success(withdrawalService.subWithdrawal(withdrawal));
+    }
 
     @PostMapping("/queryTranscationOpTypeSelectList")
     @ApiOperation(value = "查询玩家交易订单类型下拉列表", notes = "查询玩家交易订单类型下拉列表")

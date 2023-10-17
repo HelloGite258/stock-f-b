@@ -1,11 +1,13 @@
-package com.game.business.withdrawal;
+package com.game.business.transaction.service.impl;
 
 import com.YLZ.game.constants.BaseConstants;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.bankInfo.BankInfoService;
+import com.game.business.transaction.dto.QueryDwDetailInfoOutDto;
 import com.game.business.transaction.dto.TransactionOutDto;
 import com.game.business.transaction.mapper.TransactionMapper;
-import com.game.business.withdrawal.dto.WithdrawalInDto;
+import com.game.business.transaction.service.WithdrawalService;
+import com.game.business.transaction.dto.WithdrawalInDto;
 import com.game.config.ThreadLocalUserData;
 import com.game.err.NoLoginException;
 import com.game.err.ServiceException;
@@ -26,7 +28,6 @@ import java.math.RoundingMode;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
-import java.util.List;
 
 @Service
 public class WithdrawalServiceImpl implements WithdrawalService {
@@ -59,7 +60,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public TransactionOutDto subWithdrawal(WithdrawalInDto dto) {
+    public QueryDwDetailInfoOutDto subWithdrawal(WithdrawalInDto dto) {
         BrazilPlayerInfo player = brazilPlayerInfoMapper.queryByVcustId(ThreadLocalUserData.getUser().getVCustId());
         if (player == null) {
             throw new NoLoginException("玩家信息异常");
@@ -133,7 +134,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         logEntity.setOperator(player.getAccountId());
         logEntity.setOperateTime(new Date());
         logEntity.setOperateDate(logEntity.getOperateTime());
-        TransactionOutDto bankWithdrawalOrder;
+        QueryDwDetailInfoOutDto bankWithdrawalOrder;
         // 判断创建银行卡提现订单还是虚拟钱包提现订单
         if (dto.getWithdrawalType() == 1) {
             logEntity.setOperateSource("Player Withdraw");
@@ -147,7 +148,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         return bankWithdrawalOrder;
     }
 
-    private TransactionOutDto createBankWithdrawalOrder(WithdrawalInDto dto, BrazilPlayerInfo player, BigDecimal afterMoney) {
+    private QueryDwDetailInfoOutDto createBankWithdrawalOrder(WithdrawalInDto dto, BrazilPlayerInfo player, BigDecimal afterMoney) {
         Date reqDate = new Date();
         //获取校验玩家的银行卡信息
         BrazilPlayerAttachBankInfo playerAttachBankInfo = brazilPlayerAttachBankInfoMapper.selectOne(
@@ -180,19 +181,11 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         log.setTransactionId(txid);
         log.setProcessGroupIdx(player.getPlayerGroup());
         brazilTranscationLogInfoMapper.insert(log);
-        TransactionOutDto withdrawal = new TransactionOutDto();
-        withdrawal.setOrderCode(txid);
-        withdrawal.setOperateAmount(dto.getWithdrawalAmount());
-        withdrawal.setOrderTime(reqDate.getTime());
-        withdrawal.setTargetSourceBankAccountNum(playerAttachBankInfo.getBankCode());
-        withdrawal.setTargetSourceBank(playerAttachBankInfo.getBankName());
-        withdrawal.setTargetSourceBankAccountName(playerAttachBankInfo.getRealName());
-        withdrawal.setOperateAmount(dto.getWithdrawalAmount());
-        withdrawal.setLessMoney(afterMoney);
-        return withdrawal;
+        QueryDwDetailInfoOutDto outDto=new QueryDwDetailInfoOutDto(log);
+        return outDto;
     }
 
-    private TransactionOutDto createVirtualWithdrawalOrder(WithdrawalInDto dto, BrazilPlayerInfo player, BigDecimal afterMoney) {
+    private QueryDwDetailInfoOutDto createVirtualWithdrawalOrder(WithdrawalInDto dto, BrazilPlayerInfo player, BigDecimal afterMoney) {
         AgentInfo agent = ThreadLocalUserData.getAgent();
         Date reqDate = new Date();
         BrazilPlayerAttachVirtualInfo brazilPlayerAttachVirtualInfo = brazilPlayerAttachVirtualInfoMapper.selectOne(new LambdaQueryWrapper<BrazilPlayerAttachVirtualInfo>()
@@ -242,22 +235,9 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         brazilVirtualExchangeLogInfo.setTransactionId(txid);
         brazilVirtualExchangeLogInfo.setProcessGroupIdx(player.getPlayerGroup());
         brazilVirtualExchangeLogInfoMapper.insert(brazilVirtualExchangeLogInfo);
-        TransactionOutDto withdrawal = new TransactionOutDto();
-        withdrawal.setOrderCode(txid);
-        withdrawal.setOperateAmount(dto.getWithdrawalAmount());
-        withdrawal.setOrderTime(reqDate.getTime());
-        withdrawal.setVirtualAddress(brazilPlayerAttachVirtualInfo.getAddress());
-        withdrawal.setCurrencyCode(brazilVirtualExchangeLogInfo.getCurrencyIn());
-        // 玩家到账虚拟金额
-        withdrawal.setArrivedVirtualAmounts(brazilVirtualExchangeLogInfo.getOperateRealAmount());
-        withdrawal.setLessMoney(afterMoney);
-        return withdrawal;
-    }
 
-    @Override
-    public List<TransactionOutDto> getWithdrawalOrderHistory(Integer payType, Integer page, Integer pageSize) {
-        return transactionMapper.getTransactionOrderHistory(ThreadLocalUserData.getUser().getPlayerId(),
-                payType, (page - 1) * pageSize, pageSize, 2);
+        QueryDwDetailInfoOutDto outDto=new QueryDwDetailInfoOutDto(brazilVirtualExchangeLogInfo);
+        return outDto;
     }
 
 }

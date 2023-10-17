@@ -1,4 +1,4 @@
-package com.game.business.deposit.dto;
+package com.game.business.transaction.dto;
 
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
