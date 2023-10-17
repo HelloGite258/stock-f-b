@@ -126,7 +126,7 @@ public class PlayerServiceImpl implements PlayerService {
         registrationConfigurationService.playerRegisterVaildConfig(dto);
         //手机验证码校验
         if(dto.getVerificationType()==1&&StringUtils.isNotBlank(dto.getVerifyPhoneCode())&&StringUtils.isNotBlank(dto.getPhone())){
-            if(!smsVerifyService.verifyCode(dto.getPhone(),CacheConstant.PHONE_CODE_KEY_CACHE,dto.getVerifyPhoneCode())){
+            if(!smsVerifyService.verifyCode(dto.getPhone(),CacheConstant.PHONE_CODE_KEY_REGISTER_CACHE,dto.getVerifyPhoneCode())){
                 //手机验证失败
                 throw new ServiceException("Verify phone fail!");
             }
@@ -270,8 +270,16 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     @Override
-    public Integer sendCode(String phone) {
-        return smsVerifyService.sendCode(phone,CacheConstant.PHONE_CODE_KEY_CACHE,5);
+    public Integer sendCode(Integer type,String phone) {
+        Integer num;
+        if(type==1){//注册
+            num=smsVerifyService.sendCode(phone,CacheConstant.PHONE_CODE_KEY_REGISTER_CACHE,5);
+        }else if(type==2){//忘记密码
+            num=smsVerifyService.sendCode(phone,CacheConstant.PHONE_CODE_KEY_FORGET_PWD_CACHE,5);
+        }else{
+            throw new ServiceException("Type error!");
+        }
+        return num;
     }
 
     public void checkPlayerAccount(String playerAccount, Long agentId) {

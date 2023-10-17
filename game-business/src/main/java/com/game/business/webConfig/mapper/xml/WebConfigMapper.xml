@@ -4,7 +4,7 @@
 
 
     <select id="webConfigList" resultType="com.game.business.webConfig.dto.out.WebConfigOutDto">
-        select config_key,attr_value
+        select config_key,attr_value,config_type
         from game_oc_website_information_configuration
         where agent_id=${agentId} and  name like concat('%', 'WEBLoginPageImage', '%')
     </select>

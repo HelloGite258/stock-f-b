@@ -6,5 +6,5 @@ import java.util.List;
 import java.util.Map;
 
 public interface WebConfigService {
-    Map<String,Object> webConfigList(Long agentId);
+    Map<String,WebConfigOutDto> webConfigList(Long agentId);
 }

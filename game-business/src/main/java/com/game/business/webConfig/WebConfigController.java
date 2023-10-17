@@ -2,6 +2,7 @@ package com.game.business.webConfig;
 
 import com.game.business.registration.RegistrationConfigurationService;
 import com.game.business.registration.dto.out.RegistrationConfigurationOutDto;
+import com.game.business.webConfig.dto.out.WebConfigOutDto;
 import com.game.common.annotation.token.PassToken;
 import com.game.config.ThreadLocalUserData;
 import com.game.err.NoAgentInfoException;
@@ -30,12 +31,20 @@ public class WebConfigController {
     @PassToken
     @GetMapping("/webConfig")
     @ApiOperation(value = "获取网站配置", notes = "获取网站配置")
-    public ProResult<?> webConfigList() {
+    public ProResult<Map<String, WebConfigOutDto>> webConfigList() {
         AgentInfo agentInfo= ThreadLocalUserData.getAgent();
         if (agentInfo == null) {
             throw new NoAgentInfoException("Agent Info error!");
         }
-        return ProResult.success(webConfigService.webConfigList(agentInfo.getId()));
+        Map<String, WebConfigOutDto> map= webConfigService.webConfigList(agentInfo.getId());
+        //只要类型为1的
+        for (String key:map.keySet()){
+            WebConfigOutDto config=map.get(key);
+            if(config.getConfigType()!=1){
+                map.remove(key);
+            }
+        }
+        return ProResult.success(map);
     }
     @PassToken
     @GetMapping("/registerConfig")

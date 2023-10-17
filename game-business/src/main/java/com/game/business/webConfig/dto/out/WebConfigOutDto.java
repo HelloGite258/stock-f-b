@@ -9,4 +9,6 @@ public class WebConfigOutDto {
 
     private String value;
 
+    private Integer configType;//配置类型-部分配置不显示在前端
+
 }

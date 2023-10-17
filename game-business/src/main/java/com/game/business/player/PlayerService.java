@@ -53,7 +53,7 @@ public interface PlayerService {
      * @param phone
      * @return
      */
-    Integer sendCode(String phone);
+    Integer sendCode(Integer type,String phone);
 
     void getLoginVerificationCode(String id, HttpServletResponse response) throws IOException;
 

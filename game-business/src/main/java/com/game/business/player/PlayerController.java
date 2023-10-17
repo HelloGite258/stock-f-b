@@ -38,11 +38,13 @@ public class PlayerController {
     }
 
     @PassToken
-    @GetMapping("sendCode")
-    @ApiOperation(value = "注册发送验证码", notes = "注册发送验证码")
-    public ProResult<?> sendCode(@ApiParam("手机号码") String phone) {
-        return ProResult.success(playerService.sendCode(phone));
+    @GetMapping("sendSmsCode")
+    @ApiOperation(value = "发送手机短信验证码", notes = "发送手机短信验证码")
+    public ProResult<?> sendCode(@ApiParam("发送类型")Integer type,
+                                 @ApiParam("手机号码") String phone) {
+        return ProResult.success(playerService.sendCode(type,phone));
     }
+
 
     @PassToken
     @GetMapping("getLoginVerificationCode/{id}")
