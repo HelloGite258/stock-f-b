@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.game.business.customer.mapper.CustomerMapper">
+
+    <select id="getCustomerServiceContactInformation" resultType="com.game.business.customer.dto.out.CustomerListOutDto">
+            select customer_type as customerType,
+                    `name` as customerName,
+                    attr_value as customerLink
+            from game_oc_customer_service_configuration
+            <where>
+                agent_id = ${agentId}
+            </where>
+            order by id asc
+    </select>
+</mapper>
