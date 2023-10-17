@@ -1,10 +1,12 @@
 package com.game.business.player;
 
+import com.YLZ.game.constants.CacheConstant;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.player.dto.in.PlayerLoginInDto;
 import com.game.business.player.dto.in.RegisterPlayerInDto;
 import com.game.business.player.dto.out.PlayerLoginOutDto;
 import com.game.business.registration.RegistrationConfigurationService;
+import com.game.business.verify.SmsVerifyService;
 import com.game.common.constant.StaticConstant;
 import com.game.config.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
@@ -82,6 +84,9 @@ public class PlayerServiceImpl implements PlayerService {
     @Resource
     RegistrationConfigurationService registrationConfigurationService;
 
+    @Resource
+    SmsVerifyService smsVerifyService;
+
     @Override
     public Boolean playerAccountVaild(String playerAccount, HttpServletRequest request) {
         if(StringUtils.isEmpty(playerAccount)){
@@ -121,13 +126,9 @@ public class PlayerServiceImpl implements PlayerService {
         registrationConfigurationService.playerRegisterVaildConfig(dto);
         //手机验证码校验
         if(dto.getVerificationType()==1&&StringUtils.isNotBlank(dto.getVerifyPhoneCode())&&StringUtils.isNotBlank(dto.getPhone())){
-            String key = PHONE_CODE_KEY + agentInfo.getId() + ":" + dto.getPhone();
-            if (!redisUtil.hasKey(key)) {
-                throw new ServiceException("Verification code expired!");
-            }
-            String verificationCode = (String) redisUtil.get(key);
-            if (!dto.getVerifyPhoneCode().equals(verificationCode)) {
-                throw new ServiceException("Verification code wrong!");
+            if(!smsVerifyService.verifyCode(dto.getPhone(),CacheConstant.PHONE_CODE_KEY_CACHE,dto.getVerifyPhoneCode())){
+                //手机验证失败
+                throw new ServiceException("Verify phone fail!");
             }
         }
         //邮箱验证码校验
@@ -206,10 +207,10 @@ public class PlayerServiceImpl implements PlayerService {
     @Transactional(rollbackFor = Exception.class)
     public PlayerLoginOutDto playerLogin(PlayerLoginInDto dto) {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
-        if (!redisUtil.hasKey(LOGIN_CODE_KEY + dto.getCodeId())) {
+        if (!redisUtil.hasKey(CacheConstant.LOGIN_CODE_KEY_CACHE + dto.getCodeId())) {
             throw new ServiceException("code expired!");
         }
-        String code = (String) redisUtil.get(LOGIN_CODE_KEY + dto.getCodeId());
+        String code = (String) redisUtil.get(CacheConstant.LOGIN_CODE_KEY_CACHE + dto.getCodeId());
         if (!code.equals(dto.getCode())) {
             throw new ServiceException("code wrong!");
         }
@@ -268,6 +269,11 @@ public class PlayerServiceImpl implements PlayerService {
         return outDto;
     }
 
+    @Override
+    public Integer sendCode(String phone) {
+        return smsVerifyService.sendCode(phone,CacheConstant.PHONE_CODE_KEY_CACHE,5);
+    }
+
     public void checkPlayerAccount(String playerAccount, Long agentId) {
         //用户名正则表达式-大小写英文、数字、下划线
         Pattern pattern = Pattern.compile("^[a-zA-Z0-9_]+$");
@@ -287,63 +293,6 @@ public class PlayerServiceImpl implements PlayerService {
         }
     }
 
-    private static final String PHONE_CODE_KEY = "PHONE_CODE_KEY:";
-
-    private static final String ACCESS_KEY_ID = "UNIMTX_ACCESS_KEY_ID";
-    private static final String ACCESS_KEY_SECRET = "UNIMTX_ACCESS_KEY_SECRET";
-
-    @Override
-    public Integer sendCode(String phone) {
-        AgentInfo agent = ThreadLocalUserData.getAgent();
-        String key = PHONE_CODE_KEY + agent.getId() + ":" + phone;
-        if (redisUtil.hasKey(key)) {
-            return Math.toIntExact(redisUtil.getExpire(key));
-        }
-        WebsiteInformationConfiguration websiteInformationConfiguration_KEY_ID = brazilWebsiteInformationConfigurationMapper
-                .selectOne(new LambdaQueryWrapper<WebsiteInformationConfiguration>()
-                        .eq(WebsiteInformationConfiguration::getName, ACCESS_KEY_ID)
-                        .eq(WebsiteInformationConfiguration::getAgentId, agent.getId()));
-        if (websiteInformationConfiguration_KEY_ID == null || websiteInformationConfiguration_KEY_ID.getAttrValue() == null) {
-            throw new ServiceException(ACCESS_KEY_ID + " unset");
-        }
-        WebsiteInformationConfiguration websiteInformationConfiguration_KEY_SECRET = brazilWebsiteInformationConfigurationMapper
-                .selectOne(new LambdaQueryWrapper<WebsiteInformationConfiguration>()
-                        .eq(WebsiteInformationConfiguration::getName, ACCESS_KEY_SECRET)
-                        .eq(WebsiteInformationConfiguration::getAgentId, agent.getId()));
-        if (websiteInformationConfiguration_KEY_SECRET == null || websiteInformationConfiguration_KEY_SECRET.getAttrValue() == null) {
-            throw new ServiceException(ACCESS_KEY_SECRET + " unset");
-        }
-        try {
-            //生成验证码
-            String code = StringUtils.randomGen(6);
-            //发送验证码
-            this.sendCode(key, phone, code,5, websiteInformationConfiguration_KEY_ID.getAttrValue(), websiteInformationConfiguration_KEY_SECRET.getAttrValue());
-        } catch (Exception e) {
-            log.error(e.getMessage(), e);
-            throw new ServiceException("send code error");
-        }
-        return null;
-    }
-
-    /**
-     *
-     * @param key 缓存key
-     * @param phone 手机号码
-     * @param code 验证码
-     * @param vaildTime 有效期 分钟
-     * @param accessKeyId 短信验证配置 key
-     * @param accessKeySecret 短信验证配置 密钥
-     */
-    public void sendCode(String key, String phone, String code,Integer vaildTime, String accessKeyId, String accessKeySecret) {
-        Uni.init(accessKeyId, accessKeySecret);
-        UniMessage.build()
-                .setTo(phone)
-                .setSignature(accessKeySecret)
-                .setContent("your verification code:" + code + ". Valid within "+vaildTime+" minutes.");
-        redisUtil.set(key, code, vaildTime*60);
-    }
-
-    private static final String LOGIN_CODE_KEY = "LOGIN_CODE_KEY:";
 
     @Override
     public void getLoginVerificationCode(String id, HttpServletResponse response) throws IOException {
@@ -372,7 +321,7 @@ public class PlayerServiceImpl implements PlayerService {
         //输出图像
         ImageIO.write(image, "png", response.getOutputStream());
         g.dispose();
-        redisUtil.set(LOGIN_CODE_KEY + id, text, 5 * 30);
+        redisUtil.set(CacheConstant.LOGIN_CODE_KEY_CACHE + id, text, 5 * 30);
     }
 
     @Override

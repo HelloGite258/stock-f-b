@@ -77,4 +77,7 @@ public class StaticConstant {
      * 礼包兑换奖金
      */
     public static final Integer TRANSCATION_SELECT_TYPE_GIFT_BOUNS = 9;
+
+
+
 }

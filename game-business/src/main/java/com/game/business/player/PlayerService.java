@@ -13,6 +13,12 @@ import java.util.List;
 
 public interface PlayerService {
 
+    /**
+     * 校验玩家账号是否重复
+     * @param playerAccount
+     * @param request
+     * @return
+     */
     Boolean playerAccountVaild(String playerAccount, HttpServletRequest request);
 
     /**
@@ -42,6 +48,11 @@ public interface PlayerService {
      */
     PlayerLoginOutDto queryPlayerBaseInfo();
 
+    /**
+     * 根据手机号发送验证码
+     * @param phone
+     * @return
+     */
     Integer sendCode(String phone);
 
     void getLoginVerificationCode(String id, HttpServletResponse response) throws IOException;
