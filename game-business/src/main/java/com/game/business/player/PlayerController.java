@@ -1,5 +1,7 @@
 package com.game.business.player;
 
+import com.game.business.player.dto.in.ForgetPasswordInDto;
+import com.game.business.player.dto.in.ForgetPasswordSendVerifyCodeInDto;
 import com.game.business.player.dto.in.PlayerLoginInDto;
 import com.game.business.player.dto.in.RegisterPlayerInDto;
 import com.game.business.registration.RegistrationConfigurationService;
@@ -104,6 +106,17 @@ public class PlayerController {
         playerService.addPlayerVirtualInfo(virtualInfo);
         return ProResult.success();
     }
-
+    @PostMapping("forgetPwdSendVerifyCode")
+    @ApiOperation(value = "忘记密码-发送验证码", notes = "忘记密码-发送验证码")
+    public ProResult<?> forgetPwdSendVerifyCode(@RequestBody @Validated ForgetPasswordSendVerifyCodeInDto data,HttpServletRequest request) {
+        playerService.forgetPwdSendVerifyCode(data,request);
+        return ProResult.success();
+    }
+    @PostMapping("forgetPwdChangePwd")
+    @ApiOperation(value = "忘记密码-修改密码", notes = "忘记密码-修改密码")
+    public ProResult<?> forgetPwdChangePwd(@RequestBody @Validated ForgetPasswordInDto data, HttpServletRequest request) {
+        playerService.forgetPwdChangePwd(data,request);
+        return ProResult.success();
+    }
 
 }

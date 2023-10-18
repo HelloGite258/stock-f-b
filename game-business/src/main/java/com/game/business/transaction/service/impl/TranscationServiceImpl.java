@@ -8,6 +8,7 @@ import com.game.business.transaction.dto.*;
 import com.game.business.transaction.mapper.GameBetLogMapper;
 import com.game.business.transaction.mapper.TransactionMapper;
 import com.game.business.transaction.service.TranscationService;
+import com.game.common.constant.StaticConstant;
 import com.game.config.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.err.ServiceException;
@@ -76,15 +77,14 @@ public class TranscationServiceImpl implements TranscationService {
         dto.setPlayerId(player.getPlayerId());
         dto.setAgentId(player.getAgentId());
         IPage<QueryTranscationDwLogOutDto> pageList;
-        switch (dto.getOrderType()){
-            //case StaticConstant.TRANSCATION_SELECT_TYPE_DEPOSIT:
-            case 2:
-            case 3:
-            case 4:
-                pageList=transactionMapper.queryTranscationDwLog(page,dto);
-                break;
-            default:
-                throw new ServiceException("Unknow type!");
+        if(dto.getOrderType().equals(StaticConstant.TRANSCATION_SELECT_TYPE_DEPOSIT)
+                ||dto.getOrderType().equals(StaticConstant.TRANSCATION_SELECT_TYPE_WITHDRAW)
+                ||dto.getOrderType().equals(StaticConstant.TRANSCATION_SELECT_TYPE_SYS_DEPOSIT)
+                ||dto.getOrderType().equals(StaticConstant.TRANSCATION_SELECT_TYPE_SYS_WITHDRAW))
+        {
+            pageList=transactionMapper.queryTranscationDwLog(page,dto);
+        }else{
+            throw new ServiceException("Unknow type!");
         }
         return pageList;
     }

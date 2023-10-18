@@ -1,5 +1,7 @@
 package com.game.business.player;
 
+import com.game.business.player.dto.in.ForgetPasswordInDto;
+import com.game.business.player.dto.in.ForgetPasswordSendVerifyCodeInDto;
 import com.game.business.player.dto.in.PlayerLoginInDto;
 import com.game.business.player.dto.in.RegisterPlayerInDto;
 import com.game.business.player.dto.out.PlayerLoginOutDto;
@@ -50,18 +52,55 @@ public interface PlayerService {
 
     /**
      * 根据手机号发送验证码
+     * @param type 1-玩家注册 2-忘记密码
      * @param phone
      * @return
      */
     Integer sendCode(Integer type,String phone);
 
+
+    /**
+     * 获取登录验证码
+     * @param id
+     * @param response
+     * @throws IOException
+     */
     void getLoginVerificationCode(String id, HttpServletResponse response) throws IOException;
 
+    /**
+     * 玩家账户-银行信息列表
+     * @return
+     */
     List<BrazilPlayerAttachBankInfo> getPlayerBankInfoList();
 
+    /**
+     * 玩家账户-虚拟钱包列表
+     * @return
+     */
     List<BrazilPlayerAttachVirtualInfo> getPlayerVirtualInfoList();
 
+    /**
+     * 添加账户银行卡
+     * @param bankInfo
+     */
     void addPlayerBankInfo(BrazilPlayerAttachBankInfo bankInfo);
 
+    /**
+     * 添加账户虚拟钱包信息
+     * @param virtualInfo
+     */
     void addPlayerVirtualInfo(BrazilPlayerAttachVirtualInfo virtualInfo);
+
+    /**
+     * 玩家忘记密码-发送验证码
+     * @param dto
+     * @param servletRequest
+     */
+    void forgetPwdSendVerifyCode(ForgetPasswordSendVerifyCodeInDto dto, HttpServletRequest servletRequest);
+    /**
+     * 玩家忘记密码-验证码验证、修改密码
+     * @param dto
+     * @param servletRequest
+     */
+    void forgetPwdChangePwd(ForgetPasswordInDto dto,HttpServletRequest servletRequest);
 }

@@ -2,6 +2,8 @@ package com.game.business.player;
 
 import com.YLZ.game.constants.CacheConstant;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.game.business.player.dto.in.ForgetPasswordInDto;
+import com.game.business.player.dto.in.ForgetPasswordSendVerifyCodeInDto;
 import com.game.business.player.dto.in.PlayerLoginInDto;
 import com.game.business.player.dto.in.RegisterPlayerInDto;
 import com.game.business.player.dto.out.PlayerLoginOutDto;
@@ -282,6 +284,7 @@ public class PlayerServiceImpl implements PlayerService {
         return num;
     }
 
+
     public void checkPlayerAccount(String playerAccount, Long agentId) {
         //用户名正则表达式-大小写英文、数字、下划线
         Pattern pattern = Pattern.compile("^[a-zA-Z0-9_]+$");
@@ -374,6 +377,67 @@ public class PlayerServiceImpl implements PlayerService {
         virtualInfo.setAgentId(ThreadLocalUserData.getAgent().getId());
         virtualInfo.setPlayerId(ThreadLocalUserData.getUser().getPlayerId());
         brazilPlayerAttachVirtualInfoMapper.insert(virtualInfo);
+    }
+
+    @Override
+    public void forgetPwdSendVerifyCode(ForgetPasswordSendVerifyCodeInDto dto, HttpServletRequest servletRequest) {
+        //设置代理信息
+        String origin = servletRequest.getHeader("Origin");
+        AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(origin);
+        if (agentInfo == null) {
+            throw new NoAgentInfoException("agent info error!");
+        }
+        //找玩家
+        String vcustId=agentInfo.getId()+"_"+dto.getPlayerAccount().replaceAll(" ","").toLowerCase(Locale.ROOT);
+        BrazilPlayerInfo playerInfo=brazilPlayerInfoMapper.queryByVcustId(vcustId);
+        if(playerInfo==null){
+            throw new ServiceException("Player is not exist!");
+        }
+
+        if(dto.getSendType()==1){//手机号验证
+            if(StringUtils.isBlank(playerInfo.getMobile())||!dto.getSendAddress().equals(playerInfo.getMobile())){
+                throw new ServiceException("Phone number is incorrect!");
+            }
+            this.sendCode(2,dto.getSendAddress());
+        }else if(dto.getSendType()==2){//邮箱验证
+            if(StringUtils.isBlank(playerInfo.getMailAddress())||!dto.getSendAddress().equals(playerInfo.getMobile())){
+                throw new ServiceException("Mail address is incorrect!");
+            }
+            //todo 邮箱验证码暂未对接
+        }else{
+            throw new ServiceException("Type error!");
+        }
+    }
+
+
+    @Override
+    public void forgetPwdChangePwd(ForgetPasswordInDto dto, HttpServletRequest servletRequest) {
+        //设置代理信息
+        String origin = servletRequest.getHeader("Origin");
+        AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(origin);
+        if (agentInfo == null) {
+            throw new NoAgentInfoException("agent info error!");
+        }
+        //找玩家
+        String vcustId=agentInfo.getId()+"_"+dto.getPlayerAccount().replaceAll(" ","").toLowerCase(Locale.ROOT);
+        BrazilPlayerInfo playerInfo=brazilPlayerInfoMapper.queryByVcustId(vcustId);
+        if(playerInfo==null){
+            throw new ServiceException("Player is not exist!");
+        }
+        if(dto.getSendType()==1){//手机号验证
+            Boolean verify=smsVerifyService.verifyCode(dto.getSendAddress(),CacheConstant.PHONE_CODE_KEY_FORGET_PWD_CACHE,dto.getVerifyCode());
+            if(!verify){
+                throw new ServiceException("Mobile phone number verification failed!");
+            }
+        }else if(dto.getSendType()==2){//邮箱验证
+            //todo 邮箱验证码暂未对接
+        }else{
+            throw new ServiceException("Type error!");
+        }
+        //修改密码
+        String url = "password=" + dto.getPassword() + "&salt" + playerInfo.getSalt();
+        playerInfo.setPassword(MD5Util.MD5Encode(url, "utf8"));
+        brazilPlayerInfoMapper.updateById(playerInfo);
     }
 
 }
