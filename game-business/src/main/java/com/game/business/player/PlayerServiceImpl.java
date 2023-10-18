@@ -355,27 +355,33 @@ public class PlayerServiceImpl implements PlayerService {
 
     @Override
     public void addPlayerBankInfo(BrazilPlayerAttachBankInfo bankInfo) {
+        PlayerRedisEntity player=ThreadLocalUserData.getUser();
+        bankInfo.setBankCode(bankInfo.getBankCode().replaceAll(" ",""));
+        bankInfo.setAgentId(player.getAgentId());
+        bankInfo.setPlayerId(player.getPlayerId());
+        //根据代理查询是否存在相同卡号
         if (brazilPlayerAttachBankInfoMapper.selectCount(
                 new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
-                        .eq(BrazilPlayerAttachBankInfo::getPlayerId, ThreadLocalUserData.getUser().getPlayerId())
+                        .eq(BrazilPlayerAttachBankInfo::getAgentId, bankInfo.getAgentId())
                         .eq(BrazilPlayerAttachBankInfo::getBankCode, bankInfo.getBankCode())
         ) > 0) {
             throw new ServiceException("Bank Info already exist!");
         }
-        bankInfo.setAgentId(ThreadLocalUserData.getAgent().getId());
-        bankInfo.setPlayerId(ThreadLocalUserData.getUser().getPlayerId());
         brazilPlayerAttachBankInfoMapper.insert(bankInfo);
     }
 
     @Override
     public void addPlayerVirtualInfo(BrazilPlayerAttachVirtualInfo virtualInfo) {
+        PlayerRedisEntity player=ThreadLocalUserData.getUser();
+        virtualInfo.setAddress(virtualInfo.getAddress().replaceAll(" ",""));
+        virtualInfo.setAgentId(player.getAgentId());
+        virtualInfo.setPlayerId(player.getPlayerId());
+        //根据代理查询是否存在相同地址
         if (brazilPlayerAttachVirtualInfoMapper.selectCount(new LambdaQueryWrapper<BrazilPlayerAttachVirtualInfo>()
-                .eq(BrazilPlayerAttachVirtualInfo::getPlayerId, ThreadLocalUserData.getUser().getPlayerId())
+                .eq(BrazilPlayerAttachVirtualInfo::getAgentId, virtualInfo.getAgentId())
                 .eq(BrazilPlayerAttachVirtualInfo::getAddress, virtualInfo.getAddress())) > 0) {
             throw new ServiceException("Virtual address already exist!");
         }
-        virtualInfo.setAgentId(ThreadLocalUserData.getAgent().getId());
-        virtualInfo.setPlayerId(ThreadLocalUserData.getUser().getPlayerId());
         brazilPlayerAttachVirtualInfoMapper.insert(virtualInfo);
     }
 
