@@ -27,21 +27,21 @@ public class GameController {
 
     @PassToken
     @ApiOperation(value = "获取游戏第一级 游戏分类", notes = "获取游戏第二级 游戏分类")
-    @RequestMapping("getGameCategoryList")
+    @GetMapping("getGameCategoryList")
     public ProResult<?> getGameCategoryList() {
         return ProResult.success(gameService.getGameCategoryList());
     }
 
     @PassToken
     @ApiOperation(value = "获取游戏第二级 游戏品牌", notes = "获取游戏第二级 游戏品牌")
-    @RequestMapping("getBrandList")
+    @GetMapping("getBrandList")
     public ProResult<?> getBrandList(@ApiParam("游戏分类id") Integer categoryId) {
         return ProResult.success(gameService.getBrandList(categoryId));
     }
 
     @PassToken
     @ApiOperation(value = "获取游戏第三级 游戏", notes = "获取游戏第三级 游戏")
-    @RequestMapping("getGameList")
+    @GetMapping("getGameList")
     public ProResult<?> getGameList(@ApiParam("游戏分类id") Integer categoryId, @ApiParam("游戏品牌id") Integer brandId) {
         return ProResult.success(gameService.getGameList(categoryId, brandId));
     }

@@ -77,7 +77,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
             }
             ThreadLocalUserData.setAgent(agentInfo);
         }else{
-            if(StringUtils.isNotBlank(active)&&active.equals("dev")){
+            if(StringUtils.isNotBlank(active)){
                 AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain("http://127.0.0.1:801");
                 if (agentInfo == null) {
                     throw new NoAgentInfoException("agent info error!");

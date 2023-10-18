@@ -57,7 +57,7 @@ public class TransactionController {
      * @param withdrawal 提现数据
      * @return 提现订单
      */
-    @RequestMapping("subWithdrawal")
+    @PostMapping("subWithdrawal")
     @ApiOperation(value = "玩家提现", notes = "玩家提现")
     public ProResult<QueryDwDetailInfoOutDto> subWithdrawal(@RequestBody WithdrawalInDto withdrawal) {
         return ProResult.success(withdrawalService.subWithdrawal(withdrawal));
