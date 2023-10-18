@@ -16,13 +16,22 @@ import com.unimtx.UniException;
 import com.unimtx.UniResponse;
 import com.unimtx.model.UniMessage;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.tomcat.util.codec.binary.Base64;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jeecg.modules.system.mapper.brazil.area.entity.WebsiteInformationConfiguration;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilWebsiteInformationConfigurationMapper;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import java.io.UnsupportedEncodingException;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 @Slf4j
@@ -131,11 +140,16 @@ public class SmsVerifyServiceImpl implements SmsVerifyService {
      * @param accessKeyId 短信验证配置 key
      * @param accessKeySecret 短信验证配置 密钥
      */
-    public void sendCode(String key, String phone, String code,Integer vaildTime, String accessKeyId, String accessKeySecret) {
+    public void sendCode(String key, String phone, String code,Integer vaildTime, String accessKeyId, String accessKeySecret) throws UnsupportedEncodingException, NoSuchAlgorithmException, InvalidKeyException {
         Uni.init(accessKeyId, accessKeySecret);
+        String sign=buildSignSms(accessKeyId,accessKeySecret);
+        Map<String,String> map=new HashMap<>();
+        map.put("code",code);
         UniMessage message =UniMessage.build()
                 .setTo(phone)
                 .setSignature("欢迎使用lmygame")
+                .setTemplateId("pub_otp_basic_en")
+                .setTemplateData(map)
                 .setContent("your verification code:" + code + ". Valid within "+vaildTime+" minutes.");
         try {
             UniResponse res = message.send();
@@ -145,6 +159,18 @@ public class SmsVerifyServiceImpl implements SmsVerifyService {
             throw new ServiceException("Send sms code error!");
         }
         redisUtil.set(key, code, vaildTime*60);
+    }
+
+    private String buildSignSms(String accessKeyId, String accessKeySecret) throws UnsupportedEncodingException, InvalidKeyException, NoSuchAlgorithmException {
+        String randomStr= UUID.randomUUID().toString().replaceAll("-","").substring(0,15);
+        String buildStr=String.format("accessKeyId=%s&action=sms.message.send&algorithm=hmac-sha256&nonce=%s&timestamp=%s",accessKeyId,randomStr,new Date().getTime());
+        //加密方式
+        Mac sha256_HMAC = Mac.getInstance("HmacSHA256");
+        SecretKeySpec secretKey = new SecretKeySpec(accessKeySecret.getBytes("utf-8"), "HmacSHA256");
+        sha256_HMAC.init(secretKey);
+        byte[] hash = sha256_HMAC.doFinal(buildStr.getBytes("utf-8"));
+        String encodeStr = Base64.encodeBase64String(hash);
+        return encodeStr;
     }
 
 }
