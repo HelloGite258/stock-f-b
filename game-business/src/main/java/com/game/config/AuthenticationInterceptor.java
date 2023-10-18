@@ -15,7 +15,9 @@ import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Primary;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
@@ -42,6 +44,8 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
 
     @Resource
     RedisUtil redisUtil;
+    @Value("${spring.profiles.active}")
+    String active;
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, @NotNull Object handler) {
@@ -72,6 +76,14 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
                 throw new NoAgentInfoException("agent info error!");
             }
             ThreadLocalUserData.setAgent(agentInfo);
+        }else{
+            if(StringUtils.isNotBlank(active)&&active.equals("dev")){
+                AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain("http://127.0.0.1:801");
+                if (agentInfo == null) {
+                    throw new NoAgentInfoException("agent info error!");
+                }
+                ThreadLocalUserData.setAgent(agentInfo);
+            }
         }
         HandlerMethod handlerMethod = (HandlerMethod) handler;
         Method method = handlerMethod.getMethod();

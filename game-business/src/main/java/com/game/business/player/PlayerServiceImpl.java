@@ -165,23 +165,25 @@ public class PlayerServiceImpl implements PlayerService {
         data.setRewardMoney(BigDecimal.ZERO);
         brazilPlayerWalletInfoMapper.insert(data);
         // 生成银行卡信息
-        String bankCode = dto.getBankCode().replaceAll(" ", "");
-        // 判重
-        long bankCodeCount = brazilPlayerAttachBankInfoMapper.selectCount(
-                new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
-                        .eq(BrazilPlayerAttachBankInfo::getBankCode, bankCode)
-        );
-        if (bankCodeCount > 0) {
-            throw new ServiceException("Bank account already exists!");
+        if(StringUtils.isNotBlank(dto.getBankCode())){
+            String bankCode = dto.getBankCode().replaceAll(" ", "");
+            // 判重
+            long bankCodeCount = brazilPlayerAttachBankInfoMapper.selectCount(
+                    new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
+                            .eq(BrazilPlayerAttachBankInfo::getBankCode, bankCode)
+            );
+            if (bankCodeCount > 0) {
+                throw new ServiceException("Bank account already exists!");
+            }
+            BrazilPlayerAttachBankInfo bankInfo = new BrazilPlayerAttachBankInfo();
+            bankInfo.setPlayerId(playerInfoData.getId());
+            bankInfo.setBankAddress(dto.getBankAddress());
+            bankInfo.setBankCode(dto.getBankCode());
+            bankInfo.setBankName(dto.getBankName());
+            bankInfo.setRealName(dto.getRealName());
+            bankInfo.setAgentId(agentInfo.getId());
+            brazilPlayerAttachBankInfoMapper.insert(bankInfo);
         }
-        BrazilPlayerAttachBankInfo bankInfo = new BrazilPlayerAttachBankInfo();
-        bankInfo.setPlayerId(playerInfoData.getId());
-        bankInfo.setBankAddress(dto.getBankAddress());
-        bankInfo.setBankCode(dto.getBankCode());
-        bankInfo.setBankName(dto.getBankName());
-        bankInfo.setRealName(dto.getRealName());
-        bankInfo.setAgentId(agentInfo.getId());
-        brazilPlayerAttachBankInfoMapper.insert(bankInfo);
         // 生成转介信息
         if (StringUtils.isNotBlank(dto.getReferralCode())) {
             // 判断转介账号是否是自己

@@ -30,7 +30,7 @@ public class RegistrationConfigurationServiceImpl implements RegistrationConfigu
 
 
     @Override
-    @Cacheable(value = CacheConstant.API_REGISTER_CONFIG_CACHE,key="#agentId")
+    @Cacheable(value = CacheConstant.API_REGISTER_CONFIG_CACHE,key="#agentId",unless = "#result != null and #result.size()==0 " )
     public Map<String, RegistrationConfigurationOutDto> RegistrationConfigurationList(Long agentId) {
         return new HashMap<String, RegistrationConfigurationOutDto>() {{
             registrationConfigurationMapper.RegistrationConfigurationList(agentId).forEach(x -> {

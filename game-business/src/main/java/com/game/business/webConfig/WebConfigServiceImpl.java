@@ -19,7 +19,7 @@ public class WebConfigServiceImpl implements WebConfigService{
 
 
     @Override
-    @Cacheable(value = CacheConstant.API_WEB_CONFIG_CACHE,key="#agentId")
+    @Cacheable(value = CacheConstant.API_WEB_CONFIG_CACHE,key="#agentId",unless = "#result != null and #result.size()==0 " )
     public Map<String,WebConfigOutDto> webConfigList(Long agentId) {
         List<WebConfigOutDto> list=webConfigMapper.webConfigList(agentId);
         Map<String,WebConfigOutDto> map=new HashMap<>();

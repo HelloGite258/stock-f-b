@@ -102,7 +102,7 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
-    @Cacheable(value = CacheConstant.API_GAME_BRAND_SELECT_LIST_CACHE,key="1")
+    @Cacheable(value = CacheConstant.API_GAME_BRAND_SELECT_LIST_CACHE,key="1",unless = "#result != null and #result.size()==0 " )
     public List<GameBrandSelectListOutDto> queryBrandSelectList() {
         return gameAgentGameMapper.queryBrandSelectList();
     }

@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import javax.annotation.Resource;
+import java.util.HashMap;
 import java.util.Map;
 
 @RestController
@@ -37,14 +38,15 @@ public class WebConfigController {
             throw new NoAgentInfoException("Agent Info error!");
         }
         Map<String, WebConfigOutDto> map= webConfigService.webConfigList(agentInfo.getId());
+        Map<String, WebConfigOutDto> result=new HashMap<>();
         //只要类型为1的
         for (String key:map.keySet()){
             WebConfigOutDto config=map.get(key);
-            if(config.getConfigType()!=1){
-                map.remove(key);
+            if(config.getConfigType()==1){
+                result.put(key,config);
             }
         }
-        return ProResult.success(map);
+        return ProResult.success(result);
     }
     @PassToken
     @GetMapping("/registerConfig")

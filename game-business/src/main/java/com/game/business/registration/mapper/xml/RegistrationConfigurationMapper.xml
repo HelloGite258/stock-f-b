@@ -5,7 +5,7 @@
 
     <select id="RegistrationConfigurationList"
             resultType="com.game.business.registration.dto.out.RegistrationConfigurationOutDto">
-        select name,display_or_not,is_it_mandatory from game_oc_registration_configuration
+        select config_key as `name`,display_or_not,is_it_mandatory from game_oc_registration_configuration
         where agent_id = ${agentId}
     </select>
 </mapper>

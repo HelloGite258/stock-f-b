@@ -4,7 +4,7 @@
 
     <select id="gameCarouseInfoList" resultType="com.game.business.carouse.dto.out.GameCarouseInfoOutDto"
             parameterType="com.game.business.carouse.dto.in.GameCarouseInfoInDto">
-        select id,activity_name,img_url,description from game_oc_carousel_info
+        select id,activity_name,img_url,description,params from game_oc_carousel_info
         where agent_id=${agentId} and available = true
         order by sort asc
     </select>

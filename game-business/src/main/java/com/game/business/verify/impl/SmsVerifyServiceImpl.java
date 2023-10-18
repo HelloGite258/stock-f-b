@@ -2,6 +2,7 @@ package com.game.business.verify.impl;
 
 import com.YLZ.game.constants.RegisterConfigConstans;
 import com.YLZ.game.constants.WebConfigConstants;
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.verify.SmsVerifyService;
 import com.game.business.webConfig.WebConfigService;
@@ -11,6 +12,8 @@ import com.game.err.ServiceException;
 import com.game.utils.RedisUtil;
 import com.game.utils.StringUtils;
 import com.unimtx.Uni;
+import com.unimtx.UniException;
+import com.unimtx.UniResponse;
 import com.unimtx.model.UniMessage;
 import lombok.extern.slf4j.Slf4j;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
@@ -39,10 +42,9 @@ public class SmsVerifyServiceImpl implements SmsVerifyService {
         AgentInfo agent = ThreadLocalUserData.getAgent();
         //判断是否已发送
         String key = type + agent.getId() + ":" + phone;
-        if (redisUtil.hasKey(key)) {
+/*        if (redisUtil.hasKey(key)) {
             return Math.toIntExact(redisUtil.getExpire(key));
-        }
-
+        }*/
         Boolean isLock = false;
         // 缓存锁
         String taskExecuteCacheKey = "FB:PROCESS:SMS:" + key;
@@ -131,10 +133,17 @@ public class SmsVerifyServiceImpl implements SmsVerifyService {
      */
     public void sendCode(String key, String phone, String code,Integer vaildTime, String accessKeyId, String accessKeySecret) {
         Uni.init(accessKeyId, accessKeySecret);
-        UniMessage.build()
+        UniMessage message =UniMessage.build()
                 .setTo(phone)
-                .setSignature(accessKeySecret)
+                .setSignature("欢迎使用lmygame")
                 .setContent("your verification code:" + code + ". Valid within "+vaildTime+" minutes.");
+        try {
+            UniResponse res = message.send();
+            log.info(JSONObject.toJSONString(res));
+        }catch (UniException e){
+            log.error(e.getMessage(),e);
+            throw new ServiceException("Send sms code error!");
+        }
         redisUtil.set(key, code, vaildTime*60);
     }
 
