@@ -20,4 +20,7 @@ public class GameBrandOutDto {
     private String image;
     @ApiModelProperty(value = "类型")
     private Integer type;
+
+    @ApiModelProperty(value = "游戏类型")
+    private String gameCategory;
 }

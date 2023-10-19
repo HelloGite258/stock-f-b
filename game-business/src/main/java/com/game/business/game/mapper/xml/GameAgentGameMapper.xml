@@ -6,11 +6,11 @@
         SELECT gogb.id as id,
                gogb.brand_name AS `name`,
                gogb.brand_img  AS `image`,
+               gogb.game_category  AS `gameCategory`,
                1               AS `type`
         FROM  game_oc_game_brand gogb
         WHERE
            gogb.available = TRUE
-          AND FIND_IN_SET(#{categoryId}, gogb.game_category)
         ORDER BY gogb.brand_order
     </select>
 

@@ -1,10 +1,12 @@
 package com.game.business.game;
 
+import com.game.business.game.dto.GameBrandOutDto;
 import com.game.business.game.dto.GameBrandSelectListOutDto;
 import com.game.business.game.dto.GetGameLinkInDto;
 import com.game.common.annotation.token.PassToken;
 import com.game.config.ThreadLocalUserData;
 import com.game.err.NoAgentInfoException;
+import com.game.utils.StringUtils;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiModelProperty;
@@ -18,6 +20,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 @RestController
@@ -38,8 +42,20 @@ public class GameController {
     @PassToken
     @ApiOperation(value = "获取游戏第二级 游戏品牌", notes = "获取游戏第二级 游戏品牌")
     @GetMapping("getBrandList")
-    public ProResult<?> getBrandList(@ApiParam("游戏分类id") Integer categoryId) {
-        return ProResult.success(gameService.getBrandList(categoryId));
+    public ProResult<List<GameBrandOutDto>> getBrandList(@ApiParam("游戏分类id") Integer categoryId) {
+        List<GameBrandOutDto> list=gameService.getBrandList();
+        List<GameBrandOutDto> outDtos=new ArrayList<>();
+        for (GameBrandOutDto gameBrandOutDto : list) {
+            String category=gameBrandOutDto.getGameCategory().replaceAll(" ","");
+            if(StringUtils.isNotBlank(category)){
+                String[] categorys=category.split(",");
+                List<String> cs= Arrays.asList(categorys);
+                if(cs.contains(categoryId.toString())){
+                    outDtos.add(gameBrandOutDto);
+                }
+            }
+        }
+        return ProResult.success(outDtos);
     }
 
     @PassToken

@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
@@ -50,9 +51,9 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
-    @Cacheable(value = CacheConstant.API_GAME_BRAND_LIST_CACHE,key="#categoryId",unless = "#result == null or #result.size()==0 " )
-    public List<GameBrandOutDto> getBrandList(Integer categoryId) {
-        return gameAgentGameMapper.getBrandList(categoryId);
+    @Cacheable(value = CacheConstant.API_GAME_BRAND_LIST_CACHE,key="1",unless = "#result == null or #result.size()==0 " )
+    public List<GameBrandOutDto> getBrandList() {
+        return gameAgentGameMapper.getBrandList();
     }
 
     @Override
@@ -104,8 +105,15 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
-    @Cacheable(value = CacheConstant.API_GAME_BRAND_SELECT_LIST_CACHE,key="1",unless = "#result == null or #result.size()==0 " )
     public List<GameBrandSelectListOutDto> queryBrandSelectList() {
-        return gameAgentGameMapper.queryBrandSelectList();
+        List<GameBrandOutDto> brand=this.getBrandList();
+        List<GameBrandSelectListOutDto> outDtos=new ArrayList<>();
+        for (GameBrandOutDto gameBrandOutDto : brand) {
+            GameBrandSelectListOutDto dto=new GameBrandSelectListOutDto();
+            dto.setBrandId(gameBrandOutDto.getId());
+            dto.setBrandName(gameBrandOutDto.getName());
+            outDtos.add(dto);
+        }
+        return outDtos;
     }
 }

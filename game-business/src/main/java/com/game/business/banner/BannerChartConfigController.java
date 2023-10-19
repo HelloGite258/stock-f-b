@@ -33,6 +33,6 @@ public class BannerChartConfigController {
         if (agentInfo == null) {
             throw new NoAgentInfoException("Agent Info error!");
         }
-        return ProResult.success(bannerChartConfigService.bannerChartConfigList(servletRequest));
+        return ProResult.success(bannerChartConfigService.bannerChartConfigList(agentInfo.getId()));
     }
 }

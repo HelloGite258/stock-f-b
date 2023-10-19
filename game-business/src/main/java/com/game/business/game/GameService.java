@@ -11,7 +11,7 @@ public interface GameService {
 
     List<GameCategoryOutDto> getGameCategoryList();
 
-    List<GameBrandOutDto> getBrandList(Integer categoryId);
+    List<GameBrandOutDto> getBrandList();
 
     List<GameOrBrandDtoOut> getGameList(Long agentId,Integer categoryId, Integer brandId,String cacheKey);
 
