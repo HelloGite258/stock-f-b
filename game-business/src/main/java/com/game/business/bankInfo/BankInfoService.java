@@ -1,5 +1,6 @@
 package com.game.business.bankInfo;
 
+import com.game.business.bankInfo.dto.QueryBankActiveOutDto;
 import org.jeecg.modules.system.dto.QueryDepositBankInfoInDto;
 import org.jeecg.modules.system.entity.brazil.BrazilPayBankLimitInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPayBankListInfo;
@@ -9,6 +10,9 @@ import org.jeecg.modules.system.entity.brazil.BrazilTranscationLogInfo;
 import java.util.List;
 
 public interface BankInfoService {
+
+    List<QueryBankActiveOutDto> queryBankActiveList(Long agentId);
+
     /**
      * 获取该银行是否充值可用
      * @param agentId
