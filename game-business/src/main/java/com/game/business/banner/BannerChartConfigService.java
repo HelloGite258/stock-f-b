@@ -6,5 +6,5 @@ import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 
 public interface BannerChartConfigService {
-    List<BannerChartConfigOutDto> bannerChartConfigList(HttpServletRequest request);
+    List<BannerChartConfigOutDto> bannerChartConfigList(Long agentId);
 }

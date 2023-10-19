@@ -1,11 +1,13 @@
 package com.game.business.customer;
 
+import com.YLZ.game.constants.CacheConstant;
 import com.game.business.customer.dto.out.CustomerListOutDto;
 import com.game.business.customer.mapper.CustomerMapper;
 import com.game.config.ThreadLocalUserData;
 import com.game.err.NoAgentInfoException;
 import org.jeecg.modules.system.mapper.brazil.BrazilAgentGameDomainNameBaseMapper;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -28,12 +30,9 @@ public class CustomerServiceImpl implements CustomerService {
     private CustomerMapper customerMapper;
 
     @Override
-    public Map<Integer,List<CustomerListOutDto>> getCustomerServiceContactInformation(HttpServletRequest servletRequest) {
-        AgentInfo agentInfo = ThreadLocalUserData.getAgent();
-        if (agentInfo == null) {
-            throw new NoAgentInfoException("Agent Info error!");
-        }
-        List<CustomerListOutDto> customerList=customerMapper.getCustomerServiceContactInformation(agentInfo.getId());
+    @Cacheable(value = CacheConstant.API_CUSTOMER_CONFIG_CACHE,key="#agentId",unless = "#result == null or #result.size()==0 " )
+    public Map<Integer,List<CustomerListOutDto>> getCustomerServiceContactInformation(Long agentId) {
+        List<CustomerListOutDto> customerList=customerMapper.getCustomerServiceContactInformation(agentId);
         Map<Integer,List<CustomerListOutDto>> list=new HashMap<>();
         for (CustomerListOutDto customerListOutDto : customerList) {
             List<CustomerListOutDto> outDtos=list.get(customerListOutDto.getCustomerType());

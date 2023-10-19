@@ -68,6 +68,11 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         if (player == null) {
             throw new NoLoginException("玩家信息异常");
         }
+        //判断是否存在下分订单
+        QueryDwDetailInfoOutDto processingOrder=this.queryProcessingOrder();
+        if(processingOrder!=null){
+            return processingOrder;
+        }
         //提现金额校验
         if (BigDecimal.ZERO.compareTo(dto.getWithdrawalAmount()) > -1) {
             throw new ServiceException("提现金额需要大于0");

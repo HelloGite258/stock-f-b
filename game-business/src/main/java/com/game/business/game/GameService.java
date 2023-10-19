@@ -13,7 +13,7 @@ public interface GameService {
 
     List<GameBrandOutDto> getBrandList(Integer categoryId);
 
-    List<GameOrBrandDtoOut> getGameList(Integer categoryId, Integer brandId);
+    List<GameOrBrandDtoOut> getGameList(Long agentId,Integer categoryId, Integer brandId,String cacheKey);
 
     String getGameLink(GetGameLinkInDto dto, HttpServletRequest request);
 

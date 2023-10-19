@@ -49,7 +49,7 @@ public class TranscationServiceImpl implements TranscationService {
     private GameBrandMapper gameBrandMapper;
 
     @Override
-    @Cacheable(value = CacheConstant.API_COIN_OP_TYPE_SELECT_LIST_CACHE,key="1",unless = "#result == null and #result.size()==0 " )
+    @Cacheable(value = CacheConstant.API_COIN_OP_TYPE_SELECT_LIST_CACHE,key="1",unless = "#result == null or #result.size()==0 " )
     public List<QueryCoinTranscationOpTypeSelectListOutDto> queryCoinTranscationOpTypeSelectList() {
         return transactionMapper.queryCoinTranscationOpTypeSelectList();
     }

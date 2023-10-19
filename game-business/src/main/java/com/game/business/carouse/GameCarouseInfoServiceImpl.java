@@ -1,11 +1,13 @@
 package com.game.business.carouse;
 
+import com.YLZ.game.constants.CacheConstant;
 import com.game.business.carouse.dto.out.GameCarouseInfoOutDto;
 import com.game.business.carouse.mapper.GameCarouseInfoMapper;
 import com.game.config.ThreadLocalUserData;
 import com.game.err.NoAgentInfoException;
 import org.jeecg.modules.system.mapper.brazil.BrazilAgentGameDomainNameBaseMapper;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -22,12 +24,9 @@ public class GameCarouseInfoServiceImpl implements GameCarouseInfoService {
     private GameCarouseInfoMapper gameCarouseInfoMapper;
 
     @Override
-    public List<GameCarouseInfoOutDto> gameCarouseInfoList(HttpServletRequest servletRequest) {
-        AgentInfo agentInfo = ThreadLocalUserData.getAgent();
-        if (agentInfo == null) {
-            throw new NoAgentInfoException("Agent Info error!");
-        }
-        List<GameCarouseInfoOutDto> gameCarouseInfoOutDtoList = gameCarouseInfoMapper.gameCarouseInfoList(agentInfo.getId());
+    @Cacheable(value = CacheConstant.API_WEB_CAROUSE_CACHE,key="#agentId",unless = "#result == null or #result.size()==0 " )
+    public List<GameCarouseInfoOutDto> gameCarouseInfoList(Long agentId) {
+        List<GameCarouseInfoOutDto> gameCarouseInfoOutDtoList = gameCarouseInfoMapper.gameCarouseInfoList(agentId);
         return gameCarouseInfoOutDtoList;
     }
 

@@ -6,6 +6,6 @@ import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 
 public interface GameCarouseInfoService {
-    List<GameCarouseInfoOutDto> gameCarouseInfoList(HttpServletRequest servletRequest);
+    List<GameCarouseInfoOutDto> gameCarouseInfoList(Long agentId);
 
 }

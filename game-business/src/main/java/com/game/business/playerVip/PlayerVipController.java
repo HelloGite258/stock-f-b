@@ -1,6 +1,11 @@
 package com.game.business.playerVip;
 
+import com.game.config.ThreadLocalUserData;
+import com.game.err.NoAgentInfoException;
 import com.game.utils.formatting.ProResult;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -10,14 +15,20 @@ import javax.servlet.http.HttpServletRequest;
 
 @RestController
 @RequestMapping("playerVip")
+@Api(tags = "玩家VIP")
 public class PlayerVipController {
 
     @Resource
     private PlayerVipService playerVipService;
 
-/*    @GetMapping("playerVipLevel")
+    @GetMapping("playerVipConfig")
+    @ApiOperation(value = "玩家VIP列表", notes = "玩家VIP列表")
     public ProResult<?> playerVipLevel(HttpServletRequest request){
-        return ProResult.success(playerVipService.playerVipLevel(request));
-    }*/
+        AgentInfo agentInfo=ThreadLocalUserData.getAgent();
+        if(agentInfo==null){
+            throw new NoAgentInfoException("Agent Info error!");
+        }
+        return ProResult.success(playerVipService.queryVipList(agentInfo.getId()));
+    }
 
 }

@@ -1,5 +1,6 @@
 package com.game.business.playerVip;
 
+import com.YLZ.game.constants.CacheConstant;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.playerVip.dto.out.PlayerVipInfoOutDto;
 import com.game.business.playerVip.dto.out.PlayerVipOutDto;
@@ -8,6 +9,7 @@ import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerVipInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilCoinChangeLogMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerVipInfoMapper;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -37,6 +39,13 @@ public class PlayerVipServiceImpl implements PlayerVipService {
                         .eq(BrazilPlayerVipInfo::getAgentId,playerInfo.getAgentId())
         );
         return vipInfo;
+    }
+
+    @Override
+    @Cacheable(value = CacheConstant.API_WEB_VIP_CONFIG_CACHE,key="#agentId",unless = "#result == null or #result.size()==0 " )
+    public List<BrazilPlayerVipInfo> queryVipList(Long agentId) {
+        List<BrazilPlayerVipInfo> list=brazilPlayerVipInfoMapper.queryBankGroupSelectList(agentId);
+        return list;
     }
 
 }

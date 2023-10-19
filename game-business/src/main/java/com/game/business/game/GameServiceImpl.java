@@ -43,21 +43,23 @@ public class GameServiceImpl implements GameService {
     private RestTemplate restTemplateOfServe;*/
 
     @Override
+    @Cacheable(value = CacheConstant.API_GAME_CATEGORY_LIST_CACHE,key="1",unless = "#result == null or #result.size()==0 " )
     public List<GameCategoryOutDto> getGameCategoryList() {
         AgentInfo agent = ThreadLocalUserData.getAgent();
         return gameCategoryGameMapper.getGameCategoryList(agent.getId());
     }
 
     @Override
+    @Cacheable(value = CacheConstant.API_GAME_BRAND_LIST_CACHE,key="#categoryId",unless = "#result == null or #result.size()==0 " )
     public List<GameBrandOutDto> getBrandList(Integer categoryId) {
-        AgentInfo agent = ThreadLocalUserData.getAgent();
-        return gameAgentGameMapper.getBrandList(agent.getId(), categoryId);
+        return gameAgentGameMapper.getBrandList(categoryId);
     }
 
     @Override
-    public List<GameOrBrandDtoOut> getGameList(Integer categoryId, Integer brandId) {
-        AgentInfo agent = ThreadLocalUserData.getAgent();
-        return gameAgentGameMapper.getAgentGameList(agent.getId(), categoryId, brandId);
+    @Cacheable(value = CacheConstant.API_GAME_LIST_CACHE,key="#cacheKey",unless = "#result == null or #result.size()==0 " )
+    public List<GameOrBrandDtoOut> getGameList(Long agentId,Integer categoryId, Integer brandId,String cacheKey) {
+
+        return gameAgentGameMapper.getAgentGameList(agentId, categoryId, brandId);
     }
 
     @Override
@@ -102,7 +104,7 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
-    @Cacheable(value = CacheConstant.API_GAME_BRAND_SELECT_LIST_CACHE,key="1",unless = "#result == null and #result.size()==0 " )
+    @Cacheable(value = CacheConstant.API_GAME_BRAND_SELECT_LIST_CACHE,key="1",unless = "#result == null or #result.size()==0 " )
     public List<GameBrandSelectListOutDto> queryBrandSelectList() {
         return gameAgentGameMapper.queryBrandSelectList();
     }

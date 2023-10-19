@@ -3,10 +3,13 @@ package com.game.business.game;
 import com.game.business.game.dto.GameBrandSelectListOutDto;
 import com.game.business.game.dto.GetGameLinkInDto;
 import com.game.common.annotation.token.PassToken;
+import com.game.config.ThreadLocalUserData;
+import com.game.err.NoAgentInfoException;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiModelProperty;
 import io.swagger.annotations.ApiOperation;
+import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.springframework.beans.factory.annotation.Value;
 import io.swagger.annotations.ApiParam;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -43,7 +46,12 @@ public class GameController {
     @ApiOperation(value = "获取游戏第三级 游戏", notes = "获取游戏第三级 游戏")
     @GetMapping("getGameList")
     public ProResult<?> getGameList(@ApiParam("游戏分类id") Integer categoryId, @ApiParam("游戏品牌id") Integer brandId) {
-        return ProResult.success(gameService.getGameList(categoryId, brandId));
+        AgentInfo agentInfo = ThreadLocalUserData.getAgent();
+        if (agentInfo == null) {
+            throw new NoAgentInfoException("Agent Info error!");
+        }
+        String cacheKey=agentInfo.getId()+":"+categoryId+":"+brandId;
+        return ProResult.success(gameService.getGameList(agentInfo.getId(),categoryId, brandId,cacheKey));
     }
 
     @GetMapping("getGameLink")

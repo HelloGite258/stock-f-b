@@ -10,10 +10,7 @@ import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.util.List;
@@ -62,6 +59,12 @@ public class TransactionController {
     public ProResult<QueryDwDetailInfoOutDto> subWithdrawal(@RequestBody WithdrawalInDto withdrawal) {
         return ProResult.success(withdrawalService.subWithdrawal(withdrawal));
     }
+    @GetMapping("queryProcessingOrder")
+    @ApiOperation(value = "玩家处理中的提现订单", notes = "玩家处理中的提现订单")
+    public ProResult<QueryDwDetailInfoOutDto> queryProcessingOrder() {
+        return ProResult.success(withdrawalService.queryProcessingOrder());
+    }
+
 
     @PostMapping("/queryTranscationOpTypeSelectList")
     @ApiOperation(value = "查询玩家交易订单类型下拉列表", notes = "查询玩家交易订单类型下拉列表")
