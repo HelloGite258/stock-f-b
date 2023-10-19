@@ -1,9 +1,6 @@
 package com.game.business.player;
 
-import com.game.business.player.dto.in.ForgetPasswordInDto;
-import com.game.business.player.dto.in.ForgetPasswordSendVerifyCodeInDto;
-import com.game.business.player.dto.in.PlayerLoginInDto;
-import com.game.business.player.dto.in.RegisterPlayerInDto;
+import com.game.business.player.dto.in.*;
 import com.game.business.player.dto.out.PlayerLoginOutDto;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachBankInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachVirtualInfo;
@@ -81,15 +78,15 @@ public interface PlayerService {
 
     /**
      * 添加账户银行卡
-     * @param bankInfo
+     * @param data
      */
-    void addPlayerBankInfo(BrazilPlayerAttachBankInfo bankInfo);
+    void addPlayerBankInfo(PlayerAddBankAttachInDto data);
 
     /**
      * 添加账户虚拟钱包信息
-     * @param virtualInfo
+     * @param data
      */
-    void addPlayerVirtualInfo(BrazilPlayerAttachVirtualInfo virtualInfo);
+    void addPlayerVirtualInfo(PlayerAddVirtualAttachInDto data);
 
     /**
      * 玩家忘记密码-发送验证码

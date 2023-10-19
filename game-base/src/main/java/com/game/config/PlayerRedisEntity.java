@@ -15,4 +15,5 @@ public class PlayerRedisEntity {
     private String ip;
     private String agent;
     private Long agentId;
+    private String token;
 }

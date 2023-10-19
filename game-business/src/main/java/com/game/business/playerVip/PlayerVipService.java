@@ -1,10 +1,15 @@
 package com.game.business.playerVip;
 
 import com.game.business.playerVip.dto.out.PlayerVipOutDto;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerVipInfo;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.Map;
 
 public interface PlayerVipService {
-    PlayerVipOutDto playerVipLevel(HttpServletRequest request);
+
+    BrazilPlayerVipInfo queryNextLevelInfo(BrazilPlayerInfo playerInfo);
+
+
 }

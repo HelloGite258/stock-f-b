@@ -15,9 +15,9 @@ public class PlayerVipController {
     @Resource
     private PlayerVipService playerVipService;
 
-    @GetMapping("playerVipLevel")
+/*    @GetMapping("playerVipLevel")
     public ProResult<?> playerVipLevel(HttpServletRequest request){
         return ProResult.success(playerVipService.playerVipLevel(request));
-    }
+    }*/
 
 }

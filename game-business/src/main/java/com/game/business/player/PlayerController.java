@@ -1,9 +1,7 @@
 package com.game.business.player;
 
-import com.game.business.player.dto.in.ForgetPasswordInDto;
-import com.game.business.player.dto.in.ForgetPasswordSendVerifyCodeInDto;
-import com.game.business.player.dto.in.PlayerLoginInDto;
-import com.game.business.player.dto.in.RegisterPlayerInDto;
+import com.game.business.player.dto.in.*;
+import com.game.business.player.dto.out.PlayerLoginOutDto;
 import com.game.business.registration.RegistrationConfigurationService;
 import com.game.business.registration.dto.out.RegistrationConfigurationOutDto;
 import com.game.common.annotation.token.PassToken;
@@ -82,7 +80,7 @@ public class PlayerController {
 
     @GetMapping("getPlayerInfo")
     @ApiOperation(value = "获取玩家信息", notes = "获取玩家信息")
-    public ProResult<?> getPlayerInfo() {
+    public ProResult<PlayerLoginOutDto> getPlayerInfo() {
         return ProResult.success(playerService.queryPlayerBaseInfo());
     }
 
@@ -96,14 +94,14 @@ public class PlayerController {
 
     @PostMapping("addPlayerBankInfo")
     @ApiOperation(value = "添加银行卡", notes = "添加银行卡")
-    public ProResult<?> addPlayerBankInfo(@RequestBody BrazilPlayerAttachBankInfo bankInfo) {
-        playerService.addPlayerBankInfo(bankInfo);
+    public ProResult<?> addPlayerBankInfo(@RequestBody @Validated PlayerAddBankAttachInDto data) {
+        playerService.addPlayerBankInfo(data);
         return ProResult.success();
     }
     @PostMapping("addPlayerVirtualInfo")
     @ApiOperation(value = "添加虚拟钱包地址", notes = "添加虚拟钱包地址")
-    public ProResult<?> addPlayerVirtualInfo(@RequestBody BrazilPlayerAttachVirtualInfo virtualInfo) {
-        playerService.addPlayerVirtualInfo(virtualInfo);
+    public ProResult<?> addPlayerVirtualInfo(@RequestBody @Validated PlayerAddVirtualAttachInDto data) {
+        playerService.addPlayerVirtualInfo(data);
         return ProResult.success();
     }
     @PostMapping("forgetPwdSendVerifyCode")

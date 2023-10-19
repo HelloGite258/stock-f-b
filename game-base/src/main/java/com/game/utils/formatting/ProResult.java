@@ -1,6 +1,8 @@
 package com.game.utils.formatting;
 
 
+import io.swagger.annotations.ApiModelProperty;
+
 /**
  * 接口返回数据格式
  *
@@ -19,19 +21,23 @@ public class ProResult<T> {
     /**
      * 成功标志
      */
+    @ApiModelProperty(value = "成功标志")
     private boolean success;
     /**
      * 状态码
      */
+    @ApiModelProperty(value = "返回状态码")
     private Integer code;
 
     /**
      * 返回消息
      */
+    @ApiModelProperty(value = "返回处理消息")
     private String message;
     /**
      * 返回数据
      */
+    @ApiModelProperty(value = "返回数据对象")
     private T data;
 
     private ProResult(boolean success, Integer code, String message, T data) {

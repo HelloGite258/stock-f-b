@@ -1,5 +1,6 @@
 package com.game.business.player.dto.out;
 
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -12,19 +13,39 @@ import java.math.BigDecimal;
 @Data
 public class PlayerLoginOutDto {
 
+    @ApiModelProperty(value = "玩家账号")
     private String accountId;
 
+    @ApiModelProperty(value = "有效token")
     private String token;
     /**
      * 真金
      */
+    @ApiModelProperty(value = "真金")
     private BigDecimal realBalance;
 
-    /**
-     * 账号状态
-     */
-    private Integer status;
 
-
+    @ApiModelProperty(value = "推荐码")
     private String referralCode;
+
+    /**
+     * 身份
+     */
+    @ApiModelProperty(value = "身份、VIP等级")
+    private Integer playerVipLevel;
+    /**
+     * VIP下一等级成长值
+     */
+    @ApiModelProperty(value = "VIP下一等级成长值")
+    private Long levelUpGrowthValue;
+    /**
+     * 玩家当前实际成长值
+     */
+    @ApiModelProperty(value = "玩家当前实际成长值")
+    private Long playerGrowthValue;
+    /**
+     * 百分比
+     */
+    @ApiModelProperty(value = "玩家当前成长百分比进度")
+    private BigDecimal playerGrowPercentage;
 }

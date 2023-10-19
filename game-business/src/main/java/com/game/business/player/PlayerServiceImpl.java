@@ -2,11 +2,9 @@ package com.game.business.player;
 
 import com.YLZ.game.constants.CacheConstant;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.game.business.player.dto.in.ForgetPasswordInDto;
-import com.game.business.player.dto.in.ForgetPasswordSendVerifyCodeInDto;
-import com.game.business.player.dto.in.PlayerLoginInDto;
-import com.game.business.player.dto.in.RegisterPlayerInDto;
+import com.game.business.player.dto.in.*;
 import com.game.business.player.dto.out.PlayerLoginOutDto;
+import com.game.business.playerVip.PlayerVipService;
 import com.game.business.registration.RegistrationConfigurationService;
 import com.game.business.verify.SmsVerifyService;
 import com.game.common.constant.StaticConstant;
@@ -24,6 +22,7 @@ import org.jeecg.modules.system.mapper.brazil.area.entity.WebsiteInformationConf
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilWebsiteInformationConfigurationMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -85,6 +84,8 @@ public class PlayerServiceImpl implements PlayerService {
 
     @Resource
     RegistrationConfigurationService registrationConfigurationService;
+    @Resource
+    private PlayerVipService playerVipService;
 
     @Resource
     SmsVerifyService smsVerifyService;
@@ -249,8 +250,19 @@ public class PlayerServiceImpl implements PlayerService {
         outDto.setRealBalance(playerInfo.getMoney());
         outDto.setToken(token);
         outDto.setAccountId(playerInfo.getCustId());
-        outDto.setStatus(playerInfo.getStatus());
+        outDto.setPlayerVipLevel(playerInfo.getStatus());
         outDto.setReferralCode(playerInfo.getReferralId());
+        outDto.setPlayerGrowthValue(playerInfo.getGrowthValue());
+        //获取下级vip配置
+        BrazilPlayerVipInfo playerVipInfo=playerVipService.queryNextLevelInfo(playerInfo);
+        if(playerVipInfo!=null){
+            outDto.setLevelUpGrowthValue(playerVipInfo.getLevelUpDepositAmount());
+            BigDecimal playerGrowPercentage=new BigDecimal(outDto.getPlayerGrowthValue()).divide(new BigDecimal(outDto.getLevelUpGrowthValue())).setScale(4,BigDecimal.ROUND_HALF_UP);
+            outDto.setPlayerGrowPercentage(playerGrowPercentage);
+        }else{
+            outDto.setLevelUpGrowthValue(0l);
+            outDto.setPlayerGrowPercentage(new BigDecimal(100));
+        }
         return outDto;
     }
 
@@ -262,14 +274,26 @@ public class PlayerServiceImpl implements PlayerService {
 
     @Override
     public PlayerLoginOutDto queryPlayerBaseInfo() {
+        //获取玩家信息
         BrazilPlayerInfo player = brazilPlayerInfoMapper.queryByVcustId(ThreadLocalUserData.getUser().getVCustId());
-        PlayerLoginUtils.verifyPlayerStatus(player);
+        //获取下级vip配置
+        BrazilPlayerVipInfo playerVipInfo=playerVipService.queryNextLevelInfo(player);
         // 返回对象
         PlayerLoginOutDto outDto = new PlayerLoginOutDto();
         outDto.setRealBalance(player.getMoney());
         outDto.setAccountId(player.getCustId());
-        outDto.setStatus(player.getStatus());
+        outDto.setPlayerVipLevel(player.getStatus());
         outDto.setReferralCode(player.getReferralId());
+        outDto.setToken(ThreadLocalUserData.getUser().getToken());
+        outDto.setPlayerGrowthValue(player.getGrowthValue());
+        if(playerVipInfo!=null){
+            outDto.setLevelUpGrowthValue(playerVipInfo.getLevelUpDepositAmount());
+            BigDecimal playerGrowPercentage=new BigDecimal(outDto.getPlayerGrowthValue()).divide(new BigDecimal(outDto.getLevelUpGrowthValue())).setScale(4,BigDecimal.ROUND_HALF_UP);
+            outDto.setPlayerGrowPercentage(playerGrowPercentage);
+        }else{
+            outDto.setLevelUpGrowthValue(0l);
+            outDto.setPlayerGrowPercentage(new BigDecimal(100));
+        }
         return outDto;
     }
 
@@ -356,7 +380,9 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     @Override
-    public void addPlayerBankInfo(BrazilPlayerAttachBankInfo bankInfo) {
+    public void addPlayerBankInfo(PlayerAddBankAttachInDto data) {
+        BrazilPlayerAttachBankInfo bankInfo=new BrazilPlayerAttachBankInfo();
+        BeanUtils.copyProperties(data,bankInfo);
         PlayerRedisEntity player=ThreadLocalUserData.getUser();
         bankInfo.setBankCode(bankInfo.getBankCode().replaceAll(" ",""));
         bankInfo.setAgentId(player.getAgentId());
@@ -373,7 +399,9 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     @Override
-    public void addPlayerVirtualInfo(BrazilPlayerAttachVirtualInfo virtualInfo) {
+    public void addPlayerVirtualInfo(PlayerAddVirtualAttachInDto data) {
+        BrazilPlayerAttachVirtualInfo virtualInfo=new BrazilPlayerAttachVirtualInfo();
+        BeanUtils.copyProperties(data,virtualInfo);
         PlayerRedisEntity player=ThreadLocalUserData.getUser();
         virtualInfo.setAddress(virtualInfo.getAddress().replaceAll(" ",""));
         virtualInfo.setAgentId(player.getAgentId());
