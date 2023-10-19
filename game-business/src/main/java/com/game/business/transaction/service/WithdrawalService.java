@@ -7,4 +7,10 @@ import com.game.business.transaction.dto.WithdrawalInDto;
 public interface WithdrawalService {
     QueryDwDetailInfoOutDto subWithdrawal(WithdrawalInDto withdrawal);
 
+    /**
+     * 查询处理中的订单
+     * @return
+     */
+    QueryDwDetailInfoOutDto queryProcessingOrder();
+
 }

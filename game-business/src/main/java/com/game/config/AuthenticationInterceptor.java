@@ -119,7 +119,6 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         }
         // 刷新token
         PlayerLoginUtils.flushedLapseTime(token, playerRedisEntity, redisUtil);
-        playerRedisEntity.setToken(token);
         ThreadLocalUserData.setUser(playerRedisEntity);
         return true;
     }
