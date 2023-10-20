@@ -7,7 +7,7 @@ import lombok.Data;
 public class RegistrationConfigurationOutDto {
 
     @ApiModelProperty(value = "配置键名-固定不更改")
-    private String name;
+    private String configKey;
 
     @ApiModelProperty(value = "是否展示")
     private Boolean displayOrNot;

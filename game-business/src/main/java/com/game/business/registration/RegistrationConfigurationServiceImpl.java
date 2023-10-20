@@ -5,6 +5,7 @@ import com.YLZ.game.constants.WebConfigConstants;
 import com.game.business.player.dto.in.RegisterPlayerInDto;
 import com.game.business.registration.dto.out.RegistrationConfigurationOutDto;
 import com.game.business.registration.mapper.RegistrationConfigurationMapper;
+import com.game.business.webConfig.dto.out.WebConfigOutDto;
 import com.game.err.ServiceException;
 import com.game.utils.StringUtils;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -32,11 +34,12 @@ public class RegistrationConfigurationServiceImpl implements RegistrationConfigu
     @Override
     @Cacheable(value = CacheConstant.API_REGISTER_CONFIG_CACHE,key="#agentId",unless = "#result == null or #result.size()==0 " )
     public Map<String, RegistrationConfigurationOutDto> RegistrationConfigurationList(Long agentId) {
-        return new HashMap<String, RegistrationConfigurationOutDto>() {{
-            registrationConfigurationMapper.RegistrationConfigurationList(agentId).forEach(x -> {
-                put(x.getName(), x);
-            });
-        }};
+        List<RegistrationConfigurationOutDto> list= registrationConfigurationMapper.RegistrationConfigurationList(agentId);
+        Map<String, RegistrationConfigurationOutDto> map=new HashMap<>();
+        list.forEach(item->{
+            map.put(item.getConfigKey(),item);
+        });
+        return map;
     }
 
     @Override
