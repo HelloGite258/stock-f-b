@@ -145,9 +145,10 @@ public class SmsVerifyServiceImpl implements SmsVerifyService {
         String sign=buildSignSms(accessKeyId,accessKeySecret);
         Map<String,String> map=new HashMap<>();
         map.put("code",code);
+        map.put("ttl",vaildTime.toString());
         UniMessage message =UniMessage.build()
                 .setTo(phone)
-                .setSignature("欢迎使用lmygame")
+                .setSignature("Lmybet Verify")
                 .setTemplateId("pub_otp_basic_en")
                 .setTemplateData(map)
                 .setContent("your verification code:" + code + ". Valid within "+vaildTime+" minutes.");
