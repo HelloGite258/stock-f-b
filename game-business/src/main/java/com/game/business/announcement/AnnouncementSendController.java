@@ -51,4 +51,11 @@ public class AnnouncementSendController {
         return ProResult.success("OK");
     }
 
+    @ApiOperation(value = "更新阅读状态", notes = "更新阅读状态")
+    @GetMapping("editById")
+    public ProResult<?> editById(@ApiParam("邮件ID")String id) {
+        announcementSendService.editById(id);
+        return ProResult.success();
+    }
+
 }

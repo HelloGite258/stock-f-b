@@ -15,4 +15,5 @@ public interface AnnouncementSendService {
 
     IPage<SysAnnouncementOutDto> getPlayEmailReadList(Integer pageNo, Integer pageSize, String esType);
 
+    void editById(String id);
 }
