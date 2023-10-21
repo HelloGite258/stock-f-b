@@ -11,8 +11,6 @@ public interface BrazilPlayerWalletInfoService extends IService<BrazilPlayerWall
 
     BrazilPlayerWalletInfo getPlayerWalletInfoForUpdate(Long playerId) ;
 
-    BrazilPlayerWalletInfo getPlayerWalletInfo(Long playerId);
-
     OpPlayerBalanceOutDto opPlayerBalance(OpPlayerBalanceInDto dto);
 
 }

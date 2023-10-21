@@ -148,8 +148,7 @@ public class DepositServiceImpl implements DepositService {
         log.setJoinDepositCarouse(dto.getJoinCarouse());
         brazilTranscationLogInfoMapper.insert(log);
         //返回dto
-        QueryDwDetailInfoOutDto outDto = new QueryDwDetailInfoOutDto(log);
-        return outDto;
+        return new QueryDwDetailInfoOutDto(log);
     }
 
 
@@ -212,8 +211,7 @@ public class DepositServiceImpl implements DepositService {
             throw new ServiceException("No Address available yet!");
         }
         // 返回dto
-        QueryDwDetailInfoOutDto outDto = new QueryDwDetailInfoOutDto(brazilVirtualExchangeLogInfo);
-        return outDto;
+        return new QueryDwDetailInfoOutDto(brazilVirtualExchangeLogInfo);
     }
 
 }
