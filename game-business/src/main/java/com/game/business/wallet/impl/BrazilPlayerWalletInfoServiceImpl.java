@@ -40,20 +40,6 @@ public class BrazilPlayerWalletInfoServiceImpl extends ServiceImpl<BrazilPlayerW
     }
 
     @Override
-    public BrazilPlayerWalletInfo getPlayerWalletInfo(Long playerId) {
-        if (playerId == null) {
-            throw new ServiceException("Player id is empty!");
-        }
-        BrazilPlayerWalletInfo entity = this.getOne(
-                new LambdaQueryWrapper<BrazilPlayerWalletInfo>()
-                        .eq(BrazilPlayerWalletInfo::getPlayerId, playerId)
-        );
-        return entity;
-    }
-
-
-
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public OpPlayerBalanceOutDto opPlayerBalance(OpPlayerBalanceInDto dto) {
         BrazilPlayerWalletInfo playerWalletInfo = this.getPlayerWalletInfoForUpdate(dto.getPlayerId());

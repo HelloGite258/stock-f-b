@@ -4,23 +4,21 @@ import com.YLZ.game.constants.BaseConstants;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.bankInfo.BankInfoService;
 import com.game.business.transaction.dto.QueryDwDetailInfoOutDto;
-import com.game.business.transaction.dto.TransactionOutDto;
+import com.game.business.transaction.dto.WithdrawalInDto;
 import com.game.business.transaction.mapper.TransactionMapper;
 import com.game.business.transaction.service.WithdrawalService;
-import com.game.business.transaction.dto.WithdrawalInDto;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.config.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
-import com.game.err.NoLoginException;
 import com.game.err.ServiceException;
 import com.game.utils.ExchangeRate;
 import com.game.utils.MD5Util;
+import lombok.Data;
 import org.jeecg.modules.brazil.exchangeRate.dto.GetExchangeRateDto;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceOutDto;
 import org.jeecg.modules.system.entity.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.*;
-import org.jeecg.modules.system.mapper.brazil.area.constants.BrazilConstants;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jeecg.modules.system.mapper.brazil.currency.entity.CurrencyInfo;
 import org.jeecg.modules.system.mapper.brazil.currency.mapper.BrazilCurrencyInfoMapper;
@@ -34,6 +32,7 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
 
+@Data
 @Service
 public class WithdrawalServiceImpl implements WithdrawalService {
 
@@ -64,19 +63,25 @@ public class WithdrawalServiceImpl implements WithdrawalService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public QueryDwDetailInfoOutDto subWithdrawal(WithdrawalInDto dto) {
-        PlayerRedisEntity player=ThreadLocalUserData.getUser();
-        if (player == null) {
-            throw new NoLoginException("玩家信息异常");
-        }
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
         //判断是否存在下分订单
-        QueryDwDetailInfoOutDto processingOrder=this.queryProcessingOrder();
-        if(processingOrder!=null){
+        QueryDwDetailInfoOutDto processingOrder = this.queryProcessingOrder();
+        if (processingOrder != null) {
             return processingOrder;
         }
         //提现金额校验
-        if (BigDecimal.ZERO.compareTo(dto.getWithdrawalAmount()) > -1) {
-            throw new ServiceException("提现金额需要大于0");
+        if (dto.getWithdrawalAmount().compareTo(BigDecimal.ZERO) > 0) {
+            throw new ServiceException("the withdrawal amount needs to be greater than 0");
         }
+        BrazilPlayerWalletInfo playerWalletInfo = playerWalletInfoService.getOne(new LambdaQueryWrapper<BrazilPlayerWalletInfo>()
+                .eq(BrazilPlayerWalletInfo::getPlayerId,player.getPlayerId())
+                .last(" FOR UPDATE"));
+        // 校验提现额度
+        if (dto.getWithdrawalAmount() == null || dto.getWithdrawalAmount().compareTo(playerWalletInfo.getWithdrawalLimit()) < 0) {
+            throw new ServiceException("Insufficient withdrawal amount!");
+        }
+        playerWalletInfo.setWithdrawalLimit(playerWalletInfo.getWithdrawalLimit().subtract(dto.getWithdrawalAmount()));
+        playerWalletInfoService.updateById(playerWalletInfo);
         //校验安全密码
 //        if(StringUtils.isNotEmpty(dto.getPayPassword())){
 //            if(StringUtils.isEmpty(playerInfo.getSecurityCode())){
@@ -112,14 +117,14 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         //设置订单id
         String txid = MD5Util.MD5Encode(player.getPlayerId() + ":" + new Date().getTime(), "utf8");
         // 更新钱包数据-下分
-        OpPlayerBalanceInDto opPlayerBalanceInDto=new OpPlayerBalanceInDto();
+        OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
         opPlayerBalanceInDto.setTransactionId(txid);
         opPlayerBalanceInDto.setPlayerId(player.getPlayerId());
         opPlayerBalanceInDto.setAgentId(player.getAgentId());
         opPlayerBalanceInDto.setOpAmount(dto.getWithdrawalAmount().negate());
         opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_WITHDRAW);
         opPlayerBalanceInDto.setOperateSource("Player Withdraw");
-        OpPlayerBalanceOutDto outDto=playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
+        OpPlayerBalanceOutDto outDto = playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
 
         //创建金币日志
         BrazilCoinChangeLog logEntity = new BrazilCoinChangeLog();
@@ -137,10 +142,10 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         // 判断创建银行卡提现订单还是虚拟钱包提现订单
         if (dto.getWithdrawalType() == 1) {
             logEntity.setOperateSource("Player Withdraw");
-            bankWithdrawalOrder = createBankWithdrawalOrder(dto, player, outDto,txid);
+            bankWithdrawalOrder = createBankWithdrawalOrder(dto, player, outDto, txid);
         } else {
             logEntity.setOperateSource("Player Withdraw USDT");
-            bankWithdrawalOrder = createVirtualWithdrawalOrder(dto, player, outDto,txid);
+            bankWithdrawalOrder = createVirtualWithdrawalOrder(dto, player, outDto, txid);
         }
 
         brazilCoinChangeLogMapper.insert(logEntity);
@@ -149,38 +154,36 @@ public class WithdrawalServiceImpl implements WithdrawalService {
 
     @Override
     public QueryDwDetailInfoOutDto queryProcessingOrder() {
-        PlayerRedisEntity player=ThreadLocalUserData.getUser();
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
         //查询银行交易记录
-        BrazilTranscationLogInfo logInfo=brazilTranscationLogInfoMapper.selectOne(
+        BrazilTranscationLogInfo logInfo = brazilTranscationLogInfoMapper.selectOne(
                 new LambdaQueryWrapper<BrazilTranscationLogInfo>()
-                        .eq(BrazilTranscationLogInfo::getAgentId,player.getAgentId())
-                        .eq(BrazilTranscationLogInfo::getPlayerId,player.getPlayerId())
-                        .eq(BrazilTranscationLogInfo::getOrderType,BaseConstants.DW_COMMON_WITHDRAW)
-                        .eq(BrazilTranscationLogInfo::getOperateStatus,BaseConstants.COMMON_ORDER_STATUS_WAIT)
+                        .eq(BrazilTranscationLogInfo::getAgentId, player.getAgentId())
+                        .eq(BrazilTranscationLogInfo::getPlayerId, player.getPlayerId())
+                        .eq(BrazilTranscationLogInfo::getOrderType, BaseConstants.DW_COMMON_WITHDRAW)
+                        .eq(BrazilTranscationLogInfo::getOperateStatus, BaseConstants.COMMON_ORDER_STATUS_WAIT)
         );
-        if(logInfo!=null){
+        if (logInfo != null) {
             return new QueryDwDetailInfoOutDto(logInfo);
         }
         //查询虚拟币交易记录
-        BrazilVirtualExchangeLogInfo virtualLog=brazilVirtualExchangeLogInfoMapper.selectOne(
+        BrazilVirtualExchangeLogInfo virtualLog = brazilVirtualExchangeLogInfoMapper.selectOne(
                 new LambdaQueryWrapper<BrazilVirtualExchangeLogInfo>()
-                        .eq(BrazilVirtualExchangeLogInfo::getAgentId,player.getAgentId())
-                        .eq(BrazilVirtualExchangeLogInfo::getPlayerId,player.getPlayerId())
-                        .eq(BrazilVirtualExchangeLogInfo::getOrderType,BaseConstants.DW_COMMON_WITHDRAW)
-                        .eq(BrazilVirtualExchangeLogInfo::getOperateStatus,BaseConstants.COMMON_ORDER_STATUS_WAIT)
+                        .eq(BrazilVirtualExchangeLogInfo::getAgentId, player.getAgentId())
+                        .eq(BrazilVirtualExchangeLogInfo::getPlayerId, player.getPlayerId())
+                        .eq(BrazilVirtualExchangeLogInfo::getOrderType, BaseConstants.DW_COMMON_WITHDRAW)
+                        .eq(BrazilVirtualExchangeLogInfo::getOperateStatus, BaseConstants.COMMON_ORDER_STATUS_WAIT)
         );
-        if(virtualLog!=null){
+        if (virtualLog != null) {
             return new QueryDwDetailInfoOutDto(virtualLog);
         }
         return null;
     }
 
-    private QueryDwDetailInfoOutDto createBankWithdrawalOrder(WithdrawalInDto dto, PlayerRedisEntity player, OpPlayerBalanceOutDto outDto,String txid) {
+    private QueryDwDetailInfoOutDto createBankWithdrawalOrder(WithdrawalInDto dto, PlayerRedisEntity player, OpPlayerBalanceOutDto outDto, String txid) {
         Date reqDate = new Date();
         //获取校验玩家的银行卡信息
-        BrazilPlayerAttachBankInfo playerAttachBankInfo = brazilPlayerAttachBankInfoMapper.selectById(
-                dto.getPayId()
-        );
+        BrazilPlayerAttachBankInfo playerAttachBankInfo = brazilPlayerAttachBankInfoMapper.selectById(dto.getPayId());
         if (playerAttachBankInfo == null) {
             throw new ServiceException("Your bank card information is wrong");
         }
@@ -207,11 +210,10 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         log.setTransactionId(txid);
         log.setProcessGroupIdx(player.getPlayerGroup());
         brazilTranscationLogInfoMapper.insert(log);
-        QueryDwDetailInfoOutDto infoOutDto=new QueryDwDetailInfoOutDto(log);
-        return infoOutDto;
+        return new QueryDwDetailInfoOutDto(log);
     }
 
-    private QueryDwDetailInfoOutDto createVirtualWithdrawalOrder(WithdrawalInDto dto, PlayerRedisEntity player, OpPlayerBalanceOutDto outDto,String txid) {
+    private QueryDwDetailInfoOutDto createVirtualWithdrawalOrder(WithdrawalInDto dto, PlayerRedisEntity player, OpPlayerBalanceOutDto outDto, String txid) {
         AgentInfo agent = ThreadLocalUserData.getAgent();
         Date reqDate = new Date();
         BrazilPlayerAttachVirtualInfo brazilPlayerAttachVirtualInfo = brazilPlayerAttachVirtualInfoMapper.selectById(dto.getPayId());
@@ -262,8 +264,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         brazilVirtualExchangeLogInfo.setProcessGroupIdx(player.getPlayerGroup());
         brazilVirtualExchangeLogInfoMapper.insert(brazilVirtualExchangeLogInfo);
 
-        QueryDwDetailInfoOutDto infoOutDto=new QueryDwDetailInfoOutDto(brazilVirtualExchangeLogInfo);
-        return infoOutDto;
+        return new QueryDwDetailInfoOutDto(brazilVirtualExchangeLogInfo);
     }
 
 }

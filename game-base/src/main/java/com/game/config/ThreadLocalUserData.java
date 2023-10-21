@@ -33,10 +33,10 @@ public class ThreadLocalUserData {
      * @return userId
      */
     public static PlayerRedisEntity getUser() throws ServiceException {
-        if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(USER)) {
+        if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(USER) && MAP_THREAD_LOCAL.get().get(USER) != null) {
             return (PlayerRedisEntity) MAP_THREAD_LOCAL.get().get(USER);
         } else {
-            throw new NoLoginException("未获取到当前用户信息！");
+            throw new NoLoginException("User Login Info Error!");
         }
     }
 
@@ -46,7 +46,7 @@ public class ThreadLocalUserData {
      * @return IP
      */
     public static String getUserIp() throws ServiceException {
-        if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(USER_IP)) {
+        if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(USER_IP) && MAP_THREAD_LOCAL.get().get(USER_IP) != null) {
             return (String) MAP_THREAD_LOCAL.get().get(USER_IP);
         } else {
             return UN_KNOW;
@@ -59,7 +59,7 @@ public class ThreadLocalUserData {
      * @return ORIGIN
      */
     public static String getUserOrigin() throws ServiceException {
-        if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(USER_ORIGIN)) {
+        if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(USER_ORIGIN) && MAP_THREAD_LOCAL.get().get(USER_ORIGIN) != null) {
             return (String) MAP_THREAD_LOCAL.get().get(USER_ORIGIN);
         } else {
             return UN_KNOW;
@@ -72,7 +72,7 @@ public class ThreadLocalUserData {
      * @return 加密常量
      */
     public static String getEad() throws ServiceException {
-        if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(USER_EAD)) {
+        if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(USER_EAD) && MAP_THREAD_LOCAL.get().get(USER_EAD) != null) {
             return (String) MAP_THREAD_LOCAL.get().get(USER_EAD);
         } else {
             throw new EadException();
@@ -85,7 +85,7 @@ public class ThreadLocalUserData {
      * @return 加密常量
      */
     public static AgentInfo getAgent() throws ServiceException {
-        if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(AGENT)) {
+        if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(AGENT) && MAP_THREAD_LOCAL.get().get(AGENT) != null) {
             return (AgentInfo) MAP_THREAD_LOCAL.get().get(AGENT);
         } else {
             throw new NoAgentInfoException("agent info error!");
