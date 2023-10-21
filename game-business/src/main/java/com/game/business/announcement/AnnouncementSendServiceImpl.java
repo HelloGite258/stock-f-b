@@ -21,11 +21,13 @@ import org.jeecg.modules.system.mapper.brazil.area.mapper.BraziSysSmsCollectionR
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilAgentInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilAnnouncementSendMapper;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilMessageMapper;
+import org.jeecg.modules.system.mapper.brazil.area.util.ToolTimeutil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.text.ParseException;
 import java.util.*;
 
 @Service
@@ -100,9 +102,9 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
     }
 
     @Override
-    public Map getPlayEmailUnreadList(Integer pageNo, Integer pageSize, String esType) {
+    public Map getPlayEmailUnreadList(Integer pageNo, Integer pageSize, String esType, String startTime, String endTime) throws ParseException {
         Map map = new HashMap(0);
-        SysAnnouncementInDto sysAnnouncementInDto = setSysAnnouncementInDto(esType, BrazilConstants.READ_FLAG_UNREAD);
+        SysAnnouncementInDto sysAnnouncementInDto = setSysAnnouncementInDto(esType, BrazilConstants.READ_FLAG_UNREAD, startTime, endTime);
         Page<SysAnnouncementOutDto> page = new Page<>(pageNo, pageSize);
         //未读
         IPage<SysAnnouncementOutDto> sysMessageList = brazilMessageMapper.getPlayAnnouncementSendList(page, sysAnnouncementInDto);
@@ -113,8 +115,8 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
     }
 
     @Override
-    public IPage<SysAnnouncementOutDto> getPlayEmailReadList(Integer pageNo, Integer pageSize, String esType) {
-        SysAnnouncementInDto sysAnnouncementInDto = setSysAnnouncementInDto(esType, BrazilConstants.READ_FLAG_READ);
+    public IPage<SysAnnouncementOutDto> getPlayEmailReadList(Integer pageNo, Integer pageSize, String esType, String startTime, String endTime) throws ParseException {
+        SysAnnouncementInDto sysAnnouncementInDto = setSysAnnouncementInDto(esType, BrazilConstants.READ_FLAG_READ, startTime, endTime);
         Page<SysAnnouncementOutDto> page = new Page<>(pageNo, pageSize);
         //已读
         sysAnnouncementInDto.setReadFlag(BrazilConstants.READ_FLAG_READ);
@@ -144,7 +146,9 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
      * @param esType
      * @return
      */
-    private SysAnnouncementInDto setSysAnnouncementInDto(String esType, String readFlag) {
+    private SysAnnouncementInDto setSysAnnouncementInDto(String esType, String readFlag, String startTime, String endTime) throws ParseException {
+        endTime = ToolTimeutil.getEndTime(endTime);
+        startTime = ToolTimeutil.getStartTime(startTime);
         List<String> esTypeList = new ArrayList<>();
         esTypeList.add(esType);
         SysAnnouncementInDto sysAnnouncementInDto = new SysAnnouncementInDto();
@@ -158,8 +162,10 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
         sysAnnouncementInDto.setEsAccountId(String.valueOf(ThreadLocalUserData.getUser().getPlayerId()));
         //推送方式为邮件
         sysAnnouncementInDto.setEsTypeList(esTypeList);
-        //发送时间为先设置为现在
-//        sysAnnouncementInDto.setEsSendTime(new Date());
+        //发送时间开始时间
+        sysAnnouncementInDto.setStartTime(startTime+" 00:00:00");
+        //发送时间结束时间
+        sysAnnouncementInDto.setEndTime(endTime+" 23:59:59");
         //读取状态
         sysAnnouncementInDto.setReadFlag(readFlag);
         return sysAnnouncementInDto;

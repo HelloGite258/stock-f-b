@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import java.text.ParseException;
 
 
 @RestController
@@ -22,38 +23,38 @@ public class AnnouncementSendController {
 
     @ApiOperation(value = "获取未读邮件", notes = "获取邮件")
     @GetMapping("getPlayEmailUnreadList")
-    public ProResult<?> getPlayEmailUnreadList(@ApiParam("页") Integer pageNo, @ApiParam("数量") Integer pageSize) {
-        return ProResult.success(announcementSendService.getPlayEmailUnreadList(pageNo, pageSize, BrazilConstants.ES_TYPE_EMAIL));
+    public ProResult<?> getPlayEmailUnreadList(@ApiParam("页") Integer pageNo, @ApiParam("数量") Integer pageSize, String startTime, String endTime) throws ParseException {
+        return ProResult.success(announcementSendService.getPlayEmailUnreadList(pageNo, pageSize, BrazilConstants.ES_TYPE_EMAIL, startTime, endTime));
     }
 
     @ApiOperation(value = "获取已读邮件", notes = "获取邮件")
     @GetMapping("getPlayEmailReadList")
-    public ProResult<?> getPlayEmailReadList(@ApiParam("页") Integer pageNo, @ApiParam("数量") Integer pageSize) {
-        return ProResult.success(announcementSendService.getPlayEmailReadList(pageNo, pageSize, BrazilConstants.ES_TYPE_EMAIL));
+    public ProResult<?> getPlayEmailReadList(@ApiParam("页") Integer pageNo, @ApiParam("数量") Integer pageSize, String startTime, String endTime) throws ParseException {
+        return ProResult.success(announcementSendService.getPlayEmailReadList(pageNo, pageSize, BrazilConstants.ES_TYPE_EMAIL, startTime, endTime));
     }
 
     @ApiOperation(value = "获取未读系统消息", notes = "获取系统消息")
     @GetMapping("getPlayUnreadSystemList")
-    public ProResult<?> getPlayUnreadSystemList(@ApiParam("页") Integer pageNo, @ApiParam("数量") Integer pageSize) {
-        return ProResult.success(announcementSendService.getPlayEmailUnreadList(pageNo, pageSize, BrazilConstants.ES_TYPE_SYSTEM));
+    public ProResult<?> getPlayUnreadSystemList(@ApiParam("页") Integer pageNo, @ApiParam("数量") Integer pageSize, String startTime, String endTime) throws ParseException {
+        return ProResult.success(announcementSendService.getPlayEmailUnreadList(pageNo, pageSize, BrazilConstants.ES_TYPE_SYSTEM, startTime, endTime));
     }
 
     @ApiOperation(value = "获取已读系统消息", notes = "获取系统消息")
     @GetMapping("getPlayReadSystemList")
-    public ProResult<?> getPlayReadSystemList(@ApiParam("页") Integer pageNo, @ApiParam("数量") Integer pageSize) {
-        return ProResult.success(announcementSendService.getPlayEmailReadList(pageNo, pageSize, BrazilConstants.ES_TYPE_SYSTEM));
+    public ProResult<?> getPlayReadSystemList(@ApiParam("页") Integer pageNo, @ApiParam("数量") Integer pageSize, String startTime, String endTime) throws ParseException {
+        return ProResult.success(announcementSendService.getPlayEmailReadList(pageNo, pageSize, BrazilConstants.ES_TYPE_SYSTEM, startTime, endTime));
     }
 
     @ApiOperation(value = "奖励领取 邮件", notes = "奖励领取 邮件")
     @GetMapping("giftPackCollection")
-    public ProResult<?> giftPackCollection(@ApiParam("邮件Id")String id) {
+    public ProResult<?> giftPackCollection(@ApiParam("邮件Id") String id) {
         announcementSendService.giftPackCollection(id);
         return ProResult.success("OK");
     }
 
     @ApiOperation(value = "更新阅读状态", notes = "更新阅读状态")
     @GetMapping("editById")
-    public ProResult<?> editById(@ApiParam("邮件ID")String id) {
+    public ProResult<?> editById(@ApiParam("邮件ID") String id) {
         announcementSendService.editById(id);
         return ProResult.success();
     }
