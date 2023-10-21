@@ -1,7 +1,9 @@
-package com.game.business.game;
+package com.game.business.game.impl;
 
 import com.YLZ.game.constants.CacheConstant;
 import com.alibaba.fastjson.JSONObject;
+import com.game.business.game.GameListService;
+import com.game.business.game.GameService;
 import com.game.business.game.dto.*;
 import com.game.business.game.mapper.GameAgentGameMapper;
 import com.game.business.game.mapper.GameCategoryGameMapper;
@@ -11,7 +13,12 @@ import com.game.config.ThreadLocalUserData;
 import com.game.err.ServiceException;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.*;
+import org.jeecg.modules.system.entity.brazil.AgentGameEntity;
+import org.jeecg.modules.system.entity.brazil.GameInfoEntity;
+import org.jeecg.modules.system.mapper.brazil.AgentGameMapper;
+import org.jeecg.modules.system.mapper.brazil.GameInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -20,6 +27,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
@@ -34,8 +42,13 @@ public class GameServiceImpl implements GameService {
     @Resource
     GameCategoryGameMapper gameCategoryGameMapper;
 
+
     @Resource
     GameAgentGameMapper gameAgentGameMapper;
+
+    @Autowired
+    private GameListService gameListService;
+
     @Value("${game.pgBaseUrl}")
     String pgBsaeUrl;
 
@@ -56,11 +69,31 @@ public class GameServiceImpl implements GameService {
         return gameAgentGameMapper.getBrandList();
     }
 
-    @Override
-    @Cacheable(value = CacheConstant.API_GAME_LIST_CACHE,key="#cacheKey",unless = "#result == null or #result.size()==0 " )
-    public List<GameOrBrandDtoOut> getGameList(Long agentId,Integer categoryId, Integer brandId,String cacheKey) {
 
-        return gameAgentGameMapper.getAgentGameList(agentId, categoryId, brandId);
+    @Override
+    public List<GameOrBrandDtoOut> getGameList(Long agentId,Integer categoryId, Integer brandId,String cacheKey) {
+        List<GameInfoEntity> gameList=gameListService.gameList();
+        List<AgentGameEntity> agentGameList=gameListService.agentGameList(agentId);
+        List<GameOrBrandDtoOut> list=new ArrayList<>();
+        for (GameInfoEntity gameInfoEntity : gameList) {
+            if(gameInfoEntity.getGameBrand().equals(brandId)&&gameInfoEntity.getGameCategory().equals(categoryId)){
+                GameOrBrandDtoOut out=new GameOrBrandDtoOut(gameInfoEntity);
+                Boolean isClose=false;
+                for (AgentGameEntity agentGameEntity : agentGameList) {
+                    if(agentGameEntity.getGameRealId().equals(gameInfoEntity.getId())){
+                        out.setGameOrder(agentGameEntity.getGameOrder());
+                        isClose=agentGameEntity.getGameStatus();
+
+                    }
+                }
+                if(!isClose){
+                    list.add(out);
+                }
+            }
+        }
+        //排序
+        list.sort(Comparator.comparing(GameOrBrandDtoOut::getGameOrder));
+        return list;
     }
 
     @Override

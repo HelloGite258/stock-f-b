@@ -1,9 +1,14 @@
 package com.game.business.game.dto;
 
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.jeecg.modules.system.entity.brazil.GameInfoEntity;
 
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class GameOrBrandDtoOut {
 
     //private Integer id;
@@ -28,4 +33,16 @@ public class GameOrBrandDtoOut {
     @ApiModelProperty(value = "游戏品牌")
     private Integer gameBrand;
 
+    @ApiModelProperty(value = "游戏排序")
+    private Integer gameOrder=0;
+
+    public GameOrBrandDtoOut(GameInfoEntity data){
+        this.setName(data.getGameName());
+        this.setGameCode(data.getGameCode());
+        this.setImage(data.getGameImg());
+        this.setType(2);
+        this.setGameRealId(data.getId());
+        this.setGameId(data.getGameId());
+        this.setGameBrand(data.getGameBrand());
+    }
 }
