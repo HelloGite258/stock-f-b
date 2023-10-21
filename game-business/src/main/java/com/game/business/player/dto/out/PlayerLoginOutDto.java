@@ -37,12 +37,12 @@ public class PlayerLoginOutDto {
      * VIP下一等级成长值
      */
     @ApiModelProperty(value = "VIP下一等级成长值")
-    private Long levelUpGrowthValue;
+    private BigDecimal levelUpGrowthValue;
     /**
      * 玩家当前实际成长值
      */
     @ApiModelProperty(value = "玩家当前实际成长值")
-    private Long playerGrowthValue;
+    private BigDecimal playerGrowthValue;
     /**
      * 百分比
      */

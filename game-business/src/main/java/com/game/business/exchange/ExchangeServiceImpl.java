@@ -1,7 +1,6 @@
 package com.game.business.exchange;
 
 
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -10,22 +9,13 @@ import com.game.business.exchange.dto.in.QueryExchangeGiftListInDto;
 import com.game.business.exchange.dto.out.QueryExchangeGiftListOutDto;
 import com.game.business.exchange.mapper.ExchangeMapper;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
-import com.game.common.constant.StaticConstant;
 import com.game.config.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
-import com.game.err.NoAgentInfoException;
-import com.game.err.NoLoginException;
 import com.game.err.ServiceException;
 import com.game.utils.MD5Util;
-import com.game.utils.RedisUtil;
 import com.game.utils.StringUtils;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
-import org.jeecg.modules.system.entity.brazil.BrazilCoinChangeLog;
-import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilAgentGameDomainNameBaseMapper;
-import org.jeecg.modules.system.mapper.brazil.BrazilCoinChangeLogMapper;
-import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
-import org.jeecg.modules.system.mapper.brazil.BrazilPlayerWalletInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.constants.BrazilConstants;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jeecg.modules.system.mapper.brazil.area.entity.GiftPackUsageRecord;
@@ -38,7 +28,6 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
-import java.util.Date;
 
 /**
  * @author lw
@@ -70,9 +59,6 @@ public class ExchangeServiceImpl implements ExchangeService {
             throw new ServiceException("Code is empty!");
         }
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
-        if (agentInfo == null) {
-            throw new NoAgentInfoException("Agent Info error!");
-        }
         LambdaQueryWrapper<GiftPackageCode> lambdaQueryWrapper = new LambdaQueryWrapper<>();
         lambdaQueryWrapper.eq(GiftPackageCode::getGiftPackageCode, exchangeInDto.getGiftPackageCode());
         lambdaQueryWrapper.eq(GiftPackageCode::getAgentId, agentInfo.getId());

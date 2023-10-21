@@ -17,7 +17,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Primary;
-import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
@@ -28,7 +27,8 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.lang.reflect.Method;
 import java.time.LocalDateTime;
-import java.util.Objects;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Token验证拦截器
@@ -47,6 +47,11 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
     @Value("${spring.profiles.active}")
     String active;
 
+    private static final Map<String, String> releaseUrl = new HashMap<String, String>() {{
+        put("/doc.html", "");
+        put("/error", "");
+    }};
+
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, @NotNull Object handler) {
         String origin = request.getHeader("Origin");
@@ -58,10 +63,13 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         response.setHeader("Access-Control-Max-Age", "3600");
         response.setHeader("Access-Control-Allow-Headers", "Origin,X-Requested-With,Content-Type,X-T,Authorization");
         response.setHeader("Access-Control-Allow-Credentials", "true");
+        log.info("origin:{} ----> url:{} -- ip:{}", origin, request.getRequestURI(), ip);
         if ("OPTIONS".equals(request.getMethod())) {
             return true;
         }
-        log.info("origin:{} ----> url{} -- ip{}", origin, request.getRequestURI(), ip);
+        if (releaseUrl.containsKey(request.getRequestURI())){
+            return true;
+        }
 //        MultiReadHttpServletRequestWrapper requestWrapper = new MultiReadHttpServletRequestWrapper(request);
 //        if (requestWrapper.getBody()!=null && !requestWrapper.getBody().isEmpty()) {
 //            requestWrapper.setBody(EAD.decrypt(requestWrapper.getBody()));
@@ -76,8 +84,8 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
                 throw new NoAgentInfoException("agent info error!");
             }
             ThreadLocalUserData.setAgent(agentInfo);
-        }else{
-            if(StringUtils.isNotBlank(active)){
+        } else {
+            if (StringUtils.isNotBlank(active)) {
                 AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain("http://127.0.0.1:801");
                 if (agentInfo == null) {
                     throw new NoAgentInfoException("agent info error!");
@@ -111,12 +119,12 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
             PlayerLoginUtils.deleteUserCache(playerRedisEntity.getVCustId(), playerRedisEntity.getAgentId(), redisUtil);
             throw new NoLoginException("Login expires!");
         }
-        // 校验登录ip与操作ip是否一致
-        if (!Objects.equals(playerRedisEntity.getIp(), ip)) {
-            // 将token失效 从redis删除
-            PlayerLoginUtils.deleteUserCache(playerRedisEntity.getVCustId(), playerRedisEntity.getAgentId(), redisUtil);
-            throw new NoLoginException("Login expires!");
-        }
+//        // 校验登录ip与操作ip是否一致
+//        if (!Objects.equals(playerRedisEntity.getIp(), ip)) {
+//            // 将token失效 从redis删除
+//            PlayerLoginUtils.deleteUserCache(playerRedisEntity.getVCustId(), playerRedisEntity.getAgentId(), redisUtil);
+//            throw new NoLoginException("Login expires!");
+//        }
         // 刷新token
         PlayerLoginUtils.flushedLapseTime(token, playerRedisEntity, redisUtil);
         ThreadLocalUserData.setUser(playerRedisEntity);

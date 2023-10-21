@@ -9,9 +9,14 @@ spring:
     host: 127.0.0.1
     password: ''
     port: 6379
+  mail:
+    host: smtp.google.com
+    port: 587
+    username:
+    password:
 
 server:
   port: 801
-  timezone: Asia/Shanghai
+
 game:
   pgBaseUrl: http://127.0.0.1:8101/pg
