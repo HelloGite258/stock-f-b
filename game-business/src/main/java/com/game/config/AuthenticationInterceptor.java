@@ -4,8 +4,9 @@ package com.game.config;
 import com.alibaba.fastjson.JSONObject;
 import com.game.common.annotation.token.PassToken;
 import com.game.common.constant.StaticConstant;
-import com.game.err.NoAgentInfoException;
+import com.game.enums.ServiceErrorCode;
 import com.game.err.NoLoginException;
+import com.game.err.ServiceBaseException;
 import com.game.utils.IpUtils;
 import com.game.utils.PlayerLoginUtils;
 import com.game.utils.RedisUtil;
@@ -81,14 +82,14 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         if (origin != null && !origin.isEmpty()) {
             AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(origin);
             if (agentInfo == null) {
-                throw new NoAgentInfoException("agent info error!");
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
             }
             ThreadLocalUserData.setAgent(agentInfo);
         } else {
             if (StringUtils.isNotBlank(active)) {
                 AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain("http://127.0.0.1:801");
                 if (agentInfo == null) {
-                    throw new NoAgentInfoException("agent info error!");
+                    throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
                 }
                 ThreadLocalUserData.setAgent(agentInfo);
             }

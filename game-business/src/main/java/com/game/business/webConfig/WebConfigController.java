@@ -5,7 +5,8 @@ import com.game.business.registration.dto.out.RegistrationConfigurationOutDto;
 import com.game.business.webConfig.dto.out.WebConfigOutDto;
 import com.game.common.annotation.token.PassToken;
 import com.game.config.ThreadLocalUserData;
-import com.game.err.NoAgentInfoException;
+import com.game.enums.ServiceErrorCode;
+import com.game.err.ServiceBaseException;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -35,7 +36,7 @@ public class WebConfigController {
     public ProResult<Map<String, WebConfigOutDto>> webConfigList() {
         AgentInfo agentInfo= ThreadLocalUserData.getAgent();
         if (agentInfo == null) {
-            throw new NoAgentInfoException("Agent Info error!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
         }
         Map<String, WebConfigOutDto> map= webConfigService.webConfigList(agentInfo.getId());
         Map<String, WebConfigOutDto> result=new HashMap<>();
@@ -54,7 +55,7 @@ public class WebConfigController {
     public ProResult<Map<String, RegistrationConfigurationOutDto>> RegistrationConfigurationList(){
         AgentInfo agentInfo= ThreadLocalUserData.getAgent();
         if (agentInfo == null) {
-            throw new NoAgentInfoException("Agent Info error!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
         }
         return ProResult.success(registrationConfigurationService.RegistrationConfigurationList(agentInfo.getId()));
     }

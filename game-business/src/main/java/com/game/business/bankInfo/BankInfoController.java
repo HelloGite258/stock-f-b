@@ -1,11 +1,9 @@
 package com.game.business.bankInfo;
 
 import com.game.business.bankInfo.dto.QueryBankActiveOutDto;
-import com.game.business.banner.dto.out.BannerChartConfigOutDto;
-import com.game.common.annotation.token.PassToken;
 import com.game.config.ThreadLocalUserData;
-import com.game.err.NoAgentInfoException;
-import com.game.err.ServiceException;
+import com.game.enums.ServiceErrorCode;
+import com.game.err.ServiceBaseException;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -31,7 +29,7 @@ public class BankInfoController {
     public ProResult<List<QueryBankActiveOutDto>> bannerChartConfigList(HttpServletRequest servletRequest){
         AgentInfo agentInfo= ThreadLocalUserData.getAgent();
         if(agentInfo==null){
-            throw new NoAgentInfoException("Agent Info error!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
         }
         return ProResult.success(bankInfoService.queryBankActiveList(agentInfo.getId()));
     }

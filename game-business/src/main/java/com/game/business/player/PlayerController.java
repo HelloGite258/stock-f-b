@@ -2,18 +2,11 @@ package com.game.business.player;
 
 import com.game.business.player.dto.in.*;
 import com.game.business.player.dto.out.PlayerLoginOutDto;
-import com.game.business.registration.RegistrationConfigurationService;
-import com.game.business.registration.dto.out.RegistrationConfigurationOutDto;
 import com.game.common.annotation.token.PassToken;
-import com.game.config.ThreadLocalUserData;
-import com.game.err.NoAgentInfoException;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
-import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachBankInfo;
-import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachVirtualInfo;
-import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,7 +14,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.Map;
+
 
 @RestController
 @RequestMapping("player")

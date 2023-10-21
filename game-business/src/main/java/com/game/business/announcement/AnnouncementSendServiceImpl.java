@@ -5,7 +5,8 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.game.config.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
-import com.game.err.NoAgentInfoException;
+import com.game.enums.ServiceErrorCode;
+import com.game.err.ServiceBaseException;
 import com.game.utils.StringUtils;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerWalletInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerWalletInfoMapper;
@@ -55,14 +56,14 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
         SysMessage sysMessage = brazilMessageMapper.getGiftPackCollection(id);
         //判断是否为奖励邮件
         if (sysMessage == null || !BrazilConstants.ES_CATEGORY_REWARD_EMAIL.equals(sysMessage.getEsCategory())) {
-            throw new NoAgentInfoException("Non reward emails cannot be claimed!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1003);
         }
         //判断是否已经领取
         SysSmsCollectionRecord sysSmsCollectionRecord = braziSysSmsCollectionRecordMapper.selectOne(new LambdaQueryWrapper<SysSmsCollectionRecord>()
                 .eq(SysSmsCollectionRecord::getSmsId, id)
                 .eq(SysSmsCollectionRecord::getTargetAgentInfoId, String.valueOf(playerRedisEntity.getPlayerId())));
         if (sysSmsCollectionRecord != null && BrazilConstants.ES_CLAIM_STATUS_UNCLAIMED.equals(sysSmsCollectionRecord.getClaimStatus())) {
-            throw new NoAgentInfoException("The email has been collected!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1004);
         } else {
             sysSmsCollectionRecord = new SysSmsCollectionRecord();
         }
@@ -182,7 +183,7 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
         //代理账户
         AgentInfo targetInfo = brazilAgentInfoMapper.getAgentInfoFor(esPublisherId);
         if (rewardBonus.compareTo(targetInfo.getBalance()) == 1) {
-            throw new NoAgentInfoException("Insufficient balance!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1002);
         }
         //领取前余额
         BigDecimal operaterBeforeBalance = targetInfo.getBalance();

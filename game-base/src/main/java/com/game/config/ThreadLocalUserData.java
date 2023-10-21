@@ -1,9 +1,7 @@
 package com.game.config;
 
-import com.game.err.EadException;
-import com.game.err.NoAgentInfoException;
-import com.game.err.NoLoginException;
-import com.game.err.ServiceException;
+import com.game.enums.ServiceErrorCode;
+import com.game.err.*;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 
 import java.util.HashMap;
@@ -36,7 +34,7 @@ public class ThreadLocalUserData {
         if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(USER) && MAP_THREAD_LOCAL.get().get(USER) != null) {
             return (PlayerRedisEntity) MAP_THREAD_LOCAL.get().get(USER);
         } else {
-            throw new NoLoginException("User Login Info Error!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR3009);
         }
     }
 
@@ -88,7 +86,7 @@ public class ThreadLocalUserData {
         if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(AGENT) && MAP_THREAD_LOCAL.get().get(AGENT) != null) {
             return (AgentInfo) MAP_THREAD_LOCAL.get().get(AGENT);
         } else {
-            throw new NoAgentInfoException("agent info error!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
         }
     }
 

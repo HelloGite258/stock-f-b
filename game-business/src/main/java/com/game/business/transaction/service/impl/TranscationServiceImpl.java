@@ -11,7 +11,8 @@ import com.game.business.transaction.service.TranscationService;
 import com.game.common.constant.StaticConstant;
 import com.game.config.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
-import com.game.err.ServiceException;
+import com.game.enums.ServiceErrorCode;
+import com.game.err.ServiceBaseException;
 import org.jeecg.modules.system.entity.brazil.BrazilTranscationLogInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilVirtualExchangeLogInfo;
 import org.jeecg.modules.system.entity.brazil.GameBrandEntity;
@@ -59,7 +60,7 @@ public class TranscationServiceImpl implements TranscationService {
         // 获取玩家信息
         PlayerRedisEntity player=ThreadLocalUserData.getUser();
         if(player==null){
-            throw new ServiceException("Player is not exist!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR3001);
         }
         dto.setPlayerId(player.getPlayerId());
         dto.setAgentId(player.getAgentId());
@@ -72,7 +73,7 @@ public class TranscationServiceImpl implements TranscationService {
         // 获取玩家信息
         PlayerRedisEntity player=ThreadLocalUserData.getUser();
         if(player==null){
-            throw new ServiceException("Player is not exist!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR3001);
         }
         dto.setPlayerId(player.getPlayerId());
         dto.setAgentId(player.getAgentId());
@@ -84,7 +85,7 @@ public class TranscationServiceImpl implements TranscationService {
         {
             pageList=transactionMapper.queryTranscationDwLog(page,dto);
         }else{
-            throw new ServiceException("Unknow type!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR3005);
         }
         return pageList;
     }
@@ -94,7 +95,7 @@ public class TranscationServiceImpl implements TranscationService {
         // 获取玩家信息
         PlayerRedisEntity player=ThreadLocalUserData.getUser();
         if(player==null){
-            throw new ServiceException("Player is not exist!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR3001);
         }
         QueryDwDetailInfoOutDto outDto;
         //根据交易类型查询对应的记录表
@@ -106,7 +107,7 @@ public class TranscationServiceImpl implements TranscationService {
                             .eq(BrazilTranscationLogInfo::getAgentId,player.getAgentId())
             );
             if(transcationLogInfo==null){
-                throw new ServiceException("Order is not exist!");
+                throw new ServiceBaseException(ServiceErrorCode.ERROR3006);
             }
             outDto=new QueryDwDetailInfoOutDto(transcationLogInfo);
         }else  if(dto.getTransferType()==2){//虚拟货币
@@ -117,11 +118,11 @@ public class TranscationServiceImpl implements TranscationService {
                             .eq(BrazilVirtualExchangeLogInfo::getAgentId,player.getAgentId())
             );
             if(virtualLogInfo==null){
-                throw new ServiceException("Order is not exist!");
+                throw new ServiceBaseException(ServiceErrorCode.ERROR3006);
             }
             outDto=new QueryDwDetailInfoOutDto(virtualLogInfo);
         }else{
-            throw new ServiceException("Wrong parameter transfer type!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR3007);
         }
 
         return outDto;
@@ -132,14 +133,14 @@ public class TranscationServiceImpl implements TranscationService {
         // 获取玩家信息
         PlayerRedisEntity player=ThreadLocalUserData.getUser();
         if(player==null){
-            throw new ServiceException("Player is not exist!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR3001);
         }
         dto.setPlayerId(player.getPlayerId());
         dto.setAgentId(player.getAgentId());
         //获取品牌信息
         GameBrandEntity brandEntity=gameBrandMapper.selectById(dto.getGameBrandId());
         if(brandEntity==null){
-            throw new ServiceException("Unknow game!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR3008);
         }
         dto.setGameBrandName(brandEntity.getBrandName());
         IPage<QueryTranscationBetLogOutDto> pageList=null;
@@ -148,7 +149,7 @@ public class TranscationServiceImpl implements TranscationService {
                 pageList=gameBetLogMapper.queryPgBetGameLog(page,dto);
                 break;
             default:
-                throw new ServiceException("Unknow game!");
+                throw new ServiceBaseException(ServiceErrorCode.ERROR3008);
         }
         return pageList;
     }
