@@ -22,4 +22,7 @@ public class DepositInDto {
     @NotNull(message = "Please enter the recharge amount!")
     private BigDecimal depositAmount;
 
+    @ApiModelProperty(value = "是否参加充值活动-默认为是")
+    private Boolean joinCarouse;
+
 }

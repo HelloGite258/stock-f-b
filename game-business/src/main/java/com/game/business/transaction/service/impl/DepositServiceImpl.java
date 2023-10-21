@@ -145,6 +145,7 @@ public class DepositServiceImpl implements DepositService {
         String txid = MD5Util.MD5Encode(player.getId() + ":" + new Date().getTime(), "utf8");
         log.setTransactionId(txid);
         log.setProcessGroupIdx(player.getPlayerGroup());
+        log.setJoinDepositCarouse(dto.getJoinCarouse());
         brazilTranscationLogInfoMapper.insert(log);
         //返回dto
         QueryDwDetailInfoOutDto outDto = new QueryDwDetailInfoOutDto(log);
@@ -199,6 +200,7 @@ public class DepositServiceImpl implements DepositService {
         //设置订单id
         String txid = MD5Util.MD5Encode(player.getId() + ":" + new Date().getTime(), "utf8");
         brazilVirtualExchangeLogInfo.setTransactionId(txid);
+        brazilVirtualExchangeLogInfo.setJoinDepositCarouse(dto.getJoinCarouse());
         brazilVirtualExchangeLogInfoMapper.insert(brazilVirtualExchangeLogInfo);
         QueryDepositBankInfoInDto depositBankInfoInDto = new QueryDepositBankInfoInDto();
         depositBankInfoInDto.setAgentId(player.getAgentId());
