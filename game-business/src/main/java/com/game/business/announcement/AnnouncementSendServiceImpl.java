@@ -8,11 +8,11 @@ import com.game.config.ThreadLocalUserData;
 import com.game.err.NoAgentInfoException;
 import com.game.utils.StringUtils;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerWalletInfo;
-import org.jeecg.modules.system.entity.sys.SysUser;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerWalletInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.constants.BrazilConstants;
 import org.jeecg.modules.system.mapper.brazil.area.dto.SysAnnouncementInDto;
 import org.jeecg.modules.system.mapper.brazil.area.dto.SysAnnouncementOutDto;
+import org.jeecg.modules.system.mapper.brazil.area.dto.SysUserInDto;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jeecg.modules.system.mapper.brazil.area.entity.SysAnnouncementSend;
 import org.jeecg.modules.system.mapper.brazil.area.entity.SysMessage;
@@ -21,7 +21,6 @@ import org.jeecg.modules.system.mapper.brazil.area.mapper.BraziSysSmsCollectionR
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilAgentInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilAnnouncementSendMapper;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilMessageMapper;
-import org.jeecg.modules.system.mapper.sys.SysUserMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,9 +36,6 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
 
     @Resource
     private BraziSysSmsCollectionRecordMapper braziSysSmsCollectionRecordMapper;
-
-    @Resource
-    private SysUserMapper sysUserMapper;
 
     @Resource
     private BrazilAgentInfoMapper brazilAgentInfoMapper;
@@ -79,20 +75,20 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
         //领取时间
         sysSmsCollectionRecord.setOperateTime(new Date());
         //获取发送人用户信息
-        SysUser sysUser = sysUserMapper.selectById(sysMessage.getEsPublisherId());
+        SysUserInDto sysUserInDto = brazilAgentInfoMapper.selectUserById(sysMessage.getEsPublisherId());
         BigDecimal rewardBonus = sysMessage.getRewardBonus();
         sysSmsCollectionRecord.setOperateAmount(rewardBonus);
         //领取状态
         sysSmsCollectionRecord.setClaimStatus(BrazilConstants.ES_CLAIM_STATUS_RECEIVED);
         //发送账户为代理
-        if (BrazilConstants.SYS_USER_TYPE_AGENT.equals(sysUser.getUserType())) {
+        if (BrazilConstants.SYS_USER_TYPE_AGENT.equals(sysUserInDto.getUserType())) {
             //更新发件人账户余额
             this.updateAgentInfoFor(sysMessage.getEsPublisherId(), rewardBonus, sysSmsCollectionRecord);
             //领取人账户余额
             this.updateAgentInfo(playerRedisEntity.getPlayerId(), rewardBonus, sysSmsCollectionRecord);
         }
         //发送账户为管理员
-        if (BrazilConstants.SYS_USER_TYPE_ADMIN.equals(sysUser.getUserType())) {
+        if (BrazilConstants.SYS_USER_TYPE_ADMIN.equals(sysUserInDto.getUserType())) {
             //目标账户
             this.updateAgentInfo(playerRedisEntity.getPlayerId(), rewardBonus, sysSmsCollectionRecord);
         }
@@ -163,7 +159,7 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
         //推送方式为邮件
         sysAnnouncementInDto.setEsTypeList(esTypeList);
         //发送时间为先设置为现在
-        sysAnnouncementInDto.setEsSendTime(new Date());
+//        sysAnnouncementInDto.setEsSendTime(new Date());
         //读取状态
         sysAnnouncementInDto.setReadFlag(readFlag);
         return sysAnnouncementInDto;
