@@ -1,6 +1,5 @@
 package com.game.business.announcement;
 
-import com.YLZ.game.constants.CacheConstant;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -23,7 +22,6 @@ import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilAgentInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilAnnouncementSendMapper;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilMessageMapper;
 import org.jeecg.modules.system.mapper.sys.SysUserMapper;
-import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
