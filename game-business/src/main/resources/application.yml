@@ -14,9 +14,6 @@ spring:
       minimum-idle: 5
       read-only: false
 
-  jackson:
-    time-zone: jackson
-
 #mybatis plus 设置
 mybatis-plus:
   mapper-locations: classpath*:com/game/business/**/xml/*Mapper.xml,classpath*:org/jeecg/modules/system/brazil/*/mapper/xml/*Mapper.xml,classpath*:org/jeecg/modules/system/mapper/brazil/xml/*Mapper.xml

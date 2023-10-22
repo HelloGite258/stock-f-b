@@ -80,6 +80,18 @@ public class ErrController {
         return ProResult.errorMessage(e.getMessage());
     }
 
+
+    /**
+     * 普通业务异常
+     *
+     * @param e 普通业务异常
+     * @return 普通异常消息体
+     */
+    @ExceptionHandler(ServiceBaseException.class)
+    public ProResult<?> arithmeticExceptionHandle(ServiceBaseException e) {
+        return ProResult.error(e.getErrorId(),e.getMessage());
+    }
+
     /**
      * 用户未登录异常
      *

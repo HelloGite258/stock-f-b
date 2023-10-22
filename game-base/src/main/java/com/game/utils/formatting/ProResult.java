@@ -41,6 +41,7 @@ public class ProResult<T> {
     private T data;
 
     private ProResult(boolean success, Integer code, String message, T data) {
+        this.success=success;
         this.code = code;
         this.message = message;
         this.data = data;
@@ -129,6 +130,10 @@ public class ProResult<T> {
      */
     public static ProResult<?> errorMessage(String message) {
         return new ProResult<>(false, CODE_NORMAL_ERROR, message, null);
+    }
+
+    public static ProResult<?> error(String code,String message) {
+        return new ProResult<>(false, Integer.valueOf(code), message, null);
     }
 
     /**
