@@ -60,7 +60,7 @@ public class TranscationServiceImpl implements TranscationService {
         // 获取玩家信息
         PlayerRedisEntity player=ThreadLocalUserData.getUser();
         if(player==null){
-            throw new ServiceBaseException(ServiceErrorCode.ERROR3001);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
         }
         dto.setPlayerId(player.getPlayerId());
         dto.setAgentId(player.getAgentId());
@@ -73,7 +73,7 @@ public class TranscationServiceImpl implements TranscationService {
         // 获取玩家信息
         PlayerRedisEntity player=ThreadLocalUserData.getUser();
         if(player==null){
-            throw new ServiceBaseException(ServiceErrorCode.ERROR3001);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
         }
         dto.setPlayerId(player.getPlayerId());
         dto.setAgentId(player.getAgentId());
@@ -85,7 +85,7 @@ public class TranscationServiceImpl implements TranscationService {
         {
             pageList=transactionMapper.queryTranscationDwLog(page,dto);
         }else{
-            throw new ServiceBaseException(ServiceErrorCode.ERROR3005);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1023);
         }
         return pageList;
     }
@@ -95,7 +95,7 @@ public class TranscationServiceImpl implements TranscationService {
         // 获取玩家信息
         PlayerRedisEntity player=ThreadLocalUserData.getUser();
         if(player==null){
-            throw new ServiceBaseException(ServiceErrorCode.ERROR3001);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
         }
         QueryDwDetailInfoOutDto outDto;
         //根据交易类型查询对应的记录表
@@ -107,7 +107,7 @@ public class TranscationServiceImpl implements TranscationService {
                             .eq(BrazilTranscationLogInfo::getAgentId,player.getAgentId())
             );
             if(transcationLogInfo==null){
-                throw new ServiceBaseException(ServiceErrorCode.ERROR3006);
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1024);
             }
             outDto=new QueryDwDetailInfoOutDto(transcationLogInfo);
         }else  if(dto.getTransferType()==2){//虚拟货币
@@ -118,11 +118,11 @@ public class TranscationServiceImpl implements TranscationService {
                             .eq(BrazilVirtualExchangeLogInfo::getAgentId,player.getAgentId())
             );
             if(virtualLogInfo==null){
-                throw new ServiceBaseException(ServiceErrorCode.ERROR3006);
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1024);
             }
             outDto=new QueryDwDetailInfoOutDto(virtualLogInfo);
         }else{
-            throw new ServiceBaseException(ServiceErrorCode.ERROR3007);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1025);
         }
 
         return outDto;
@@ -133,14 +133,14 @@ public class TranscationServiceImpl implements TranscationService {
         // 获取玩家信息
         PlayerRedisEntity player=ThreadLocalUserData.getUser();
         if(player==null){
-            throw new ServiceBaseException(ServiceErrorCode.ERROR3001);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
         }
         dto.setPlayerId(player.getPlayerId());
         dto.setAgentId(player.getAgentId());
         //获取品牌信息
         GameBrandEntity brandEntity=gameBrandMapper.selectById(dto.getGameBrandId());
         if(brandEntity==null){
-            throw new ServiceBaseException(ServiceErrorCode.ERROR3008);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1026);
         }
         dto.setGameBrandName(brandEntity.getBrandName());
         IPage<QueryTranscationBetLogOutDto> pageList=null;
@@ -149,7 +149,7 @@ public class TranscationServiceImpl implements TranscationService {
                 pageList=gameBetLogMapper.queryPgBetGameLog(page,dto);
                 break;
             default:
-                throw new ServiceBaseException(ServiceErrorCode.ERROR3008);
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1026);
         }
         return pageList;
     }

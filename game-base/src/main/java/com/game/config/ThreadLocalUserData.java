@@ -34,7 +34,7 @@ public class ThreadLocalUserData {
         if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(USER) && MAP_THREAD_LOCAL.get().get(USER) != null) {
             return (PlayerRedisEntity) MAP_THREAD_LOCAL.get().get(USER);
         } else {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR3009);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR4013);
         }
     }
 

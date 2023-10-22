@@ -91,7 +91,7 @@ public class PlayerServiceImpl implements PlayerService {
     @Override
     public Boolean playerAccountVaild(String playerAccount, HttpServletRequest request) {
         if (StringUtils.isEmpty(playerAccount)) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1008);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1006);
         }
         String origin = request.getHeader("Origin");
         AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(origin);
@@ -128,13 +128,13 @@ public class PlayerServiceImpl implements PlayerService {
         if (dto.getVerificationType() == 1 && StringUtils.isNotBlank(dto.getVerifyPhoneCode()) && StringUtils.isNotBlank(dto.getPhone())) {
             if (!smsVerifyService.verifyCode(dto.getPhone(), CacheConstant.PHONE_CODE_KEY_REGISTER_CACHE, dto.getVerifyPhoneCode())) {
                 //手机验证失败
-                throw new ServiceBaseException(ServiceErrorCode.ERROR1009);
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1007);
             }
         }
         //邮箱验证码校验
         if (dto.getVerificationType() == 2 && StringUtils.isNotBlank(dto.getEmail()) && StringUtils.isNotBlank(dto.getVerifiyMailCode())) {
             //暂不支持邮箱验证
-            throw new ServiceBaseException(ServiceErrorCode.ERROR2000);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1008);
         }
         // 生成玩家账号
         BrazilPlayerInfo playerInfoData = new BrazilPlayerInfo();
@@ -171,7 +171,7 @@ public class PlayerServiceImpl implements PlayerService {
                             .eq(BrazilPlayerAttachBankInfo::getBankCode, bankCode)
             );
             if (bankCodeCount > 0) {
-                throw new ServiceBaseException(ServiceErrorCode.ERROR2001);
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1009);
             }
             BrazilPlayerAttachBankInfo bankInfo = new BrazilPlayerAttachBankInfo();
             bankInfo.setPlayerId(playerInfoData.getId());
@@ -187,7 +187,7 @@ public class PlayerServiceImpl implements PlayerService {
             // 判断转介账号是否是自己
             String referralCode = dto.getReferralCode().replaceAll(" ", "").toLowerCase(Locale.ROOT);
             if (referralCode.equals(playerAccount)) {
-                throw new ServiceBaseException(ServiceErrorCode.ERROR2002);
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
             }
             //获取推荐人信息
             BrazilPlayerInfo parentPlayer = brazilPlayerInfoMapper.selectOne(
@@ -195,7 +195,7 @@ public class PlayerServiceImpl implements PlayerService {
                             .eq(BrazilPlayerInfo::getVCustId, dto.getAgentId() + "_" + referralCode)
             );
             if (parentPlayer == null) {
-                throw new ServiceBaseException(ServiceErrorCode.ERROR2002);
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
             }
             BrazilPlayerReferralInfo referralInfo = new BrazilPlayerReferralInfo();
             referralInfo.setPlayerId(playerInfoData.getId());
@@ -210,11 +210,11 @@ public class PlayerServiceImpl implements PlayerService {
     public PlayerLoginOutDto playerLogin(PlayerLoginInDto dto) {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         if (!redisUtil.hasKey(CacheConstant.LOGIN_CODE_KEY_CACHE + dto.getCodeId())) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR2003);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1011);
         }
         String code = (String) redisUtil.get(CacheConstant.LOGIN_CODE_KEY_CACHE + dto.getCodeId());
         if (!code.equals(dto.getCode())) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR2004);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1012);
         }
         // 代理账号状态校验
         PlayerLoginUtils.verifyAgentStatus(agentInfo);
@@ -222,13 +222,13 @@ public class PlayerServiceImpl implements PlayerService {
         String playerAccount = dto.getAccount().replaceAll(" ", "").toLowerCase(Locale.ROOT);
         BrazilPlayerInfo playerInfo = brazilPlayerInfoMapper.queryByVcustId(agentInfo.getId() + "_" + playerAccount);
         if (playerInfo == null) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR2005);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1013);
         }
         String url = "password=" + dto.getPassword() + "&salt" + playerInfo.getSalt();
         //密码校验
         String password = MD5Util.MD5Encode(url, "utf8");
         if (!password.equals(playerInfo.getPassword())) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR2005);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1013);
         }
         //玩家账号状态校验
         PlayerLoginUtils.verifyPlayerStatus(playerInfo);
@@ -302,7 +302,7 @@ public class PlayerServiceImpl implements PlayerService {
         } else if (type == 2) {//忘记密码
             num = smsVerifyService.sendCode(phone, CacheConstant.PHONE_CODE_KEY_FORGET_PWD_CACHE, 5);
         } else {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR2008);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1016);
         }
         return num;
     }
@@ -314,7 +314,7 @@ public class PlayerServiceImpl implements PlayerService {
         Matcher matcher = pattern.matcher(playerAccount);
         boolean usernameValid = matcher.matches();
         if (!usernameValid) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR2007);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1015);
         }
         String vcustId = agentId + "_" + playerAccount.toLowerCase(Locale.ROOT);
         //判断用户名是否已注册
@@ -323,7 +323,7 @@ public class PlayerServiceImpl implements PlayerService {
                         .eq(BrazilPlayerInfo::getVCustId, vcustId)
         );
         if (count > 0) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR2006);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1014);
         }
     }
 
@@ -390,7 +390,7 @@ public class PlayerServiceImpl implements PlayerService {
                         .eq(BrazilPlayerAttachBankInfo::getAgentId, bankInfo.getAgentId())
                         .eq(BrazilPlayerAttachBankInfo::getBankCode, bankInfo.getBankCode())
         ) > 0) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR2009);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1017);
         }
         brazilPlayerAttachBankInfoMapper.insert(bankInfo);
     }
@@ -407,7 +407,7 @@ public class PlayerServiceImpl implements PlayerService {
         if (brazilPlayerAttachVirtualInfoMapper.selectCount(new LambdaQueryWrapper<BrazilPlayerAttachVirtualInfo>()
                 .eq(BrazilPlayerAttachVirtualInfo::getAgentId, virtualInfo.getAgentId())
                 .eq(BrazilPlayerAttachVirtualInfo::getAddress, virtualInfo.getAddress())) > 0) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR3000);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1018);
         }
         brazilPlayerAttachVirtualInfoMapper.insert(virtualInfo);
     }
@@ -420,21 +420,21 @@ public class PlayerServiceImpl implements PlayerService {
         String vcustId = agentInfo.getId() + "_" + dto.getPlayerAccount().replaceAll(" ", "").toLowerCase(Locale.ROOT);
         BrazilPlayerInfo playerInfo = brazilPlayerInfoMapper.queryByVcustId(vcustId);
         if (playerInfo == null) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR3001);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
         }
 
         if (dto.getSendType() == 1) {//手机号验证
             if (StringUtils.isBlank(playerInfo.getMobile()) || !dto.getSendAddress().equals(playerInfo.getMobile())) {
-                throw new ServiceBaseException(ServiceErrorCode.ERROR3002);
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1020);
             }
             this.sendCode(2, dto.getSendAddress());
         } else if (dto.getSendType() == 2) {//邮箱验证
             if (StringUtils.isBlank(playerInfo.getMailAddress()) || !dto.getSendAddress().equals(playerInfo.getMobile())) {
-                throw new ServiceBaseException(ServiceErrorCode.ERROR3003);
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1021);
             }
             //todo 邮箱验证码暂未对接
         } else {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR2008);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1016);
         }
     }
 
@@ -447,17 +447,17 @@ public class PlayerServiceImpl implements PlayerService {
         String vcustId = agentInfo.getId() + "_" + dto.getPlayerAccount().replaceAll(" ", "").toLowerCase(Locale.ROOT);
         BrazilPlayerInfo playerInfo = brazilPlayerInfoMapper.queryByVcustId(vcustId);
         if (playerInfo == null) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR3001);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
         }
         if (dto.getSendType() == 1) {//手机号验证
             Boolean verify = smsVerifyService.verifyCode(dto.getSendAddress(), CacheConstant.PHONE_CODE_KEY_FORGET_PWD_CACHE, dto.getVerifyCode());
             if (!verify) {
-                throw new ServiceBaseException(ServiceErrorCode.ERROR3004);
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1022);
             }
         } else if (dto.getSendType() == 2) {//邮箱验证
             //todo 邮箱验证码暂未对接
         } else {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR2008);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1016);
         }
         //修改密码
         String url = "password=" + dto.getPassword() + "&salt" + playerInfo.getSalt();
