@@ -15,7 +15,6 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
-
 @RestController
 @RequestMapping("player")
 @Api(tags="玩家相关功能")
@@ -63,7 +62,6 @@ public class PlayerController {
         return ProResult.success(playerService.playerLogin(dto));
     }
 
-    @PassToken
     @GetMapping("loginOut")
     @ApiOperation(value = "退出登录", notes = "退出登录")
     public ProResult<?> loginOut() {
@@ -79,9 +77,17 @@ public class PlayerController {
 
 
     @GetMapping("getPlayerBankInfoList")
-    @ApiOperation(value = "获取玩家账户信息", notes = "获取玩家账户信息")
+    @ApiOperation(value = "获取玩家银行账户信息", notes = "获取玩家银行账户信息")
     public ProResult<?> getPlayerBankInfoList() {
         return ProResult.success(playerService.getPlayerBankInfoList());
+    }
+
+
+
+    @GetMapping("getPlayerVirtualInfoList")
+    @ApiOperation(value = "获取玩家虚拟账户信息", notes = "获取玩家虚拟账户信息")
+    public ProResult<?> getPlayerVirtualInfoList() {
+        return ProResult.success(playerService.getPlayerVirtualInfoList());
     }
 
 
