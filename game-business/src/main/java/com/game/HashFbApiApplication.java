@@ -1,5 +1,6 @@
 package com.game;
 
+import org.apache.commons.lang3.StringUtils;
 import org.mybatis.spring.annotation.MapperScan;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,6 +14,7 @@ import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import java.util.TimeZone;
 
 /**
  * 启动springboot项目
@@ -37,6 +39,12 @@ public class HashFbApiApplication {
         log.info("设置了全局spring容器:SpringUtil");
         //SpringUtil.runTimeSetConfigurableApplicationContext(configurableApplicationContext);
         Environment env = configurableApplicationContext.getEnvironment();
+        String timezone = env.getProperty("server.timezone");
+        if (StringUtils.isEmpty(timezone)) {
+            TimeZone.setDefault(TimeZone.getTimeZone("Asia/Shanghai"));
+        } else {
+            TimeZone.setDefault(TimeZone.getTimeZone(env.getProperty("server.timezone")));
+        }
         String ip = InetAddress.getLocalHost().getHostAddress();
         String port = env.getProperty("server.port");
 
@@ -49,6 +57,7 @@ public class HashFbApiApplication {
                 "Local: \t\thttp://localhost:" + port + "/\n\t" +
                 "External: \thttp://" + ip + ":" + port + "/\n\t" +
 				"swagger-ui: \thttp://" + ip + ":" + port  + "/doc.html\n\t" +
+                "Timezone: \t" + timezone + "/\n\t" +
 //				"Doc: \t\thttp://" + ip + ":" + port + path + "/doc.html\n" +
                 "----------------------------------------------------------");
     }
