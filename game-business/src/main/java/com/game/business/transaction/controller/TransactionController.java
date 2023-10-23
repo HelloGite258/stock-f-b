@@ -9,6 +9,7 @@ import com.game.business.transaction.service.WithdrawalService;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,14 +18,12 @@ import java.util.List;
 
 /**
  * @author Yu
- * date 2023-10-16 11:08
- * Version 1.0
- * @ClassName TransactionController
- * @Description TODO
+ * @version 1.0
+ * @since 2023-10-16 11:08
  */
 @RestController
 @RequestMapping("/transaction")
-@Api(tags="玩家交易相关")
+@Api(tags = "玩家交易相关")
 public class TransactionController {
 
     @Resource
@@ -59,6 +58,7 @@ public class TransactionController {
     public ProResult<QueryDwDetailInfoOutDto> subWithdrawal(@RequestBody WithdrawalInDto withdrawal) {
         return ProResult.success(withdrawalService.subWithdrawal(withdrawal));
     }
+
     @GetMapping("queryProcessingOrder")
     @ApiOperation(value = "玩家处理中的提现订单", notes = "玩家处理中的提现订单")
     public ProResult<QueryDwDetailInfoOutDto> queryProcessingOrder() {
@@ -71,18 +71,20 @@ public class TransactionController {
     public ProResult<List<QueryCoinTranscationOpTypeSelectListOutDto>> queryCoinTranscationOpTypeSelectList() {
         return ProResult.success(transcationService.queryCoinTranscationOpTypeSelectList());
     }
-/*    @PostMapping("/queryCoinTranscationLog")
-    @ApiOperation(value = "查询玩家金币明细日志", notes = "查询玩家金币明细日志")
-    public ProResult<IPage<QueryTranscationCoinLogOutDto>> queryCoinTranscationLog(@RequestBody @Validated QueryTranscationCoinLogInDto dto) {
-        Page<QueryTranscationCoinLogOutDto> page=new Page<>(dto.getPageNo(),dto.getPageSize());
-        return ProResult.success(transcationService.queryCoinTranscationLog(page,dto));
-    }*/
+
+    /*    @PostMapping("/queryCoinTranscationLog")
+        @ApiOperation(value = "查询玩家金币明细日志", notes = "查询玩家金币明细日志")
+        public ProResult<IPage<QueryTranscationCoinLogOutDto>> queryCoinTranscationLog(@RequestBody @Validated QueryTranscationCoinLogInDto dto) {
+            Page<QueryTranscationCoinLogOutDto> page=new Page<>(dto.getPageNo(),dto.getPageSize());
+            return ProResult.success(transcationService.queryCoinTranscationLog(page,dto));
+        }*/
     @PostMapping("/queryTranscationDwLog")
     @ApiOperation(value = "查询玩家充提交易日志", notes = "查询玩家充提日志")
     public ProResult<IPage<QueryTranscationDwLogOutDto>> queryTranscationDwLog(@RequestBody @Validated QueryTranscationDwLogInDto dto) {
-        Page<QueryTranscationDwLogOutDto> page=new Page<>(dto.getPageNo(),dto.getPageSize());
-        return ProResult.success(transcationService.queryTranscationDwLog(page,dto));
+        Page<QueryTranscationDwLogOutDto> page = new Page<>(dto.getPageNo(), dto.getPageSize());
+        return ProResult.success(transcationService.queryTranscationDwLog(page, dto));
     }
+
     @PostMapping("/queryDwDetailInfo")
     @ApiOperation(value = "查询玩家充提交易明细", notes = "查询玩家充提交易明细")
     public ProResult<QueryDwDetailInfoOutDto> queryDwDetailInfo(@RequestBody @Validated QueryDwDetailInfoInDto dto) {
@@ -93,8 +95,14 @@ public class TransactionController {
     @PostMapping("/queryTranscationBetLog")
     @ApiOperation(value = "查询玩家投注交易日志", notes = "查询玩家投注交易日志")
     public ProResult<IPage<QueryTranscationBetLogOutDto>> queryTranscationBetLog(@RequestBody @Validated QueryTranscationBetLogInDto dto) {
-        Page<QueryTranscationBetLogOutDto> page=new Page<>(dto.getPageNo(),dto.getPageSize());
-        return ProResult.success(transcationService.queryTranscationBetLog(page,dto));
+        Page<QueryTranscationBetLogOutDto> page = new Page<>(dto.getPageNo(), dto.getPageSize());
+        return ProResult.success(transcationService.queryTranscationBetLog(page, dto));
+    }
+
+    @PostMapping("/getWithdrawalRequired")
+    @ApiOperation(value = "查询玩家提现条件", notes = "查询玩家提现条件")
+    public ProResult<WithdrawalRequiredOutDto> getWithdrawalRequired(@Validated @ApiParam("提现类型 1 银行 2 虚拟币") Integer withdrawalType) {
+        return ProResult.success(withdrawalService.getWithdrawalRequired(withdrawalType));
     }
 
 }
