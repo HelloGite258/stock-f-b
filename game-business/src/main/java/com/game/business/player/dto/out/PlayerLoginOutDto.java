@@ -48,4 +48,9 @@ public class PlayerLoginOutDto {
      */
     @ApiModelProperty(value = "玩家当前成长百分比进度")
     private BigDecimal playerGrowPercentage;
+    /**
+     * 百分比
+     */
+    @ApiModelProperty(value = "玩家当前成长百分比进度")
+    private String registerTime;
 }
