@@ -131,6 +131,9 @@ public class GameServiceImpl implements GameService {
                 }
                 url=result.getJSONObject("result").getString("pgUrl");
                 break;
+            case 3:
+                url="";
+                break;
             default:
                 throw new ServiceException("Invaild game!");
         }
