@@ -10,6 +10,7 @@ import com.game.business.game.mapper.GameCategoryGameMapper;
 import com.game.common.constant.StaticConstant;
 import com.game.config.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
+import com.game.dto.FullGameLoginDto;
 import com.game.err.ServiceException;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.*;
@@ -155,6 +156,8 @@ public class GameServiceImpl implements GameService {
         reqDto.setLang(dto.getLanguage());
         reqDto.setIngress(dto.getIngress());
         reqDto.setReturnUrl(dto.getReturnUrl());
+        reqDto.setGameBrand(dto.getGameBrand());
+        reqDto.setGameCode(dto.getGameCode());
         RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"),JSONObject.toJSONString(reqDto));
         Request request = new Request.Builder()
                 .url(reqUrl)

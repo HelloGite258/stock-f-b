@@ -1,4 +1,4 @@
-package com.game.business.game.dto;
+package com.game.dto;
 
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -17,6 +17,11 @@ public class FullGameLoginDto implements Serializable {
     @NotBlank(message = "gameType is not null")
     private String gameType;
 
+
+    @ApiModelProperty(value = "游戏code")
+    private String gameCode;
+
+
     @ApiModelProperty(value = "游戏语言")
     @NotBlank(message = "lang is not null")
     private String lang;
@@ -31,5 +36,11 @@ public class FullGameLoginDto implements Serializable {
 
     @ApiModelProperty(value = "可为空，试玩游戏传1")
     private Integer urlType;
+
+    Integer gameBrand;//游戏品牌
+
+    public Integer getUrlType() {
+        return urlType==null?0:urlType;
+    }
 }
 
