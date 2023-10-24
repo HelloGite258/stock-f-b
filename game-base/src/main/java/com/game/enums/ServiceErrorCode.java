@@ -119,6 +119,18 @@ public enum ServiceErrorCode {
      */
     ERROR1029("1029", "The number of bets for withdrawal has not been completed!"),
     /**
+     * 奖励不存在
+     */
+    ERROR1030("1030", "The reward does not exist!"),
+    /**
+     * 奖励已被领取
+     */
+    ERROR1031("1031", "The reward has been claimed!"),
+    /**
+     * 奖励过期
+     */
+    ERROR1032("1032", "The reward has expired!"),
+    /**
      * 用户登录信息错误
      */
     ERROR4013("401", "User Login Info Error!"),

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.game.business.welfareDeliveryLogs.mapper.WelfareDeliveryLogsMapper">
+    <select id="getMyWelfareReceive"
+            resultType="com.game.business.welfareDeliveryLogs.dto.WelfareDeliveryLogsOutDto">
+        SELECT *
+        FROM (SELECT id,
+                     agent_id,
+                     player_id,
+                     welfare_type,
+                     operate_amount,
+                     statistical_date,
+                     statistical_time,
+                     IF(is_check = TRUE, 1, IF(statistical_date <![CDATA[<]]> NOW(), 2, 0)) AS status,
+                     click_time,
+                     coin_log_id
+              FROM game_oc_welfare_distribution_log wdl
+              WHERE player_id = #{playerId}
+              ORDER BY statistical_time) temp
+        <where>
+            <if test="data.status != null">
+                AND temp.status = #{data.status}
+            </if>
+        </where>
+    </select>
+</mapper>

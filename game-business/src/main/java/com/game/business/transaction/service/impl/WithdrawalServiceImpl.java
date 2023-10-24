@@ -137,33 +137,17 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         opPlayerBalanceInDto.setAgentId(player.getAgentId());
         opPlayerBalanceInDto.setOpAmount(dto.getWithdrawalAmount().negate());
         opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_WITHDRAW);
-        opPlayerBalanceInDto.setOperateSource("Player Withdraw");
-        OpPlayerBalanceOutDto outDto = playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
-
-        //创建金币日志
-        BrazilCoinChangeLog logEntity = new BrazilCoinChangeLog();
-        logEntity.setPlayerId(player.getPlayerId());
-        logEntity.setAgentId(ThreadLocalUserData.getAgent().getId());
-        logEntity.setGameTransactionPkId(txid);
-        logEntity.setBalanceBefore(outDto.getBeforeBalance());
-        logEntity.setOperateAmount(dto.getWithdrawalAmount());
-        logEntity.setBalanceAfter(outDto.getAfterBalance());
-        logEntity.setOperateType(BaseConstants.WALLET_LOG_OPERATE_WITHDRAW);
-        logEntity.setOperator(player.getCustId());
-        logEntity.setOperateTime(new Date());
-        logEntity.setOperateDate(logEntity.getOperateTime());
-
         QueryDwDetailInfoOutDto bankWithdrawalOrder;
         // 判断创建银行卡提现订单还是虚拟钱包提现订单
         if (dto.getWithdrawalType() == 1) {
-            logEntity.setOperateSource("Player Withdraw");
+            opPlayerBalanceInDto.setOperateSource("Player Withdraw");
+            OpPlayerBalanceOutDto outDto = playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
             bankWithdrawalOrder = createBankWithdrawalOrder(dto, playerInfo, brazilPlayerVipInfo, outDto, txid);
         } else {
-            logEntity.setOperateSource("Player Withdraw USDT");
+            opPlayerBalanceInDto.setOperateSource("Player Withdraw USDT");
+            OpPlayerBalanceOutDto outDto = playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
             bankWithdrawalOrder = createVirtualWithdrawalOrder(dto, playerInfo, brazilPlayerVipInfo, outDto, txid);
         }
-
-        brazilCoinChangeLogMapper.insert(logEntity);
         return bankWithdrawalOrder;
     }
 

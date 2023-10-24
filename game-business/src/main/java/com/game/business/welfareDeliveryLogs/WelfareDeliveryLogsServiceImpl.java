@@ -1,0 +1,80 @@
+package com.game.business.welfareDeliveryLogs;
+
+import com.YLZ.game.constants.BaseConstants;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.game.business.wallet.BrazilPlayerWalletInfoService;
+import com.game.business.welfareDeliveryLogs.dto.WelfareDeliveryLogsInDto;
+import com.game.business.welfareDeliveryLogs.dto.WelfareDeliveryLogsOutDto;
+import com.game.business.welfareDeliveryLogs.mapper.WelfareDeliveryLogsMapper;
+import com.game.config.PlayerRedisEntity;
+import com.game.config.ThreadLocalUserData;
+import com.game.enums.ServiceErrorCode;
+import com.game.err.ServiceBaseException;
+import com.game.err.ServiceException;
+import com.game.utils.MD5Util;
+import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
+import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceOutDto;
+import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.annotation.Resource;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Date;
+
+@Service
+public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsService {
+
+    @Resource
+    WelfareDeliveryLogsMapper welfareDeliveryLogsMapper;
+    @Resource
+    private BrazilPlayerWalletInfoService playerWalletInfoService;
+
+    @Override
+    public IPage<WelfareDeliveryLogsOutDto> getMyWelfareReceive(WelfareDeliveryLogsInDto welfareDeliveryLogsInDto) {
+        return welfareDeliveryLogsMapper.getMyWelfareReceive(new Page<>(welfareDeliveryLogsInDto.getPageNo(),
+                welfareDeliveryLogsInDto.getPageSize()), welfareDeliveryLogsInDto, ThreadLocalUserData.getUser().getPlayerId());
+    }
+
+    @Override
+    @Transactional
+    public WelfareDeliveryLogsOutDto clickWelfareReceive(Long id) {
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        BrazilWelfareDeliveryLogsEntity brazilWelfareDeliveryLogsEntity = welfareDeliveryLogsMapper.selectOne(new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
+                .eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, player.getPlayerId())
+                .eq(BrazilWelfareDeliveryLogsEntity::getId, id).last(" FOR UPDATE"));
+        if (brazilWelfareDeliveryLogsEntity == null) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1030);
+        }
+        if (brazilWelfareDeliveryLogsEntity.getIsClick()) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1031);
+        }
+        if (!brazilWelfareDeliveryLogsEntity.getStatisticalDate().isEqual(LocalDate.now())) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1032);
+        }
+
+        //设置订单id
+        String txid = MD5Util.MD5Encode(player.getPlayerId() + ":" + new Date().getTime(), "utf8");
+        brazilWelfareDeliveryLogsEntity.setTxid(txid);
+        brazilWelfareDeliveryLogsEntity.setIsClick(true);
+        brazilWelfareDeliveryLogsEntity.setClickTime(LocalDateTime.now());
+        welfareDeliveryLogsMapper.updateById(brazilWelfareDeliveryLogsEntity);
+        // 更新钱包数据-上分
+        OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
+        opPlayerBalanceInDto.setTransactionId(txid);
+        opPlayerBalanceInDto.setPlayerId(player.getPlayerId());
+        opPlayerBalanceInDto.setAgentId(player.getAgentId());
+        opPlayerBalanceInDto.setOpAmount(brazilWelfareDeliveryLogsEntity.getOperateAmount());
+        opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_REWARD);
+        OpPlayerBalanceOutDto outDto = playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
+        WelfareDeliveryLogsOutDto welfareDeliveryLogsOutDto = new WelfareDeliveryLogsOutDto();
+        welfareDeliveryLogsOutDto.setId(brazilWelfareDeliveryLogsEntity.getId());
+        welfareDeliveryLogsOutDto.setClickTime(brazilWelfareDeliveryLogsEntity.getClickTime());
+        welfareDeliveryLogsOutDto.setStatus(1);
+        welfareDeliveryLogsOutDto.setWelfareType(brazilWelfareDeliveryLogsEntity.getWelfareType());
+        return welfareDeliveryLogsOutDto;
+    }
+}
