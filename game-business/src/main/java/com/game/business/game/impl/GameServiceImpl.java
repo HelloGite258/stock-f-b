@@ -26,10 +26,7 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -51,6 +48,8 @@ public class GameServiceImpl implements GameService {
 
     @Value("${game.pgBaseUrl}")
     String pgBsaeUrl;
+    @Value("${game.fullgameBaseUrl}")
+    String fullgameBaseUrl;
 
 /*    @Autowired(required = false) // 这个可以解决idea报错
     @Qualifier("restTemplateOfServe") // 表示根据名称来找bean
@@ -102,41 +101,79 @@ public class GameServiceImpl implements GameService {
         String url;
         switch (dto.getGameBrand()){
             case 2://获取pg游戏链接
-                String reqUrl=pgBsaeUrl+"/url/getPgUrl";
-                OkHttpClient.Builder builder =
-                        new OkHttpClient.Builder()
-                                .callTimeout(300, TimeUnit.SECONDS);
-                GetPgGameLinkReqDto reqDto=new GetPgGameLinkReqDto();
-                reqDto.setPlayerId(player.getPlayerId());
-                reqDto.setAid(player.getAgentId());
-                reqDto.setGameCode(dto.getGameCode());
-                reqDto.setLanguage(dto.getLanguage());
-                RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"),JSONObject.toJSONString(reqDto));
-                Request request = new Request.Builder()
-                        .url(reqUrl)
-                        .addHeader(StaticConstant.X_ACCESS_TOKEN,servletRequest.getHeader("X-T"))
-                        .post(body)
-                        .build();
-                OkHttpClient client = builder.build();
-                JSONObject result;
-                try (Response response = client.newCall(request).execute()) {
-                    String str = Objects.requireNonNull(response.body()).string();
-                    result=JSONObject.parseObject(str);
-                } catch(IOException e){
-                    log.error(e.getMessage(),e);
-                    throw new ServiceException("System error!");
-                }
-                if(!result.getBoolean("success")){
-                    throw new ServiceException(result.getString("message"));
-                }
-                url=result.getJSONObject("result").getString("pgUrl");
+                String pgUrl=pgBsaeUrl+"/url/getPgUrl";
+                url=getPgGameUrl(pgUrl,player,dto);
                 break;
             case 3:
-                url="";
+                String ppUrl=fullgameBaseUrl+"/gameLogin";
+                url=getPpGameUrl(ppUrl,player,dto);
                 break;
             default:
                 throw new ServiceException("Invaild game!");
         }
+        return url;
+    }
+
+    private String getPgGameUrl(String reqUrl,PlayerRedisEntity player,GetGameLinkInDto dto){
+        OkHttpClient.Builder builder =
+                new OkHttpClient.Builder()
+                        .callTimeout(300, TimeUnit.SECONDS);
+        GetPgGameLinkReqDto reqDto=new GetPgGameLinkReqDto();
+        reqDto.setPlayerId(player.getPlayerId());
+        reqDto.setAid(player.getAgentId());
+        reqDto.setGameCode(dto.getGameCode());
+        reqDto.setLanguage(dto.getLanguage());
+        RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"),JSONObject.toJSONString(reqDto));
+        Request request = new Request.Builder()
+                .url(reqUrl)
+                .addHeader(StaticConstant.X_ACCESS_TOKEN,player.getToken())
+                .post(body)
+                .build();
+        OkHttpClient client = builder.build();
+        JSONObject result;
+        try (Response response = client.newCall(request).execute()) {
+            String str = Objects.requireNonNull(response.body()).string();
+            result=JSONObject.parseObject(str);
+        } catch(IOException e){
+            log.error(e.getMessage(),e);
+            throw new ServiceException("System error!");
+        }
+        if(!result.getBoolean("success")){
+            throw new ServiceException(result.getString("message"));
+        }
+        String url=result.getJSONObject("result").getString("pgUrl");
+        return url;
+    }
+
+    private String getPpGameUrl(String reqUrl,PlayerRedisEntity player,GetGameLinkInDto dto){
+        OkHttpClient.Builder builder =
+                new OkHttpClient.Builder()
+                        .callTimeout(300, TimeUnit.SECONDS);
+        FullGameLoginDto reqDto=new FullGameLoginDto();
+        reqDto.setPlatType(dto.getGameBrandName().toLowerCase(Locale.ROOT));
+        reqDto.setGameType(dto.getGameCategory().toString());
+        reqDto.setLang(dto.getLanguage());
+        reqDto.setIngress(dto.getIngress());
+        reqDto.setReturnUrl(dto.getReturnUrl());
+        RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"),JSONObject.toJSONString(reqDto));
+        Request request = new Request.Builder()
+                .url(reqUrl)
+                .addHeader(StaticConstant.X_ACCESS_TOKEN,player.getToken())
+                .post(body)
+                .build();
+        OkHttpClient client = builder.build();
+        JSONObject result;
+        try (Response response = client.newCall(request).execute()) {
+            String str = Objects.requireNonNull(response.body()).string();
+            result=JSONObject.parseObject(str);
+        } catch(IOException e){
+            log.error(e.getMessage(),e);
+            throw new ServiceException("System error!");
+        }
+        if(!result.getBoolean("success")){
+            throw new ServiceException(result.getString("message"));
+        }
+        String url=result.getString("result");
         return url;
     }
 

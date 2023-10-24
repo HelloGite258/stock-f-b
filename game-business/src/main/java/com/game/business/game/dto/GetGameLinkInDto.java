@@ -14,11 +14,21 @@ import lombok.Data;
 public class GetGameLinkInDto {
     @ApiModelProperty(value = "游戏第三方标识id")
     Integer gameId;
+    @ApiModelProperty(value = "游戏品牌名称")
+    String gameBrandName;
     @ApiModelProperty(value = "游戏品牌")
     Integer gameBrand;
+    @ApiModelProperty(value = "游戏分类")
+    Integer gameCategory;
     @ApiModelProperty(value = "游戏编码")
     String gameCode;
 
     @ApiModelProperty(value = "语言")
     String language;
+
+    @ApiModelProperty(value = "1:电脑网页版、2:手机网页版")
+    String ingress;
+
+    @ApiModelProperty(value = "返回地址，游戏退出时跳转地址")
+    String returnUrl;
 }
