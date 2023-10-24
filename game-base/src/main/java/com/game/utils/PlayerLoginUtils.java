@@ -54,6 +54,7 @@ public class PlayerLoginUtils {
         String token = UUID.randomUUID().toString();
         deleteUserCache(player.getVCustId(), player.getAgentId(), redisUtil);
         PlayerRedisEntity playerRedisEntity = new PlayerRedisEntity();
+        playerRedisEntity.setAccountId(player.getAccountId());
         playerRedisEntity.setPlayerId(player.getId());
         playerRedisEntity.setVCustId(player.getVCustId());
         playerRedisEntity.setCustId(player.getCustId());

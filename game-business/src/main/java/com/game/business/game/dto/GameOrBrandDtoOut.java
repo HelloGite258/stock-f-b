@@ -28,7 +28,7 @@ public class GameOrBrandDtoOut {
     private Integer gameRealId;
 
     @ApiModelProperty(value = "游戏第三方标识id")
-    private Integer gameId;
+    private String gameId;
 
     @ApiModelProperty(value = "游戏品牌")
     private Integer gameBrand;

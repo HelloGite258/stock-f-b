@@ -138,7 +138,7 @@ public class PlayerServiceImpl implements PlayerService {
         }
         // 生成玩家账号
         BrazilPlayerInfo playerInfoData = new BrazilPlayerInfo();
-        playerInfoData.setAccountId(UUID.randomUUID().toString().replaceAll("-","").substring(0,10));
+        playerInfoData.setAccountId((agentInfo.getAreaCode()+UUID.randomUUID().toString().replaceAll("-","")).substring(0,10).toLowerCase(Locale.ROOT));
         String salt = StringUtils.randomGen(8);
         playerInfoData.setSalt(salt);
         String url = "password=" + dto.getPassword() + "&salt" + salt;
@@ -252,6 +252,7 @@ public class PlayerServiceImpl implements PlayerService {
         outDto.setPlayerVipLevel(playerInfo.getStatus());
         outDto.setReferralCode(playerInfo.getReferralId());
         outDto.setPlayerGrowthValue(playerInfo.getGrowthValue());
+        outDto.setRegisterTime(playerInfo.getRegisterTime());
         //获取下级vip配置
         BrazilPlayerVipInfo playerVipInfo = playerVipService.queryNextLevelInfo(playerInfo);
         if (playerVipInfo != null) {
@@ -285,6 +286,7 @@ public class PlayerServiceImpl implements PlayerService {
         outDto.setReferralCode(player.getReferralId());
         outDto.setToken(ThreadLocalUserData.getUser().getToken());
         outDto.setPlayerGrowthValue(player.getGrowthValue());
+        outDto.setRegisterTime(player.getRegisterTime());
         if (playerVipInfo != null) {
             outDto.setLevelUpGrowthValue(playerVipInfo.getLevelUpDepositAmount());
             BigDecimal playerGrowPercentage = outDto.getPlayerGrowthValue().divide(outDto.getLevelUpGrowthValue(), 4, RoundingMode.HALF_UP);

@@ -7,6 +7,8 @@ import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachBankInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachVirtualInfo;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,6 +16,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.List;
 
 @RestController
 @RequestMapping("player")
@@ -25,14 +28,14 @@ public class PlayerController {
     @PassToken
     @GetMapping("validAccount")
     @ApiOperation(value = "注册时校验玩家账号是否重复", notes = "注册时校验玩家账号是否重复")
-    public ProResult<?> playerAccountVaild(String playerAccount, HttpServletRequest request) {
+    public ProResult<Boolean> playerAccountVaild(String playerAccount, HttpServletRequest request) {
         return ProResult.success(playerService.playerAccountVaild(playerAccount,request));
     }
 
     @PassToken
     @GetMapping("sendSmsCode")
     @ApiOperation(value = "发送手机短信验证码", notes = "发送手机短信验证码")
-    public ProResult<?> sendCode(@ApiParam("发送类型")Integer type,
+    public ProResult<Integer> sendCode(@ApiParam("发送类型")Integer type,
                                  @ApiParam("手机号码") String phone) {
         return ProResult.success(playerService.sendCode(type,phone));
     }
@@ -46,7 +49,6 @@ public class PlayerController {
         return ProResult.success();
     }
 
-
     @PassToken
     @PostMapping("register")
     @ApiOperation(value = "玩家注册", notes = "玩家注册")
@@ -58,7 +60,7 @@ public class PlayerController {
     @PassToken
     @PostMapping("login")
     @ApiOperation(value = "玩家登录", notes = "玩家登录")
-    public ProResult<?> login(@RequestBody PlayerLoginInDto dto) {
+    public ProResult<PlayerLoginOutDto> login(@RequestBody PlayerLoginInDto dto) {
         return ProResult.success(playerService.playerLogin(dto));
     }
 
@@ -75,18 +77,15 @@ public class PlayerController {
         return ProResult.success(playerService.queryPlayerBaseInfo());
     }
 
-
     @GetMapping("getPlayerBankInfoList")
     @ApiOperation(value = "获取玩家银行账户信息", notes = "获取玩家银行账户信息")
-    public ProResult<?> getPlayerBankInfoList() {
+    public ProResult<List<BrazilPlayerAttachBankInfo>> getPlayerBankInfoList() {
         return ProResult.success(playerService.getPlayerBankInfoList());
     }
 
-
-
     @GetMapping("getPlayerVirtualInfoList")
     @ApiOperation(value = "获取玩家虚拟账户信息", notes = "获取玩家虚拟账户信息")
-    public ProResult<?> getPlayerVirtualInfoList() {
+    public ProResult<List<BrazilPlayerAttachVirtualInfo> > getPlayerVirtualInfoList() {
         return ProResult.success(playerService.getPlayerVirtualInfoList());
     }
 

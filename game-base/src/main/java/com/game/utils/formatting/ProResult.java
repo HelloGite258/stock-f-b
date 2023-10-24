@@ -2,12 +2,14 @@ package com.game.utils.formatting;
 
 
 import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
 
 /**
  * 接口返回数据格式
  *
  * @author ZSH
  */
+@Data
 public class ProResult<T> {
 
     final static Integer CODE_SUCCESS = 200;
@@ -41,35 +43,11 @@ public class ProResult<T> {
     private T data;
 
     private ProResult(boolean success, Integer code, String message, T data) {
-        this.success=success;
+        this.success = success;
         this.code = code;
         this.message = message;
         this.data = data;
     }
-
-    public Integer getCode() {
-        return code;
-    }
-
-    public void setCode(Integer code) {
-        this.code = code;
-    }
-
-    public String getMessage() {
-        return message;
-    }
-
-    public void setMessage(String message) {
-        this.message = message;
-    }
-
-    public Object getData() {
-        return data;
-    }
-
-//    public void setData(T data) {
-//        this.data = data;
-//    }
 
     /**
      * 成功
@@ -132,7 +110,7 @@ public class ProResult<T> {
         return new ProResult<>(false, CODE_NORMAL_ERROR, message, null);
     }
 
-    public static ProResult<?> error(String code,String message) {
+    public static ProResult<?> error(String code, String message) {
         return new ProResult<>(false, Integer.valueOf(code), message, null);
     }
 

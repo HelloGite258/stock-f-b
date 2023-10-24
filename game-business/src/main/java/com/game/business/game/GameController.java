@@ -1,8 +1,6 @@
 package com.game.business.game;
 
-import com.game.business.game.dto.GameBrandOutDto;
-import com.game.business.game.dto.GameBrandSelectListOutDto;
-import com.game.business.game.dto.GetGameLinkInDto;
+import com.game.business.game.dto.*;
 import com.game.common.annotation.token.PassToken;
 import com.game.config.ThreadLocalUserData;
 import com.game.utils.StringUtils;
@@ -32,7 +30,7 @@ public class GameController {
     @PassToken
     @ApiOperation(value = "获取游戏第一级 游戏分类", notes = "获取游戏第二级 游戏分类")
     @GetMapping("getGameCategoryList")
-    public ProResult<?> getGameCategoryList() {
+    public ProResult<List<GameCategoryOutDto>> getGameCategoryList() {
         return ProResult.success(gameService.getGameCategoryList());
     }
 
@@ -58,7 +56,7 @@ public class GameController {
     @PassToken
     @ApiOperation(value = "获取游戏第三级 游戏", notes = "获取游戏第三级 游戏")
     @GetMapping("getGameList")
-    public ProResult<?> getGameList(@ApiParam("游戏分类id") Integer categoryId, @ApiParam("游戏品牌id") Integer brandId) {
+    public ProResult<List<GameOrBrandDtoOut>> getGameList(@ApiParam("游戏分类id") Integer categoryId, @ApiParam("游戏品牌id") Integer brandId) {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         String cacheKey = agentInfo.getId() + ":" + categoryId + ":" + brandId;
         return ProResult.success(gameService.getGameList(agentInfo.getId(), categoryId, brandId, cacheKey));
@@ -66,7 +64,7 @@ public class GameController {
 
     @GetMapping("getGameLink")
     @ApiOperation(value = "获取游戏跳转链接", notes = "获取游戏跳转链接")
-    public ProResult<?> getGameLink(GetGameLinkInDto dto, HttpServletRequest request) {
+    public ProResult<String> getGameLink(GetGameLinkInDto dto, HttpServletRequest request) {
         return ProResult.success(gameService.getGameLink(dto, request));
     }
 
