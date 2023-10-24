@@ -138,7 +138,7 @@ public class PlayerServiceImpl implements PlayerService {
         }
         // 生成玩家账号
         BrazilPlayerInfo playerInfoData = new BrazilPlayerInfo();
-        playerInfoData.setAccountId((agentInfo.getAreaCode()+UUID.randomUUID().toString().replaceAll("-","")).substring(0,10));
+        playerInfoData.setAccountId((agentInfo.getAreaCode()+UUID.randomUUID().toString().replaceAll("-","")).substring(0,10).toLowerCase(Locale.ROOT));
         String salt = StringUtils.randomGen(8);
         playerInfoData.setSalt(salt);
         String url = "password=" + dto.getPassword() + "&salt" + salt;
