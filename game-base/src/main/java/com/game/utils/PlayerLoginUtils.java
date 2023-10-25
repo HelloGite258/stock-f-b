@@ -40,7 +40,7 @@ public class PlayerLoginUtils {
      * @param player 玩家
      */
     public static void verifyPlayerStatus(BrazilPlayerInfo player) {
-        if (!StaticConstant.STATUS_NORMAL.equals(player.getStatus())) {
+        if (!StaticConstant.STATUS_NORMAL.equals(player.getLockFlag())) {
             //账号已被禁用
             throw new NoLoginException("Account is locked!");
         }
