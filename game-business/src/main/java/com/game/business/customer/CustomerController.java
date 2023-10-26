@@ -36,7 +36,7 @@ public class CustomerController {
     @PassToken
     @GetMapping("/list")
     @ApiOperation(value = "获取客服列表", notes = "获取客服列表")
-    public ProResult<Map<Integer,List<CustomerListOutDto>>> bannerChartConfigList(HttpServletRequest servletRequest){
+    public ProResult<Map<String,List<CustomerListOutDto>>> bannerChartConfigList(HttpServletRequest servletRequest){
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         if (agentInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1005);

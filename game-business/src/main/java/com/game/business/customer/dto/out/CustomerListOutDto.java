@@ -6,7 +6,7 @@ import lombok.Data;
 @Data
 public class CustomerListOutDto {
     @ApiModelProperty(value = "客服类型")
-    private Integer customerType;
+    private String customerType;
     @ApiModelProperty(value = "客服名称")
     private String customerName;
     @ApiModelProperty(value = "客服跳转地址")

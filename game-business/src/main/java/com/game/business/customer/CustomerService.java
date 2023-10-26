@@ -13,6 +13,6 @@ public interface CustomerService {
      * 获取客服配置
      * @return
      */
-    Map<Integer,List<CustomerListOutDto>> getCustomerServiceContactInformation(Long agentId);
+    Map<String,List<CustomerListOutDto>> getCustomerServiceContactInformation(Long agentId);
 
 }

@@ -27,9 +27,9 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     @Cacheable(value = CacheConstant.API_CUSTOMER_CONFIG_CACHE,key="#agentId",unless = "#result == null or #result.size()==0 " )
-    public Map<Integer,List<CustomerListOutDto>> getCustomerServiceContactInformation(Long agentId) {
+    public Map<String,List<CustomerListOutDto>> getCustomerServiceContactInformation(Long agentId) {
         List<CustomerListOutDto> customerList=customerMapper.getCustomerServiceContactInformation(agentId);
-        Map<Integer,List<CustomerListOutDto>> list=new HashMap<>();
+        Map<String,List<CustomerListOutDto>> list=new HashMap<>();
         for (CustomerListOutDto customerListOutDto : customerList) {
             List<CustomerListOutDto> outDtos=list.get(customerListOutDto.getCustomerType());
             if(outDtos==null){
