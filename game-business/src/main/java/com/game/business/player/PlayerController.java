@@ -127,7 +127,7 @@ public class PlayerController {
         return ProResult.success();
     }
 
-    @PostMapping("changePwd")
+    @PostMapping("changeSecurityPwd")
     @ApiOperation(value = "修改支付密码", notes = "修改支付密码")
     public ProResult<?> changeSecurityPwd(@RequestBody @Validated ChangePwdInDto data, HttpServletRequest request) {
         playerService.changeSecurityPwd(data);
