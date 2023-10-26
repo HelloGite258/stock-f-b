@@ -201,7 +201,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         log.setCurrency(player.getCurrencyCode());
         log.setOperateBeforeBalance(outDto.getBeforeBalance());
         log.setOperateAfterBalance(outDto.getAfterBalance());
-        log.setOperatorTime(reqDate);
+        log.setOperateTime(reqDate);
         log.setOrderType(BaseConstants.DW_COMMON_WITHDRAW);
         log.setOperateStatus(BaseConstants.COMMON_ORDER_STATUS_WAIT);
         // 玩家银行信息
@@ -256,7 +256,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         brazilVirtualExchangeLogInfo.setPlayerAccount(player.getCustId());
         brazilVirtualExchangeLogInfo.setOrderType(BaseConstants.DW_COMMON_WITHDRAW);
         brazilVirtualExchangeLogInfo.setOperateStatus(BaseConstants.COMMON_ORDER_STATUS_WAIT);
-        brazilVirtualExchangeLogInfo.setOperatorTime(reqDate);
+        brazilVirtualExchangeLogInfo.setOperateTime(reqDate);
 
         BrazilVirtualPayConfigInfo brazilVirtualPayConfigInfo = brazilVirtualPayConfigInfoMapper.selectOne(new LambdaQueryWrapper<BrazilVirtualPayConfigInfo>()
                 .eq(BrazilVirtualPayConfigInfo::getAgentId, agent.getId())

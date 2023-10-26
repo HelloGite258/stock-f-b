@@ -114,7 +114,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
             throw new NoLoginException("Not Login!");
         }
         String s = (String) redisUtil.get(StaticConstant.PREFIX_USER_TOKEN + token);
-        if (StringUtils.isEmpty(s)) {
+        if (StringUtils.isBlank(s)) {
             throw new NoLoginException("Login expires!");
         }
 
