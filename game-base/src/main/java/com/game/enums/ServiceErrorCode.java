@@ -135,6 +135,10 @@ public enum ServiceErrorCode {
      */
     ERROR1033("1033", "The old password is incorrect!"),
     /**
+     * 安全密码已绑定
+     */
+    ERROR1034("1034", "Security password has been bound!"),
+    /**
      * 用户登录信息错误
      */
     ERROR4013("401", "User Login Info Error!"),

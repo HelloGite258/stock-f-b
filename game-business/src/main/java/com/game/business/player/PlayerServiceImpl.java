@@ -265,6 +265,7 @@ public class PlayerServiceImpl implements PlayerService {
             outDto.setLevelUpGrowthValue(BigDecimal.ZERO);
             outDto.setPlayerGrowPercentage(new BigDecimal(100));
         }
+        outDto.setBindSecurityPassword(org.apache.commons.lang3.StringUtils.isNotBlank(playerInfo.getSecurityPassword()));
         return outDto;
     }
 
@@ -301,6 +302,7 @@ public class PlayerServiceImpl implements PlayerService {
             outDto.setLevelUpGrowthValue(BigDecimal.ZERO);
             outDto.setPlayerGrowPercentage(new BigDecimal(100));
         }
+        outDto.setBindSecurityPassword(org.apache.commons.lang3.StringUtils.isNotBlank(player.getSecurityPassword()));
         return outDto;
     }
 
@@ -510,6 +512,39 @@ public class PlayerServiceImpl implements PlayerService {
         }
         String url = "password=" + dto.getNewPassword() + "&salt" + playerInfo.getSalt();
         playerInfo.setPassword(MD5Util.MD5Encode(url, "utf8"));
+        brazilPlayerInfoMapper.updateById(playerInfo);
+    }
+
+    @Override
+    public void bindSecurityPwd(String password) {
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        BrazilPlayerInfo playerInfo=player.getPlayerInfo();
+        if(playerInfo==null){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
+        }
+        if(org.apache.commons.lang3.StringUtils.isNotBlank(playerInfo.getSecurityPassword())){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1034);
+        }
+        String url = "account="+playerInfo.getAccountId()+"&password=" + password + "&salt" + playerInfo.getSalt();
+        playerInfo.setSecurityPassword(MD5Util.MD5Encode(url, "utf8"));
+        brazilPlayerInfoMapper.updateById(playerInfo);
+    }
+
+    @Override
+    public void changeSecurityPwd(ChangePwdInDto dto) {
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        BrazilPlayerInfo playerInfo=player.getPlayerInfo();
+        if(playerInfo==null){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
+        }
+        //判断旧密码是否正确
+        String oldUrl = "account="+playerInfo.getAccountId()+"&password=" + dto.getOldPassword() + "&salt" + playerInfo.getSalt();
+        String oldPwd=(MD5Util.MD5Encode(oldUrl, "utf8"));
+        if(!oldPwd.equals(playerInfo.getSecurityPassword())){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1033);
+        }
+        String url = "account="+playerInfo.getAccountId()+"&password=" + dto.getNewPassword() + "&salt" + playerInfo.getSalt();
+        playerInfo.setSecurityPassword(MD5Util.MD5Encode(url, "utf8"));
         brazilPlayerInfoMapper.updateById(playerInfo);
     }
 
