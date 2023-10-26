@@ -66,11 +66,11 @@ public class TransactionController {
     }
 
 
-    @PostMapping("/queryTranscationOpTypeSelectList")
+/*    @PostMapping("/queryTranscationOpTypeSelectList")
     @ApiOperation(value = "查询玩家交易订单类型下拉列表", notes = "查询玩家交易订单类型下拉列表")
     public ProResult<List<QueryCoinTranscationOpTypeSelectListOutDto>> queryCoinTranscationOpTypeSelectList() {
         return ProResult.success(transcationService.queryCoinTranscationOpTypeSelectList());
-    }
+    }*/
 
     /*    @PostMapping("/queryCoinTranscationLog")
         @ApiOperation(value = "查询玩家金币明细日志", notes = "查询玩家金币明细日志")
