@@ -5,8 +5,8 @@ import com.YLZ.game.constants.WebConfigConstants;
 import com.game.business.player.dto.in.RegisterPlayerInDto;
 import com.game.business.registration.dto.out.RegistrationConfigurationOutDto;
 import com.game.business.registration.mapper.RegistrationConfigurationMapper;
-import com.game.business.webConfig.dto.out.WebConfigOutDto;
-import com.game.err.ServiceException;
+import com.game.enums.ServiceErrorCode;
+import com.game.err.ServiceBaseException;
 import com.game.utils.StringUtils;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
 import org.springframework.cache.annotation.Cacheable;
@@ -53,28 +53,28 @@ public class RegistrationConfigurationServiceImpl implements RegistrationConfigu
         if(configMap.containsKey(WebConfigConstants.REGISTER_CONFIG_MOBILE)){
             RegistrationConfigurationOutDto config=configMap.get(WebConfigConstants.REGISTER_CONFIG_MOBILE);
             if(config.getDisplayOrNot()&&config.getIsItMandatory()&& StringUtils.isEmpty(dto.getPhone())){
-                throw new ServiceException("Mobile is empty!");
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1052);
             }
         }
         //手机验证码
         if(configMap.containsKey(WebConfigConstants.REGISTER_CONFIG_MOBILE_VERIFY)){
             RegistrationConfigurationOutDto config=configMap.get(WebConfigConstants.REGISTER_CONFIG_MOBILE_VERIFY);
             if(config.getDisplayOrNot()&&config.getIsItMandatory()&& StringUtils.isEmpty(dto.getVerifyPhoneCode())){
-                throw new ServiceException("Mobile verify code is empty!");
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1053);
             }
         }
         //邮箱验证
         if(configMap.containsKey(WebConfigConstants.REGISTER_CONFIG_MAIL)){
             RegistrationConfigurationOutDto config=configMap.get(WebConfigConstants.REGISTER_CONFIG_MAIL);
             if(config.getDisplayOrNot()&&config.getIsItMandatory()&& StringUtils.isEmpty(dto.getEmail())){
-                throw new ServiceException("Mail is empty!");
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1054);
             }
         }
         //邮箱验证码
         if(configMap.containsKey(WebConfigConstants.REGISTER_CONFIG_MAIL_VERIFY)){
             RegistrationConfigurationOutDto config=configMap.get(WebConfigConstants.REGISTER_CONFIG_MAIL_VERIFY);
             if(config.getDisplayOrNot()&&config.getIsItMandatory()&& StringUtils.isEmpty(dto.getVerifiyMailCode())){
-                throw new ServiceException("Mail verify code is empty!");
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1055);
             }
         }
         //银行信息
@@ -86,14 +86,14 @@ public class RegistrationConfigurationServiceImpl implements RegistrationConfigu
                     && StringUtils.isEmpty(dto.getBankCode())
                     && StringUtils.isEmpty(dto.getBankAddress())
             ){
-                throw new ServiceException("Bank is empty!");
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1056);
             }
         }
         //推荐人
         if(configMap.containsKey(WebConfigConstants.REGISTER_CONFIG_REFERRAL_ID)){
             RegistrationConfigurationOutDto config=configMap.get(WebConfigConstants.REGISTER_CONFIG_REFERRAL_ID);
             if(config.getDisplayOrNot()&&config.getIsItMandatory()&& StringUtils.isEmpty(dto.getReferralCode())){
-                throw new ServiceException("Referral code is empty!");
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1057);
             }
         }
 
@@ -102,12 +102,12 @@ public class RegistrationConfigurationServiceImpl implements RegistrationConfigu
             RegistrationConfigurationOutDto config=configMap.get(WebConfigConstants.REGISTER_CONFIG_IP_VERIFY);
             if(config.getDisplayOrNot()&&config.getIsItMandatory()){
                 if(StringUtils.isEmpty(dto.getIp())){
-                    throw new ServiceException("Get ip error!");
+                    throw new ServiceBaseException(ServiceErrorCode.ERROR1058);
                 }
                 //查询该ip下的注册玩家总数
                 Integer count=brazilPlayerInfoMapper.queryRegisterIpCount(dto.getAgentId(), dto.getIp());
                 if(count>0){
-                    throw new ServiceException("Player account already exists at this IP address!");
+                    throw new ServiceBaseException(ServiceErrorCode.ERROR1059);
                 }
             }
         }

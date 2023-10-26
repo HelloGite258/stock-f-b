@@ -139,6 +139,134 @@ public enum ServiceErrorCode {
      */
     ERROR1034("1034", "Security password has been bound!"),
     /**
+     * WEB配置
+     */
+    ERROR1035("1035", "Website not configured!"),
+    /**
+     * 银行额度不可用
+     */
+    ERROR1036("1036", "Bank limit is unavailable!"),
+    /**
+     * 银行不可用
+     */
+    ERROR1037("1037", "Bank is unavailable!"),
+    /**
+     * 礼包码为空
+     */
+    ERROR1038("1038", "Code is empty!"),
+    /**
+     * 礼包码无效
+     */
+    ERROR1039("1039", "Code is invalid!"),
+    /**
+     * 礼包码已使用
+     */
+    ERROR1040("1040", "Code is used!"),
+    /**
+     * 银行卡信息错误
+     */
+    ERROR1041("1041", "Your bank card information is wrong!"),
+    /**
+     * 暂无可用银行卡
+     */
+    ERROR1042("1042", "No bank cards available yet!"),
+    /**
+     * 正在处理，请稍候
+     */
+    ERROR1043("1043", "Processing, please wait!"),
+    /**
+     * 充值金额无效
+     */
+    ERROR1044("1044", "Invalid recharge amount!"),
+    /**
+     * 您的虚拟地址信息错误
+     */
+    ERROR1045("1045", "Your Virtual Address information is wrong!"),
+    /**
+     * 虚拟支付配置取消设置
+     */
+    ERROR1046("1046", "Virtual Pay Config Unset!"),
+    /**
+     * 暂无可用虚拟货币地址
+     */
+    ERROR1047("1047", "No Address available yet!"),
+    /**
+     * VIP级别错误
+     */
+    ERROR1048("1048", "VIP level Error!"),
+    /**
+     * 提款金额需要大于0
+     */
+    ERROR1049("1049", "the withdrawal amount needs to be greater than 0!"),
+    /**
+     * 未知货币
+     */
+    ERROR1050("1050", "UNKNOWN Currency!"),
+    /**
+     * 无效游戏
+     */
+    ERROR1051("1051", "Invaild game!"),
+    /**
+     * 手机是空的
+     */
+    ERROR1052("1052", "Mobile is empty!"),
+    /**
+     * 手机验证码为空
+     */
+    ERROR1053("1053", "Mobile verify code is empty!"),
+    /**
+     * 邮件为空
+     */
+    ERROR1054("1054", "Mail is empty!"),
+    /**
+     * 邮件验证码为空
+     */
+    ERROR1055("1055", "Mail verify code is empty!"),
+    /**
+     * 银行为空
+     */
+    ERROR1056("1056", "Bank is empty!"),
+    /**
+     * 推荐代码为空
+     */
+    ERROR1057("1057", "Referral code is empty!"),
+    /**
+     * 获取ip错误
+     */
+    ERROR1058("1058", "Get ip error!"),
+    /**
+     * 此IP地址上已存在玩家帐户
+     */
+    ERROR1059("1059", "Player account already exists at this IP address!"),
+    /**
+     * 正在发送，请稍候
+     */
+    ERROR1060("1060", "Sending, please wait!"),
+    /**
+     * 发送频率过高，请稍后再试
+     */
+    ERROR1061("1061", "Sent too frequently, please try again later!"),
+    /**
+     * 发送代码错误
+     */
+    ERROR1062("1062", "send code error!"),
+    /**
+     * 发送短信代码错误
+     */
+    ERROR1063("1063", "Send sms code error!"),
+    /**
+     * 玩家id为空
+     */
+    ERROR1064("1064", "Player id is empty!"),
+    /**
+     * 玩家钱包已空
+     */
+    ERROR1065("1065", "Player wallet is empty!"),
+    /**
+     * 系统错误
+     */
+    ERROR500("500", "System error!"),
+    /**
      * 用户登录信息错误
      */
     ERROR4013("401", "User Login Info Error!"),

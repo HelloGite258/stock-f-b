@@ -7,6 +7,8 @@ import com.game.business.verify.SmsVerifyService;
 import com.game.business.webConfig.WebConfigService;
 import com.game.business.webConfig.dto.out.WebConfigOutDto;
 import com.game.config.ThreadLocalUserData;
+import com.game.enums.ServiceErrorCode;
+import com.game.err.ServiceBaseException;
 import com.game.err.ServiceException;
 import com.game.utils.RedisUtil;
 import com.game.utils.StringUtils;
@@ -61,7 +63,7 @@ public class SmsVerifyServiceImpl implements SmsVerifyService {
             // redis加锁-5分钟
             isLock = redisUtil.tryLock(taskExecuteCacheKey, taskExecuteCacheVal, 60 * 5);
             if (!isLock) {
-                throw new ServiceException("Sending, please wait！");
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1060);
             }
             //获取短信配置
             Map<String, WebConfigOutDto> map = webConfigService.webConfigList(agent.getId());
@@ -80,7 +82,7 @@ public class SmsVerifyServiceImpl implements SmsVerifyService {
                 }
                 if (sendLimit > 0 && sendNum >= sendLimit) {
                     //发送过于频繁，请稍后再试
-                    throw new ServiceException("Sent too frequently, please try again later!");
+                    throw new ServiceBaseException(ServiceErrorCode.ERROR1061);
                 }
             }
             WebConfigOutDto websiteInformationConfiguration_KEY_ID = map.get(RegisterConfigConstans.ACCESS_KEY_ID);
@@ -98,7 +100,7 @@ public class SmsVerifyServiceImpl implements SmsVerifyService {
                 this.sendCode(key, phone, code, min, websiteInformationConfiguration_KEY_ID.getValue(), websiteInformationConfiguration_KEY_SECRET.getValue());
             } catch (Exception e) {
                 log.error(e.getMessage(), e);
-                throw new ServiceException("send code error");
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1062);
             }
             //手机短信验证码发送频率限制缓存
             redisUtil.set(phoneCodeLimitCacheKey, sendNum + 1, 300);
@@ -150,7 +152,7 @@ public class SmsVerifyServiceImpl implements SmsVerifyService {
             log.info(JSONObject.toJSONString(res));
         } catch (UniException e) {
             log.error(e.getMessage(), e);
-            throw new ServiceException("Send sms code error!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1063);
         }
         redisUtil.set(key, code, vaildTime * 60);
     }

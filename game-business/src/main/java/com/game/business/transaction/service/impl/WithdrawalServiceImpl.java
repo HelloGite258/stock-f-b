@@ -13,7 +13,6 @@ import com.game.config.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
-import com.game.err.ServiceException;
 import com.game.utils.ExchangeRate;
 import com.game.utils.MD5Util;
 import lombok.Data;
@@ -83,7 +82,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
                 .le(BrazilPlayerVipInfo::getLevelUpDepositAmount, playerInfo.getGrowthValue())
                 .orderByDesc(BrazilPlayerVipInfo::getLevelUpDepositAmount).last(" LIMIT 1"));
         if (brazilPlayerVipInfo == null) {
-            throw new ServiceException("VIP level Error!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1048);
         }
         //判断是否存在下分订单
         QueryDwDetailInfoOutDto processingOrder = this.queryProcessingOrder();
@@ -92,7 +91,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         }
         //提现金额校验
         if (dto.getWithdrawalAmount().compareTo(BigDecimal.ZERO) > 0) {
-            throw new ServiceException("the withdrawal amount needs to be greater than 0");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1049);
         }
         //校验安全密码
 //        if(StringUtils.isNotEmpty(dto.getPayPassword())){
@@ -187,11 +186,11 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         //获取校验玩家的银行卡信息
         BrazilPlayerAttachBankInfo playerAttachBankInfo = brazilPlayerAttachBankInfoMapper.selectById(dto.getPayId());
         if (playerAttachBankInfo == null) {
-            throw new ServiceException("Your bank card information is wrong");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1041);
         }
         // 校验对应提现银行是否可用
         if (!bankInfoService.queryDepositBankAvailable(player.getAgentId(), playerAttachBankInfo.getBankName())) {
-            throw new ServiceException("Bank is unavailable!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1037);
         }
         // 生成订单信息
         BrazilTranscationLogInfo log = new BrazilTranscationLogInfo();
@@ -248,7 +247,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         Date reqDate = new Date();
         BrazilPlayerAttachVirtualInfo brazilPlayerAttachVirtualInfo = brazilPlayerAttachVirtualInfoMapper.selectById(dto.getPayId());
         if (brazilPlayerAttachVirtualInfo == null) {
-            throw new ServiceException("Your Virtual Address information is wrong");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1045);
         }
         BrazilVirtualExchangeLogInfo brazilVirtualExchangeLogInfo = new BrazilVirtualExchangeLogInfo();
         brazilVirtualExchangeLogInfo.setAgentId(agent.getId());
@@ -264,7 +263,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
                 .eq(BrazilVirtualPayConfigInfo::getVirtualExchangeGroupType, 2));
 
         if (brazilVirtualPayConfigInfo == null) {
-            throw new ServiceException("Virtual Pay Config Unset!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1046);
         }
         CurrencyInfo currencyInfo = brazilCurrencyInfoMapper.selectById(agent.getCurrency());
         brazilVirtualExchangeLogInfo.setCurrencyOut("USDT");

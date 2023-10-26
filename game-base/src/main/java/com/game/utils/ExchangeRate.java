@@ -1,6 +1,7 @@
 package com.game.utils;
 
-import com.game.err.ServiceException;
+import com.game.enums.ServiceErrorCode;
+import com.game.err.ServiceBaseException;
 import org.jeecg.modules.brazil.exchangeRate.dto.GetExchangeRateDto;
 import org.springframework.stereotype.Component;
 
@@ -29,7 +30,7 @@ public class ExchangeRate {
         Object f = redisUtil.hget(EXCHANGE_RATE_REDIS_KEY, from);
         Object t = redisUtil.hget(EXCHANGE_RATE_REDIS_KEY, to);
         if (f == null || t == null) {
-            throw new ServiceException("UNKNOWN Currency");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1050);
         }
         BigDecimal fromRate = new BigDecimal(f.toString());
         BigDecimal toRate = new BigDecimal(t.toString());

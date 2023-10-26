@@ -11,13 +11,13 @@ import com.game.common.constant.StaticConstant;
 import com.game.config.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.dto.FullGameLoginDto;
+import com.game.enums.ServiceErrorCode;
+import com.game.err.ServiceBaseException;
 import com.game.err.ServiceException;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.*;
 import org.jeecg.modules.system.entity.brazil.AgentGameEntity;
 import org.jeecg.modules.system.entity.brazil.GameInfoEntity;
-import org.jeecg.modules.system.mapper.brazil.AgentGameMapper;
-import org.jeecg.modules.system.mapper.brazil.GameInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -110,7 +110,7 @@ public class GameServiceImpl implements GameService {
                 url=getPpGameUrl(ppUrl,player,dto);
                 break;
             default:
-                throw new ServiceException("Invaild game!");
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1051);
         }
         return url;
     }
@@ -137,7 +137,7 @@ public class GameServiceImpl implements GameService {
             result=JSONObject.parseObject(str);
         } catch(IOException e){
             log.error(e.getMessage(),e);
-            throw new ServiceException("System error!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR500);
         }
         if(!result.getBoolean("success")){
             throw new ServiceException(result.getString("message"));
@@ -171,7 +171,7 @@ public class GameServiceImpl implements GameService {
             result=JSONObject.parseObject(str);
         } catch(IOException e){
             log.error(e.getMessage(),e);
-            throw new ServiceException("System error!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR500);
         }
         if(!result.getBoolean("success")){
             throw new ServiceException(result.getString("message"));

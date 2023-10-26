@@ -11,11 +11,11 @@ import com.game.business.exchange.mapper.ExchangeMapper;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.config.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
-import com.game.err.ServiceException;
+import com.game.enums.ServiceErrorCode;
+import com.game.err.ServiceBaseException;
 import com.game.utils.MD5Util;
 import com.game.utils.StringUtils;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
-import org.jeecg.modules.system.mapper.brazil.BrazilAgentGameDomainNameBaseMapper;
 import org.jeecg.modules.system.mapper.brazil.area.constants.BrazilConstants;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jeecg.modules.system.mapper.brazil.area.entity.GiftPackUsageRecord;
@@ -38,13 +38,8 @@ public class ExchangeServiceImpl implements ExchangeService {
     @Resource
     private BrazilGiftPackUsageRecordMapper brazilGiftPackUsageRecordMapper;
 
-
     @Resource
     private BrazilGiftPackageCodeMapper giftPackageCodeMapper;
-
-
-    @Resource
-    private BrazilAgentGameDomainNameBaseMapper brazilAgentGameDomainNameBaseMapper;
 
     @Resource
     BrazilPlayerWalletInfoService brazilPlayerWalletInfoService;
@@ -56,7 +51,7 @@ public class ExchangeServiceImpl implements ExchangeService {
     @Transactional(rollbackFor = Exception.class)
     public void exchangeCode(HttpServletRequest request, ExchangeInDto exchangeInDto) {
         if(StringUtils.isEmpty(exchangeInDto.getGiftPackageCode())){
-            throw new ServiceException("Code is empty!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1038);
         }
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         LambdaQueryWrapper<GiftPackageCode> lambdaQueryWrapper = new LambdaQueryWrapper<>();
@@ -64,23 +59,23 @@ public class ExchangeServiceImpl implements ExchangeService {
         lambdaQueryWrapper.eq(GiftPackageCode::getAgentId, agentInfo.getId());
         GiftPackageCode gift = giftPackageCodeMapper.selectOne(lambdaQueryWrapper);
         if(gift==null){
-            throw new ServiceException("Code is invalid!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1039);
         }
         //判断使用状态
         if (!gift.getEnableState()) {
-            throw new ServiceException("Code is used!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1040);
         }
 
         if (BrazilConstants.ES_SEND_STATUS.equals(gift.getGiftPackageType())) {
             //判断使用次数
             if (gift.getUsedTimes() >= gift.getUsableTimes()) {
-                throw new ServiceException("Code is invalid!");
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1039);
             }
             //获取登录用户
             PlayerRedisEntity player = ThreadLocalUserData.getUser();
             Integer count = brazilGiftPackUsageRecordMapper.giftPackUsageRecord(player.getPlayerId(), gift.getId());
             if (count > 0) {
-                throw new ServiceException("Code is used!");
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1040);
             }
             this.giftPackUsageRecordUpdate(player, gift);
         }

@@ -3,7 +3,6 @@ package com.game.business.customer;
 import com.YLZ.game.constants.CacheConstant;
 import com.game.business.customer.dto.out.CustomerListOutDto;
 import com.game.business.customer.mapper.CustomerMapper;
-import org.jeecg.modules.system.mapper.brazil.BrazilAgentGameDomainNameBaseMapper;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
@@ -19,9 +18,6 @@ import java.util.Map;
  */
 @Service
 public class CustomerServiceImpl implements CustomerService {
-
-    @Resource
-    private BrazilAgentGameDomainNameBaseMapper brazilAgentGameDomainNameBaseMapper;
     @Resource
     private CustomerMapper customerMapper;
 
@@ -29,7 +25,7 @@ public class CustomerServiceImpl implements CustomerService {
     @Cacheable(value = CacheConstant.API_CUSTOMER_CONFIG_CACHE,key="#agentId",unless = "#result == null or #result.size()==0 " )
     public Map<String,List<CustomerListOutDto>> getCustomerServiceContactInformation(Long agentId) {
         List<CustomerListOutDto> customerList=customerMapper.getCustomerServiceContactInformation(agentId);
-        Map<String,List<CustomerListOutDto>> list=new HashMap<>();
+        Map<String,List<CustomerListOutDto>> list=new HashMap<>(0);
         for (CustomerListOutDto customerListOutDto : customerList) {
             List<CustomerListOutDto> outDtos=list.get(customerListOutDto.getCustomerType());
             if(outDtos==null){

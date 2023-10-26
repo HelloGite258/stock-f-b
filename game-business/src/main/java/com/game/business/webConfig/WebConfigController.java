@@ -34,26 +34,31 @@ public class WebConfigController {
     @GetMapping("/webConfig")
     @ApiOperation(value = "获取网站配置", notes = "获取网站配置")
     public ProResult<Map<String, WebConfigOutDto>> webConfigList() {
-        AgentInfo agentInfo= ThreadLocalUserData.getAgent();
+        AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         if (agentInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
         }
-        Map<String, WebConfigOutDto> map= webConfigService.webConfigList(agentInfo.getId());
-        Map<String, WebConfigOutDto> result=new HashMap<>();
-        //只要类型为1的
-        for (String key:map.keySet()){
-            WebConfigOutDto config=map.get(key);
-            if(config.getConfigType()==1){
-                result.put(key,config);
+        Map<String, WebConfigOutDto> map = webConfigService.webConfigList(agentInfo.getId());
+        Map<String, WebConfigOutDto> result = new HashMap<>();
+        if (map != null) {
+            //只要类型为1的
+            for (String key : map.keySet()) {
+                WebConfigOutDto config = map.get(key);
+                if (config.getConfigType() == 1) {
+                    result.put(key, config);
+                }
             }
+            return ProResult.success(result);
+        } else {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1035);
         }
-        return ProResult.success(result);
     }
+
     @PassToken
     @GetMapping("/registerConfig")
     @ApiOperation(value = "获取注册配置", notes = "获取注册配置")
-    public ProResult<Map<String, RegistrationConfigurationOutDto>> RegistrationConfigurationList(){
-        AgentInfo agentInfo= ThreadLocalUserData.getAgent();
+    public ProResult<Map<String, RegistrationConfigurationOutDto>> RegistrationConfigurationList() {
+        AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         if (agentInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
         }
