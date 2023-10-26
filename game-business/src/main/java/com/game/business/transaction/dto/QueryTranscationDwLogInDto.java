@@ -26,7 +26,7 @@ public class QueryTranscationDwLogInDto extends PageListVo {
     String endDate;//结束时间
 
 
-    @ApiModelProperty(value = "交易订单类型 1存款、2提现...")
+    @ApiModelProperty(value = "交易订单类型 1存款、2提现 3补分 4扣分 5转账 6充值红利 ")
     @NotNull
     Integer orderType;//交易类型 1存款、2提现
 
@@ -35,4 +35,11 @@ public class QueryTranscationDwLogInDto extends PageListVo {
 
     @JsonIgnore
     Long agentId;//代理id
+
+
+    @JsonIgnore
+    String viewName;//查询的视图名称
+
+    @JsonIgnore
+    Integer transferType;//部分福利的类型 为该字段
 }

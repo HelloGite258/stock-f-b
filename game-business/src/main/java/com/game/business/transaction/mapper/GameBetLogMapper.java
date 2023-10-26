@@ -17,6 +17,6 @@ public interface GameBetLogMapper {
      * @param dto
      * @return
      */
-    IPage<QueryTranscationBetLogOutDto> queryPgBetGameLog(Page<QueryTranscationBetLogOutDto> page,@Param("data") QueryTranscationBetLogInDto dto);
+    IPage<QueryTranscationBetLogOutDto> queryBetGameLog(Page<QueryTranscationBetLogOutDto> page,@Param("data") QueryTranscationBetLogInDto dto);
 
 }

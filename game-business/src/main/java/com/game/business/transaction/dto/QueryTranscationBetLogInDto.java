@@ -33,4 +33,9 @@ public class QueryTranscationBetLogInDto extends PageListVo {
     Long playerId;//玩家id
     @JsonIgnore
     Long agentId;//代理id
+
+    @JsonIgnore
+    String viewName;
+    @JsonIgnore
+    String playerAccount;
 }

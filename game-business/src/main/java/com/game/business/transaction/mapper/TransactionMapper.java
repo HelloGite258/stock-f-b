@@ -29,6 +29,8 @@ public interface TransactionMapper {
      */
     IPage<QueryTranscationDwLogOutDto> queryTranscationDwLog(Page<QueryTranscationDwLogOutDto> page,@Param("data") QueryTranscationDwLogInDto dto);
 
+    IPage<QueryTranscationDwLogOutDto> queryTranscationOtherLog(Page<QueryTranscationDwLogOutDto> page,@Param("data") QueryTranscationDwLogInDto dto);
+
     /**
      * 金币日志操作类型直接获取字典表
      * @return

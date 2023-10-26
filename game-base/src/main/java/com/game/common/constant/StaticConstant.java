@@ -58,25 +58,29 @@ public class StaticConstant {
      */
     public static final Integer TRANSCATION_SELECT_TYPE_SYS_WITHDRAW = 4;
     /**
+     * 转账
+     */
+    public static final Integer TRANSCATION_SELECT_TYPE_TRANSFER = 5;
+    /**
      * 充值红利
      */
-    public static final Integer TRANSCATION_SELECT_TYPE_RECHANGE_REWARD = 5;
-    /**
+    public static final Integer TRANSCATION_SELECT_TYPE_RECHANGE_REWARD = 6;
+/*    *//**
      * 投注返利
-     */
+     *//*
     public static final Integer TRANSCATION_SELECT_TYPE_BET_REBATE = 6;
-    /**
+    *//**
      * 邀请奖励
-     */
+     *//*
     public static final Integer TRANSCATION_SELECT_TYPE_INVITE_BONUS = 7;
-    /**
+    *//**
      * 邮件奖金
-     */
+     *//*
     public static final Integer TRANSCATION_SELECT_TYPE_EMAIL_BONUS = 8;
-    /**
+    *//**
      * 礼包兑换奖金
-     */
-    public static final Integer TRANSCATION_SELECT_TYPE_GIFT_BOUNS = 9;
+     *//*
+    public static final Integer TRANSCATION_SELECT_TYPE_GIFT_BOUNS = 9;*/
 
 
 
