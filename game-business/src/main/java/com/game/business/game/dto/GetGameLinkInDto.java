@@ -13,7 +13,7 @@ import lombok.Data;
 @Data
 public class GetGameLinkInDto {
     @ApiModelProperty(value = "游戏第三方标识id")
-    Integer gameId;
+    String gameId;
     @ApiModelProperty(value = "游戏品牌名称")
     String gameBrandName;
     @ApiModelProperty(value = "游戏品牌")

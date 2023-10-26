@@ -151,7 +151,7 @@ public class GameServiceImpl implements GameService {
                 new OkHttpClient.Builder()
                         .callTimeout(300, TimeUnit.SECONDS);
         FullGameLoginDto reqDto=new FullGameLoginDto();
-        reqDto.setPlatType(dto.getGameBrandName().toLowerCase(Locale.ROOT));
+        reqDto.setPlatType("pp");
         reqDto.setGameType(dto.getGameCategory().toString());
         reqDto.setLang(dto.getLanguage());
         reqDto.setIngress(dto.getIngress());
