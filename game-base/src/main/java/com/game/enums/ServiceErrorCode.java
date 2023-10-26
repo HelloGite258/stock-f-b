@@ -131,6 +131,10 @@ public enum ServiceErrorCode {
      */
     ERROR1032("1032", "The reward has expired!"),
     /**
+     * 旧密码不正确
+     */
+    ERROR1033("1033", "The old password is incorrect!"),
+    /**
      * 用户登录信息错误
      */
     ERROR4013("401", "User Login Info Error!"),

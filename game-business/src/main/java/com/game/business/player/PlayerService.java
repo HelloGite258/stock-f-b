@@ -100,4 +100,6 @@ public interface PlayerService {
      * @param servletRequest
      */
     void forgetPwdChangePwd(ForgetPasswordInDto dto,HttpServletRequest servletRequest);
+
+    void changePwd(ChangePwdInDto dto);
 }

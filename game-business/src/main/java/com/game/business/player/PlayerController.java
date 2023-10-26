@@ -114,5 +114,12 @@ public class PlayerController {
         playerService.forgetPwdChangePwd(data,request);
         return ProResult.success();
     }
+    @PostMapping("changePwd")
+    @ApiOperation(value = "修改密码", notes = "修改密码")
+    public ProResult<?> changePwd(@RequestBody @Validated ChangePwdInDto data, HttpServletRequest request) {
+        playerService.changePwd(data);
+        return ProResult.success();
+    }
+
 
 }
