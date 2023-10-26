@@ -53,4 +53,7 @@ public class PlayerLoginOutDto {
      */
     @ApiModelProperty(value = "注册时间")
     private String registerTime;
+
+    @ApiModelProperty(value = "是否绑定安全支付密码")
+    private Boolean bindSecurityPassword;
 }

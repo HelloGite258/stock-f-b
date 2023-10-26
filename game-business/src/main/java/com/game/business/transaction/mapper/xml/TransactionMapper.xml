@@ -33,21 +33,21 @@
         (
                (
                 select
-                    1 as transferType,
-                order_type as orderType,
-                operate_time as opTime,
-                operate_amount as opAmount,
-                transaction_id as txid,
-                operate_status as orderStatus
-                from game_oc_transcation_log
+                    transferType,
+                    orderType,
+                    opTime,
+                    opAmount,
+                    txid,
+                    orderStatus
+                from transaction_view_1
                 <where>
-                    agent_id=${data.agentId}
-                    and player_id = ${data.playerId}
+                    agentId=${data.agentId}
+                    and playerId = ${data.playerId}
                     <if test="data.orderType!=null">
-                        and order_type = ${data.orderType}
+                        and orderType = ${data.orderType}
                     </if>
                     <if test="(data.startDate!=null and data.startDate!='') and (data.endDate!=null and data.endDate!='')">
-                        and operate_time between concat(#{data.startDate},' 00:00:00') and concat(#{data.endDate},' 23:59:59')
+                        and opTime between concat(#{data.startDate},' 00:00:00') and concat(#{data.endDate},' 23:59:59')
                     </if>
                 </where>
                    )
@@ -55,21 +55,21 @@
                    union all
                    (
                    select
-                   2 as transferType,
-                   order_type as orderType,
-                   operate_time as opTime,
-                   operate_amount as opAmount,
-                   transaction_id as txid,
-                   operate_status as orderStatus
-                   from game_oc_transcation_virtual_log
+                       transferType,
+                       orderType,
+                       opTime,
+                       opAmount,
+                       txid,
+                       orderStatus
+                   from transaction_view_2
                    <where>
-                       agent_id=${data.agentId}
-                       and player_id = ${data.playerId}
+                       agentId=${data.agentId}
+                       and playerId = ${data.playerId}
                        <if test="data.orderType!=null">
-                           and order_type = ${data.orderType}
+                           and orderType = ${data.orderType}
                        </if>
                        <if test="(data.startDate!=null and data.startDate!='') and (data.endDate!=null and data.endDate!='')">
-                           and operate_time between concat(#{data.startDate},' 00:00:00') and concat(#{data.endDate},' 23:59:59')
+                           and opTime between concat(#{data.startDate},' 00:00:00') and concat(#{data.endDate},' 23:59:59')
                        </if>
                    </where>
                    )
@@ -78,5 +78,19 @@
         ) as alltb
         order by opTime desc
 
+    </select>
+
+    <select id="queryTranscationOtherLog"  resultType="com.game.business.transaction.dto.QueryTranscationDwLogOutDto">
+        select * from `${data.viewName}`
+        <where>
+            agentId=${data.agentId}
+            and playerId = ${data.playerId}
+            <if test="data.transferType!=null">
+                and transferType=${data.transferType}
+            </if>
+            <if test="(data.startDate!=null and data.startDate!='') and (data.endDate!=null and data.endDate!='')">
+                and opTime between concat(#{data.startDate},' 00:00:00') and concat(#{data.endDate},' 23:59:59')
+            </if>
+        </where>
     </select>
 </mapper>

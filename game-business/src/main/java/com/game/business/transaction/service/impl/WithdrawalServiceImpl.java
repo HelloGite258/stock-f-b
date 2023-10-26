@@ -74,7 +74,10 @@ public class WithdrawalServiceImpl implements WithdrawalService {
     @Transactional(rollbackFor = Exception.class)
     public QueryDwDetailInfoOutDto subWithdrawal(WithdrawalInDto dto) {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
-        BrazilPlayerInfo playerInfo = playerInfoMapper.selectById(player.getPlayerId());
+        BrazilPlayerInfo playerInfo =ThreadLocalUserData.getUser().getPlayerInfo();
+        if(player==null){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
+        }
         // 获取玩家vip等级
         BrazilPlayerVipInfo brazilPlayerVipInfo = brazilPlayerVipInfoMapper.selectOne(new LambdaQueryWrapper<BrazilPlayerVipInfo>()
                 .le(BrazilPlayerVipInfo::getLevelUpDepositAmount, playerInfo.getGrowthValue())

@@ -41,7 +41,7 @@ public class HashFbApiApplication {
         Environment env = configurableApplicationContext.getEnvironment();
         String timezone = env.getProperty("server.timezone");
         if (StringUtils.isEmpty(timezone)) {
-            TimeZone.setDefault(TimeZone.getTimeZone("Asia/Shanghai"));
+            TimeZone.setDefault(TimeZone.getTimeZone("America/Sao_Paulo"));
         } else {
             TimeZone.setDefault(TimeZone.getTimeZone(env.getProperty("server.timezone")));
         }

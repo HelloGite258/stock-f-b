@@ -8,6 +8,8 @@ import com.game.business.transaction.dto.QueryDwDetailInfoOutDto;
 import com.game.business.transaction.mapper.TransactionMapper;
 import com.game.business.transaction.service.DepositService;
 import com.game.config.ThreadLocalUserData;
+import com.game.enums.ServiceErrorCode;
+import com.game.err.ServiceBaseException;
 import com.game.err.ServiceException;
 import com.game.utils.ExchangeRate;
 import com.game.utils.MD5Util;
@@ -62,8 +64,10 @@ public class DepositServiceImpl implements DepositService {
     @Transactional(rollbackFor = Exception.class)
     public QueryDwDetailInfoOutDto submitDeposit(DepositInDto dto) {
         // 获取玩家信息
-        BrazilPlayerInfo player = brazilPlayerInfoMapper.queryByVcustId(ThreadLocalUserData.getUser().getVCustId());
-        PlayerLoginUtils.verifyPlayerStatus(player);
+        BrazilPlayerInfo player =ThreadLocalUserData.getUser().getPlayerInfo();
+        if(player==null){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
+        }
         Boolean isLock = false;
         // 缓存锁
         String taskExecuteCacheKey = "FB:PROCESS:DEPOSIT:" + player.getId();

@@ -25,4 +25,6 @@ public class QueryTranscationBetLogOutDto {
     BigDecimal winloseAmount;//输赢金额
     @ApiModelProperty(value = "投注时间")
     Date betTime;//投注时间
+
+    Integer gameStatus;//0:未完成、1:已完成、2:已取消、3:已撤单
 }

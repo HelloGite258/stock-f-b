@@ -3,10 +3,12 @@ package com.game.business.transaction.mapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.game.business.transaction.dto.*;
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
+@Mapper
 public interface TransactionMapper {
 
 
@@ -26,6 +28,8 @@ public interface TransactionMapper {
      * @return
      */
     IPage<QueryTranscationDwLogOutDto> queryTranscationDwLog(Page<QueryTranscationDwLogOutDto> page,@Param("data") QueryTranscationDwLogInDto dto);
+
+    IPage<QueryTranscationDwLogOutDto> queryTranscationOtherLog(Page<QueryTranscationDwLogOutDto> page,@Param("data") QueryTranscationDwLogInDto dto);
 
     /**
      * 金币日志操作类型直接获取字典表

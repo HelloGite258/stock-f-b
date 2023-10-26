@@ -115,6 +115,8 @@ public class PlayerServiceImpl implements PlayerService {
         if (agentInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
         }
+        //代理账号状态校验
+        PlayerLoginUtils.verifyAgentStatus(agentInfo);
         dto.setAgentId(agentInfo.getId());
         //设置注册ip
         dto.setIp(IpUtils.getIpAddr(servletRequest));
@@ -263,6 +265,7 @@ public class PlayerServiceImpl implements PlayerService {
             outDto.setLevelUpGrowthValue(BigDecimal.ZERO);
             outDto.setPlayerGrowPercentage(new BigDecimal(100));
         }
+        outDto.setBindSecurityPassword(org.apache.commons.lang3.StringUtils.isNotBlank(playerInfo.getSecurityPassword()));
         return outDto;
     }
 
@@ -275,7 +278,11 @@ public class PlayerServiceImpl implements PlayerService {
     @Override
     public PlayerLoginOutDto queryPlayerBaseInfo() {
         //获取玩家信息
-        BrazilPlayerInfo player = brazilPlayerInfoMapper.queryByVcustId(ThreadLocalUserData.getUser().getVCustId());
+        PlayerRedisEntity user = ThreadLocalUserData.getUser();
+        BrazilPlayerInfo player=user.getPlayerInfo();
+        if(player==null){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
+        };
         //获取下级vip配置
         BrazilPlayerVipInfo playerVipInfo = playerVipService.queryNextLevelInfo(player);
         // 返回对象
@@ -295,6 +302,7 @@ public class PlayerServiceImpl implements PlayerService {
             outDto.setLevelUpGrowthValue(BigDecimal.ZERO);
             outDto.setPlayerGrowPercentage(new BigDecimal(100));
         }
+        outDto.setBindSecurityPassword(org.apache.commons.lang3.StringUtils.isNotBlank(player.getSecurityPassword()));
         return outDto;
     }
 
@@ -366,18 +374,26 @@ public class PlayerServiceImpl implements PlayerService {
     public List<BrazilPlayerAttachBankInfo> getPlayerBankInfoList() {
         AgentInfo agent = ThreadLocalUserData.getAgent();
         PlayerRedisEntity user = ThreadLocalUserData.getUser();
+        BrazilPlayerInfo playerInfo=user.getPlayerInfo();
+        if(playerInfo==null){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
+        };
         return playerAttachBankInfoMapper.selectList(new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
                 .eq(BrazilPlayerAttachBankInfo::getAgentId, agent.getId())
-                .eq(BrazilPlayerAttachBankInfo::getPlayerId, user.getPlayerId()));
+                .eq(BrazilPlayerAttachBankInfo::getPlayerId, playerInfo.getId()));
     }
 
     @Override
     public List<BrazilPlayerAttachVirtualInfo> getPlayerVirtualInfoList() {
         AgentInfo agent = ThreadLocalUserData.getAgent();
         PlayerRedisEntity user = ThreadLocalUserData.getUser();
+        BrazilPlayerInfo playerInfo=user.getPlayerInfo();
+        if(playerInfo==null){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
+        };
         return playerAttachVirtualInfoMapper.selectList(new LambdaQueryWrapper<BrazilPlayerAttachVirtualInfo>()
                 .eq(BrazilPlayerAttachVirtualInfo::getAgentId, agent.getId())
-                .eq(BrazilPlayerAttachVirtualInfo::getPlayerId, user.getPlayerId()));
+                .eq(BrazilPlayerAttachVirtualInfo::getPlayerId, playerInfo.getId()));
     }
 
     @Override
@@ -385,9 +401,13 @@ public class PlayerServiceImpl implements PlayerService {
         BrazilPlayerAttachBankInfo bankInfo = new BrazilPlayerAttachBankInfo();
         BeanUtils.copyProperties(data, bankInfo);
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        BrazilPlayerInfo playerInfo=player.getPlayerInfo();
+        if(playerInfo==null){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
+        };
         bankInfo.setBankCode(bankInfo.getBankCode().replaceAll(" ", ""));
-        bankInfo.setAgentId(player.getAgentId());
-        bankInfo.setPlayerId(player.getPlayerId());
+        bankInfo.setAgentId(playerInfo.getAgentId());
+        bankInfo.setPlayerId(playerInfo.getId());
         //根据代理查询是否存在相同卡号
         if (brazilPlayerAttachBankInfoMapper.selectCount(
                 new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
@@ -404,9 +424,13 @@ public class PlayerServiceImpl implements PlayerService {
         BrazilPlayerAttachVirtualInfo virtualInfo = new BrazilPlayerAttachVirtualInfo();
         BeanUtils.copyProperties(data, virtualInfo);
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        BrazilPlayerInfo playerInfo=player.getPlayerInfo();
+        if(playerInfo==null){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
+        };
         virtualInfo.setAddress(virtualInfo.getAddress().replaceAll(" ", ""));
-        virtualInfo.setAgentId(player.getAgentId());
-        virtualInfo.setPlayerId(player.getPlayerId());
+        virtualInfo.setAgentId(playerInfo.getAgentId());
+        virtualInfo.setPlayerId(playerInfo.getId());
         //根据代理查询是否存在相同地址
         if (brazilPlayerAttachVirtualInfoMapper.selectCount(new LambdaQueryWrapper<BrazilPlayerAttachVirtualInfo>()
                 .eq(BrazilPlayerAttachVirtualInfo::getAgentId, virtualInfo.getAgentId())
@@ -426,6 +450,8 @@ public class PlayerServiceImpl implements PlayerService {
         if (playerInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
         }
+        //玩家账号状态校验
+        PlayerLoginUtils.verifyPlayerStatus(playerInfo);
 
         if (dto.getSendType() == 1) {//手机号验证
             if (StringUtils.isBlank(playerInfo.getMobile()) || !dto.getSendAddress().equals(playerInfo.getMobile())) {
@@ -453,6 +479,8 @@ public class PlayerServiceImpl implements PlayerService {
         if (playerInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
         }
+        //玩家账号状态校验
+        PlayerLoginUtils.verifyPlayerStatus(playerInfo);
         if (dto.getSendType() == 1) {//手机号验证
             Boolean verify = smsVerifyService.verifyCode(dto.getSendAddress(), CacheConstant.PHONE_CODE_KEY_FORGET_PWD_CACHE, dto.getVerifyCode());
             if (!verify) {
@@ -466,6 +494,57 @@ public class PlayerServiceImpl implements PlayerService {
         //修改密码
         String url = "password=" + dto.getPassword() + "&salt" + playerInfo.getSalt();
         playerInfo.setPassword(MD5Util.MD5Encode(url, "utf8"));
+        brazilPlayerInfoMapper.updateById(playerInfo);
+    }
+
+    @Override
+    public void changePwd(ChangePwdInDto dto) {
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        BrazilPlayerInfo playerInfo=player.getPlayerInfo();
+        if(playerInfo==null){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
+        }
+        //判断旧密码是否正确
+        String oldUrl = "password=" + dto.getOldPassword() + "&salt" + playerInfo.getSalt();
+        String oldPwd=(MD5Util.MD5Encode(oldUrl, "utf8"));
+        if(!oldPwd.equals(playerInfo.getPassword())){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1033);
+        }
+        String url = "password=" + dto.getNewPassword() + "&salt" + playerInfo.getSalt();
+        playerInfo.setPassword(MD5Util.MD5Encode(url, "utf8"));
+        brazilPlayerInfoMapper.updateById(playerInfo);
+    }
+
+    @Override
+    public void bindSecurityPwd(String password) {
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        BrazilPlayerInfo playerInfo=player.getPlayerInfo();
+        if(playerInfo==null){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
+        }
+        if(org.apache.commons.lang3.StringUtils.isNotBlank(playerInfo.getSecurityPassword())){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1034);
+        }
+        String url = "account="+playerInfo.getAccountId()+"&password=" + password + "&salt" + playerInfo.getSalt();
+        playerInfo.setSecurityPassword(MD5Util.MD5Encode(url, "utf8"));
+        brazilPlayerInfoMapper.updateById(playerInfo);
+    }
+
+    @Override
+    public void changeSecurityPwd(ChangePwdInDto dto) {
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        BrazilPlayerInfo playerInfo=player.getPlayerInfo();
+        if(playerInfo==null){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
+        }
+        //判断旧密码是否正确
+        String oldUrl = "account="+playerInfo.getAccountId()+"&password=" + dto.getOldPassword() + "&salt" + playerInfo.getSalt();
+        String oldPwd=(MD5Util.MD5Encode(oldUrl, "utf8"));
+        if(!oldPwd.equals(playerInfo.getSecurityPassword())){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1033);
+        }
+        String url = "account="+playerInfo.getAccountId()+"&password=" + dto.getNewPassword() + "&salt" + playerInfo.getSalt();
+        playerInfo.setSecurityPassword(MD5Util.MD5Encode(url, "utf8"));
         brazilPlayerInfoMapper.updateById(playerInfo);
     }
 

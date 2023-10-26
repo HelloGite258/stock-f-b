@@ -11,7 +11,9 @@ import com.game.utils.IpUtils;
 import com.game.utils.PlayerLoginUtils;
 import com.game.utils.RedisUtil;
 import com.game.utils.StringUtils;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilAgentGameDomainNameBaseMapper;
+import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
@@ -42,6 +44,8 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
 
     @Resource
     BrazilAgentGameDomainNameBaseMapper brazilAgentGameDomainNameBaseMapper;
+    @Resource
+    private BrazilPlayerInfoMapper brazilPlayerInfoMapper;
 
     @Resource
     RedisUtil redisUtil;
@@ -120,6 +124,13 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
             PlayerLoginUtils.deleteUserCache(playerRedisEntity.getVCustId(), playerRedisEntity.getAgentId(), redisUtil);
             throw new NoLoginException("Login expires!");
         }
+        //玩家账号状态校验
+        BrazilPlayerInfo playerInfo=brazilPlayerInfoMapper.selectById(playerRedisEntity.getPlayerId());
+        if(playerInfo==null){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
+        }
+        PlayerLoginUtils.verifyPlayerStatus(playerInfo);
+        playerRedisEntity.setPlayerInfo(playerInfo);
 //        // 校验登录ip与操作ip是否一致
 //        if (!Objects.equals(playerRedisEntity.getIp(), ip)) {
 //            // 将token失效 从redis删除

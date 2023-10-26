@@ -2,7 +2,7 @@ spring:
   datasource:
     username: root
     password: 123456
-    url: jdbc:mysql://192.168.3.159:3306/hash?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://192.168.3.159:3306/hash?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=America/Sao_Paulo
     driver-class-name: com.mysql.cj.jdbc.Driver
   redis:
     database: 1
@@ -19,5 +19,6 @@ server:
   port: 801
 
 game:
+  timezone: America/Sao_Paulo
   pgBaseUrl: http://127.0.0.1:8101/
 

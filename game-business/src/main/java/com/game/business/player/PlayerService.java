@@ -100,4 +100,21 @@ public interface PlayerService {
      * @param servletRequest
      */
     void forgetPwdChangePwd(ForgetPasswordInDto dto,HttpServletRequest servletRequest);
+
+    /**
+     * 修改密码
+     * @param dto
+     */
+    void changePwd(ChangePwdInDto dto);
+
+    /**
+     * 绑定支付安全密码
+     * @param password
+     */
+    void bindSecurityPwd(String password);
+    /**
+     * 修改支付安全密码
+     * @param dto
+     */
+    void changeSecurityPwd(ChangePwdInDto dto);
 }

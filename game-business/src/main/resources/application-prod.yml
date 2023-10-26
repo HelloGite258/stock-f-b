@@ -2,7 +2,7 @@ spring:
   datasource:
     username: root
     password: pkN6CMGP1ABw6WRJYhfo
-    url: jdbc:mysql://172.22.0.9:3306/brazil_office?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://172.22.0.9:3306/brazil_office?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=America/Sao_Paulo
     driver-class-name: com.mysql.cj.jdbc.Driver
   redis:
     database: 1

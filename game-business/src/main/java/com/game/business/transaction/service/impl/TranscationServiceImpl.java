@@ -1,5 +1,6 @@
 package com.game.business.transaction.service.impl;
 
+import com.YLZ.game.constants.BaseConstants;
 import com.YLZ.game.constants.CacheConstant;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -35,9 +36,6 @@ import java.util.List;
  */
 @Service
 public class TranscationServiceImpl implements TranscationService {
-
-    @Resource
-    private BrazilPlayerInfoMapper brazilPlayerInfoMapper;
     @Resource
     private BrazilTranscationLogInfoMapper brazilTranscationLogInfoMapper;
     @Resource
@@ -84,6 +82,13 @@ public class TranscationServiceImpl implements TranscationService {
                 ||dto.getOrderType().equals(StaticConstant.TRANSCATION_SELECT_TYPE_SYS_WITHDRAW))
         {
             pageList=transactionMapper.queryTranscationDwLog(page,dto);
+        }else if(dto.getOrderType().equals(StaticConstant.TRANSCATION_SELECT_TYPE_TRANSFER)){
+            dto.setViewName("transaction_view_3");
+            pageList=transactionMapper.queryTranscationOtherLog(page,dto);
+        }else if(dto.getOrderType().equals(StaticConstant.TRANSCATION_SELECT_TYPE_RECHANGE_REWARD)) {
+            dto.setViewName("transaction_view_4");
+            dto.setTransferType(BaseConstants.CAROUSE_TYPE_DEPOSIT);
+            pageList = transactionMapper.queryTranscationOtherLog(page,dto);
         }else{
             throw new ServiceBaseException(ServiceErrorCode.ERROR1023);
         }
@@ -143,14 +148,18 @@ public class TranscationServiceImpl implements TranscationService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1026);
         }
         dto.setGameBrandName(brandEntity.getBrandName());
-        IPage<QueryTranscationBetLogOutDto> pageList=null;
         switch (dto.getGameBrandId()){
             case 2://PG
-                pageList=gameBetLogMapper.queryPgBetGameLog(page,dto);
+                dto.setViewName("game_log_2");
+                break;
+            case 3://PP
+                dto.setViewName("game_log_3");
+                dto.setPlayerAccount(player.getAccountId());
                 break;
             default:
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1026);
         }
+        IPage<QueryTranscationBetLogOutDto> pageList=gameBetLogMapper.queryBetGameLog(page,dto);
         return pageList;
     }
 }
