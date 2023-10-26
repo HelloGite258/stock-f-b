@@ -2,7 +2,7 @@ spring:
   application:
     name: brazil-game-server
   profiles:
-    active: prod
+    active: dev
   datasource:
     hikari:
       connection-timeout: 10000

@@ -13,6 +13,7 @@ import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
 import com.game.utils.*;
+import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
 import org.jeecg.modules.system.entity.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
@@ -279,7 +280,7 @@ public class PlayerServiceImpl implements PlayerService {
     public PlayerLoginOutDto queryPlayerBaseInfo() {
         //获取玩家信息
         PlayerRedisEntity user = ThreadLocalUserData.getUser();
-        BrazilPlayerInfo player=user.getPlayerInfo();
+        QueryPlayerPageListOutDto player=user.getPlayerInfo();
         if(player==null){
             throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
         };
@@ -287,7 +288,7 @@ public class PlayerServiceImpl implements PlayerService {
         BrazilPlayerVipInfo playerVipInfo = playerVipService.queryNextLevelInfo(player);
         // 返回对象
         PlayerLoginOutDto outDto = new PlayerLoginOutDto();
-        outDto.setRealBalance(player.getMoney());
+        outDto.setRealBalance(player.getAllMoney());
         outDto.setAccountId(player.getCustId());
         outDto.setPlayerVipLevel(player.getStatus());
         outDto.setReferralCode(player.getReferralId());

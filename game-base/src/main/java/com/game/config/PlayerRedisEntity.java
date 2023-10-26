@@ -1,6 +1,7 @@
 package com.game.config;
 
 import lombok.Data;
+import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 
 import java.time.LocalDateTime;
@@ -20,5 +21,5 @@ public class PlayerRedisEntity {
     private Integer playerGroup;//玩家分组
     private String currency;//货币符号
 
-    private BrazilPlayerInfo playerInfo;
+    private QueryPlayerPageListOutDto playerInfo;
 }

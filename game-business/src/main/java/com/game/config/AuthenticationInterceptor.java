@@ -11,6 +11,7 @@ import com.game.utils.IpUtils;
 import com.game.utils.PlayerLoginUtils;
 import com.game.utils.RedisUtil;
 import com.game.utils.StringUtils;
+import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilAgentGameDomainNameBaseMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
@@ -125,7 +126,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
             throw new NoLoginException("Login expires!");
         }
         //玩家账号状态校验
-        BrazilPlayerInfo playerInfo=brazilPlayerInfoMapper.selectById(playerRedisEntity.getPlayerId());
+        QueryPlayerPageListOutDto playerInfo=brazilPlayerInfoMapper.queryBytId(playerRedisEntity.getPlayerId());
         if(playerInfo==null){
             throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
         }
