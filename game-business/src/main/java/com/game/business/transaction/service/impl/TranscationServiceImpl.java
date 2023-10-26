@@ -36,9 +36,6 @@ import java.util.List;
  */
 @Service
 public class TranscationServiceImpl implements TranscationService {
-
-    @Resource
-    private BrazilPlayerInfoMapper brazilPlayerInfoMapper;
     @Resource
     private BrazilTranscationLogInfoMapper brazilTranscationLogInfoMapper;
     @Resource
