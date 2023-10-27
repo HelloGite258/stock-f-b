@@ -3,10 +3,8 @@ package com.game.business.bankInfo;
 import com.YLZ.game.constants.CacheConstant;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.bankInfo.dto.QueryBankActiveOutDto;
-import com.game.config.PlayerRedisEntity;
-import com.game.config.ThreadLocalUserData;
-import com.game.err.ServiceException;
-import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
+import com.game.enums.ServiceErrorCode;
+import com.game.err.ServiceBaseException;
 import org.jeecg.modules.system.dto.QueryDepositBankInfoInDto;
 import org.jeecg.modules.system.entity.brazil.BrazilPayBankActiveInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPayBankLimitInfo;
@@ -26,9 +24,6 @@ import java.util.List;
 
 @Service
 public class BankInfoServiceImpl implements BankInfoService {
-
-    @Resource
-    BrazilPlayerAttachBankInfoMapper playerAttachBankInfoMapper;
 
     @Resource
     BrazilPayBankActiveInfoMapper brazilPayBankActiveInfoMapper;
@@ -63,7 +58,7 @@ public class BankInfoServiceImpl implements BankInfoService {
                         .eq(BrazilPayBankActiveInfo::getBankName, bankName)
         );
         if(bankActiveInfo==null){
-            throw new ServiceException("Bank is unavailable!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1037);
         }
         return bankActiveInfo.getDepositAvailable();
     }
@@ -76,7 +71,7 @@ public class BankInfoServiceImpl implements BankInfoService {
                         .eq(BrazilPayBankLimitInfo::getLimitType, limitType)
         );
         if (limitInfo == null) {
-            throw new ServiceException("Bank limit is unavailable!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1036);
         }
         return limitInfo;
     }

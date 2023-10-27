@@ -3,7 +3,8 @@ package com.game.business.wallet.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
-import com.game.err.ServiceException;
+import com.game.enums.ServiceErrorCode;
+import com.game.err.ServiceBaseException;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceOutDto;
 import org.jeecg.modules.system.entity.brazil.BrazilCoinChangeLog;
@@ -29,7 +30,7 @@ public class BrazilPlayerWalletInfoServiceImpl extends ServiceImpl<BrazilPlayerW
     @Override
     public BrazilPlayerWalletInfo getPlayerWalletInfoForUpdate(Long playerId) {
         if (playerId == null) {
-            throw new ServiceException("Player id is empty!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1064);
         }
         BrazilPlayerWalletInfo entity = this.getOne(
                 new LambdaQueryWrapper<BrazilPlayerWalletInfo>()
@@ -44,14 +45,14 @@ public class BrazilPlayerWalletInfoServiceImpl extends ServiceImpl<BrazilPlayerW
     public OpPlayerBalanceOutDto opPlayerBalance(OpPlayerBalanceInDto dto) {
         BrazilPlayerWalletInfo playerWalletInfo = this.getPlayerWalletInfoForUpdate(dto.getPlayerId());
         if (playerWalletInfo == null) {
-            throw new ServiceException("Player wallet is empty!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1065);
         }
         BigDecimal beforeBalance = playerWalletInfo.getMoney();
         BigDecimal operateAmount = dto.getOpAmount();
         BigDecimal afterBalance= beforeBalance.add(operateAmount);
         //如果操作后余额小于0 则余额不足
         if(afterBalance.compareTo(BigDecimal.ZERO)==-1){
-            throw new ServiceException("Insufficient balance!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1002);
         }
         //更新玩家钱包余额
         playerWalletInfo.setMoney(afterBalance);

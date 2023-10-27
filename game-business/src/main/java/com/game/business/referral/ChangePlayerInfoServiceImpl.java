@@ -4,7 +4,8 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.common.constant.StaticConstant;
 import com.game.config.PlayerRedisEntity;
-import com.game.err.NoLoginException;
+import com.game.enums.ServiceErrorCode;
+import com.game.err.ServiceBaseException;
 import com.game.utils.RedisUtil;
 import com.game.utils.StringUtils;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
@@ -87,11 +88,11 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
     private BrazilPlayerInfo playerInfoBy(HttpServletRequest request) {
         String token = request.getHeader("X-T");
         if (StringUtils.isEmpty(token)) {
-            throw new NoLoginException("Not Login!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR4011);
         }
         String s = (String) redisUtil.get(StaticConstant.PREFIX_USER_TOKEN + token);
         if (StringUtils.isEmpty(s)) {
-            throw new NoLoginException("Login expires!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR4012);
         }
         //获取登录用户
         PlayerRedisEntity playerRedisEntity = JSONObject.parseObject(s, PlayerRedisEntity.class);

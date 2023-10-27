@@ -5,7 +5,6 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.bankInfo.BankInfoService;
 import com.game.business.transaction.dto.DepositInDto;
 import com.game.business.transaction.dto.QueryDwDetailInfoOutDto;
-import com.game.business.transaction.mapper.TransactionMapper;
 import com.game.business.transaction.service.DepositService;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
@@ -13,7 +12,6 @@ import com.game.err.ServiceBaseException;
 import com.game.err.ServiceException;
 import com.game.utils.ExchangeRate;
 import com.game.utils.MD5Util;
-import com.game.utils.PlayerLoginUtils;
 import com.game.utils.RedisUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.jeecg.modules.brazil.exchangeRate.dto.GetExchangeRateDto;
@@ -57,8 +55,6 @@ public class DepositServiceImpl implements DepositService {
     private BrazilCurrencyInfoMapper brazilCurrencyInfoMapper;
     @Resource
     private BrazilVirtualPayConfigInfoMapper brazilVirtualPayConfigInfoMapper;
-    @Resource
-    TransactionMapper transactionMapper;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -76,11 +72,11 @@ public class DepositServiceImpl implements DepositService {
             // redis加锁-5分钟
             isLock = redisUtil.tryLock(taskExecuteCacheKey, taskExecuteCacheVal, 60 * 5);
             if (!isLock) {
-                throw new ServiceException("Processing, please wait！");
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1043);
             }
             // 校验充值金额必须大于0
             if (dto.getDepositAmount().compareTo(BigDecimal.ZERO) < 1) {
-                throw new ServiceException("Invalid recharge amount!");
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1044);
             }
             // 限额判断
             BrazilPayBankLimitInfo limitInfo = bankInfoService.queryBankLimit(player.getAgentId(), dto.getPaymentType());
@@ -112,11 +108,11 @@ public class DepositServiceImpl implements DepositService {
                         .eq(BrazilPlayerAttachBankInfo::getId, dto.getPayId())
         );
         if (playerAttachBankInfo == null) {
-            throw new ServiceException("Your bank card information is wrong");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1041);
         }
         //校验对应充值银行是否可用
         if (!bankInfoService.queryDepositBankAvailable(player.getAgentId(), playerAttachBankInfo.getBankName())) {
-            throw new ServiceException("Bank is unavailable!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1037);
         }
         //根据玩家分组随机获取对应的卡池
         QueryDepositBankInfoInDto depositBankInfoInDto = new QueryDepositBankInfoInDto();
@@ -125,8 +121,7 @@ public class DepositServiceImpl implements DepositService {
         depositBankInfoInDto.setPlayerGroup(player.getPlayerGroup());
         BrazilPayBankListInfo brazilPayBankListInfo = bankInfoService.queryDepositBankInfo(depositBankInfoInDto);
         if (brazilPayBankListInfo == null) {
-            //暂无可用银行卡
-            throw new ServiceException("No bank cards available yet!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1042);
         }
         //生成订单信息
         BrazilTranscationLogInfo log = new BrazilTranscationLogInfo();
@@ -163,7 +158,7 @@ public class DepositServiceImpl implements DepositService {
                 .eq(BrazilPlayerAttachVirtualInfo::getId, dto.getPayId())
                 .eq(BrazilPlayerAttachVirtualInfo::getPlayerId, player.getId()));
         if (brazilPlayerAttachVirtualInfo == null) {
-            throw new ServiceException("Your Virtual Address information is wrong");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1045);
         }
 
         BrazilVirtualExchangeLogInfo brazilVirtualExchangeLogInfo = new BrazilVirtualExchangeLogInfo();
@@ -180,7 +175,7 @@ public class DepositServiceImpl implements DepositService {
                 .eq(BrazilVirtualPayConfigInfo::getVirtualExchangeGroupType, 1));
 
         if (brazilVirtualPayConfigInfo == null) {
-            throw new ServiceException("Virtual Pay Config Unset!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1046);
         }
         CurrencyInfo currencyInfo = brazilCurrencyInfoMapper.selectById(agent.getCurrency());
         brazilVirtualExchangeLogInfo.setCurrencyIn("USDT");
@@ -212,7 +207,7 @@ public class DepositServiceImpl implements DepositService {
         BrazilVirtualPayInfo randomOne = brazilVirtualPayInfoMapper.getRandomOne(player.getPlayerGroup(), agent.getId());
         if (randomOne == null) {
             // 暂无可用虚拟货币地址
-            throw new ServiceException("No Address available yet!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1047);
         }
         // 返回dto
         return new QueryDwDetailInfoOutDto(brazilVirtualExchangeLogInfo);

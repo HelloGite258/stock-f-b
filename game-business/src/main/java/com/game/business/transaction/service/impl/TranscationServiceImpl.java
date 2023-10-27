@@ -17,7 +17,6 @@ import com.game.err.ServiceBaseException;
 import org.jeecg.modules.system.entity.brazil.BrazilTranscationLogInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilVirtualExchangeLogInfo;
 import org.jeecg.modules.system.entity.brazil.GameBrandEntity;
-import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilTranscationLogInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilVirtualExchangeLogInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.GameBrandMapper;
