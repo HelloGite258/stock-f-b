@@ -263,6 +263,22 @@ public enum ServiceErrorCode {
      */
     ERROR1065("1065", "Player wallet is empty!"),
     /**
+     * 该游戏不支持转账
+     */
+    ERROR1066("1066", "This game does not support transfers!"),
+    /**
+     * 转账失败
+     */
+    ERROR1067("1067", "Transfer error!"),
+    /**
+     * 转账金额必须大于等于 1
+     */
+    ERROR1068("1068", "Transfer amount must be greater than or equal to 1!"),
+    /**
+     * 正在处理，请稍等
+     */
+    ERROR1069("1069", "Processing, please wait！"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),
