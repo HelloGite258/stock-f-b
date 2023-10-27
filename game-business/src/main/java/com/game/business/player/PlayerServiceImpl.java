@@ -1,6 +1,7 @@
 package com.game.business.player;
 
 import com.YLZ.game.constants.CacheConstant;
+import com.alibaba.fastjson.JSONArray;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.player.dto.in.*;
 import com.game.business.player.dto.out.PlayerLoginOutDto;
@@ -202,10 +203,25 @@ public class PlayerServiceImpl implements PlayerService {
             if (parentPlayer == null) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
             }
+            //获取推介人的邀请信息
+            BrazilPlayerReferralInfo parentReferralInfo=brazilPlayerReferralInfoMapper.selectOne(
+                    new LambdaQueryWrapper<BrazilPlayerReferralInfo>()
+                            .eq(BrazilPlayerReferralInfo::getPlayerId,parentPlayer.getId())
+            );
+            JSONArray path;
+            if(parentReferralInfo==null||parentReferralInfo.getPath()==null){
+                path=new JSONArray();
+                path.add(parentPlayer.getId());
+            }else{
+                path=parentReferralInfo.getPath();
+            }
+            path.add(playerInfoData.getId());
             BrazilPlayerReferralInfo referralInfo = new BrazilPlayerReferralInfo();
             referralInfo.setPlayerId(playerInfoData.getId());
             referralInfo.setParentPlayerId(parentPlayer.getId());
             referralInfo.setParentPlayerAccount(parentPlayer.getCustId());
+            referralInfo.setPath(path);
+            referralInfo.setAvailFlag(false);
             brazilPlayerReferralInfoMapper.insert(referralInfo);
         }
     }
