@@ -10,12 +10,9 @@ import com.game.config.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
-import com.game.err.ServiceException;
 import com.game.utils.RedisUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
-import org.jeecg.modules.system.mapper.brazil.BrazilPlayerWalletInfoMapper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
@@ -45,8 +42,8 @@ public class TransferServiceImpl implements TransferService {
     @Resource
     private GameService gameService;
 
-    @Value("${game.fullgameBaseUrl}")
-    String fullgameBaseUrl;
+    @Value("${game.fullGameBaseUrl}")
+    String fullGameBaseUrl;
 
 
     @Override
@@ -59,7 +56,7 @@ public class TransferServiceImpl implements TransferService {
             List<JSONObject> list=JSONObject.parseArray((String) obj,JSONObject.class);
             return list;
         }
-        String url=fullgameBaseUrl+"/queryAllBalance";
+        String url= fullGameBaseUrl +"/queryAllBalance";
         //设置头部信息
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -107,7 +104,7 @@ public class TransferServiceImpl implements TransferService {
             BigDecimal balance=obj==null?BigDecimal.ZERO:new BigDecimal(obj.toString());
             return balance;
         }
-        String url=fullgameBaseUrl+"/queryBalance?platType="+platType.toLowerCase(Locale.ROOT);
+        String url= fullGameBaseUrl +"/queryBalance?platType="+platType.toLowerCase(Locale.ROOT);
         HttpHeaders headers = new HttpHeaders();
         headers.set(StaticConstant.X_ACCESS_TOKEN,player.getToken());
         HttpEntity request = new HttpEntity(headers);
@@ -159,7 +156,7 @@ public class TransferServiceImpl implements TransferService {
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1066);
             }
             //调用接口
-            String url=fullgameBaseUrl+"/transferInToPlatfrom";
+            String url= fullGameBaseUrl +"/transferInToPlatfrom";
             JSONObject reqDto=new JSONObject();
             reqDto.put("amount",dto.getTransferAmount());
             reqDto.put("platType",platType);
@@ -220,7 +217,7 @@ public class TransferServiceImpl implements TransferService {
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1066);
             }
             //调用接口
-            String url=fullgameBaseUrl+"/transferOutToPlatfrom";
+            String url= fullGameBaseUrl +"/transferOutToPlatfrom";
             JSONObject reqDto=new JSONObject();
             reqDto.put("amount",dto.getTransferAmount());
             reqDto.put("platType",platType);
