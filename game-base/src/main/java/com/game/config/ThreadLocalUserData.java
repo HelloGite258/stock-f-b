@@ -1,7 +1,8 @@
 package com.game.config;
 
 import com.game.enums.ServiceErrorCode;
-import com.game.err.*;
+import com.game.err.EadException;
+import com.game.err.ServiceBaseException;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 
 import java.util.HashMap;
@@ -30,7 +31,7 @@ public class ThreadLocalUserData {
      *
      * @return userId
      */
-    public static PlayerRedisEntity getUser() throws ServiceException {
+    public static PlayerRedisEntity getUser() {
         if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(USER) && MAP_THREAD_LOCAL.get().get(USER) != null) {
             return (PlayerRedisEntity) MAP_THREAD_LOCAL.get().get(USER);
         } else {
@@ -43,7 +44,7 @@ public class ThreadLocalUserData {
      *
      * @return IP
      */
-    public static String getUserIp() throws ServiceException {
+    public static String getUserIp() {
         if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(USER_IP) && MAP_THREAD_LOCAL.get().get(USER_IP) != null) {
             return (String) MAP_THREAD_LOCAL.get().get(USER_IP);
         } else {
@@ -56,7 +57,7 @@ public class ThreadLocalUserData {
      *
      * @return ORIGIN
      */
-    public static String getUserOrigin() throws ServiceException {
+    public static String getUserOrigin() {
         if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(USER_ORIGIN) && MAP_THREAD_LOCAL.get().get(USER_ORIGIN) != null) {
             return (String) MAP_THREAD_LOCAL.get().get(USER_ORIGIN);
         } else {
@@ -69,7 +70,7 @@ public class ThreadLocalUserData {
      *
      * @return 加密常量
      */
-    public static String getEad() throws ServiceException {
+    public static String getEad() {
         if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(USER_EAD) && MAP_THREAD_LOCAL.get().get(USER_EAD) != null) {
             return (String) MAP_THREAD_LOCAL.get().get(USER_EAD);
         } else {
@@ -82,7 +83,7 @@ public class ThreadLocalUserData {
      *
      * @return 加密常量
      */
-    public static AgentInfo getAgent() throws ServiceException {
+    public static AgentInfo getAgent() {
         if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(AGENT) && MAP_THREAD_LOCAL.get().get(AGENT) != null) {
             return (AgentInfo) MAP_THREAD_LOCAL.get().get(AGENT);
         } else {

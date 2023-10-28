@@ -21,4 +21,5 @@ server:
 game:
   timezone: America/Sao_Paulo
   pgBaseUrl: http://127.0.0.1:8101/
+  fullGameBaseUrl: http://127.0.0.1:8102/fullgame
 

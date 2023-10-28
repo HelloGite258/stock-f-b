@@ -35,16 +35,16 @@ public class BankInfoServiceImpl implements BankInfoService {
     private BrazilPlayerAttachBankInfoMapper brazilPlayerAttachBankInfoMapper;
 
     @Override
-    @Cacheable(value = CacheConstant.API_WEB_BANK_ACTIVE_CACHE,key="#agentId",unless = "#result == null or #result.size()==0 " )
+    @Cacheable(value = CacheConstant.API_WEB_BANK_ACTIVE_CACHE, key = "#agentId", unless = "#result == null or #result.size()==0 ")
     public List<QueryBankActiveOutDto> queryBankActiveList(Long agentId) {
-        List<BrazilPayBankActiveInfo> activeInfoList=brazilPayBankActiveInfoMapper.selectList(
+        List<BrazilPayBankActiveInfo> activeInfoList = brazilPayBankActiveInfoMapper.selectList(
                 new LambdaQueryWrapper<BrazilPayBankActiveInfo>()
-                        .eq(BrazilPayBankActiveInfo::getAgentId,agentId)
+                        .eq(BrazilPayBankActiveInfo::getAgentId, agentId)
         );
-        List<QueryBankActiveOutDto> list=new ArrayList<>();
+        List<QueryBankActiveOutDto> list = new ArrayList<>();
         for (BrazilPayBankActiveInfo bankActiveInfo : activeInfoList) {
-            QueryBankActiveOutDto dto=new QueryBankActiveOutDto();
-            BeanUtils.copyProperties(bankActiveInfo,dto);
+            QueryBankActiveOutDto dto = new QueryBankActiveOutDto();
+            BeanUtils.copyProperties(bankActiveInfo, dto);
             list.add(dto);
         }
         return list;
@@ -57,13 +57,14 @@ public class BankInfoServiceImpl implements BankInfoService {
                         .eq(BrazilPayBankActiveInfo::getAgentId, agentId)
                         .eq(BrazilPayBankActiveInfo::getBankName, bankName)
         );
-        if(bankActiveInfo==null){
+        if (bankActiveInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1037);
         }
         return bankActiveInfo.getDepositAvailable();
     }
 
     @Override
+    @Cacheable(value = CacheConstant.BRAZIL_BANK_LIMIT_CHACHE, key = "#agentId + '-' + #limitType", unless = "#result == null")
     public BrazilPayBankLimitInfo queryBankLimit(Long agentId, Integer limitType) {
         BrazilPayBankLimitInfo limitInfo = brazilPayBankLimitMapper.selectOne(
                 new LambdaQueryWrapper<BrazilPayBankLimitInfo>()
@@ -82,12 +83,12 @@ public class BankInfoServiceImpl implements BankInfoService {
     }
 
     @Override
-    public BrazilPlayerAttachBankInfo queryPlayerAttachBankInfo(Long playerId, String bankCode,String bankName) {
+    public BrazilPlayerAttachBankInfo queryPlayerAttachBankInfo(Long playerId, String bankCode, String bankName) {
         return brazilPlayerAttachBankInfoMapper.selectOne(
                 new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
-                        .eq(BrazilPlayerAttachBankInfo::getPlayerId,playerId)
-                        .eq(BrazilPlayerAttachBankInfo::getBankCode,bankCode)
-                        .eq(BrazilPlayerAttachBankInfo::getBankName,bankName)
+                        .eq(BrazilPlayerAttachBankInfo::getPlayerId, playerId)
+                        .eq(BrazilPlayerAttachBankInfo::getBankCode, bankCode)
+                        .eq(BrazilPlayerAttachBankInfo::getBankName, bankName)
         );
     }
 }

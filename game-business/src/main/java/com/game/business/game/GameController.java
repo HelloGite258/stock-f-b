@@ -1,5 +1,6 @@
 package com.game.business.game;
 
+import com.game.business.game.brand.GameBrandService;
 import com.game.business.game.dto.*;
 import com.game.common.annotation.token.PassToken;
 import com.game.config.ThreadLocalUserData;
@@ -27,6 +28,9 @@ public class GameController {
     @Resource
     GameService gameService;
 
+    @Resource
+    GameBrandService gameBrandService;
+
     @PassToken
     @ApiOperation(value = "获取游戏第一级 游戏分类", notes = "获取游戏第二级 游戏分类")
     @GetMapping("getGameCategoryList")
@@ -38,7 +42,7 @@ public class GameController {
     @ApiOperation(value = "获取游戏第二级 游戏品牌", notes = "获取游戏第二级 游戏品牌")
     @GetMapping("getBrandList")
     public ProResult<List<GameBrandOutDto>> getBrandList(@ApiParam("游戏分类id") Integer categoryId) {
-        List<GameBrandOutDto> list = gameService.getBrandList();
+        List<GameBrandOutDto> list = gameBrandService.getBrandList();
         List<GameBrandOutDto> outDtos = new ArrayList<>();
         for (GameBrandOutDto gameBrandOutDto : list) {
             String category = gameBrandOutDto.getGameCategory().replaceAll(" ", "");

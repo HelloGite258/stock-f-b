@@ -13,9 +13,7 @@ import lombok.Data;
 public class ProResult<T> {
 
     final static Integer CODE_SUCCESS = 200;
-    final static Integer CODE_NORMAL_ERROR = 500;
-    final static Integer CODE_SYSTEM_ERROR = 503;
-
+    final static Integer CODE_SYSTEM_ERROR = 500;
     final static Integer CODE_NO_AUTH_ERROR = 403;
     final static Integer CODE_NO_LOGIN_ERROR = 401;
     final static Integer CODE_EAD_ERROR = 409;
@@ -91,50 +89,8 @@ public class ProResult<T> {
         return new ProResult<>(true, CODE_SUCCESS, message, data);
     }
 
-    /**
-     * 普通异常
-     *
-     * @return 异常返回体
-     */
-    public static ProResult<?> error() {
-        return new ProResult<>(false, CODE_NORMAL_ERROR, null, null);
-    }
-
-    /**
-     * 普通异常-携带消息
-     *
-     * @param message 异常消息
-     * @return 异常返回体
-     */
-    public static ProResult<?> errorMessage(String message) {
-        return new ProResult<>(false, CODE_NORMAL_ERROR, message, null);
-    }
-
     public static ProResult<?> error(String code, String message) {
         return new ProResult<>(false, Integer.valueOf(code), message, null);
-    }
-
-    /**
-     * 普通异常-携带数据
-     *
-     * @param data 数据
-     * @param <T>  数据类型
-     * @return 异常返回体
-     */
-    public static <T> ProResult<T> error(T data) {
-        return new ProResult<>(false, CODE_NORMAL_ERROR, null, data);
-    }
-
-    /**
-     * 普通异常-携带消息 + 数据
-     *
-     * @param message 异常消息
-     * @param data    数据
-     * @param <T>     数据类型
-     * @return 异常返回体
-     */
-    public static <T> ProResult<T> error(String message, T data) {
-        return new ProResult<>(false, CODE_NORMAL_ERROR, message, data);
     }
 
     /**

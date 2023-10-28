@@ -20,4 +20,4 @@ server:
 
 game:
   pgBaseUrl: http://127.0.0.1:8101
-  fullgameBaseUrl: http://127.0.0.1:8102/fullgame
+  fullGameBaseUrl: http://127.0.0.1:8102/fullgame

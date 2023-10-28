@@ -35,12 +35,12 @@ public class ErrController {
     /**
      * 文件大小限制异常
      *
-     * @param e 文件大小限制异常
+     * @param ignoredE 文件大小限制异常
      * @return 普通异常消息体
      */
     @ExceptionHandler(MaxUploadSizeExceededException.class)
-    public ProResult<?> arithmeticExceptionHandle(MaxUploadSizeExceededException e) {
-        return ProResult.error("文件大小超出限制");
+    public ProResult<?> arithmeticExceptionHandle(MaxUploadSizeExceededException ignoredE) {
+        return ProResult.error("500", "文件大小超出限制");
     }
 
 //    /**
@@ -77,7 +77,7 @@ public class ErrController {
      */
     @ExceptionHandler(ServiceException.class)
     public ProResult<?> arithmeticExceptionHandle(ServiceException e) {
-        return ProResult.errorMessage(e.getMessage());
+        return ProResult.error("500", e.getMessage());
     }
 
 
@@ -89,7 +89,7 @@ public class ErrController {
      */
     @ExceptionHandler(ServiceBaseException.class)
     public ProResult<?> arithmeticExceptionHandle(ServiceBaseException e) {
-        return ProResult.error(e.getErrorId(),e.getMessage());
+        return ProResult.error(e.getErrorId(), e.getMessage());
     }
 
     /**
@@ -118,13 +118,13 @@ public class ErrController {
     public ProResult<?> arithmeticExceptionHandle(HttpMessageNotReadableException e) {
         logger.error(e.getMessage(), e);
         //post body参数缺失
-        return ProResult.errorMessage("Incorrect request parameters!");
+        return ProResult.error("500", "Incorrect request parameters!");
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProResult<?> arithmeticExceptionHandle(MethodArgumentNotValidException e) {
         logger.error(e.getMessage(), e);
         //post body参数缺失
-        return ProResult.errorMessage("Incorrect request parameters!");
+        return ProResult.error("500", "Incorrect request parameters!");
     }
 }

@@ -1,3 +1,6 @@
+server:
+  timezone: America/Sao_Paulo
+
 spring:
   application:
     name: brazil-game-server
@@ -13,6 +16,9 @@ spring:
       maximum-pool-size: 10
       minimum-idle: 5
       read-only: false
+
+  jackson:
+    time-zone: America/Sao_Paulo
 
 #mybatis plus 设置
 mybatis-plus:
