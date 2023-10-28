@@ -15,6 +15,7 @@ import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
 import com.game.utils.ExchangeRate;
 import com.game.utils.MD5Util;
+import com.game.utils.StringUtils;
 import lombok.Data;
 import org.jeecg.modules.brazil.exchangeRate.dto.GetExchangeRateDto;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
@@ -73,9 +74,24 @@ public class WithdrawalServiceImpl implements WithdrawalService {
     @Transactional(rollbackFor = Exception.class)
     public QueryDwDetailInfoOutDto subWithdrawal(WithdrawalInDto dto) {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
-        BrazilPlayerInfo playerInfo =ThreadLocalUserData.getUser().getPlayerInfo();
-        if(player==null){
+        BrazilPlayerInfo playerInfo = ThreadLocalUserData.getUser().getPlayerInfo();
+        if (player == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
+        }
+        //提现金额校验
+        if (dto.getWithdrawalAmount().compareTo(BigDecimal.ZERO) > 0) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1049);
+        }
+        String url = "account=" + playerInfo.getAccountId() + "&password=" + dto.getSecurityPassword() + "&salt" + playerInfo.getSalt();
+        String securityPassword = MD5Util.MD5Encode(url, "utf8");
+        //校验安全密码
+        if (StringUtils.isNotEmpty(dto.getSecurityPassword())) {
+            if (StringUtils.isEmpty(playerInfo.getSecurityPassword())) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1070);
+            }
+            if (!securityPassword.equals(playerInfo.getSecurityPassword())) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1071);
+            }
         }
         // 获取玩家vip等级
         BrazilPlayerVipInfo brazilPlayerVipInfo = brazilPlayerVipInfoMapper.selectOne(new LambdaQueryWrapper<BrazilPlayerVipInfo>()
@@ -89,19 +105,6 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         if (processingOrder != null) {
             return processingOrder;
         }
-        //提现金额校验
-        if (dto.getWithdrawalAmount().compareTo(BigDecimal.ZERO) > 0) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1049);
-        }
-        //校验安全密码
-//        if(StringUtils.isNotEmpty(dto.getPayPassword())){
-//            if(StringUtils.isEmpty(playerInfo.getSecurityCode())){
-//                throw new GameOcBussinessException(PayErrorCode.ERROR1216);
-//            }
-//            if(!dto.getPayPassword().equals(playerInfo.getSecurityCode())){
-//                throw new GameOcBussinessException(PayErrorCode.ERROR1215);
-//            }
-//        }
         // 校验提现时间是否允许
         BrazilPayBankLimitInfo limitInfo = bankInfoService.queryBankLimit(playerInfo.getAgentId(), dto.getWithdrawalType());
         LocalTime now = LocalTime.now();

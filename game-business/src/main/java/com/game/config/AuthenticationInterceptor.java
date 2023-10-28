@@ -12,7 +12,6 @@ import com.game.utils.PlayerLoginUtils;
 import com.game.utils.RedisUtil;
 import com.game.utils.StringUtils;
 import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
-import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilAgentGameDomainNameBaseMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
@@ -115,7 +114,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         }
         String s = (String) redisUtil.get(StaticConstant.PREFIX_USER_TOKEN + token);
         if (StringUtils.isBlank(s)) {
-            throw new NoLoginException("Login expires!");
+            throw new NoLoginException("Token is empty!");
         }
 
         PlayerRedisEntity playerRedisEntity = JSONObject.parseObject(s, PlayerRedisEntity.class);
@@ -123,7 +122,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         if (LocalDateTime.now().isAfter(playerRedisEntity.getLapseTime())) {
             // 将token失效 从redis删除
             PlayerLoginUtils.deleteUserCache(playerRedisEntity.getVCustId(), playerRedisEntity.getAgentId(), redisUtil);
-            throw new NoLoginException("Login expires!");
+            throw new NoLoginException("Login time expires!");
         }
         //玩家账号状态校验
         QueryPlayerPageListOutDto playerInfo=brazilPlayerInfoMapper.queryBytId(playerRedisEntity.getPlayerId());

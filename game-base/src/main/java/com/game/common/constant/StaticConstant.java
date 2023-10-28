@@ -17,7 +17,7 @@ public class StaticConstant {
     /**
      * 在线IP玩家限制
      */
-    public static final String ONLINE_PLAYER_IP_RESTRICTIONS = "online:restrictions";
+    public static final String ONLINE_PLAYER_IP_RESTRICTIONS = "online:restrictions:";
     /**
      * 正常状态
      */
@@ -65,7 +65,7 @@ public class StaticConstant {
      * 充值红利
      */
     public static final Integer TRANSCATION_SELECT_TYPE_RECHANGE_REWARD = 6;
-/*    *//**
+    /*    ***
      * 投注返利
      *//*
     public static final Integer TRANSCATION_SELECT_TYPE_BET_REBATE = 6;
@@ -81,7 +81,6 @@ public class StaticConstant {
      * 礼包兑换奖金
      *//*
     public static final Integer TRANSCATION_SELECT_TYPE_GIFT_BOUNS = 9;*/
-
 
 
 }

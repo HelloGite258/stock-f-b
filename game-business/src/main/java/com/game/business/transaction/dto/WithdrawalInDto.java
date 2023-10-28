@@ -17,4 +17,7 @@ public class WithdrawalInDto {
     @ApiModelProperty(value = "玩家账户信息id")
     private String payId;
 
+    @ApiModelProperty(value = "玩家安全密码")
+    private String securityPassword;
+
 }

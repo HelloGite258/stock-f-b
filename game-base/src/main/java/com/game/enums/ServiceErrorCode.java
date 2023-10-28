@@ -1,5 +1,7 @@
 package com.game.enums;
 
+import lombok.Getter;
+
 public enum ServiceErrorCode {
 
     /**
@@ -277,7 +279,15 @@ public enum ServiceErrorCode {
     /**
      * 正在处理，请稍等
      */
-    ERROR1069("1069", "Processing, please wait！"),
+    ERROR1069("1069", "Processing, please wait!"),
+    /**
+     * 未设置安全密码
+     */
+    ERROR1070("1070", "no security password set!"),
+    /**
+     * 安全密码错误
+     */
+    ERROR1071("1071", "security password wrong!"),
     /**
      * 系统错误
      */
@@ -297,6 +307,7 @@ public enum ServiceErrorCode {
     ;
 
     public final String errorCode;
+    @Getter
     public final String errorMessage;
 
     ServiceErrorCode(String errorCode, String errorMessage){
@@ -309,7 +320,4 @@ public enum ServiceErrorCode {
         return this.errorCode;
     }
 
-    public String getErrorMessage() {
-        return this.errorMessage;
-    }
 }

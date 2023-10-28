@@ -38,8 +38,6 @@ public class DepositServiceImpl implements DepositService {
     @Resource
     ExchangeRate exchangeRate;
     @Resource
-    private BrazilPlayerInfoMapper brazilPlayerInfoMapper;
-    @Resource
     private BrazilPlayerAttachBankInfoMapper brazilPlayerAttachBankInfoMapper;
     @Resource
     private BrazilPlayerAttachVirtualInfoMapper brazilPlayerAttachVirtualInfoMapper;
@@ -154,13 +152,6 @@ public class DepositServiceImpl implements DepositService {
     private QueryDwDetailInfoOutDto createVirtualCurrencyOrder(DepositInDto dto, BrazilPlayerInfo player) {
         AgentInfo agent = ThreadLocalUserData.getAgent();
         Date reqDate = new Date();
-        BrazilPlayerAttachVirtualInfo brazilPlayerAttachVirtualInfo = brazilPlayerAttachVirtualInfoMapper.selectOne(new LambdaQueryWrapper<BrazilPlayerAttachVirtualInfo>()
-                .eq(BrazilPlayerAttachVirtualInfo::getId, dto.getPayId())
-                .eq(BrazilPlayerAttachVirtualInfo::getPlayerId, player.getId()));
-        if (brazilPlayerAttachVirtualInfo == null) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1045);
-        }
-
         BrazilVirtualExchangeLogInfo brazilVirtualExchangeLogInfo = new BrazilVirtualExchangeLogInfo();
         brazilVirtualExchangeLogInfo.setAgentId(agent.getId());
         brazilVirtualExchangeLogInfo.setPlayerId(player.getId());
@@ -168,6 +159,14 @@ public class DepositServiceImpl implements DepositService {
         brazilVirtualExchangeLogInfo.setOrderType(BaseConstants.DW_COMMON_DEPOSIT);
         brazilVirtualExchangeLogInfo.setOperateStatus(BaseConstants.COMMON_ORDER_STATUS_WAIT);
         brazilVirtualExchangeLogInfo.setOperateTime(reqDate);
+
+        BrazilPlayerAttachVirtualInfo brazilPlayerAttachVirtualInfo = brazilPlayerAttachVirtualInfoMapper.selectOne(new LambdaQueryWrapper<BrazilPlayerAttachVirtualInfo>()
+                .eq(BrazilPlayerAttachVirtualInfo::getId, dto.getPayId())
+                .eq(BrazilPlayerAttachVirtualInfo::getPlayerId, player.getId()));
+        if (brazilPlayerAttachVirtualInfo == null) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1045);
+        }
+        brazilVirtualExchangeLogInfo.setOperateSourceAddress(brazilPlayerAttachVirtualInfo.getAddress());
 
         BrazilVirtualPayConfigInfo brazilVirtualPayConfigInfo = brazilVirtualPayConfigInfoMapper.selectOne(new LambdaQueryWrapper<BrazilVirtualPayConfigInfo>()
                 .eq(BrazilVirtualPayConfigInfo::getAgentId, agent.getId())
@@ -177,6 +176,15 @@ public class DepositServiceImpl implements DepositService {
         if (brazilVirtualPayConfigInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1046);
         }
+        // 随机一个虚拟货币地址
+        BrazilVirtualPayInfo randomOne = brazilVirtualPayInfoMapper.getRandomOne(player.getPlayerGroup(), agent.getId());
+        if (randomOne == null) {
+            // 暂无可用虚拟货币地址
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1047);
+        }
+        brazilVirtualExchangeLogInfo.setProcessGroupIdx(player.getPlayerGroup());
+        brazilVirtualExchangeLogInfo.setTargetSourceAddress(randomOne.getVirtualAddress());
+
         CurrencyInfo currencyInfo = brazilCurrencyInfoMapper.selectById(agent.getCurrency());
         brazilVirtualExchangeLogInfo.setCurrencyIn("USDT");
         brazilVirtualExchangeLogInfo.setCurrencyOut(currencyInfo.getCurrencyCode());
@@ -187,7 +195,6 @@ public class DepositServiceImpl implements DepositService {
         } else {
             brazilVirtualExchangeLogInfo.setExchangeRate(brazilVirtualPayConfigInfo.getVirtualExchangeRealRate());
         }
-        brazilVirtualExchangeLogInfo.setOperateSourceAddress(brazilPlayerAttachVirtualInfo.getAddress());
         // 设置手续费
         brazilVirtualExchangeLogInfo.setExchangeFee(dto.getDepositAmount().multiply(brazilVirtualPayConfigInfo.getVirtualExchangeFeeRate().divide(new BigDecimal(100), 4, RoundingMode.UNNECESSARY)));
         // 真实金额 - 手续费
@@ -200,15 +207,6 @@ public class DepositServiceImpl implements DepositService {
         brazilVirtualExchangeLogInfo.setTransactionId(txid);
         brazilVirtualExchangeLogInfo.setJoinDepositCarouse(dto.getJoinCarouse());
         brazilVirtualExchangeLogInfoMapper.insert(brazilVirtualExchangeLogInfo);
-        QueryDepositBankInfoInDto depositBankInfoInDto = new QueryDepositBankInfoInDto();
-        depositBankInfoInDto.setAgentId(player.getAgentId());
-        depositBankInfoInDto.setPlayerGroup(player.getPlayerGroup());
-        // 随机一个虚拟货币地址
-        BrazilVirtualPayInfo randomOne = brazilVirtualPayInfoMapper.getRandomOne(player.getPlayerGroup(), agent.getId());
-        if (randomOne == null) {
-            // 暂无可用虚拟货币地址
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1047);
-        }
         // 返回dto
         return new QueryDwDetailInfoOutDto(brazilVirtualExchangeLogInfo);
     }
