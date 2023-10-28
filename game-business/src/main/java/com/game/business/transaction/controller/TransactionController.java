@@ -85,11 +85,11 @@ public class TransactionController {
         return ProResult.success(transcationService.queryTranscationDwLog(page, dto));
     }
 
-/*    @PostMapping("/queryDwDetailInfo")
+    @PostMapping("/queryDwDetailInfo")
     @ApiOperation(value = "查询玩家充提交易明细", notes = "查询玩家充提交易明细")
     public ProResult<QueryDwDetailInfoOutDto> queryDwDetailInfo(@RequestBody @Validated QueryDwDetailInfoInDto dto) {
         return ProResult.success(transcationService.queryDwDetailInfo(dto));
-    }*/
+    }
 
 
     @PostMapping("/queryTranscationBetLog")

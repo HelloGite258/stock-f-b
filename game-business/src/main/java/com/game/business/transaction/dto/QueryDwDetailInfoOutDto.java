@@ -31,6 +31,14 @@ public class QueryDwDetailInfoOutDto {
     Integer orderType;//交易类型 1存款、2提现
     @ApiModelProperty(value = "操作金额")
     BigDecimal opAmount;//操作金额
+    @ApiModelProperty(value = "操作虚拟货币金额")
+    BigDecimal opRealAmount;//操作金额
+
+    @ApiModelProperty("兑换手续费")
+    BigDecimal exchangeFee;
+    @ApiModelProperty("扣减手续费%")
+    BigDecimal exchangeDeductionFee;
+
     @ApiModelProperty(value = "订单状态 0进行中 1通过 2拒绝 3失效 4异常")
     Integer orderStatus;
     @ApiModelProperty(value = "币种")
@@ -44,9 +52,19 @@ public class QueryDwDetailInfoOutDto {
     @ApiModelProperty(value = "收款银行账号持有人姓名")
     String targetSourceBankAccountName;
 
+    @ApiModelProperty(value = "打款银行")
+    String opSourceBank;
+    @ApiModelProperty(value = "打款银行账号")
+    String opSourceBankAccountNum;
+    @ApiModelProperty(value = "打款银行账号持有人姓名")
+    String opSourceBankAccountName;
+
+
     //todo 以下为虚拟货币转账参数
     @ApiModelProperty(value = "收款地址")
     String targetSourceAddress;
+    @ApiModelProperty(value = "打款地址")
+    String opSourceAddress;
 
     public QueryDwDetailInfoOutDto(BrazilTranscationLogInfo data){
         this.setTxid(data.getTransactionId());
@@ -59,6 +77,11 @@ public class QueryDwDetailInfoOutDto {
         this.setTargetSourceBank(data.getTargetSourceBank());
         this.setTargetSourceBankAccountNum(data.getTargetSourceBankAccountNum());
         this.setTargetSourceBankAccountName(data.getTargetSourceBankAccountName());
+        this.setOpSourceBank(data.getOperateSourceBank());
+        this.setOpSourceBankAccountNum(data.getOperateSourceBankAccountNum());
+        this.setOpSourceBankAccountName(data.getOperateSourceBankAccountName());
+        this.setExchangeFee(data.getExchangeFee());
+        this.setExchangeDeductionFee(data.getExchangeDeductionFee());
     }
     public QueryDwDetailInfoOutDto(BrazilVirtualExchangeLogInfo data){
         this.setTxid(data.getTransactionId());
@@ -69,5 +92,8 @@ public class QueryDwDetailInfoOutDto {
         this.setOrderStatus(data.getOperateStatus());
         this.setCurrency(data.getCurrencyOut());
         this.setTargetSourceAddress(data.getTargetSourceAddress());
+        this.setOpSourceAddress(data.getOperateSourceAddress());
+        this.setExchangeFee(data.getExchangeFee());
+        this.setExchangeDeductionFee(data.getExchangeFeeRate());
     }
 }
