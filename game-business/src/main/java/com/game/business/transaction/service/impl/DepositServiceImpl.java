@@ -58,8 +58,8 @@ public class DepositServiceImpl implements DepositService {
     @Transactional(rollbackFor = Exception.class)
     public QueryDwDetailInfoOutDto submitDeposit(DepositInDto dto) {
         // 获取玩家信息
-        BrazilPlayerInfo player =ThreadLocalUserData.getUser().getPlayerInfo();
-        if(player==null){
+        BrazilPlayerInfo player = ThreadLocalUserData.getUser().getPlayerInfo();
+        if (player == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
         }
         Boolean isLock = false;
@@ -159,6 +159,7 @@ public class DepositServiceImpl implements DepositService {
         brazilVirtualExchangeLogInfo.setOrderType(BaseConstants.DW_COMMON_DEPOSIT);
         brazilVirtualExchangeLogInfo.setOperateStatus(BaseConstants.COMMON_ORDER_STATUS_WAIT);
         brazilVirtualExchangeLogInfo.setOperateTime(reqDate);
+        brazilVirtualExchangeLogInfo.setVirtualProtocolType(dto.getVirtualProtocolType());
 
         BrazilPlayerAttachVirtualInfo brazilPlayerAttachVirtualInfo = brazilPlayerAttachVirtualInfoMapper.selectOne(new LambdaQueryWrapper<BrazilPlayerAttachVirtualInfo>()
                 .eq(BrazilPlayerAttachVirtualInfo::getId, dto.getPayId())
@@ -177,7 +178,7 @@ public class DepositServiceImpl implements DepositService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1046);
         }
         // 随机一个虚拟货币地址
-        BrazilVirtualPayInfo randomOne = brazilVirtualPayInfoMapper.getRandomOne(player.getPlayerGroup(), agent.getId());
+        BrazilVirtualPayInfo randomOne = brazilVirtualPayInfoMapper.getRandomOne(player.getPlayerGroup(), agent.getId(), dto.getCurrencyCode());
         if (randomOne == null) {
             // 暂无可用虚拟货币地址
             throw new ServiceBaseException(ServiceErrorCode.ERROR1047);
@@ -186,11 +187,11 @@ public class DepositServiceImpl implements DepositService {
         brazilVirtualExchangeLogInfo.setTargetSourceAddress(randomOne.getVirtualAddress());
 
         CurrencyInfo currencyInfo = brazilCurrencyInfoMapper.selectById(agent.getCurrency());
-        brazilVirtualExchangeLogInfo.setCurrencyIn("USDT");
+        brazilVirtualExchangeLogInfo.setCurrencyIn(dto.getCurrencyCode());
         brazilVirtualExchangeLogInfo.setCurrencyOut(currencyInfo.getCurrencyCode());
         // 判断配置的是实际汇率（用户自定义）2 还是 实时汇率 1
         if (brazilVirtualPayConfigInfo.getVirtualExchangeType() == 1) {
-            GetExchangeRateDto target = exchangeRate.getExchangeRate(currencyInfo.getCurrencyCode(), "USDT");
+            GetExchangeRateDto target = exchangeRate.getExchangeRate(currencyInfo.getCurrencyCode(), dto.getCurrencyCode());
             brazilVirtualExchangeLogInfo.setExchangeRate(target.getExchangeRate());
         } else {
             brazilVirtualExchangeLogInfo.setExchangeRate(brazilVirtualPayConfigInfo.getVirtualExchangeRealRate());

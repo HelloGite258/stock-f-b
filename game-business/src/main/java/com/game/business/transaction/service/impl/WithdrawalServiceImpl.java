@@ -259,6 +259,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         brazilVirtualExchangeLogInfo.setOrderType(BaseConstants.DW_COMMON_WITHDRAW);
         brazilVirtualExchangeLogInfo.setOperateStatus(BaseConstants.COMMON_ORDER_STATUS_WAIT);
         brazilVirtualExchangeLogInfo.setOperateTime(reqDate);
+        brazilVirtualExchangeLogInfo.setVirtualProtocolType(dto.getVirtualProtocolType());
 
         BrazilVirtualPayConfigInfo brazilVirtualPayConfigInfo = brazilVirtualPayConfigInfoMapper.selectOne(new LambdaQueryWrapper<BrazilVirtualPayConfigInfo>()
                 .eq(BrazilVirtualPayConfigInfo::getAgentId, agent.getId())
@@ -269,11 +270,11 @@ public class WithdrawalServiceImpl implements WithdrawalService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1046);
         }
         CurrencyInfo currencyInfo = brazilCurrencyInfoMapper.selectById(agent.getCurrency());
-        brazilVirtualExchangeLogInfo.setCurrencyOut("USDT");
+        brazilVirtualExchangeLogInfo.setCurrencyOut(dto.getCurrencyCode());
         brazilVirtualExchangeLogInfo.setCurrencyIn(player.getCurrencyCode());
         // 判断配置的是实际汇率（用户自定义）2 还是 实时汇率 1
         if (brazilVirtualPayConfigInfo.getVirtualExchangeType() == 1) {
-            GetExchangeRateDto target = exchangeRate.getExchangeRate(currencyInfo.getCurrencyCode(), "USDT");
+            GetExchangeRateDto target = exchangeRate.getExchangeRate(currencyInfo.getCurrencyCode(), dto.getCurrencyCode());
             brazilVirtualExchangeLogInfo.setExchangeRate(target.getExchangeRate());
         } else {
             brazilVirtualExchangeLogInfo.setExchangeRate(brazilVirtualPayConfigInfo.getVirtualExchangeRealRate());
