@@ -69,16 +69,6 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         return map;
     }
 
-    @Override
-    public BrazilPlayerInfo playerInfoByInfo(HttpServletRequest request) {
-        return this.playerInfoBy(request);
-    }
-
-    @Override
-    public Long effectivePlayer(Long id) {
-        return this.effectiveNumberOfPlayers(id);
-    }
-
     /**
      * 获取登录用户
      *
