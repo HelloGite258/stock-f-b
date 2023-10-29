@@ -120,7 +120,7 @@ public class PlayerController {
         playerService.changePwd(data);
         return ProResult.success();
     }
-    @PostMapping("bindSecurityPwd")
+    @GetMapping("bindSecurityPwd")
     @ApiOperation(value = "绑定支付密码", notes = "绑定支付密码")
     public ProResult<?> bindSecurityPwd(@RequestParam String password, HttpServletRequest request) {
         playerService.bindSecurityPwd(password);

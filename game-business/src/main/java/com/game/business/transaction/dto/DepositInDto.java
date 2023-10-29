@@ -13,6 +13,12 @@ public class DepositInDto {
     @ApiModelProperty(value = "支付类型 1 银行 2 虚拟货币")
     @NotNull(message = "Please select payment type!")
     private Integer paymentType;
+    // 协议类型
+    @ApiModelProperty(value = "协议类型")
+    private String virtualProtocolType;
+    // 虚拟币币种
+    @ApiModelProperty(value = "虚拟币币种")
+    private String currencyCode;
     // 支付方式 数据库id
     @ApiModelProperty(value = "玩家账户数据id")
     @NotNull(message = "Please select payment account!")

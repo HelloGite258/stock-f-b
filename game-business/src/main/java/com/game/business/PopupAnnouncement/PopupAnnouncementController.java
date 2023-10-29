@@ -1,5 +1,6 @@
 package com.game.business.PopupAnnouncement;
 
+import com.game.common.annotation.token.PassToken;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
@@ -26,6 +27,7 @@ public class PopupAnnouncementController {
 
     @GetMapping("popupAnnouncementConfig")
     @ApiOperation(value = "弹窗公告列表", notes = "弹窗公告列表")
+    @PassToken
     public ProResult<List<Announcement>> popupAnnouncementConfig() {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         if (agentInfo == null) {
