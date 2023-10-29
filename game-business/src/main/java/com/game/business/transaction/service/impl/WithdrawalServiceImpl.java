@@ -333,15 +333,14 @@ public class WithdrawalServiceImpl implements WithdrawalService {
     }
 
     @Override
-    public WithdrawalRequiredOutDto getWithdrawalRequired(Integer withdrawalType) {
+    public WithdrawalRequiredOutDto getDepositWithdrawalRequired(Integer limitType) {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         AgentInfo agent = ThreadLocalUserData.getAgent();
         // 校验提现时间是否允许
-        BrazilPayBankLimitInfo limitInfo = bankInfoService.queryBankLimit(agent.getId(), withdrawalType);
-        DateTimeFormatter localTimeFormat = DateTimeFormatter.ofPattern("HH:mm:ss");
+        BrazilPayBankLimitInfo limitInfo = bankInfoService.queryBankLimit(agent.getId(), limitType);
         WithdrawalRequiredOutDto dto = new WithdrawalRequiredOutDto();
-        dto.setWithdrawalStartTime(LocalTime.parse(limitInfo.getWithdrawStartTime(), localTimeFormat));
-        dto.setWithdrawalStartTime(LocalTime.parse(limitInfo.getWithdrawEndTime(), localTimeFormat));
+        dto.setWithdrawalStartTime(limitInfo.getWithdrawStartTime());
+        dto.setWithdrawalStartTime(limitInfo.getWithdrawEndTime());
         dto.setWithdrawalMin(limitInfo.getWithdrawMin());
         dto.setWithdrawalMin(limitInfo.getWithdrawMax());
         VerificationOfWithdrawalValueMapOutDto verificationOfWithdrawalValue = verificationOfWithdrawalLogMapper.getVerificationOfWithdrawalValue(player.getPlayerId(), agent.getId());

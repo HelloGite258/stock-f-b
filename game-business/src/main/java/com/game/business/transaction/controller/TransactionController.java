@@ -7,14 +7,11 @@ import com.game.business.transaction.service.DepositService;
 import com.game.business.transaction.service.TranscationService;
 import com.game.business.transaction.service.WithdrawalService;
 import com.game.utils.formatting.ProResult;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.annotations.*;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import java.util.List;
 
 /**
  * @author Yu
@@ -99,10 +96,13 @@ public class TransactionController {
         return ProResult.success(transcationService.queryTranscationBetLog(page, dto));
     }
 
-    @PostMapping("/getWithdrawalRequired")
-    @ApiOperation(value = "查询玩家提现条件", notes = "查询玩家提现条件")
-    public ProResult<WithdrawalRequiredOutDto> getWithdrawalRequired(@Validated @ApiParam("提现类型 1 银行 2 虚拟币") Integer withdrawalType) {
-        return ProResult.success(withdrawalService.getWithdrawalRequired(withdrawalType));
+    @GetMapping("/getDepositWithdrawalRequired")
+    @ApiOperation(value = "查询玩家充值提现条件", notes = "查询玩家提现条件")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "limitType", value = "限制类型：1 银行卡 2 USDT", required = true, dataType = "Integer"),
+    })
+    public ProResult<WithdrawalRequiredOutDto> getDepositWithdrawalRequired(@Validated Integer limitType) {
+        return ProResult.success(withdrawalService.getDepositWithdrawalRequired(limitType));
     }
 
 }

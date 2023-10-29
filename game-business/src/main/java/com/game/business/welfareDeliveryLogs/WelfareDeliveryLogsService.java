@@ -8,4 +8,6 @@ public interface WelfareDeliveryLogsService {
     IPage<WelfareDeliveryLogsOutDto> getMyWelfareReceive(WelfareDeliveryLogsInDto welfareDeliveryLogsInDto);
 
     WelfareDeliveryLogsOutDto clickWelfareReceive(Long id);
+
+    void clickAllWelfareReceive(Integer type);
 }

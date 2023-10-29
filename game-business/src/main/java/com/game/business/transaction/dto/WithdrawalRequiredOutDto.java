@@ -4,7 +4,6 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.math.BigDecimal;
-import java.time.LocalTime;
 
 @Data
 public class WithdrawalRequiredOutDto {
@@ -33,12 +32,12 @@ public class WithdrawalRequiredOutDto {
      * 提现限制开始时间
      */
     @ApiModelProperty(value = "提现限制开始时间")
-    private LocalTime withdrawalStartTime;
+    private String withdrawalStartTime;
     /**
      * 提现限制结束时间
      */
     @ApiModelProperty(value = "提现限制结束时间")
-    private LocalTime withdrawalEndTime;
+    private String withdrawalEndTime;
     /**
      * 提现免费额度
      */
