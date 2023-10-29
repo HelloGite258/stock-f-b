@@ -148,6 +148,7 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
      * @return
      */
     private SysAnnouncementInDto setSysAnnouncementInDto(String esType, String readFlag, String startTime, String endTime) throws ParseException {
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
         endTime = ToolTimeutil.getEndTime(endTime);
         startTime = ToolTimeutil.getStartTime(startTime);
         List<String> esTypeList = new ArrayList<>();
@@ -169,6 +170,8 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
         sysAnnouncementInDto.setEndTime(endTime+" 23:59:59");
         //读取状态
         sysAnnouncementInDto.setReadFlag(readFlag);
+        //代理ID
+        sysAnnouncementInDto.setAgentPkid(player.getAgentId());
         return sysAnnouncementInDto;
     }
 
