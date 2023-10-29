@@ -28,7 +28,7 @@ public class GameCarouseInfoController {
     @PassToken
     @GetMapping("gameCarouseInfoList")
     @ApiOperation(value = "获取活动列表", notes = "获取活动列表")
-    public ProResult<List<GameCarouseInfoOutDto>> gameCarouseInfoList(HttpServletRequest servletRequest) {
+    public ProResult<List<GameCarouseInfoOutDto>> gameCarouseInfoList() {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         if (agentInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1005);

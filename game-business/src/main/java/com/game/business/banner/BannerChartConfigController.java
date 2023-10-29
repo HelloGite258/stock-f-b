@@ -28,7 +28,7 @@ public class BannerChartConfigController {
     @PassToken
     @GetMapping("bannerList")
     @ApiOperation(value = "获取轮播图列表", notes = "获取轮播图列表")
-    public ProResult<List<BannerChartConfigOutDto>> bannerChartConfigList(HttpServletRequest servletRequest){
+    public ProResult<List<BannerChartConfigOutDto>> bannerChartConfigList(){
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         if (agentInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
