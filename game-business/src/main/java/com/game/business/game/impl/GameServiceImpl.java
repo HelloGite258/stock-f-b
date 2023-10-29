@@ -100,8 +100,10 @@ public class GameServiceImpl implements GameService {
                 url = getPgGameUrl(pgUrl, player, dto);
                 break;
             case 3:
+            case 4:
                 String ppUrl = fullGameBaseUrl + "/gameLogin";
-                url = getPpGameUrl(ppUrl, player, dto);
+                String platType=dto.getGameBrand()==3?"pp":dto.getGameBrand()==4?"t1":"";
+                url = getPpGameUrl(ppUrl, player, dto,platType);
                 break;
             default:
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1051);
@@ -139,12 +141,12 @@ public class GameServiceImpl implements GameService {
         return result.getJSONObject("result").getString("pgUrl");
     }
 
-    private String getPpGameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto) {
+    private String getPpGameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto,String platType) {
         OkHttpClient.Builder builder =
                 new OkHttpClient.Builder()
                         .callTimeout(300, TimeUnit.SECONDS);
         FullGameLoginDto reqDto = new FullGameLoginDto();
-        reqDto.setPlatType("pp");
+        reqDto.setPlatType(platType);
         reqDto.setGameType(dto.getGameCategory().toString());
         reqDto.setLang(dto.getLanguage());
         reqDto.setIngress(dto.getIngress());
