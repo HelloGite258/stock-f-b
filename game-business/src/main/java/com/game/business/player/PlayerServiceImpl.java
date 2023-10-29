@@ -91,12 +91,8 @@ public class PlayerServiceImpl implements PlayerService {
         if (StringUtils.isEmpty(playerAccount)) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1006);
         }
-        String origin = request.getHeader("Origin");
-        AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(origin);
-        if (agentInfo == null) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
-        }
-        playerAccount = agentInfo.getId() + "_" + playerAccount.toLowerCase(Locale.ROOT);
+        AgentInfo agent = ThreadLocalUserData.getAgent();
+        playerAccount = agent.getId() + "_" + playerAccount.toLowerCase(Locale.ROOT);
         //判断用户名是否已注册
         Long count = brazilPlayerInfoMapper.selectCount(
                 new LambdaQueryWrapper<BrazilPlayerInfo>()
@@ -110,9 +106,6 @@ public class PlayerServiceImpl implements PlayerService {
     public void registerPlayer(RegisterPlayerInDto dto, HttpServletRequest servletRequest) {
         //设置代理信息
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
-        if (agentInfo == null) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
-        }
         //代理账号状态校验
         PlayerLoginUtils.verifyAgentStatus(agentInfo);
         dto.setAgentId(agentInfo.getId());
