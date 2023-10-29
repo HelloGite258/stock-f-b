@@ -147,7 +147,7 @@ public class GameServiceImpl implements GameService {
                         .callTimeout(300, TimeUnit.SECONDS);
         FullGameLoginDto reqDto = new FullGameLoginDto();
         reqDto.setPlatType(platType);
-        reqDto.setGameType(dto.getGameCategory().toString());
+        reqDto.setGameType("2");
         reqDto.setLang(dto.getLanguage());
         reqDto.setIngress(dto.getIngress());
         reqDto.setReturnUrl(dto.getReturnUrl());
