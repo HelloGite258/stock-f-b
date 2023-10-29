@@ -21,7 +21,8 @@ public class PlayerLoginUtils {
 
     /**
      * 代理账号状态校验
-     * @param agentInfo
+     *
+     * @param agentInfo 代理信息
      */
     public static void verifyAgentStatus(AgentInfo agentInfo) {
         if (agentInfo.getLockFlag()) {
@@ -59,7 +60,6 @@ public class PlayerLoginUtils {
         playerRedisEntity.setVCustId(player.getVCustId());
         playerRedisEntity.setCustId(player.getCustId());
         playerRedisEntity.setLoginTime(LocalDateTime.now());
-        playerRedisEntity.setLapseTime(LocalDateTime.now().plusSeconds(JwtUtil.EXPIRE_TIME * 2 / 1000));
         playerRedisEntity.setIp(ThreadLocalUserData.getUserIp());
         playerRedisEntity.setAgent(ThreadLocalUserData.getAgent().getId().toString());
         playerRedisEntity.setAgentId(player.getAgentId());
@@ -74,35 +74,31 @@ public class PlayerLoginUtils {
             throw new NoLoginException("player logon status is abnormal!");
         }
         redisUtil.hset(key, playerRedisEntity.getVCustId(), 1);
-        // 玩家登录key
-        redisUtil.set(StaticConstant.PREFIX_USER_TOKEN + token, JSONObject.toJSONString(playerRedisEntity),JwtUtil.EXPIRE_TIME * 2 / 1000);
         // 玩家登录唯一校验key
         redisUtil.set(StaticConstant.PREFIX_ONLY_USER_TOKEN + player.getVCustId(), token);
-        redisUtil.expire(StaticConstant.PREFIX_ONLY_USER_TOKEN + player.getVCustId(), JwtUtil.EXPIRE_TIME * 2 / 1000);
-        //设置一个集合-用于获取在线用户数
-        redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE+0, player.getVCustId(), 1,JwtUtil.EXPIRE_TIME * 2 / 1000);
-        redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE+player.getAgentId(), player.getVCustId(), 1,JwtUtil.EXPIRE_TIME * 2 / 1000);
+
+        flushedLapseTime(token, playerRedisEntity, redisUtil);
         return token;
     }
 
     public static void flushedLapseTime(String token, PlayerRedisEntity playerRedisEntity, RedisUtil redisUtil) {
         playerRedisEntity.setLapseTime(LocalDateTime.now().plusSeconds(JwtUtil.EXPIRE_TIME * 2 / 1000));
         // 玩家登录key
-        redisUtil.set(StaticConstant.PREFIX_USER_TOKEN + token, JSONObject.toJSONString(playerRedisEntity),JwtUtil.EXPIRE_TIME * 2 / 1000);
+        redisUtil.set(StaticConstant.PREFIX_USER_TOKEN + token, JSONObject.toJSONString(playerRedisEntity), JwtUtil.EXPIRE_TIME * 2 / 1000);
         // 玩家登录唯一校验key
         redisUtil.expire(StaticConstant.PREFIX_ONLY_USER_TOKEN + playerRedisEntity.getVCustId(), JwtUtil.EXPIRE_TIME * 2 / 1000);
-        //设置一个集合-用于获取在线用户数
-        redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE+0, playerRedisEntity.getVCustId(), 1,JwtUtil.EXPIRE_TIME * 2 / 1000);
-        redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE+playerRedisEntity.getAgentId(), playerRedisEntity.getVCustId(), 1,JwtUtil.EXPIRE_TIME * 2 / 1000);
+        // 设置一个集合-用于获取在线用户数
+        redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE + 0, playerRedisEntity.getVCustId(), 1, JwtUtil.EXPIRE_TIME * 2 / 1000);
+        redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE + playerRedisEntity.getAgentId(), playerRedisEntity.getVCustId(), 1, JwtUtil.EXPIRE_TIME * 2 / 1000);
     }
 
-    public static void deleteUserCache(String vCustId,Long agentId, RedisUtil redisUtil) {
+    public static void deleteUserCache(String vCustId, Long agentId, RedisUtil redisUtil) {
         //获取用户token
         String token;
         if (redisUtil.hasKey(StaticConstant.PREFIX_ONLY_USER_TOKEN + vCustId)) {
             token = redisUtil.get(StaticConstant.PREFIX_ONLY_USER_TOKEN + vCustId).toString();
-            //校验Token有效性
-            //用户退出逻辑
+            // 校验Token有效性
+            // 用户退出逻辑
             if (StringUtils.isEmpty(token)) {
                 //退出登录出错
                 return;
@@ -116,11 +112,11 @@ public class PlayerLoginUtils {
             // 清空登录用户唯一缓存
             redisUtil.del(StaticConstant.PREFIX_ONLY_USER_TOKEN + vCustId);
             // 删除在线用户
-            redisUtil.hdel(StaticConstant.ONLINE_PLAYER_CACHE+0, vCustId);
-            redisUtil.hdel(StaticConstant.ONLINE_PLAYER_CACHE+agentId, vCustId);
+            redisUtil.hdel(StaticConstant.ONLINE_PLAYER_CACHE + 0, vCustId);
+            redisUtil.hdel(StaticConstant.ONLINE_PLAYER_CACHE + agentId, vCustId);
             PlayerRedisEntity playerRedisEntity = JSONObject.parseObject(s, PlayerRedisEntity.class);
             // 删除ip登录数量限制
-            redisUtil.hdel(StaticConstant.ONLINE_PLAYER_CACHE + playerRedisEntity.getAgent() + ":" + playerRedisEntity.getIp(), playerRedisEntity.getVCustId());
+            redisUtil.hdel(StaticConstant.ONLINE_PLAYER_IP_RESTRICTIONS + playerRedisEntity.getAgent() + ":" + playerRedisEntity.getIp(), playerRedisEntity.getVCustId());
         }
     }
 
