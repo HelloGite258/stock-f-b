@@ -56,4 +56,7 @@ public class PlayerLoginOutDto {
 
     @ApiModelProperty(value = "是否绑定安全支付密码")
     private Boolean bindSecurityPassword;
+
+    @ApiModelProperty(value = "货币符号")
+    private String currencyCode;
 }

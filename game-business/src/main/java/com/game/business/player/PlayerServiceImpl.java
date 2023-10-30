@@ -301,6 +301,7 @@ public class PlayerServiceImpl implements PlayerService {
         outDto.setToken(ThreadLocalUserData.getUser().getToken());
         outDto.setPlayerGrowthValue(player.getGrowthValue());
         outDto.setRegisterTime(player.getRegisterTime());
+        outDto.setCurrencyCode(player.getCurrencyCode());
         if (playerVipInfo != null) {
             outDto.setLevelUpGrowthValue(playerVipInfo.getLevelUpDepositAmount());
             BigDecimal playerGrowPercentage = outDto.getPlayerGrowthValue().divide(outDto.getLevelUpGrowthValue(), 4, RoundingMode.HALF_UP);
