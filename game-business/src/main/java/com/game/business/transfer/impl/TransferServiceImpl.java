@@ -86,11 +86,12 @@ public class TransferServiceImpl implements TransferService {
             if(allResult.containsKey(brandName)){
                 balance=allResult.getBigDecimal(brandName);
             }
-            jsonObject.put("balance",balance);
+            jsonObject.put("balance",balance.setScale(2,BigDecimal.ROUND_HALF_DOWN
+            ));
             list.add(jsonObject);
         }
         //设置缓存-30s
-        redisUtil.set(cacheKey,list,30);
+        redisUtil.set(cacheKey,JSONObject.toJSONString(list),30);
         return list;
     }
 
