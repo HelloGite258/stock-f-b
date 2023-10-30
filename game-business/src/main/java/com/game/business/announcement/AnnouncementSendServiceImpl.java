@@ -8,6 +8,7 @@ import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
 import com.game.utils.StringUtils;
+import com.game.utils.ToolTimeutil;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerWalletInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerWalletInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.constants.BrazilConstants;
@@ -22,7 +23,6 @@ import org.jeecg.modules.system.mapper.brazil.area.mapper.BraziSysSmsCollectionR
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilAgentInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilAnnouncementSendMapper;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilMessageMapper;
-import org.jeecg.modules.system.mapper.brazil.area.util.ToolTimeutil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -165,9 +165,9 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
         //推送方式为邮件
         sysAnnouncementInDto.setEsTypeList(esTypeList);
         //发送时间开始时间
-        sysAnnouncementInDto.setStartTime(startTime+" 00:00:00");
+        sysAnnouncementInDto.setStartTime(startTime);
         //发送时间结束时间
-        sysAnnouncementInDto.setEndTime(endTime+" 23:59:59");
+        sysAnnouncementInDto.setEndTime(endTime);
         //读取状态
         sysAnnouncementInDto.setReadFlag(readFlag);
         //代理ID
