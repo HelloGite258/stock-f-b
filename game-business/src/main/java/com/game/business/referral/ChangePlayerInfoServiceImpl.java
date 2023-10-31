@@ -1,21 +1,13 @@
 package com.game.business.referral;
 
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.game.common.constant.StaticConstant;
 import com.game.config.PlayerRedisEntity;
-import com.game.enums.ServiceErrorCode;
-import com.game.err.ServiceBaseException;
-import com.game.utils.RedisUtil;
-import com.game.utils.StringUtils;
-import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
+import com.game.config.ThreadLocalUserData;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerReferralInfo;
-import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerReferralInfoMapper;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
 import java.util.Calendar;
 import java.util.Date;
@@ -28,25 +20,17 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
     @Resource
     private BrazilPlayerReferralInfoMapper brazilPlayerReferralInfoMapper;
 
-    @Resource
-    private RedisUtil redisUtil;
-
-    @Resource
-    private BrazilPlayerInfoMapper brazilPlayerInfoMapper;
-
-
     @Override
-    public Map changePlayerInfoCount(HttpServletRequest request) {
-        Map map = new HashMap();
-        BrazilPlayerInfo brazilPlayerInfo = this.playerInfoBy(request);
+    public Map changePlayerInfoCount() {
+        Map map = new HashMap(0);
+        PlayerRedisEntity playerRedisEntity = ThreadLocalUserData.getUser();
         //获取邀请玩家数量
         LambdaQueryWrapper<BrazilPlayerReferralInfo> lambdaQueryWrapper = new LambdaQueryWrapper<>();
         lambdaQueryWrapper.eq(BrazilPlayerReferralInfo::getParentPlayerId,
-                brazilPlayerInfo.getId());
+                playerRedisEntity.getPlayerId());
         Long changePlayerInfoCount = brazilPlayerReferralInfoMapper.selectCount(lambdaQueryWrapper);
-
         //获取有效邀请玩家数量
-        Long effectivePlayerCount = this.effectiveNumberOfPlayers(brazilPlayerInfo.getId());
+        Long effectivePlayerCount = this.effectiveNumberOfPlayers(playerRedisEntity.getPlayerId());
 
         map.put("changePlayerInfoCount", changePlayerInfoCount);
         map.put("effectivePlayerCount", effectivePlayerCount);
@@ -54,44 +38,23 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
     }
 
     @Override
-    public Map effectiveBetting(HttpServletRequest request, Long searchDay) {
-        Map map = new HashMap();
-        BrazilPlayerInfo brazilPlayerInfo = this.playerInfoBy(request);
+    public Map effectiveBetting(Long searchDay) {
+        Map map = new HashMap(0);
+        PlayerRedisEntity playerRedisEntity = ThreadLocalUserData.getUser();
         //获取好友有效投注
         BigDecimal operateAmountMoney;
         //获取累计返利
         BigDecimal accumulatedRebateMoney = new BigDecimal(0);
         Map<String, Date> dateMap = this.timeQuery(searchDay);
-        Long operateAmountMoneyLong = brazilPlayerReferralInfoMapper.transcationLogInfoCount(brazilPlayerInfo.getId(), dateMap.get("startTime"), dateMap.get("endTime"));
+        Long operateAmountMoneyLong = brazilPlayerReferralInfoMapper.transcationLogInfoCount(playerRedisEntity.getPlayerId(), dateMap.get("startTime"), dateMap.get("endTime"));
         operateAmountMoney = new BigDecimal(operateAmountMoneyLong);
         map.put("operateAmountMoney", operateAmountMoney);
         map.put("accumulatedRebateMoney", accumulatedRebateMoney);
         return map;
     }
 
-    /**
-     * 获取登录用户
-     *
-     * @param request
-     * @return
-     */
-    private BrazilPlayerInfo playerInfoBy(HttpServletRequest request) {
-        String token = request.getHeader("X-T");
-        if (StringUtils.isEmpty(token)) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR4011);
-        }
-        String s = (String) redisUtil.get(StaticConstant.PREFIX_USER_TOKEN + token);
-        if (StringUtils.isEmpty(s)) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR4012);
-        }
-        //获取登录用户
-        PlayerRedisEntity playerRedisEntity = JSONObject.parseObject(s, PlayerRedisEntity.class);
-        BrazilPlayerInfo brazilPlayerInfo = brazilPlayerInfoMapper.queryByVcustId(playerRedisEntity.getVCustId());
-        return brazilPlayerInfo;
-    }
-
     private Map<String, Date> timeQuery(Long searchDay) {
-        Map<String, Date> map = new HashMap<>();
+        Map<String, Date> map = new HashMap<>(0);
         Calendar calendarStartTime = Calendar.getInstance();
         calendarStartTime.set(Calendar.HOUR_OF_DAY, 0);
         calendarStartTime.set(Calendar.MINUTE, 0);

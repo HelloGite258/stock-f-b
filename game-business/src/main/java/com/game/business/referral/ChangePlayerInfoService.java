@@ -1,10 +1,9 @@
 package com.game.business.referral;
 
-import javax.servlet.http.HttpServletRequest;
 import java.util.Map;
 
 public interface ChangePlayerInfoService {
-    Map changePlayerInfoCount(HttpServletRequest request);
+    Map changePlayerInfoCount();
 
-    Map effectiveBetting(HttpServletRequest request,Long searchDay);
+    Map effectiveBetting(Long searchDay);
 }

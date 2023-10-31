@@ -1,12 +1,13 @@
 package com.game.business.referral;
 
 import com.game.utils.formatting.ProResult;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
-
 import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
 
 @RestController
+@Api(tags = "玩家邀请")
 @RequestMapping("change")
 public class ChangePlayerInfoController {
 
@@ -14,12 +15,13 @@ public class ChangePlayerInfoController {
     private ChangePlayerInfoService changePlayerInfoService;
 
     @GetMapping("changePlayerInfoCount")
-    public ProResult<?> changePlayerInfoCount(HttpServletRequest request){
-        return ProResult.success(changePlayerInfoService.changePlayerInfoCount(request));
+    @ApiOperation(value = "玩家邀请数据查询", notes = "玩家邀请数据查询")
+    public ProResult<?> changePlayerInfoCount(){
+        return ProResult.success(changePlayerInfoService.changePlayerInfoCount());
     }
 
     @GetMapping("effectiveBetting")
-    public ProResult<?> effectiveBetting(HttpServletRequest request, @RequestParam("searchDay") Long searchDay){
-        return ProResult.success(changePlayerInfoService.effectiveBetting(request,searchDay));
+    public ProResult<?> effectiveBetting(@RequestParam("searchDay") Long searchDay){
+        return ProResult.success(changePlayerInfoService.effectiveBetting(searchDay));
     }
 }
