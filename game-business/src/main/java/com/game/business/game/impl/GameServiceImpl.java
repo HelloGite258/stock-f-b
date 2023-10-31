@@ -52,6 +52,8 @@ public class GameServiceImpl implements GameService {
     String pgBaeUrl;
     @Value("${game.fullGameBaseUrl}")
     String fullGameBaseUrl;
+    @Value("${game.t1GameBaseUrl}")
+    String t1GameBaseUrl;
 
 /*    @Autowired(required = false) // 这个可以解决idea报错
     @Qualifier("restTemplateOfServe") // 表示根据名称来找bean
@@ -100,10 +102,13 @@ public class GameServiceImpl implements GameService {
                 url = getPgGameUrl(pgUrl, player, dto);
                 break;
             case 3:
-            case 4:
                 String ppUrl = fullGameBaseUrl + "/gameLogin";
-                String platType=dto.getGameBrand()==3?"pp":dto.getGameBrand()==4?"t1":"";
+                String platType="pp";
                 url = getPpGameUrl(ppUrl, player, dto,platType);
+                break;
+            case 4:
+                String t1Url = t1GameBaseUrl + "/gameLogin";
+                url = getT1GameUrl(t1Url, player, dto);
                 break;
             default:
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1051);
@@ -173,6 +178,38 @@ public class GameServiceImpl implements GameService {
         }
         return result.getString("result");
     }
+
+
+    private String getT1GameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto) {
+        OkHttpClient.Builder builder =
+                new OkHttpClient.Builder()
+                        .callTimeout(300, TimeUnit.SECONDS);
+        JSONObject reqDto=new JSONObject();
+        reqDto.put("gameCode",dto.getGameCode());
+        reqDto.put("language",dto.getLanguage());
+        reqDto.put("homeLink",dto.getReturnUrl());
+        reqDto.put("trial",true);
+        RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), JSONObject.toJSONString(reqDto));
+        Request request = new Request.Builder()
+                .url(reqUrl)
+                .addHeader(StaticConstant.X_ACCESS_TOKEN, player.getToken())
+                .post(body)
+                .build();
+        OkHttpClient client = builder.build();
+        JSONObject result;
+        try (Response response = client.newCall(request).execute()) {
+            String str = Objects.requireNonNull(response.body()).string();
+            result = JSONObject.parseObject(str);
+        } catch (IOException e) {
+            log.error(e.getMessage(), e);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR500);
+        }
+        if (!result.getBoolean("success")) {
+            throw new ServiceException(result.getString("message"));
+        }
+        return result.getString("result");
+    }
+
 
     @Override
     public List<GameBrandSelectListOutDto> queryBrandSelectList() {
