@@ -21,4 +21,16 @@ public class WelfareDeliveryLogsInDto extends PageListVo {
     @ApiModelProperty("奖励状态 0 未领取 1 已领取 2 已失效")
     private Integer status;
 
+    /**
+     * 开始时间
+     */
+    @ApiModelProperty("开始时间")
+    private String startDate;
+
+    /**
+     * 结束时间
+     */
+    @ApiModelProperty("结束时间")
+    private String endDate;
+
 }

@@ -3,24 +3,27 @@
 <mapper namespace="com.game.business.welfareDeliveryLogs.mapper.WelfareDeliveryLogsMapper">
     <select id="getMyWelfareReceive"
             resultType="com.game.business.welfareDeliveryLogs.dto.WelfareDeliveryLogsOutDto">
-        SELECT *
-        FROM (SELECT id,
+        SELECT id,
                      agent_id,
                      player_id,
                      welfare_type,
                      operate_amount,
                      statistical_date,
                      statistical_time,
-                     IF(is_check = TRUE, 1, IF(statistical_date <![CDATA[<]]> NOW(), 2, 0)) AS status,
+                     IF(is_click = TRUE, 1, IF(statistical_date <![CDATA[<]]> NOW(), 2, 0)) AS status,
                      click_time,
                      coin_log_id
               FROM game_oc_welfare_distribution_log wdl
               WHERE player_id = #{playerId}
-              ORDER BY statistical_time) temp
-        <where>
-            <if test="data.status != null">
-                AND temp.status = #{data.status}
-            </if>
-        </where>
+                <if test="data.startDate != null and data.startDate != ''">
+                    AND statistical_date >= #{data.startDate}
+                </if>
+                <if test="data.endDate != null and data.endDate != ''">
+                    AND #{data.endDate} >= statistical_date
+                </if>
+                <if test="data.status != null">
+                    AND status = #{data.status}
+                </if>
+              ORDER BY statistical_time
     </select>
 </mapper>
