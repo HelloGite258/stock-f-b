@@ -22,3 +22,4 @@ server:
 game:
   pgBaseUrl: http://127.0.0.1:8101/pg
   fullGameBaseUrl: http://127.0.0.1:8102/fullgame
+  t1GameBaseUrl: http://127.0.0.1:8103/t1game
