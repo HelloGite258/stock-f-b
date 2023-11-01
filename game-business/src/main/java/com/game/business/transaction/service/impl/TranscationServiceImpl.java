@@ -155,6 +155,9 @@ public class TranscationServiceImpl implements TranscationService {
                 dto.setViewName("game_log_3");
                 dto.setPlayerAccount(player.getAccountId());
                 break;
+            case 4://T1
+                dto.setViewName("game_log_4");
+                break;
             default:
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1026);
         }
