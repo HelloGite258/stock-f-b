@@ -342,7 +342,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         dto.setWithdrawalStartTime(limitInfo.getWithdrawStartTime());
         dto.setWithdrawalStartTime(limitInfo.getWithdrawEndTime());
         dto.setWithdrawalMin(limitInfo.getWithdrawMin());
-        dto.setWithdrawalMin(limitInfo.getWithdrawMax());
+        dto.setWithdrawalMax(limitInfo.getWithdrawMax());
         VerificationOfWithdrawalValueMapOutDto verificationOfWithdrawalValue = verificationOfWithdrawalLogMapper.getVerificationOfWithdrawalValue(player.getPlayerId(), agent.getId());
         dto.setTotal(verificationOfWithdrawalValue.getTotal());
         dto.setRemainder(verificationOfWithdrawalValue.getRemainder());
