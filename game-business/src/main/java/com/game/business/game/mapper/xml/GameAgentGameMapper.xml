@@ -25,7 +25,7 @@
                                  2              AS `type`,
                                  gogi.game_brand as gameBrand,
                                  ifnull(goag.game_status,false) as cGameStatus,
-                                 ifnull(goag.game_order,0) as gameOrder
+                                 ifnull(goag.game_order,999) as gameOrder
                           FROM game_oc_game_info gogi
                                    LEFT JOIN game_oc_agent_game goag ON goag.game_real_id = gogi.id and goag.agent_id = ${agentId}
                           WHERE gogi.is_delete = FALSE
