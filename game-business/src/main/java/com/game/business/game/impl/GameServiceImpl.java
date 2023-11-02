@@ -10,7 +10,6 @@ import com.game.business.game.mapper.GameCategoryGameMapper;
 import com.game.common.constant.StaticConstant;
 import com.game.config.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
-import com.game.dto.FullGameLoginDto;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
 import com.game.err.ServiceException;
@@ -50,8 +49,8 @@ public class GameServiceImpl implements GameService {
 
     @Value("${game.pgBaseUrl}")
     String pgBaeUrl;
-    @Value("${game.fullGameBaseUrl}")
-    String fullGameBaseUrl;
+    @Value("${game.ppGameBaseUrl}")
+    String ppGameBaseUrl;
     @Value("${game.t1GameBaseUrl}")
     String t1GameBaseUrl;
 
@@ -102,9 +101,8 @@ public class GameServiceImpl implements GameService {
                 url = getPgGameUrl(pgUrl, player, dto);
                 break;
             case 3:
-                String ppUrl = fullGameBaseUrl + "/gameLogin";
-                String platType="pp";
-                url = getPpGameUrl(ppUrl, player, dto,platType);
+                String ppUrl = ppGameBaseUrl + "/getPpUrl";
+                url = getPpGameUrl(ppUrl, player, dto);
                 break;
             case 4:
                 String t1Url = t1GameBaseUrl + "/gameLogin";
@@ -146,18 +144,14 @@ public class GameServiceImpl implements GameService {
         return result.getJSONObject("result").getString("pgUrl");
     }
 
-    private String getPpGameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto,String platType) {
+    private String getPpGameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto) {
         OkHttpClient.Builder builder =
                 new OkHttpClient.Builder()
                         .callTimeout(300, TimeUnit.SECONDS);
-        FullGameLoginDto reqDto = new FullGameLoginDto();
-        reqDto.setPlatType(platType);
-        reqDto.setGameType("2");
-        reqDto.setLang(dto.getLanguage());
-        reqDto.setIngress(dto.getIngress());
-        reqDto.setReturnUrl(dto.getReturnUrl());
-        reqDto.setGameBrand(dto.getGameBrand());
-        reqDto.setGameCode(dto.getGameCode());
+        JSONObject reqDto=new JSONObject();
+        reqDto.put("languageCode",dto.getLanguage());
+        reqDto.put("gameId",dto.getGameId());
+        reqDto.put("gameBrand",dto.getGameBrand());
         RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), JSONObject.toJSONString(reqDto));
         Request request = new Request.Builder()
                 .url(reqUrl)
