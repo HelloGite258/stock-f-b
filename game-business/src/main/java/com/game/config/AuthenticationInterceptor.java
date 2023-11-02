@@ -83,6 +83,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         if (!(handler instanceof HandlerMethod)) {
             return true;
         }
+        log.info("origin{}",origin);
         if (origin != null && !origin.isEmpty()) {
             AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(origin);
             if (agentInfo == null) {

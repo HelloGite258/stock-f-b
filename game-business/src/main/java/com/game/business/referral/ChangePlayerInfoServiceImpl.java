@@ -115,7 +115,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
             dto.setInviteNum(jsonObject.getInteger("inviteNum"));
             dto.setRewardMoney(jsonObject.getBigDecimal("rewardMoney"));
             dto.setRewardStatus(0);
-
+            dataList.add(dto);
         }
         try {
             PlayerRedisEntity player=ThreadLocalUserData.getUser();
