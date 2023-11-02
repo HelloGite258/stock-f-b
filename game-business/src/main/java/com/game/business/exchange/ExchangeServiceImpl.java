@@ -106,7 +106,7 @@ public class ExchangeServiceImpl implements ExchangeService {
         dto.setPlayerId(brazilPlayerInfo.getPlayerId());
         dto.setAgentId(brazilPlayerInfo.getAgentId());
         dto.setOpAmount(opAmount);
-        dto.setOperateType(BrazilConstants.GIFT_PAC_CODE);
+        dto.setOperateType(BaseConstants.GIFT_PAC_CODE);
         dto.setOperateSource("Gift Pack Redemption");
         brazilPlayerWalletInfoService.opPlayerBalance(dto);
         //添加使用记录

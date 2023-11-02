@@ -9,10 +9,22 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 
+import java.util.List;
+
 @Mapper
 public interface WelfareDeliveryLogsMapper extends BaseMapper<BrazilWelfareDeliveryLogsEntity> {
 
     IPage<WelfareDeliveryLogsOutDto> getMyWelfareReceive(@Param("objectPage") Page<Object> objectPage,
                                                          @Param("data") WelfareDeliveryLogsInDto welfareDeliveryLogsInDto,
                                                          @Param("playerId") Long playerId);
+
+    /**
+     * 查询玩家指定活动的领取记录list
+     * @param playerId
+     * @param welfareType
+     * @return
+     */
+    List<BrazilWelfareDeliveryLogsEntity> queryInviteWelfareList(Long playerId,Integer welfareType);
+
+
 }

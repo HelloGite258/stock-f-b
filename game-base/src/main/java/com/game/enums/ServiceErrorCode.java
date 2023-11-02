@@ -289,6 +289,10 @@ public enum ServiceErrorCode {
      */
     ERROR1071("1071", "security password wrong!"),
     /**
+     * 条件未达成，奖励不可领取
+     */
+    ERROR1072("1072", "If the conditions are not met, the reward cannot be collected!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),

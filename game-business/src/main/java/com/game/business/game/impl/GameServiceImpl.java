@@ -182,7 +182,7 @@ public class GameServiceImpl implements GameService {
         reqDto.put("gameCode",dto.getGameCode());
         reqDto.put("language",dto.getLanguage());
         reqDto.put("homeLink",dto.getReturnUrl());
-        reqDto.put("trial",true);
+        reqDto.put("trial",dto.getTrial());
         RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), JSONObject.toJSONString(reqDto));
         Request request = new Request.Builder()
                 .url(reqUrl)

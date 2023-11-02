@@ -31,4 +31,11 @@ public class GetGameLinkInDto {
 
     @ApiModelProperty(value = "返回地址，游戏退出时跳转地址")
     String returnUrl;
+
+    @ApiModelProperty(value = "是否试玩-默认否")
+    Boolean isTrial;
+
+    public Boolean getTrial() {
+        return isTrial==null?false:isTrial;
+    }
 }

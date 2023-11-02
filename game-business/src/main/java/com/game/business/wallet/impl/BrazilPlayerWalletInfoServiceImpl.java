@@ -3,12 +3,14 @@ package com.game.business.wallet.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
+import com.game.business.welfareDeliveryLogs.mapper.WelfareDeliveryLogsMapper;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceOutDto;
 import org.jeecg.modules.system.entity.brazil.BrazilCoinChangeLog;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerWalletInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 import org.jeecg.modules.system.mapper.brazil.BrazilCoinChangeLogMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerWalletInfoMapper;
 import org.springframework.stereotype.Service;
@@ -16,6 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Date;
 
 @Service
@@ -26,6 +30,9 @@ public class BrazilPlayerWalletInfoServiceImpl extends ServiceImpl<BrazilPlayerW
     @Resource
     private BrazilCoinChangeLogMapper brazilCoinChangeLogMapper;
 
+
+    @Resource
+    private WelfareDeliveryLogsMapper welfareDeliveryLogsMapper;
 
     @Override
     public BrazilPlayerWalletInfo getPlayerWalletInfoForUpdate(Long playerId) {
@@ -76,6 +83,22 @@ public class BrazilPlayerWalletInfoServiceImpl extends ServiceImpl<BrazilPlayerW
         logEntity.setGamePeriode(dto.getGamePeriode());
 
         brazilCoinChangeLogMapper.insert(logEntity);
+        //增加对应福利记录
+        if(dto.getCarouseId()!=null){
+            BrazilWelfareDeliveryLogsEntity deliveryLog=new BrazilWelfareDeliveryLogsEntity();
+            deliveryLog.setPlayerId(dto.getPlayerId());
+            deliveryLog.setAgentId(dto.getAgentId());
+            deliveryLog.setWelfareType(dto.getCarouseType());
+            deliveryLog.setOperateAmount(dto.getOpAmount());
+            deliveryLog.setStatisticalDate(LocalDate.now());
+            deliveryLog.setStatisticalTime(LocalDateTime.now());
+            deliveryLog.setClickTime(LocalDateTime.now());
+            deliveryLog.setIsClick(true);
+            deliveryLog.setTxid(dto.getTransactionId());
+            deliveryLog.setCoinLogId(logEntity.getId());
+            deliveryLog.setRewardLevel(dto.getRewardLevel());
+            welfareDeliveryLogsMapper.insert(deliveryLog);
+        }
         //返回类
         OpPlayerBalanceOutDto outDto=new OpPlayerBalanceOutDto();
         outDto.setPlayerId(playerWalletInfo.getPlayerId());
