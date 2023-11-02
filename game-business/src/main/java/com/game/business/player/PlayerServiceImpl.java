@@ -1,5 +1,6 @@
 package com.game.business.player;
 
+import com.YLZ.game.constants.BaseConstants;
 import com.YLZ.game.constants.CacheConstant;
 import com.alibaba.fastjson.JSONArray;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -294,7 +295,7 @@ public class PlayerServiceImpl implements PlayerService {
         BrazilPlayerVipInfo playerVipInfo = playerVipService.queryNextLevelInfo(player);
         // 返回对象
         PlayerLoginOutDto outDto = new PlayerLoginOutDto();
-        outDto.setRealBalance(player.getAllMoney());
+        outDto.setRealBalance(player.getMoney());
         outDto.setAccountId(player.getCustId());
         outDto.setPlayerVipLevel(player.getStatus());
         outDto.setReferralCode(player.getReferralId());
@@ -311,6 +312,13 @@ public class PlayerServiceImpl implements PlayerService {
             outDto.setPlayerGrowPercentage(new BigDecimal(100));
         }
         outDto.setBindSecurityPassword(org.apache.commons.lang3.StringUtils.isNotBlank(player.getSecurityPassword()));
+        //测试玩家-余额不足时自动加钱
+        if(player.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST)){
+            //余额小于100 自动上分到1000
+            if(player.getMoney().compareTo(new BigDecimal("100"))==-1){
+                playerwa
+            }
+        }
         return outDto;
     }
 
