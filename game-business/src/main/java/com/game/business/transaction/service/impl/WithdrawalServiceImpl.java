@@ -79,7 +79,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
         }
         //提现金额校验
-        if (dto.getWithdrawalAmount().compareTo(BigDecimal.ZERO) > 0) {
+        if (dto.getWithdrawalAmount().compareTo(BigDecimal.ZERO) <= 0) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1049);
         }
         String url = "account=" + playerInfo.getAccountId() + "&password=" + dto.getSecurityPassword() + "&salt" + playerInfo.getSalt();
@@ -342,7 +342,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         dto.setWithdrawalStartTime(limitInfo.getWithdrawStartTime());
         dto.setWithdrawalStartTime(limitInfo.getWithdrawEndTime());
         dto.setWithdrawalMin(limitInfo.getWithdrawMin());
-        dto.setWithdrawalMin(limitInfo.getWithdrawMax());
+        dto.setWithdrawalMax(limitInfo.getWithdrawMax());
         VerificationOfWithdrawalValueMapOutDto verificationOfWithdrawalValue = verificationOfWithdrawalLogMapper.getVerificationOfWithdrawalValue(player.getPlayerId(), agent.getId());
         dto.setTotal(verificationOfWithdrawalValue.getTotal());
         dto.setRemainder(verificationOfWithdrawalValue.getRemainder());

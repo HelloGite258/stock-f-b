@@ -64,7 +64,7 @@ public class BankInfoServiceImpl implements BankInfoService {
     }
 
     @Override
-    @Cacheable(value = CacheConstant.BRAZIL_BANK_LIMIT_CACHE, key = "#agentId + '-' + #limitType", unless = "#result == null")
+    @Cacheable(value = CacheConstant.BRAZIL_BANK_LIMIT_CACHE, key = "#agentId + '_' + #limitType", unless = "#result == null")
     public BrazilPayBankLimitInfo queryBankLimit(Long agentId, Integer limitType) {
         BrazilPayBankLimitInfo limitInfo = brazilPayBankLimitMapper.selectOne(
                 new LambdaQueryWrapper<BrazilPayBankLimitInfo>()
