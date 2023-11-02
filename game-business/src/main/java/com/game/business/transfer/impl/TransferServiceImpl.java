@@ -1,3 +1,4 @@
+/*
 package com.game.business.transfer.impl;
 
 import com.alibaba.fastjson.JSONObject;
@@ -24,13 +25,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+*/
 /**
  * @author Yu
  * date 2023-10-27 15:22
  * Version 1.0
  * @ClassName TransferServiceImpl
  * @Description TODO
- */
+ *//*
+
 @Service
 @Slf4j
 public class TransferServiceImpl implements TransferService {
@@ -252,3 +255,4 @@ public class TransferServiceImpl implements TransferService {
         return baseInfo.getAllMoney().add(dto.getTransferAmount());
     }
 }
+*/

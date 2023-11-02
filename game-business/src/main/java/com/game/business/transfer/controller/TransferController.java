@@ -1,3 +1,4 @@
+/*
 package com.game.business.transfer.controller;
 
 import com.alibaba.fastjson.JSONObject;
@@ -16,13 +17,15 @@ import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.util.List;
 
+*/
 /**
  * @author Yu
  * date 2023-10-27 17:37
  * Version 1.0
  * @ClassName TransferController
  * @Description TODO
- */
+ *//*
+
 @RestController
 @RequestMapping("transfer")
 @Api(tags = "转账")
@@ -56,3 +59,4 @@ public class TransferController {
     }
 
 }
+*/
