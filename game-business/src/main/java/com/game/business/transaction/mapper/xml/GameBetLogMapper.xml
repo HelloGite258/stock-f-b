@@ -13,9 +13,6 @@
             from ${data.viewName}
             <where>
                 and playerId = ${data.playerId} and agentId = ${data.agentId}
-                <if test="data.playerAccount">
-                    and playerAccount = #{data.playerAccount}
-                </if>
                 <if test="(data.startDate!=null and data.startDate!='') and (data.endDate!=null and data.endDate!='')">
                     and gameDate between #{data.startDate} and #{data.endDate}
                 </if>

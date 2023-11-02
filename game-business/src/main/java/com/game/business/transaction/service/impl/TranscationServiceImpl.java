@@ -153,7 +153,6 @@ public class TranscationServiceImpl implements TranscationService {
                 break;
             case 3://PP
                 dto.setViewName("game_log_3");
-                dto.setPlayerAccount(player.getAccountId());
                 break;
             case 4://T1
                 dto.setViewName("game_log_4");
