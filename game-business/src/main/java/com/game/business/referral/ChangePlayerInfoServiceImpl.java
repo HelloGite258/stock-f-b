@@ -5,11 +5,11 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.carouse.mapper.GameCarouseInfoMapper;
+import com.game.business.referral.dto.ChangePlayerInfoOutDto;
 import com.game.business.referral.dto.ChangePlayerOutDto;
 import com.game.business.referral.dto.InviteParamConfigDto;
 import com.game.business.referral.mapper.ChangePlayerInfoMapper;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
-import com.game.business.welfareDeliveryLogs.dto.WelfareDeliveryLogsOutDto;
 import com.game.business.welfareDeliveryLogs.mapper.WelfareDeliveryLogsMapper;
 import com.game.config.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
@@ -18,20 +18,18 @@ import com.game.err.ServiceBaseException;
 import com.game.utils.MD5Util;
 import com.game.utils.RedisUtil;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
-import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceOutDto;
+import org.jeecg.modules.system.dto.InvitationReportOutDto;
 import org.jeecg.modules.system.entity.brazil.BrazilGameCarouseInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerReferralInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
+import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerReferralInfoMapper;
-import org.jeecg.modules.system.mapper.brazil.area.constants.BrazilConstants;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
@@ -48,10 +46,15 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
 
     @Resource
     private WelfareDeliveryLogsMapper welfareDeliveryLogsMapper;
+
     @Resource
     ChangePlayerInfoMapper changePlayerInfoMapper;
+
     @Resource
     private RedisUtil redisUtil;
+
+    @Resource
+    private BrazilPlayerInfoMapper brazilPlayerInfoMapper;
 
     @Override
     public ChangePlayerOutDto changePlayerInfoCount() {
@@ -59,97 +62,102 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         try {
             PlayerRedisEntity playerRedisEntity = ThreadLocalUserData.getUser();
             //查询缓存中是否存在
-            String cacheKey="FB:INVITE:ChangePlayerInfoCount:"+playerRedisEntity.getPlayerId();
-            if(redisUtil.hasKey(cacheKey)){
-               return JSONObject.parseObject((String) redisUtil.get(cacheKey),ChangePlayerOutDto.class);
+            String cacheKey = "FB:INVITE:ChangePlayerInfoCount:" + playerRedisEntity.getPlayerId();
+            if (redisUtil.hasKey(cacheKey)) {
+                return JSONObject.parseObject((String) redisUtil.get(cacheKey), ChangePlayerOutDto.class);
             }
             //不存在查询数据库
-            outDto=changePlayerInfoMapper.queryChangePlayerInfoCount(playerRedisEntity.getPlayerId(),BaseConstants.CAROUSE_TYPE_INVITE);
-            redisUtil.set(cacheKey,JSONObject.toJSONString(outDto),3600);//缓存一个小时
+            outDto = changePlayerInfoMapper.queryChangePlayerInfoCount(playerRedisEntity.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE);
+            //缓存一个小时
+            redisUtil.set(cacheKey, JSONObject.toJSONString(outDto), 3600);
             return outDto;
-        }catch (Exception e){
-            outDto=new ChangePlayerOutDto();
+        } catch (Exception e) {
+            outDto = new ChangePlayerOutDto();
         }
         return outDto;
     }
 
     @Override
-    public Map effectiveBetting(Long searchDay) {
-        Map map = new HashMap(0);
+    public List<ChangePlayerInfoOutDto> effectiveBetting() {
+        List<ChangePlayerInfoOutDto> changePlayerInfoOutDtoList = new ArrayList<>();
         PlayerRedisEntity playerRedisEntity = ThreadLocalUserData.getUser();
-        //获取好友有效投注
-        BigDecimal operateAmountMoney;
-        //获取累计返利
-        BigDecimal accumulatedRebateMoney = new BigDecimal(0);
-        Map<String, Date> dateMap = this.timeQuery(searchDay);
-        Long operateAmountMoneyLong = brazilPlayerReferralInfoMapper.transcationLogInfoCount(playerRedisEntity.getPlayerId(), dateMap.get("startTime"), dateMap.get("endTime"));
-        operateAmountMoney = new BigDecimal(operateAmountMoneyLong);
-        map.put("operateAmountMoney", operateAmountMoney);
-        map.put("accumulatedRebateMoney", accumulatedRebateMoney);
-        return map;
+        Long playerId = playerRedisEntity.getPlayerId();
+        List<InvitationReportOutDto> treeList;
+        treeList = brazilPlayerInfoMapper.getInvitationReportQuery(playerId);
+        if (treeList != null && treeList.size() > 0) {
+            for (InvitationReportOutDto invitationReportOutDto : treeList) {
+                ChangePlayerInfoOutDto changePlayerInfoOutDto = new ChangePlayerInfoOutDto();
+                changePlayerInfoOutDto.setCustId(invitationReportOutDto.getCustId());
+                changePlayerInfoOutDto.setAccumulatedRebateMoney(invitationReportOutDto.getReferralAmount());
+                changePlayerInfoOutDto.setOperateAmountMoney(invitationReportOutDto.getBetSumValue());
+                changePlayerInfoOutDtoList.add(changePlayerInfoOutDto);
+            }
+        }
+        return changePlayerInfoOutDtoList;
     }
 
     @Override
     public List<InviteParamConfigDto> queryInviteCarouseConfigList() {
         //获取当前活动配置信息
-        AgentInfo agentInfo=ThreadLocalUserData.getAgent();
-        BrazilGameCarouseInfo info=gameCarouseInfoMapper.selectOne(
+        AgentInfo agentInfo = ThreadLocalUserData.getAgent();
+        BrazilGameCarouseInfo info = gameCarouseInfoMapper.selectOne(
                 new LambdaQueryWrapper<BrazilGameCarouseInfo>()
-                        .eq(BrazilGameCarouseInfo::getAgentId,agentInfo.getId())
+                        .eq(BrazilGameCarouseInfo::getAgentId, agentInfo.getId())
                         .eq(BrazilGameCarouseInfo::getActivityType, BaseConstants.CAROUSE_TYPE_INVITE)
                         .last(" limit 1 ")
         );
-        if(info == null){
+        if (info == null) {
             return null;
         }
-        List<JSONObject> parmList= JSONObject.parseArray(info.getParams()).toJavaList(JSONObject.class);
-        if(parmList==null || parmList.size()==0){
+        List<JSONObject> parmList = JSONObject.parseArray(info.getParams()).toJavaList(JSONObject.class);
+        if (parmList == null || parmList.size() == 0) {
             return null;
         }
-        Long count=0l;
+        Long count = 0l;
         List<BrazilWelfareDeliveryLogsEntity> welfareList;
         //获取领取奖励历史
-        List<InviteParamConfigDto> dataList=new ArrayList<>();
+        List<InviteParamConfigDto> dataList = new ArrayList<>();
         for (JSONObject jsonObject : parmList) {
-            InviteParamConfigDto dto=new InviteParamConfigDto();
+            InviteParamConfigDto dto = new InviteParamConfigDto();
             dto.setInviteNum(jsonObject.getInteger("inviteNum"));
             dto.setRewardMoney(jsonObject.getBigDecimal("rewardMoney"));
             dto.setRewardStatus(0);
             dataList.add(dto);
         }
         try {
-            PlayerRedisEntity player=ThreadLocalUserData.getUser();
+            PlayerRedisEntity player = ThreadLocalUserData.getUser();
             //查询缓存中是否存在
-            String cacheKey="FB:INVITE:queryInviteCarouseConfigList:"+player.getPlayerId();
-            if(redisUtil.hasKey(cacheKey)){
-                JSONArray array=JSONObject.parseArray((String) redisUtil.get(cacheKey));
+            String cacheKey = "FB:INVITE:queryInviteCarouseConfigList:" + player.getPlayerId();
+            if (redisUtil.hasKey(cacheKey)) {
+                JSONArray array = JSONObject.parseArray((String) redisUtil.get(cacheKey));
                 return array.toJavaList(InviteParamConfigDto.class);
             }
             //获取该玩家的领取记录
-            welfareList=welfareDeliveryLogsMapper.queryInviteWelfareList(player.getPlayerId(),BaseConstants.CAROUSE_TYPE_INVITE);
+            welfareList = welfareDeliveryLogsMapper.queryInviteWelfareList(player.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE);
             //总计邀请玩家-达成该活动目标的玩家数
-            count=brazilPlayerReferralInfoMapper.selectCount(
+            count = brazilPlayerReferralInfoMapper.selectCount(
                     new LambdaQueryWrapper<BrazilPlayerReferralInfo>()
-                            .eq(BrazilPlayerReferralInfo::getParentPlayerId,player.getPlayerId())
-                            .eq(BrazilPlayerReferralInfo::getAvailFlag,true)
-                            .eq(BrazilPlayerReferralInfo::getDeductStatus,false)
-                            .eq(BrazilPlayerReferralInfo::getIsJoinInviteNum,true)
+                            .eq(BrazilPlayerReferralInfo::getParentPlayerId, player.getPlayerId())
+                            .eq(BrazilPlayerReferralInfo::getAvailFlag, true)
+                            .eq(BrazilPlayerReferralInfo::getDeductStatus, false)
+                            .eq(BrazilPlayerReferralInfo::getIsJoinInviteNum, true)
             );
             Long finalCount = count;
-            dataList.forEach(dto->{
+            dataList.forEach(dto -> {
                 //判断该等级奖励的状态
-                Integer rewardStatus= finalCount >=dto.getInviteNum()?1:0;
+                Integer rewardStatus = finalCount >= dto.getInviteNum() ? 1 : 0;
                 for (BrazilWelfareDeliveryLogsEntity welfare : welfareList) {
-                    Integer level=welfare.getRewardLevel();
-                    if(level==dto.getInviteNum()){
-                        rewardStatus=2;
+                    Integer level = welfare.getRewardLevel();
+                    if (level == dto.getInviteNum()) {
+                        rewardStatus = 2;
                         break;
                     }
                 }
                 dto.setRewardStatus(rewardStatus);
             });
-            redisUtil.set(cacheKey,JSONObject.toJSONString(dataList),3600);//缓存一个小时
-        }catch (Exception e){
+            //缓存一个小时
+            redisUtil.set(cacheKey, JSONObject.toJSONString(dataList), 3600);
+        } catch (Exception e) {
             //
         }
 
@@ -159,37 +167,38 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void getInviteCarouseReward(Integer inviteLevel) {
-        PlayerRedisEntity player=ThreadLocalUserData.getUser();
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
         //判断是否邀请总人数是否达标
-        Integer invitePlayerValidCount=changePlayerInfoMapper.invitePlayerValidCount(player.getPlayerId());
-        if(inviteLevel>invitePlayerValidCount){
+        Integer invitePlayerValidCount = changePlayerInfoMapper.invitePlayerValidCount(player.getPlayerId());
+        if (inviteLevel > invitePlayerValidCount) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1072);
         }
         //判断该目标是否存在奖励
-        BrazilGameCarouseInfo info=gameCarouseInfoMapper.selectOne(
+        BrazilGameCarouseInfo info = gameCarouseInfoMapper.selectOne(
                 new LambdaQueryWrapper<BrazilGameCarouseInfo>()
-                        .eq(BrazilGameCarouseInfo::getAgentId,player.getAgentId())
+                        .eq(BrazilGameCarouseInfo::getAgentId, player.getAgentId())
                         .eq(BrazilGameCarouseInfo::getActivityType, BaseConstants.CAROUSE_TYPE_INVITE)
                         .last(" limit 1 ")
         );
-        if(info == null){
+        if (info == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1030);
         }
-        List<JSONObject> parmList= JSONObject.parseArray(info.getParams()).toJavaList(JSONObject.class);
-        if(parmList==null || parmList.size()==0){
+        List<JSONObject> parmList = JSONObject.parseArray(info.getParams()).toJavaList(JSONObject.class);
+        if (parmList == null || parmList.size() == 0) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1030);
         }
         for (JSONObject jsonObject : parmList) {
-            Integer inviteNum=jsonObject.getInteger("inviteNum");
+            Integer inviteNum = jsonObject.getInteger("inviteNum");
             //奖励金额
-            BigDecimal rewardMoney=jsonObject.getBigDecimal("rewardMoney");
-            if(inviteNum==inviteLevel){
+            BigDecimal rewardMoney = jsonObject.getBigDecimal("rewardMoney");
+            if (inviteNum == inviteLevel) {
                 //判断是否已领取
-                if(changePlayerInfoMapper.isClickReward(player.getPlayerId(),BaseConstants.CAROUSE_TYPE_INVITE,inviteNum)>0){
+                if (changePlayerInfoMapper.isClickReward(player.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE, inviteNum) > 0) {
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1031);
                 }
                 //发送对应奖励
-                OpPlayerBalanceInDto dto=new OpPlayerBalanceInDto();//设置订单id
+                OpPlayerBalanceInDto dto = new OpPlayerBalanceInDto();
+                //设置订单id
                 String txid = MD5Util.MD5Encode(player.getPlayerId() + ":" + new Date().getTime(), "utf8");
                 dto.setTransactionId(txid);
                 dto.setPlayerId(player.getPlayerId());

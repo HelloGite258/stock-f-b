@@ -303,6 +303,7 @@ public class PlayerServiceImpl implements PlayerService {
         outDto.setPlayerGrowthValue(player.getGrowthValue());
         outDto.setRegisterTime(player.getRegisterTime());
         outDto.setCurrencyCode(player.getCurrencyCode());
+        outDto.setIcon(player.getIcon());
         if (playerVipInfo != null) {
             outDto.setLevelUpGrowthValue(playerVipInfo.getLevelUpDepositAmount());
             BigDecimal playerGrowPercentage = outDto.getPlayerGrowthValue().divide(outDto.getLevelUpGrowthValue(), 4, RoundingMode.HALF_UP);
@@ -316,7 +317,7 @@ public class PlayerServiceImpl implements PlayerService {
         if(player.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST)){
             //余额小于100 自动上分到1000
             if(player.getMoney().compareTo(new BigDecimal("100"))==-1){
-                playerwa
+//                playerwa
             }
         }
         return outDto;
