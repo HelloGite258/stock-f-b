@@ -2,6 +2,7 @@ package com.game.business.playerVip;
 
 import com.YLZ.game.constants.CacheConstant;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import org.jeecg.modules.system.dto.BrazilPlayerVipInfoDto;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerVipInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerVipInfoMapper;
@@ -29,8 +30,8 @@ public class PlayerVipServiceImpl implements PlayerVipService {
 
     @Override
     @Cacheable(value = CacheConstant.API_WEB_VIP_CONFIG_CACHE,key="#agentId",unless = "#result == null or #result.size()==0 " )
-    public List<BrazilPlayerVipInfo> queryVipList(Long agentId) {
-        List<BrazilPlayerVipInfo> list=brazilPlayerVipInfoMapper.queryBankGroupSelectList(agentId);
+    public List<BrazilPlayerVipInfoDto> queryVipList(Long agentId) {
+        List<BrazilPlayerVipInfoDto> list=brazilPlayerVipInfoMapper.queryBankGroupSelectList(agentId);
         return list;
     }
 
