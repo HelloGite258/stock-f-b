@@ -1,15 +1,15 @@
 package com.game.business.referral;
 
+import com.game.business.referral.dto.ChangePlayerInfoOutDto;
 import com.game.business.referral.dto.ChangePlayerOutDto;
 import com.game.business.referral.dto.InviteParamConfigDto;
 
 import java.util.List;
-import java.util.Map;
 
 public interface ChangePlayerInfoService {
     ChangePlayerOutDto changePlayerInfoCount();
 
-    Map effectiveBetting(Long searchDay);
+    List<ChangePlayerInfoOutDto> effectiveBetting();
 
     List<InviteParamConfigDto> queryInviteCarouseConfigList();
 

@@ -27,8 +27,8 @@ public class ChangePlayerInfoController {
 
     @GetMapping("effectiveBetting")
     @ApiOperation(value = "获取玩家有效投注和总返利", notes = "获取玩家有效投注和总返利")
-    public ProResult<?> effectiveBetting(@RequestParam("searchDay") Long searchDay){
-        return ProResult.success(changePlayerInfoService.effectiveBetting(searchDay));
+    public ProResult<?> effectiveBetting(){
+        return ProResult.success(changePlayerInfoService.effectiveBetting());
     }
 
     @PassToken
