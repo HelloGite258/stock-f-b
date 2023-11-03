@@ -68,7 +68,8 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
             }
             //不存在查询数据库
             outDto = changePlayerInfoMapper.queryChangePlayerInfoCount(playerRedisEntity.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE);
-            redisUtil.set(cacheKey, JSONObject.toJSONString(outDto), 3600);//缓存一个小时
+            //缓存一个小时
+            redisUtil.set(cacheKey, JSONObject.toJSONString(outDto), 3600);
             return outDto;
         } catch (Exception e) {
             outDto = new ChangePlayerOutDto();
@@ -154,7 +155,8 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
                 }
                 dto.setRewardStatus(rewardStatus);
             });
-            redisUtil.set(cacheKey, JSONObject.toJSONString(dataList), 3600);//缓存一个小时
+            //缓存一个小时
+            redisUtil.set(cacheKey, JSONObject.toJSONString(dataList), 3600);
         } catch (Exception e) {
             //
         }
@@ -195,7 +197,8 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1031);
                 }
                 //发送对应奖励
-                OpPlayerBalanceInDto dto = new OpPlayerBalanceInDto();//设置订单id
+                OpPlayerBalanceInDto dto = new OpPlayerBalanceInDto();
+                //设置订单id
                 String txid = MD5Util.MD5Encode(player.getPlayerId() + ":" + new Date().getTime(), "utf8");
                 dto.setTransactionId(txid);
                 dto.setPlayerId(player.getPlayerId());
