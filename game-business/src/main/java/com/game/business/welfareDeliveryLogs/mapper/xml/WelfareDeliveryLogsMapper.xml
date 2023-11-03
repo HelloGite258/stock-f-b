@@ -10,7 +10,7 @@
                      operate_amount,
                      statistical_date,
                      statistical_time,
-                     IF(is_click = TRUE, 1, IF(statistical_date <![CDATA[<]]> NOW(), 2, 0)) AS status,
+                     IF(is_click = TRUE, 1, IF(statistical_date <![CDATA[<]]> NOW(), 2, 0)) AS `status`,
                      click_time,
                      coin_log_id
               FROM game_oc_welfare_distribution_log wdl
