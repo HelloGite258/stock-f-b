@@ -43,13 +43,12 @@ public class PlayerVipServiceImpl implements PlayerVipService {
     }
 
     @Override
-    public void getPlayerVipUpgrade(Long playerId) {
-        PlayerRedisEntity user = ThreadLocalUserData.getUser();
-        BrazilPlayerInfo player = user.getPlayerInfo();
+    @Cacheable(value = CacheConstant.API_WEB_VIP_CONFIG_CACHE, key = "#player.agentId", unless = "#result == null or #result.size()==0 ")
+    public void getPlayerVipUpgrade(BrazilPlayerInfo player) {
         //获取当前VIP成长值
         BigDecimal growthValue = player.getGrowthValue();
         Integer status = player.getStatus();
-        List<BrazilPlayerVipInfoDto> list = brazilPlayerVipInfoMapper.queryBankGroupSelectList(user.getAgentId());
+        List<BrazilPlayerVipInfoDto> list = brazilPlayerVipInfoMapper.queryBankGroupSelectList(player.getAgentId());
         for (BrazilPlayerVipInfoDto brazilPlayerVipInfoDto : list) {
             BigDecimal levelUpDepositAmount = brazilPlayerVipInfoDto.getLevelUpDepositAmount();
             if (null != levelUpDepositAmount && null != growthValue && growthValue.compareTo(levelUpDepositAmount) > -1) {

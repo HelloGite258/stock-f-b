@@ -41,7 +41,7 @@ public class PlayerVipController {
     @ApiOperation(value = "玩家VIP升级", notes = "玩家VIP升级")
     public ProResult<?> getPlayerVipUpgrade(){
         PlayerRedisEntity playerRedisEntity = ThreadLocalUserData.getUser();
-        playerVipService.getPlayerVipUpgrade(playerRedisEntity.getPlayerId());
+        playerVipService.getPlayerVipUpgrade(playerRedisEntity.getPlayerInfo());
         return ProResult.success();
     }
 
