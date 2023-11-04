@@ -1,6 +1,7 @@
 package com.game.business.playerVip;
 
 import com.game.common.annotation.token.PassToken;
+import com.game.config.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
@@ -33,6 +34,14 @@ public class PlayerVipController {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
         }
         return ProResult.success(playerVipService.queryVipList(agentInfo.getId()));
+    }
+
+    @GetMapping("getPlayerVipUpgrade")
+    @ApiOperation(value = "玩家VIP升级", notes = "玩家VIP升级")
+    public ProResult<?> getPlayerVipUpgrade(){
+        PlayerRedisEntity playerRedisEntity = ThreadLocalUserData.getUser();
+        playerVipService.getPlayerVipUpgrade(playerRedisEntity.getPlayerId());
+        return ProResult.success();
     }
 
 }

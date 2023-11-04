@@ -12,4 +12,5 @@ public interface PlayerVipService {
 
     List<BrazilPlayerVipInfoDto> queryVipList(Long agentId);
 
+    void getPlayerVipUpgrade(Long playerId);
 }
