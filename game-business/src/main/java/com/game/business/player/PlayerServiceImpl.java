@@ -198,19 +198,18 @@ public class PlayerServiceImpl implements PlayerService {
                     new LambdaQueryWrapper<BrazilPlayerReferralInfo>()
                             .eq(BrazilPlayerReferralInfo::getPlayerId, parentPlayer.getId())
             );
-            JSONArray path;
+            JSONArray path = new JSONArray();;
+            String paths;
             if (parentReferralInfo == null || parentReferralInfo.getPath() == null) {
-                path = new JSONArray();
                 path.add(parentPlayer.getId());
-            } else {
-                path = parentReferralInfo.getPath();
             }
             path.add(playerInfoData.getId());
+            paths = String.valueOf(path);
             BrazilPlayerReferralInfo referralInfo = new BrazilPlayerReferralInfo();
             referralInfo.setPlayerId(playerInfoData.getId());
             referralInfo.setParentPlayerId(parentPlayer.getId());
             referralInfo.setParentPlayerAccount(parentPlayer.getCustId());
-            referralInfo.setPath(path);
+            referralInfo.setPath(paths);
             referralInfo.setAvailFlag(false);
             brazilPlayerReferralInfoMapper.insert(referralInfo);
         }
