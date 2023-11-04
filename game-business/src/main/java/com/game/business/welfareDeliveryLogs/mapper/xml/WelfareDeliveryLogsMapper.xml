@@ -3,7 +3,7 @@
 <mapper namespace="com.game.business.welfareDeliveryLogs.mapper.WelfareDeliveryLogsMapper">
     <select id="getMyWelfareReceive"
             resultType="com.game.business.welfareDeliveryLogs.dto.WelfareDeliveryLogsOutDto">
-        SELECT id,
+        select * from(SELECT id,
                      agent_id,
                      player_id,
                      welfare_type,
@@ -21,9 +21,12 @@
                 <if test="data.endDate != null and data.endDate != ''">
                     AND #{data.endDate} >= statistical_date
                 </if>
-                <if test="data.status != null">
-                    AND status = #{data.status}
-                </if>
+                ) wdl
+                <where>
+                    <if test="data.status != null">
+                        AND status = #{data.status}
+                    </if>
+                </where>
               ORDER BY statistical_time
     </select>
 
