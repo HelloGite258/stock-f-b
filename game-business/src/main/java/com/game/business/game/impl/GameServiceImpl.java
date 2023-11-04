@@ -232,6 +232,7 @@ public class GameServiceImpl implements GameService {
         JSONObject result;
         try (Response response = client.newCall(request).execute()) {
             String str = Objects.requireNonNull(response.body()).string();
+            log.info(str);
             result = JSONObject.parseObject(str);
         } catch (IOException e) {
             log.error(e.getMessage(), e);
