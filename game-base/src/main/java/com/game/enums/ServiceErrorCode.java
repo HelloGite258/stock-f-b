@@ -293,6 +293,10 @@ public enum ServiceErrorCode {
      */
     ERROR1072("1072", "If the conditions are not met, the reward cannot be collected!"),
     /**
+     * 登录游戏失败
+     */
+    ERROR1073("1073", "Login game error!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),

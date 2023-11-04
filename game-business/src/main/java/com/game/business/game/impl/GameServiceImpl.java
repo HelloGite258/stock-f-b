@@ -53,6 +53,8 @@ public class GameServiceImpl implements GameService {
     String ppGameBaseUrl;
     @Value("${game.t1GameBaseUrl}")
     String t1GameBaseUrl;
+    @Value("${game.fcGameBaseUrl}")
+    String fcGameBaseUrl;
 
 /*    @Autowired(required = false) // 这个可以解决idea报错
     @Qualifier("restTemplateOfServe") // 表示根据名称来找bean
@@ -95,23 +97,32 @@ public class GameServiceImpl implements GameService {
     public String getGameLink(GetGameLinkInDto dto, HttpServletRequest servletRequest) {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         String url;
-        switch (dto.getGameBrand()) {
-            case 2://获取pg游戏链接
-                String pgUrl = pgBaeUrl + "/url/getPgUrl";
-                url = getPgGameUrl(pgUrl, player, dto);
-                break;
-            case 3:
-                String ppUrl = ppGameBaseUrl + "/getPpUrl";
-                url = getPpGameUrl(ppUrl, player, dto);
-                break;
-            case 4:
-                String t1Url = t1GameBaseUrl + "/gameLogin";
-                url = getT1GameUrl(t1Url, player, dto);
-                break;
-            default:
-                throw new ServiceBaseException(ServiceErrorCode.ERROR1051);
+        try {
+            switch (dto.getGameBrand()) {
+                case 2://获取pg游戏链接
+                    String pgUrl = pgBaeUrl + "/url/getPgUrl";
+                    url = getPgGameUrl(pgUrl, player, dto);
+                    break;
+                case 3:
+                    String ppUrl = ppGameBaseUrl + "/getPpUrl";
+                    url = getPpGameUrl(ppUrl, player, dto);
+                    break;
+                case 4:
+                    String t1Url = t1GameBaseUrl + "/gameLogin";
+                    url = getT1GameUrl(t1Url, player, dto);
+                    break;
+                case 5:
+                    String fcUrl = fcGameBaseUrl + "/gameLogin";
+                    url = getFcGameUrl(fcUrl, player, dto);
+                    break;
+                default:
+                    throw new ServiceBaseException(ServiceErrorCode.ERROR1051);
+            }
+            return url;
+        }catch (Exception e){
+            log.error(e.getMessage(),e);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1073);
         }
-        return url;
     }
 
     private String getPgGameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto) {
@@ -183,6 +194,34 @@ public class GameServiceImpl implements GameService {
         reqDto.put("language",dto.getLanguage());
         reqDto.put("homeLink",dto.getReturnUrl());
         reqDto.put("trial",dto.getTrial());
+        RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), JSONObject.toJSONString(reqDto));
+        Request request = new Request.Builder()
+                .url(reqUrl)
+                .addHeader(StaticConstant.X_ACCESS_TOKEN, player.getToken())
+                .post(body)
+                .build();
+        OkHttpClient client = builder.build();
+        JSONObject result;
+        try (Response response = client.newCall(request).execute()) {
+            String str = Objects.requireNonNull(response.body()).string();
+            result = JSONObject.parseObject(str);
+        } catch (IOException e) {
+            log.error(e.getMessage(), e);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR500);
+        }
+        if (!result.getBoolean("success")) {
+            throw new ServiceException(result.getString("message"));
+        }
+        return result.getString("result");
+    }
+    private String getFcGameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto) {
+        OkHttpClient.Builder builder =
+                new OkHttpClient.Builder()
+                        .callTimeout(300, TimeUnit.SECONDS);
+        JSONObject reqDto=new JSONObject();
+        reqDto.put("gameCode",dto.getGameCode());
+        reqDto.put("language",dto.getLanguage());
+        reqDto.put("returnUrl",dto.getReturnUrl());
         RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), JSONObject.toJSONString(reqDto));
         Request request = new Request.Builder()
                 .url(reqUrl)
