@@ -48,14 +48,17 @@ public class PlayerVipServiceImpl implements PlayerVipService {
         BrazilPlayerInfo player = user.getPlayerInfo();
         //获取当前VIP成长值
         BigDecimal growthValue = player.getGrowthValue();
+        Integer status = player.getStatus();
         List<BrazilPlayerVipInfoDto> list = brazilPlayerVipInfoMapper.queryBankGroupSelectList(user.getAgentId());
         for (BrazilPlayerVipInfoDto brazilPlayerVipInfoDto : list) {
             BigDecimal levelUpDepositAmount = brazilPlayerVipInfoDto.getLevelUpDepositAmount();
-            if(growthValue.compareTo(levelUpDepositAmount) > -1){
+            if (null != levelUpDepositAmount && null != growthValue && growthValue.compareTo(levelUpDepositAmount) > -1) {
                 player.setStatus(brazilPlayerVipInfoDto.getVipLevel());
             }
         }
-        brazilPlayerInfoMapper.updateById(player);
+        if (status != null && player.getStatus() != null && status < player.getStatus()) {
+            brazilPlayerInfoMapper.updateById(player);
+        }
     }
 
 }
