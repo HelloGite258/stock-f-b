@@ -41,6 +41,9 @@ public class VerificationOfWithdrawalLogServiceImpl implements VerificationOfWit
         brazilVerificationOfWithdrawalLog.setRelevancyId(relevancyId);
         // 计算打码值
         BigDecimal verificationValue = operateAmount.add(rewardMoney.multiply(rate));
+        if (verificationValue.compareTo(BigDecimal.ZERO) <= 0) {
+            return;
+        }
         brazilVerificationOfWithdrawalLog.setVerificationValue(verificationValue);
         brazilVerificationOfWithdrawalLog.setUnFinishVerificationValue(verificationValue);
         brazilVerificationOfWithdrawalLogMapper.insert(brazilVerificationOfWithdrawalLog);
