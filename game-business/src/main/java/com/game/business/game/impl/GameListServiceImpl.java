@@ -47,7 +47,7 @@ public class GameListServiceImpl implements GameListService {
         if(list==null||list.size()==0){
             list=gameInfoMapper.queryGameList(brandId);
             if(list!=null&&list.size()>0){
-                redisUtil.set(cacheKey, JSONObject.toJSONString(list),3600);
+                redisUtil.set(cacheKey, JSONObject.toJSONString(list));
             }
         }
         return list;
@@ -66,7 +66,7 @@ public class GameListServiceImpl implements GameListService {
         if(list==null||list.size()==0){
              list=agentGameMapper.queryAgentGameList(agentId);
             if(list!=null&&list.size()>0){
-                redisUtil.set(cacheKey, JSONObject.toJSONString(list),3600);
+                redisUtil.set(cacheKey, JSONObject.toJSONString(list));
             }
         }
         return list;
