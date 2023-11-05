@@ -4,7 +4,6 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.math.BigDecimal;
-import java.util.Date;
 
 /**
  * @author Yu
@@ -22,7 +21,7 @@ public class QueryTranscationBetLogOutDto {
     @ApiModelProperty(value = "输赢金额")
     BigDecimal winloseAmount;//输赢金额
     @ApiModelProperty(value = "投注时间")
-    Date betTime;//投注时间
+    String betTime;//投注时间
 
     Integer gameStatus;//0:未完成、1:已完成、2:已取消、3:已撤单
 }

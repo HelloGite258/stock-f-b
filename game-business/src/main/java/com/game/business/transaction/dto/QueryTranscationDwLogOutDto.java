@@ -20,7 +20,7 @@ public class QueryTranscationDwLogOutDto {
     @ApiModelProperty(value = "交易类型为转账时有值-转账的平台")
     String transferSource;//
     @ApiModelProperty(value = "操作时间")
-    Date opTime;//操作时间
+    String opTime;//操作时间
     @ApiModelProperty(value = "操作金额")
     BigDecimal opAmount;//操作金额
 

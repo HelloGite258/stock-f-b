@@ -14,6 +14,7 @@ import com.game.config.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
+import com.game.utils.TimeQueryUtil;
 import org.jeecg.modules.system.entity.brazil.BrazilTranscationLogInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilVirtualExchangeLogInfo;
 import org.jeecg.modules.system.entity.brazil.GameBrandEntity;
@@ -25,6 +26,7 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author Yu
@@ -65,13 +67,16 @@ public class TranscationServiceImpl implements TranscationService {
 
     @Override
     public IPage<QueryTranscationDwLogOutDto> queryTranscationDwLog(Page<QueryTranscationDwLogOutDto> page, QueryTranscationDwLogInDto dto) {
-        // 获取玩家信息
+         // 获取玩家信息
         PlayerRedisEntity player=ThreadLocalUserData.getUser();
         if(player==null){
             throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
         }
         dto.setPlayerId(player.getPlayerId());
         dto.setAgentId(player.getAgentId());
+        Map<String, String> map = TimeQueryUtil.timeQuery(dto.getSearchDay());
+        dto.setStartDate(map.get("startTime"));
+        dto.setEndDate(map.get("endTime"));
         IPage<QueryTranscationDwLogOutDto> pageList;
         if(dto.getOrderType().equals(StaticConstant.TRANSCATION_SELECT_TYPE_DEPOSIT)
                 ||dto.getOrderType().equals(StaticConstant.TRANSCATION_SELECT_TYPE_WITHDRAW)
@@ -139,6 +144,9 @@ public class TranscationServiceImpl implements TranscationService {
         }
         dto.setPlayerId(player.getPlayerId());
         dto.setAgentId(player.getAgentId());
+        Map<String, String> map = TimeQueryUtil.timeQuery(dto.getSearchDay());
+        dto.setStartDate(map.get("startTime"));
+        dto.setEndDate(map.get("endTime"));
         //获取品牌信息
         GameBrandEntity brandEntity=gameBrandMapper.selectById(dto.getGameBrandId());
         if(brandEntity==null){

@@ -5,7 +5,6 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import org.jeecg.common.system.vo.PageListVo;
 
-import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 
 /**
@@ -15,12 +14,16 @@ import javax.validation.constraints.NotNull;
  */
 @Data
 public class QueryTranscationBetLogInDto extends PageListVo {
-    @NotBlank
+
+    @ApiModelProperty(value = "查询类型 1.当天 2.昨天 3.近7天 4.近30天 默认当天")
+    Integer searchDay;
+
     @ApiModelProperty(value = "开始时间")
     String startDate;//开始时间
-    @NotBlank
+
     @ApiModelProperty(value = "结束时间")
     String endDate;//结束时间
+
     @NotNull
     @ApiModelProperty(value = "游戏品牌id")
     Integer gameBrandId;//游戏品牌
