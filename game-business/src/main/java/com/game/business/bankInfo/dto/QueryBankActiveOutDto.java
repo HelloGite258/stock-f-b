@@ -12,8 +12,6 @@ import javax.validation.constraints.NotBlank;
  * @author Yu
  * date 2023-10-19 11:44
  * Version 1.0
- * @ClassName QueryBankActiveOutDto
- * @Description TODO
  */
 @Data
 public class QueryBankActiveOutDto {

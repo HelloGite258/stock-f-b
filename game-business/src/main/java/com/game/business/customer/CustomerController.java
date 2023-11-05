@@ -22,8 +22,6 @@ import java.util.Map;
  * @author Yu
  * date 2023-10-17 16:29
  * Version 1.0
- * @ClassName CustomerController
- * @Description TODO
  */
 @RestController
 @RequestMapping("/customer")

@@ -14,8 +14,6 @@ import java.util.Date;
  * @author Yu
  * date 2023-10-16 14:26
  * Version 1.0
- * @ClassName QueryDwDetailInfoOutDto
- * @Description TODO
  */
 @Data
 @NoArgsConstructor
@@ -44,7 +42,7 @@ public class QueryDwDetailInfoOutDto {
     @ApiModelProperty(value = "币种")
     String currency;
 
-    //todo 以下为银行转账参数
+    // 以下为银行转账参数
     @ApiModelProperty(value = "收款银行")
     String targetSourceBank;
     @ApiModelProperty(value = "收款银行账号")
@@ -60,7 +58,7 @@ public class QueryDwDetailInfoOutDto {
     String opSourceBankAccountName;
 
 
-    //todo 以下为虚拟货币转账参数
+    // 以下为虚拟货币转账参数
     @ApiModelProperty(value = "收款地址")
     String targetSourceAddress;
     @ApiModelProperty(value = "打款地址")

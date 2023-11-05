@@ -20,8 +20,6 @@ import java.util.List;
  * @author Yu
  * date 2023-10-21 16:27
  * Version 1.0
- * @ClassName GameListServiceImpl
- * @Description TODO
  */
 @Service
 public class GameListServiceImpl implements GameListService {

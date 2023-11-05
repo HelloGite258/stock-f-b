@@ -6,8 +6,6 @@ import lombok.Data;
  * @author Yu
  * date 2023-10-15 00:00
  * Version 1.0
- * @ClassName GetPgGameLinkReqDto
- * @Description TODO
  */
 @Data
 public class GetPgGameLinkReqDto {

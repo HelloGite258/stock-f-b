@@ -10,8 +10,6 @@ import javax.validation.constraints.NotBlank;
  * @author Yu
  * date 2023-10-19 11:10
  * Version 1.0
- * @ClassName PlayerAddVirtualAttachInDto
- * @Description TODO
  */
 @Data
 public class PlayerAddBankAttachInDto {

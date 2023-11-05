@@ -10,8 +10,6 @@ import javax.validation.constraints.NotNull;
  * @author Yu
  * date 2023-10-16 10:42
  * Version 1.0
- * @ClassName QueryTranscationCoinLogInDto
- * @Description TODO
  */
 @Data
 public class QueryTranscationCoinLogInDto extends PageListVo {

@@ -10,8 +10,6 @@ import java.util.Date;
  * @author Yu
  * date 2023-10-17 17:37
  * Version 1.0
- * @ClassName QueryExchangeGiftListOutDto
- * @Description TODO
  */
 @Data
 public class QueryExchangeGiftListOutDto {

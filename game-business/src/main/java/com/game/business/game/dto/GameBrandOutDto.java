@@ -7,8 +7,6 @@ import lombok.Data;
  * @author Yu
  * date 2023-10-17 17:25
  * Version 1.0
- * @ClassName GameCategoryOutDto
- * @Description TODO
  */
 @Data
 public class GameBrandOutDto {

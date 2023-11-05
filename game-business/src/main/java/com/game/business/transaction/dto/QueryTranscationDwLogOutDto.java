@@ -10,8 +10,6 @@ import java.util.Date;
  * @author Yu
  * date 2023-10-16 12:54
  * Version 1.0
- * @ClassName QueryTranscationDwLogOutDto
- * @Description TODO
  */
 @Data
 public class QueryTranscationDwLogOutDto {

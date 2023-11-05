@@ -30,8 +30,6 @@ import java.util.List;
  * @author Yu
  * date 2023-10-16 10:45
  * Version 1.0
- * @ClassName TranscationServiceImpl
- * @Description TODO
  */
 @Service
 public class TranscationServiceImpl implements TranscationService {

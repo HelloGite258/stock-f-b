@@ -10,8 +10,6 @@ import javax.validation.constraints.NotNull;
  * @author Yu
  * date 2023-10-16 14:54
  * Version 1.0
- * @ClassName QueryDwDetailInfoInDto
- * @Description TODO
  */
 @Data
 public class QueryDwDetailInfoInDto {

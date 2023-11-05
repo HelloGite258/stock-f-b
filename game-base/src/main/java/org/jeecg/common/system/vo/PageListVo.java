@@ -7,8 +7,6 @@ import lombok.Data;
  * @author Yu
  * date 2023-10-16 11:12
  * Version 1.0
- * @ClassName PageListVo
- * @Description TODO
  */
 @Data
 public class PageListVo {
