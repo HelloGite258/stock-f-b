@@ -42,8 +42,7 @@ public class PlayerVipServiceImpl implements PlayerVipService {
     @Override
     @Cacheable(value = CacheConstant.API_WEB_VIP_CONFIG_CACHE, key = "#agentId", unless = "#result == null or #result.size()==0 ")
     public List<BrazilPlayerVipInfoDto> queryVipList(Long agentId) {
-        List<BrazilPlayerVipInfoDto> list = brazilPlayerVipInfoMapper.queryBankGroupSelectList(agentId);
-        return list;
+        return brazilPlayerVipInfoMapper.queryBankGroupSelectList(agentId);
     }
 
     @Override

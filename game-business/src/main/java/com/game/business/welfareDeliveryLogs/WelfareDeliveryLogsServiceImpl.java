@@ -4,6 +4,7 @@ import com.YLZ.game.constants.BaseConstants;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.game.business.verificationOfWithdrawalLog.service.VerificationOfWithdrawalLogService;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.business.welfareDeliveryLogs.dto.WelfareDeliveryLogsInDto;
 import com.game.business.welfareDeliveryLogs.dto.WelfareDeliveryLogsOutDto;
@@ -15,11 +16,15 @@ import com.game.err.ServiceBaseException;
 import com.game.utils.MD5Util;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceOutDto;
+import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerVipInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
+import org.jeecg.modules.system.mapper.brazil.BrazilPlayerVipInfoMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Date;
@@ -31,7 +36,11 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
     @Resource
     WelfareDeliveryLogsMapper welfareDeliveryLogsMapper;
     @Resource
-    private BrazilPlayerWalletInfoService playerWalletInfoService;
+    BrazilPlayerWalletInfoService playerWalletInfoService;
+    @Resource
+    VerificationOfWithdrawalLogService verificationOfWithdrawalLogService;
+    @Resource
+    private BrazilPlayerVipInfoMapper brazilPlayerVipInfoMapper;
 
     @Override
     public IPage<WelfareDeliveryLogsOutDto> getMyWelfareReceive(WelfareDeliveryLogsInDto welfareDeliveryLogsInDto) {
@@ -46,10 +55,19 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
         BrazilWelfareDeliveryLogsEntity brazilWelfareDeliveryLogsEntity = welfareDeliveryLogsMapper.selectOne(new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
                 .eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, player.getPlayerId())
                 .eq(BrazilWelfareDeliveryLogsEntity::getId, id).last(" FOR UPDATE"));
-        return clickWelfareReceive(brazilWelfareDeliveryLogsEntity);
+        List<BrazilPlayerVipInfo> brazilPlayerVipInfos = brazilPlayerVipInfoMapper.queryPlayerVipList(ThreadLocalUserData.getAgent().getId());
+        BigDecimal rate = new BigDecimal(1);
+        for (BrazilPlayerVipInfo brazilPlayerVipInfo : brazilPlayerVipInfos) {
+            if (player.getPlayerInfo().getStatus().equals(brazilPlayerVipInfo.getVipLevel())) {
+                // TODO 设置为vip配置的打码率
+//                rate = brazilPlayerVipInfo.getRate();
+                break;
+            }
+        }
+        return clickWelfareReceive(brazilWelfareDeliveryLogsEntity, rate);
     }
 
-    private WelfareDeliveryLogsOutDto clickWelfareReceive(BrazilWelfareDeliveryLogsEntity brazilWelfareDeliveryLogsEntity) {
+    private WelfareDeliveryLogsOutDto clickWelfareReceive(BrazilWelfareDeliveryLogsEntity brazilWelfareDeliveryLogsEntity, BigDecimal rate) {
         if (brazilWelfareDeliveryLogsEntity == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1030);
         }
@@ -74,6 +92,10 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
         opPlayerBalanceInDto.setOpAmount(brazilWelfareDeliveryLogsEntity.getOperateAmount());
         opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_REWARD);
         OpPlayerBalanceOutDto outDto = playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
+
+        verificationOfWithdrawalLogService.upVerificationOfWithdrawal(brazilWelfareDeliveryLogsEntity.getAgentId(),
+                brazilWelfareDeliveryLogsEntity.getPlayerId(), BigDecimal.ZERO, brazilWelfareDeliveryLogsEntity.getOperateAmount(), BigDecimal.ZERO, rate, brazilWelfareDeliveryLogsEntity.getWelfareId(), brazilWelfareDeliveryLogsEntity.getId());
+
         WelfareDeliveryLogsOutDto welfareDeliveryLogsOutDto = new WelfareDeliveryLogsOutDto();
         welfareDeliveryLogsOutDto.setId(brazilWelfareDeliveryLogsEntity.getId());
         welfareDeliveryLogsOutDto.setClickTime(brazilWelfareDeliveryLogsEntity.getClickTime());
@@ -93,9 +115,18 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
         if (type != null) {
             last.eq(BrazilWelfareDeliveryLogsEntity::getIsClick, false);
         }
+        BigDecimal rate = new BigDecimal(1);
+        List<BrazilPlayerVipInfo> brazilPlayerVipInfos = brazilPlayerVipInfoMapper.queryPlayerVipList(ThreadLocalUserData.getAgent().getId());
+        for (BrazilPlayerVipInfo brazilPlayerVipInfo : brazilPlayerVipInfos) {
+            if (player.getPlayerInfo().getStatus().equals(brazilPlayerVipInfo.getVipLevel())) {
+                // TODO 设置为vip配置的打码率
+//                rate = brazilPlayerVipInfo.getRate();
+                break;
+            }
+        }
         List<BrazilWelfareDeliveryLogsEntity> brazilWelfareDeliveryLogsEntityList = welfareDeliveryLogsMapper.selectList(last);
         for (BrazilWelfareDeliveryLogsEntity brazilWelfareDeliveryLogsEntity : brazilWelfareDeliveryLogsEntityList) {
-            clickWelfareReceive(brazilWelfareDeliveryLogsEntity);
+            clickWelfareReceive(brazilWelfareDeliveryLogsEntity, rate);
         }
     }
 }
