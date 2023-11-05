@@ -197,7 +197,13 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
             Integer inviteNum = jsonObject.getInteger("inviteNum");
             //奖励金额
             BigDecimal rewardMoney = jsonObject.getBigDecimal("rewardMoney");
+            //需要达标的充值金额
+            BigDecimal depositSum=jsonObject.getBigDecimal("depositSum");
             if (Objects.equals(inviteNum, inviteLevel)) {
+                //判断充值金额 是否达标
+                if(player.getPlayerInfo().getTotalin().compareTo(depositSum)==-1){
+                    throw new ServiceBaseException(ServiceErrorCode.ERROR1074);
+                }
                 //判断是否已领取
                 if (changePlayerInfoMapper.isClickReward(player.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE, inviteNum) > 0) {
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1031);

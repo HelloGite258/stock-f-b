@@ -297,6 +297,10 @@ public enum ServiceErrorCode {
      */
     ERROR1073("1073", "Login game error!"),
     /**
+     * 充值金额不达标
+     */
+    ERROR1074("1074", "The recharge amount has not been reached!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),
