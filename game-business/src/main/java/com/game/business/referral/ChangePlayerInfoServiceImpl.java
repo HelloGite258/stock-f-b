@@ -158,7 +158,9 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
                 dto.setRewardStatus(rewardStatus);
             });
             //缓存一个小时
-            redisUtil.set(cacheKey, JSONObject.toJSONString(dataList), 3600);
+            if(dataList!=null&&dataList.size()>0){
+                redisUtil.set(cacheKey, JSONObject.toJSONString(dataList), 3600);
+            }
         } catch (Exception e) {
             //
         }
@@ -214,6 +216,20 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
                 dto.setCarouseType(BaseConstants.CAROUSE_TYPE_INVITE);
                 dto.setRewardLevel(inviteNum);
                 brazilPlayerWalletInfoService.opPlayerBalance(dto);
+
+                //查询缓存中是否存在
+                String cacheKey = "FB:INVITE:queryInviteCarouseConfigList:" + player.getPlayerId();
+                if (redisUtil.hasKey(cacheKey)) {
+                    JSONArray array = JSONObject.parseArray((String) redisUtil.get(cacheKey));
+                    List<InviteParamConfigDto> list=array.toJavaList(InviteParamConfigDto.class);
+                    list.forEach(item->{
+                        Integer level=item.getInviteNum();
+                        if(level==inviteLevel){
+                            item.setRewardStatus(1);
+                        }
+                    });
+                    redisUtil.set(cacheKey, JSONObject.toJSONString(list), 3600);
+                }
                 return;
             }
         }
