@@ -262,6 +262,7 @@ public class PlayerServiceImpl implements PlayerService {
         outDto.setReferralCode(playerInfo.getReferralId());
         outDto.setPlayerGrowthValue(playerInfo.getGrowthValue());
         outDto.setRegisterTime(playerInfo.getRegisterTime());
+        outDto.setIcon(playerInfo.getCurrencyIcon());
         //获取下级vip配置
         BrazilPlayerVipInfo playerVipInfo = playerVipService.queryNextLevelInfo(playerInfo);
         if (playerVipInfo != null) {
