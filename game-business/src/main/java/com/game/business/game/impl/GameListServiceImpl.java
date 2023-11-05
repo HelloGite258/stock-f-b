@@ -35,8 +35,8 @@ public class GameListServiceImpl implements GameListService {
     RedisUtil redisUtil;
 
     @Override
-    public List<GameInfoEntity> gameList() {
-        String cacheKey=CacheConstant.API_GAME_LIST_CACHE+"1";
+    public List<GameInfoEntity> gameList(Integer brandId) {
+        String cacheKey=CacheConstant.API_GAME_LIST_CACHE+brandId;
         List<GameInfoEntity> list=new ArrayList<>();
         if(redisUtil.hasKey(cacheKey)){
             Object obj=redisUtil.get(cacheKey);
@@ -45,8 +45,10 @@ public class GameListServiceImpl implements GameListService {
             }
         }
         if(list==null||list.size()==0){
-            list=gameInfoMapper.queryGameList();
-            redisUtil.set(cacheKey, JSONObject.toJSONString(list),3600);
+            list=gameInfoMapper.queryGameList(brandId);
+            if(list!=null&&list.size()>0){
+                redisUtil.set(cacheKey, JSONObject.toJSONString(list),3600);
+            }
         }
         return list;
     }
@@ -63,7 +65,9 @@ public class GameListServiceImpl implements GameListService {
         }
         if(list==null||list.size()==0){
              list=agentGameMapper.queryAgentGameList(agentId);
-            redisUtil.set(cacheKey, JSONObject.toJSONString(list),3600);
+            if(list!=null&&list.size()>0){
+                redisUtil.set(cacheKey, JSONObject.toJSONString(list),3600);
+            }
         }
         return list;
     }

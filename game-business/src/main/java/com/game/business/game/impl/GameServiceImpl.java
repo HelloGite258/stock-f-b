@@ -1,6 +1,7 @@
 package com.game.business.game.impl;
 
 import com.YLZ.game.constants.CacheConstant;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.game.business.game.GameListService;
 import com.game.business.game.GameService;
@@ -13,10 +14,12 @@ import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
 import com.game.err.ServiceException;
+import com.game.utils.RedisUtil;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.*;
 import org.jeecg.modules.system.entity.brazil.AgentGameEntity;
 import org.jeecg.modules.system.entity.brazil.GameInfoEntity;
+import org.jeecg.modules.system.mapper.brazil.AgentGameMapper;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
@@ -46,6 +49,10 @@ public class GameServiceImpl implements GameService {
 
     @Resource
     GameBrandService gameBrandService;
+    @Resource
+    AgentGameMapper agentGameMapper;
+    @Resource
+    RedisUtil redisUtil;
 
     @Value("${game.pgBaseUrl}")
     String pgBaeUrl;
@@ -69,27 +76,53 @@ public class GameServiceImpl implements GameService {
 
     @Override
     public List<GameOrBrandDtoOut> getGameList(Long agentId, Integer categoryId, Integer brandId, String cacheKey) {
-        List<GameInfoEntity> gameList = gameListService.gameList();
-        List<AgentGameEntity> agentGameList = gameListService.agentGameList(agentId);
         List<GameOrBrandDtoOut> list = new ArrayList<>();
-        for (GameInfoEntity gameInfoEntity : gameList) {
-            if (gameInfoEntity.getGameBrand().equals(brandId) && gameInfoEntity.getGameCategory().equals(categoryId)) {
-                GameOrBrandDtoOut out = new GameOrBrandDtoOut(gameInfoEntity);
-                Boolean isClose = false;
-                for (AgentGameEntity agentGameEntity : agentGameList) {
-                    if (agentGameEntity.getGameRealId().equals(gameInfoEntity.getId())) {
-                        out.setGameOrder(agentGameEntity.getGameOrder());
-                        isClose = agentGameEntity.getGameStatus();
-
+        if(categoryId==0&&brandId==0){
+            list=getHotGameList(agentId);
+        }else{
+            List<GameInfoEntity> gameList = gameListService.gameList(brandId);
+            List<AgentGameEntity> agentGameList = gameListService.agentGameList(agentId);
+            for (GameInfoEntity gameInfoEntity : gameList) {
+                if (gameInfoEntity.getGameCategory().equals(categoryId)) {
+                    GameOrBrandDtoOut out = new GameOrBrandDtoOut(gameInfoEntity);
+                    Boolean isClose = false;
+                    for (AgentGameEntity agentGameEntity : agentGameList) {
+                        if (agentGameEntity.getGameRealId().equals(gameInfoEntity.getId())) {
+                            out.setGameOrder(agentGameEntity.getGameOrder());
+                            isClose = agentGameEntity.getGameStatus();
+                        }
                     }
-                }
-                if (!isClose) {
-                    list.add(out);
+                    if (!isClose) {
+                        list.add(out);
+                    }
                 }
             }
         }
         //排序
         list.sort(Comparator.comparing(GameOrBrandDtoOut::getGameOrder));
+        return list;
+    }
+
+    @Override
+    public List<GameOrBrandDtoOut> getHotGameList(Long agentId) {
+        String cacheKey=CacheConstant.API_COIN_OP_TYPE_SELECT_LIST_CACHE+agentId;
+        List<GameOrBrandDtoOut> list=new ArrayList<>();
+        if(redisUtil.hasKey(cacheKey)){
+            Object obj=redisUtil.get(cacheKey);
+            if(obj!=null){
+                list= JSONArray.parseArray(obj.toString(),GameOrBrandDtoOut.class);
+            }
+        }
+        if(list==null||list.size()==0){
+            List<GameInfoEntity> gamelist=agentGameMapper.queryAgentHotGameList(agentId);
+            for (GameInfoEntity gameInfoEntity : gamelist) {
+                GameOrBrandDtoOut data=new GameOrBrandDtoOut(gameInfoEntity);
+                list.add(data);
+            }
+            if(list!=null&&list.size()>0){
+                redisUtil.set(cacheKey, JSONObject.toJSONString(list),3600);
+            }
+        }
         return list;
     }
 

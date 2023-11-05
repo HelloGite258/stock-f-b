@@ -15,6 +15,8 @@ public interface GameService {
 
     List<GameOrBrandDtoOut> getGameList(Long agentId,Integer categoryId, Integer brandId,String cacheKey);
 
+    List<GameOrBrandDtoOut> getHotGameList(Long agentId);
+
     String getGameLink(GetGameLinkInDto dto, HttpServletRequest request);
 
     List<GameBrandSelectListOutDto> queryBrandSelectList();
