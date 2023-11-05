@@ -99,17 +99,17 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
                 ThreadLocalUserData.setAgent(agentInfo);
             }
         }
+        String token = request.getHeader("X-T");
         HandlerMethod handlerMethod = (HandlerMethod) handler;
         Method method = handlerMethod.getMethod();
         //检查是否有passToken注释，有则跳过认证
-        if (method.isAnnotationPresent(PassToken.class)) {
+        if (method.isAnnotationPresent(PassToken.class)&&StringUtils.isBlank(token)) {
             PassToken passToken = method.getAnnotation(PassToken.class);
             if (passToken.required()) {
                 return true;
             }
         }
         //检查token是否为空
-        String token = request.getHeader("X-T");
         if (StringUtils.isEmpty(token)) {
             throw new NoLoginException("Not Login!");
         }
