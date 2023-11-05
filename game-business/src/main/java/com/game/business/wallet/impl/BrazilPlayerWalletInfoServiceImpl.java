@@ -83,6 +83,8 @@ public class BrazilPlayerWalletInfoServiceImpl extends ServiceImpl<BrazilPlayerW
         logEntity.setGamePeriode(dto.getGamePeriode());
 
         brazilCoinChangeLogMapper.insert(logEntity);
+        //返回类
+        OpPlayerBalanceOutDto outDto=new OpPlayerBalanceOutDto();
         //增加对应福利记录
         if(dto.getCarouseId()!=null){
             BrazilWelfareDeliveryLogsEntity deliveryLog=new BrazilWelfareDeliveryLogsEntity();
@@ -98,9 +100,8 @@ public class BrazilPlayerWalletInfoServiceImpl extends ServiceImpl<BrazilPlayerW
             deliveryLog.setCoinLogId(logEntity.getId());
             deliveryLog.setRewardLevel(dto.getRewardLevel());
             welfareDeliveryLogsMapper.insert(deliveryLog);
+            outDto.setId(deliveryLog.getId());
         }
-        //返回类
-        OpPlayerBalanceOutDto outDto=new OpPlayerBalanceOutDto();
         outDto.setPlayerId(playerWalletInfo.getPlayerId());
         outDto.setOpAmount(operateAmount);
         outDto.setBeforeBalance(beforeBalance);

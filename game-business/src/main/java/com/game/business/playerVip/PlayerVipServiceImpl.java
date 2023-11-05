@@ -3,8 +3,12 @@ package com.game.business.playerVip;
 import com.YLZ.game.constants.BaseConstants;
 import com.YLZ.game.constants.CacheConstant;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.game.business.verificationOfWithdrawalLog.service.VerificationOfWithdrawalLogService;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
+import com.game.enums.ServiceErrorCode;
+import com.game.err.ServiceBaseException;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
+import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceOutDto;
 import org.jeecg.modules.system.dto.BrazilPlayerVipInfoDto;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerVipInfo;
@@ -29,6 +33,9 @@ public class PlayerVipServiceImpl implements PlayerVipService {
     @Resource
     private BrazilPlayerWalletInfoService brazilPlayerWalletInfoService;
 
+    @Resource
+    private VerificationOfWithdrawalLogService verificationOfWithdrawalLogService;
+
     @Override
     public BrazilPlayerVipInfo queryNextLevelInfo(BrazilPlayerInfo playerInfo) {
         BrazilPlayerVipInfo vipInfo = brazilPlayerVipInfoMapper.selectOne(
@@ -47,13 +54,17 @@ public class PlayerVipServiceImpl implements PlayerVipService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    @Cacheable(value = CacheConstant.API_WEB_VIP_CONFIG_CACHE, key = "#player.agentId", unless = "#result == null or #result.size()==0 ")
     public void getPlayerVipUpgrade(BrazilPlayerInfo player) {
         //获取当前VIP成长值
         BigDecimal growthValue = player.getGrowthValue();
+        //当前玩家VIP等级
         Integer status = player.getStatus();
-        List<BrazilPlayerVipInfoDto> list = brazilPlayerVipInfoMapper.queryBankGroupSelectList(player.getAgentId());
-        for (BrazilPlayerVipInfoDto brazilPlayerVipInfoDto : list) {
+        //VIP等级配置信息
+        List<BrazilPlayerVipInfo> list = brazilPlayerVipInfoMapper.queryPlayerVipList(player.getAgentId());
+        if (list == null) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
+        }
+        for (BrazilPlayerVipInfo brazilPlayerVipInfoDto : list) {
             BigDecimal levelUpDepositAmount = brazilPlayerVipInfoDto.getLevelUpDepositAmount();
             if (null != levelUpDepositAmount && null != growthValue && growthValue.compareTo(levelUpDepositAmount) > -1 && brazilPlayerVipInfoDto.getVipLevel() > status) {
                 OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
@@ -66,11 +77,15 @@ public class PlayerVipServiceImpl implements PlayerVipService {
                 opPlayerBalanceInDto.setOpAmount(rewardAmount);
                 opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_VIP_UPGRADE_BONUS);
                 opPlayerBalanceInDto.setOperator("VIP Gift Money");
+                opPlayerBalanceInDto.setCarouseId(brazilPlayerVipInfoDto.getId());
                 opPlayerBalanceInDto.setOperateSource("LV." + brazilPlayerVipInfoDto.getVipLevel() + "VIP upgrade bonus");
                 opPlayerBalanceInDto.setOperateType(BaseConstants.CAROUSE_TYPE_UPGRADE);
                 opPlayerBalanceInDto.setRewardLevel(brazilPlayerVipInfoDto.getVipLevel());
                 player.setStatus(brazilPlayerVipInfoDto.getVipLevel());
-                brazilPlayerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
+                //金币 福利日志 修改余额
+                OpPlayerBalanceOutDto opPlayerBalanceOutDto = brazilPlayerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
+                //增加打码
+                verificationOfWithdrawalLogService.upVerificationOfWithdrawal(player.getAgentId(), player.getId(), BigDecimal.ZERO, rewardAmount, new BigDecimal(100), brazilPlayerVipInfoDto.getRate(), opPlayerBalanceOutDto.getId(), null);
             }
         }
         //修改VIP等级
