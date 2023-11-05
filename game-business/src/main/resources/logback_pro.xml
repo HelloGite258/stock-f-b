@@ -9,7 +9,7 @@
     <appender name="STDOUT" class="com.game.config.MyLogbackAppender">
         <layout class="ch.qos.logback.classic.PatternLayout">
             <!--格式化输出：%d表示日期，%thread表示线程名，%-5level：级别从左显示5个字符宽度%msg：日志消息，%n是换行符 -->
-            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS}#--#%thread%exception#--#%-5level#--#%logger:%L#--#%msg</pattern>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS}#--#%thread%exception#--#%-5level#--#%-36.-36logger{36}:%L#--#%msg</pattern>
         </layout>
         <environment>${active}</environment>
     </appender>
@@ -25,13 +25,13 @@
         </rollingPolicy>
         <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
             <!--格式化输出：%d表示日期，%thread表示线程名，%-5level：级别从左显示5个字符宽度%msg：日志消息，%n是换行符 -->
-            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50}:%L - %msg%n</pattern>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%4thread] [%highlight(%-5level)] %cyan(%-36.-36logger{36}) - %msg%n</pattern>
         </encoder>
     </appender>
 
-
-    <root level="debug">
+    <root level="info">
         <appender-ref ref="FILE" />
         <appender-ref ref="STDOUT" />
     </root>
+
 </configuration>
