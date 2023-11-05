@@ -9,12 +9,14 @@ import com.game.business.player.dto.out.PlayerLoginOutDto;
 import com.game.business.playerVip.PlayerVipService;
 import com.game.business.registration.RegistrationConfigurationService;
 import com.game.business.verify.SmsVerifyService;
+import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.common.constant.StaticConstant;
 import com.game.config.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
 import com.game.utils.*;
+import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
 import org.jeecg.modules.system.entity.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.*;
@@ -48,37 +50,27 @@ import java.util.regex.Pattern;
  */
 @Service
 public class PlayerServiceImpl implements PlayerService {
-
     private final static Logger log = LoggerFactory.getLogger(PlayerServiceImpl.class);
-
     @Resource
     private RedisUtil redisUtil;
-
     @Resource
     private BrazilPlayerInfoMapper brazilPlayerInfoMapper;
-
     @Resource
     private BrazilPlayerWalletInfoMapper brazilPlayerWalletInfoMapper;
-
     @Resource
     private BrazilPlayerAttachBankInfoMapper brazilPlayerAttachBankInfoMapper;
     @Resource
     private BrazilPlayerAttachVirtualInfoMapper brazilPlayerAttachVirtualInfoMapper;
-
     @Resource
     private BrazilPlayerReferralInfoMapper brazilPlayerReferralInfoMapper;
-
     @Resource
     private BrazilPlayerLoginLogInfoMapper brazilPlayerLoginLogInfoMapper;
-
     @Resource
     BrazilPlayerAttachBankInfoMapper playerAttachBankInfoMapper;
     @Resource
     BrazilPlayerAttachVirtualInfoMapper playerAttachVirtualInfoMapper;
-
     @Resource
-    BrazilAgentGameDomainNameBaseMapper brazilAgentGameDomainNameBaseMapper;
-
+    private BrazilPlayerWalletInfoService playerWalletInfoService;
     @Resource
     RegistrationConfigurationService registrationConfigurationService;
     @Resource
@@ -198,7 +190,7 @@ public class PlayerServiceImpl implements PlayerService {
                     new LambdaQueryWrapper<BrazilPlayerReferralInfo>()
                             .eq(BrazilPlayerReferralInfo::getPlayerId, parentPlayer.getId())
             );
-            JSONArray path = new JSONArray();;
+            JSONArray path = new JSONArray();
             String paths;
             if (parentReferralInfo == null || parentReferralInfo.getPath() == null) {
                 path.add(parentPlayer.getId());
@@ -262,6 +254,7 @@ public class PlayerServiceImpl implements PlayerService {
         outDto.setReferralCode(playerInfo.getReferralId());
         outDto.setPlayerGrowthValue(playerInfo.getGrowthValue());
         outDto.setRegisterTime(playerInfo.getRegisterTime());
+        outDto.setIcon(playerInfo.getCurrencyIcon());
         //获取下级vip配置
         BrazilPlayerVipInfo playerVipInfo = playerVipService.queryNextLevelInfo(playerInfo);
         if (playerVipInfo != null) {
@@ -313,10 +306,20 @@ public class PlayerServiceImpl implements PlayerService {
         }
         outDto.setBindSecurityPassword(org.apache.commons.lang3.StringUtils.isNotBlank(player.getSecurityPassword()));
         //测试玩家-余额不足时自动加钱
-        if(player.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST)){
-            //余额小于100 自动上分到1000
-            if(player.getMoney().compareTo(new BigDecimal("100"))==-1){
-//                playerwa
+        if (player.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST)) {
+            if (player.getMoney().compareTo(new BigDecimal(100)) < 0) {
+                // 设置订单id
+                String txId = player.getAccountId() + "-" + UUID.randomUUID();
+                // 更新钱包数据-上分 1000
+                OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
+                opPlayerBalanceInDto.setTransactionId(txId);
+                opPlayerBalanceInDto.setPlayerId(player.getId());
+                opPlayerBalanceInDto.setAgentId(player.getAgentId());
+                opPlayerBalanceInDto.setOpAmount(BigDecimal.valueOf(1000));
+                opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_TEST_UP_1000);
+                opPlayerBalanceInDto.setOperateSource("TEST player automatic up 1000");
+                playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
+                outDto.setRealBalance(outDto.getRealBalance().add(opPlayerBalanceInDto.getOpAmount()));
             }
         }
         return outDto;
