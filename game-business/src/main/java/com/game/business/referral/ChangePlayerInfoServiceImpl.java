@@ -161,7 +161,11 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
             if(dataList!=null&&dataList.size()>0){
                 redisUtil.set(cacheKey, JSONObject.toJSONString(dataList), 3600);
             }
-        } catch (Exception e) {
+        } catch (ServiceBaseException e) {
+            if(e.getErrorId().equals(ServiceErrorCode.ERROR4013.errorCode)){
+
+            }
+        }catch (Exception e) {
             //
         }
 
