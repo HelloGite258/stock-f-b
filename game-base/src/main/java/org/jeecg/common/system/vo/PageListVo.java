@@ -22,6 +22,6 @@ public class PageListVo {
     }
 
     public Integer getPageSize() {
-        return pageSize==null?10:pageNo;
+        return pageSize==null?10:pageSize;
     }
 }
