@@ -189,7 +189,9 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         if (parmList == null || parmList.isEmpty()) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1030);
         }
-        for (JSONObject jsonObject : parmList) {
+        JSONArray paramList = parmList.get(0).getJSONArray("paramList");
+        for (int i = 0; i < paramList.size(); i++) {
+            JSONObject jsonObject = paramList.getJSONObject(i);
             Integer inviteNum = jsonObject.getInteger("inviteNum");
             //奖励金额
             BigDecimal rewardMoney = jsonObject.getBigDecimal("rewardMoney");
@@ -214,11 +216,9 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
                 brazilPlayerWalletInfoService.opPlayerBalance(dto);
                 return;
             }
-
         }
         //奖励不存在
         throw new ServiceBaseException(ServiceErrorCode.ERROR1030);
-
     }
 
     private Map<String, Date> timeQuery(Long searchDay) {

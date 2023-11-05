@@ -21,10 +21,13 @@
                 <if test="data.endDate != null and data.endDate != ''">
                     AND #{data.endDate} >= statistical_date
                 </if>
+                <if test="data.welfareType != null">
+                    AND welfare_type = #{welfare_type}
+                </if>
                 ) wdl
                 <where>
                     <if test="data.status != null">
-                        AND status = #{data.status}
+                        AND `status` = #{data.status}
                     </if>
                 </where>
               ORDER BY statistical_time

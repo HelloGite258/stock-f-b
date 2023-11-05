@@ -40,7 +40,7 @@ public class ChangePlayerInfoController {
 
     @GetMapping("getInviteCarouseReward")
     @ApiOperation(value = "领取对应邀请宝箱奖励", notes = "领取对应邀请宝箱奖励")
-    public ProResult<?> getInviteCarouseReward(@RequestParam  Integer inviteNum){
+    public ProResult<?> getInviteCarouseReward(@RequestParam Integer inviteNum){
         changePlayerInfoService.getInviteCarouseReward(inviteNum);
         return ProResult.success();
     }
