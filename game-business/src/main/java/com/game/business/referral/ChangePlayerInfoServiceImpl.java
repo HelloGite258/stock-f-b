@@ -84,7 +84,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         Long playerId = playerRedisEntity.getPlayerId();
         List<InvitationReportOutDto> treeList;
         treeList = brazilPlayerInfoMapper.getInvitationReportQuery(playerId);
-        if (treeList != null && treeList.size() > 0) {
+        if (treeList != null && !treeList.isEmpty()) {
             for (InvitationReportOutDto invitationReportOutDto : treeList) {
                 ChangePlayerInfoOutDto changePlayerInfoOutDto = new ChangePlayerInfoOutDto();
                 changePlayerInfoOutDto.setCustId(invitationReportOutDto.getCustId());
@@ -98,7 +98,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
 
     @Override
     public List<InviteParamConfigDto> queryInviteCarouseConfigList() {
-        //获取当前活动配置信息
+        // 获取当前活动配置信息
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         BrazilGameCarouseInfo info = gameCarouseInfoMapper.selectOne(
                 new LambdaQueryWrapper<BrazilGameCarouseInfo>()
@@ -110,14 +110,16 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
             return null;
         }
         List<JSONObject> parmList = JSONObject.parseArray(info.getParams()).toJavaList(JSONObject.class);
-        if (parmList == null || parmList.size() == 0) {
+        if (parmList == null || parmList.isEmpty()) {
             return null;
         }
-        Long count = 0l;
+        JSONArray paramList = parmList.get(0).getJSONArray("paramList");
+        Long count;
         List<BrazilWelfareDeliveryLogsEntity> welfareList;
         //获取领取奖励历史
         List<InviteParamConfigDto> dataList = new ArrayList<>();
-        for (JSONObject jsonObject : parmList) {
+        for (int i = 0; i < paramList.size(); i++) {
+            JSONObject jsonObject = paramList.getJSONObject(i);
             InviteParamConfigDto dto = new InviteParamConfigDto();
             dto.setInviteNum(jsonObject.getInteger("inviteNum"));
             dto.setRewardMoney(jsonObject.getBigDecimal("rewardMoney"));
@@ -145,10 +147,10 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
             Long finalCount = count;
             dataList.forEach(dto -> {
                 //判断该等级奖励的状态
-                Integer rewardStatus = finalCount >= dto.getInviteNum() ? 1 : 0;
+                int rewardStatus = finalCount >= dto.getInviteNum() ? 1 : 0;
                 for (BrazilWelfareDeliveryLogsEntity welfare : welfareList) {
                     Integer level = welfare.getRewardLevel();
-                    if (level == dto.getInviteNum()) {
+                    if (Objects.equals(level, dto.getInviteNum())) {
                         rewardStatus = 2;
                         break;
                     }
@@ -184,14 +186,14 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1030);
         }
         List<JSONObject> parmList = JSONObject.parseArray(info.getParams()).toJavaList(JSONObject.class);
-        if (parmList == null || parmList.size() == 0) {
+        if (parmList == null || parmList.isEmpty()) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1030);
         }
         for (JSONObject jsonObject : parmList) {
             Integer inviteNum = jsonObject.getInteger("inviteNum");
             //奖励金额
             BigDecimal rewardMoney = jsonObject.getBigDecimal("rewardMoney");
-            if (inviteNum == inviteLevel) {
+            if (Objects.equals(inviteNum, inviteLevel)) {
                 //判断是否已领取
                 if (changePlayerInfoMapper.isClickReward(player.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE, inviteNum) > 0) {
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1031);
