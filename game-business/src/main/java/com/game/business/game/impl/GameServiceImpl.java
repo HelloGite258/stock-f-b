@@ -107,21 +107,21 @@ public class GameServiceImpl implements GameService {
     public List<GameOrBrandDtoOut> getHotGameList(Long agentId) {
         String cacheKey=CacheConstant.API_COIN_OP_TYPE_SELECT_LIST_CACHE+agentId;
         List<GameOrBrandDtoOut> list=new ArrayList<>();
+        List<GameInfoEntity> gamelist=new ArrayList<>();
         if(redisUtil.hasKey(cacheKey)){
             Object obj=redisUtil.get(cacheKey);
             if(obj!=null){
-                list= JSONArray.parseArray(obj.toString(),GameOrBrandDtoOut.class);
+                gamelist= JSONArray.parseArray(obj.toString(),GameInfoEntity.class);
+            }
+        }else{
+            gamelist=agentGameMapper.queryAgentHotGameList(agentId);
+            if(gamelist!=null&&gamelist.size()>0){
+                redisUtil.set(cacheKey, JSONObject.toJSONString(gamelist));
             }
         }
-        if(list==null||list.size()==0){
-            List<GameInfoEntity> gamelist=agentGameMapper.queryAgentHotGameList(agentId);
-            for (GameInfoEntity gameInfoEntity : gamelist) {
-                GameOrBrandDtoOut data=new GameOrBrandDtoOut(gameInfoEntity);
-                list.add(data);
-            }
-            if(list!=null&&list.size()>0){
-                redisUtil.set(cacheKey, JSONObject.toJSONString(list));
-            }
+        for (GameInfoEntity gameInfoEntity : gamelist) {
+            GameOrBrandDtoOut data=new GameOrBrandDtoOut(gameInfoEntity);
+            list.add(data);
         }
         return list;
     }
