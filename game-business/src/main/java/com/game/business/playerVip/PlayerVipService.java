@@ -1,6 +1,5 @@
 package com.game.business.playerVip;
 
-import com.game.config.PlayerRedisEntity;
 import org.jeecg.modules.system.dto.BrazilPlayerVipInfoDto;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerVipInfo;
