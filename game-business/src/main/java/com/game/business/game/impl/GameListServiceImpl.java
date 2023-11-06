@@ -40,6 +40,7 @@ public class GameListServiceImpl implements GameListService {
             Object obj=redisUtil.get(cacheKey);
             if(obj!=null){
                 list= JSONArray.parseArray(obj.toString(),GameInfoEntity.class);
+                return list;
             }
         }
         if(list==null||list.size()==0){
@@ -59,6 +60,7 @@ public class GameListServiceImpl implements GameListService {
             Object obj=redisUtil.get(cacheKey);
             if(obj!=null){
                 list= JSONArray.parseArray(obj.toString(),AgentGameEntity.class);
+                return list;
             }
         }
         if(list==null||list.size()==0){

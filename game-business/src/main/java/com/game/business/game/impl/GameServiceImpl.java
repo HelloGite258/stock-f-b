@@ -132,6 +132,9 @@ public class GameServiceImpl implements GameService {
         String url;
         try {
             switch (dto.getGameBrand()) {
+                case 1:
+                    url=String.format("https://lottery.lmybet777.com/thirdLogin?memberUsername=%s&userToken=%s&redirectGameId=%s&lang=id-id&redirectUrl=%s",player.getVCustId(),player.getToken(),dto.getGameId(),dto.getReturnUrl());
+                    break;
                 case 2://获取pg游戏链接
                     String pgUrl = pgBaeUrl + "/url/getPgUrl";
                     url = getPgGameUrl(pgUrl, player, dto);
