@@ -41,14 +41,14 @@ public class PlayerLoginUtils {
      * @param player 玩家
      */
     public static void verifyPlayerStatus(BrazilPlayerInfo player) {
-        if (!StaticConstant.STATUS_NORMAL.equals(player.getLockFlag())) {
-            //账号已被禁用
-            throw new NoLoginException("Account is locked!");
-        }
-        if (!StaticConstant.DEL_FLAG_0.equals(player.getDelFlag())) {
-            //账号已被删除
-            throw new NoLoginException("Account is deleted!");
-        }
+//        if (!StaticConstant.STATUS_NORMAL.equals(player.getLockFlag())) {
+//            //账号已被禁用
+//            throw new NoLoginException("Account is locked!");
+//        }
+//        if (!StaticConstant.DEL_FLAG_0.equals(player.getDelFlag())) {
+//            //账号已被删除
+//            throw new NoLoginException("Account is deleted!");
+//        }
     }
 
     public static String attachPlayerInfo(BrazilPlayerInfo player, RedisUtil redisUtil, BrazilPlayerInfoMapper brazilPlayerInfoMapper) {
