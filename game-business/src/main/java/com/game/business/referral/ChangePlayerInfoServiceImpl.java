@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.carouse.mapper.GameCarouseInfoMapper;
 import com.game.business.referral.dto.ChangePlayerInfoOutDto;
 import com.game.business.referral.dto.ChangePlayerOutDto;
+import com.game.business.referral.dto.InviteConfigDto;
 import com.game.business.referral.dto.InviteParamConfigDto;
 import com.game.business.referral.mapper.ChangePlayerInfoMapper;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
@@ -97,7 +98,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
     }
 
     @Override
-    public List<InviteParamConfigDto> queryInviteCarouseConfigList() {
+    public InviteConfigDto queryInviteCarouseConfigList() {
         // 获取当前活动配置信息
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         BrazilGameCarouseInfo info = gameCarouseInfoMapper.selectOne(
@@ -113,7 +114,11 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         if (parmList == null || parmList.isEmpty()) {
             return null;
         }
+        JSONObject param=parmList.get(0);
         JSONArray paramList = parmList.get(0).getJSONArray("paramList");
+        InviteConfigDto outDto=new InviteConfigDto();
+        outDto.setBetWater(param.getBigDecimal("betWater"));
+        outDto.setDepositCount(param.getInteger("depositCount"));
         Long count;
         List<BrazilWelfareDeliveryLogsEntity> welfareList;
         //获取领取奖励历史
@@ -123,6 +128,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
             InviteParamConfigDto dto = new InviteParamConfigDto();
             dto.setInviteNum(jsonObject.getInteger("inviteNum"));
             dto.setRewardMoney(jsonObject.getBigDecimal("rewardMoney"));
+            dto.setDepositSum(jsonObject.getBigDecimal("depositSum"));
             dto.setRewardStatus(0);
             dataList.add(dto);
         }
@@ -132,34 +138,42 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
             String cacheKey = "FB:INVITE:queryInviteCarouseConfigList:" + player.getPlayerId();
             if (redisUtil.hasKey(cacheKey)) {
                 JSONArray array = JSONObject.parseArray((String) redisUtil.get(cacheKey));
-                return array.toJavaList(InviteParamConfigDto.class);
-            }
-            //获取该玩家的领取记录
-            welfareList = welfareDeliveryLogsMapper.queryInviteWelfareList(player.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE);
-            //总计邀请玩家-达成该活动目标的玩家数
-            count = brazilPlayerReferralInfoMapper.selectCount(
-                    new LambdaQueryWrapper<BrazilPlayerReferralInfo>()
-                            .eq(BrazilPlayerReferralInfo::getParentPlayerId, player.getPlayerId())
-                            .eq(BrazilPlayerReferralInfo::getAvailFlag, true)
-                            .eq(BrazilPlayerReferralInfo::getDeductStatus, false)
-                            .eq(BrazilPlayerReferralInfo::getIsJoinInviteNum, true)
-            );
-            Long finalCount = count;
-            dataList.forEach(dto -> {
-                //判断该等级奖励的状态
-                int rewardStatus = finalCount >= dto.getInviteNum() ? 1 : 0;
-                for (BrazilWelfareDeliveryLogsEntity welfare : welfareList) {
-                    Integer level = welfare.getRewardLevel();
-                    if (Objects.equals(level, dto.getInviteNum())) {
-                        rewardStatus = 2;
-                        break;
+                List<InviteParamConfigDto> cacheList= array.toJavaList(InviteParamConfigDto.class);
+                dataList.forEach(item->{
+                    for (InviteParamConfigDto inviteParamConfigDto : cacheList) {
+                        if(item.getInviteNum().equals(inviteParamConfigDto.getInviteNum())){
+                            item.setRewardStatus(inviteParamConfigDto.getRewardStatus());
+                        }
                     }
+                });
+            }else{
+                //获取该玩家的领取记录
+                welfareList = welfareDeliveryLogsMapper.queryInviteWelfareList(player.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE);
+                //总计邀请玩家-达成该活动目标的玩家数
+                count = brazilPlayerReferralInfoMapper.selectCount(
+                        new LambdaQueryWrapper<BrazilPlayerReferralInfo>()
+                                .eq(BrazilPlayerReferralInfo::getParentPlayerId, player.getPlayerId())
+                                .eq(BrazilPlayerReferralInfo::getAvailFlag, true)
+                                .eq(BrazilPlayerReferralInfo::getDeductStatus, false)
+                                .eq(BrazilPlayerReferralInfo::getIsJoinInviteNum, true)
+                );
+                Long finalCount = count;
+                dataList.forEach(dto -> {
+                    //判断该等级奖励的状态
+                    int rewardStatus = finalCount >= dto.getInviteNum() ? 1 : 0;
+                    for (BrazilWelfareDeliveryLogsEntity welfare : welfareList) {
+                        Integer level = welfare.getRewardLevel();
+                        if (Objects.equals(level, dto.getInviteNum())) {
+                            rewardStatus = 2;
+                            break;
+                        }
+                    }
+                    dto.setRewardStatus(rewardStatus);
+                });
+                //缓存一个小时
+                if(dataList!=null&&dataList.size()>0){
+                    redisUtil.set(cacheKey, JSONObject.toJSONString(dataList), 3600);
                 }
-                dto.setRewardStatus(rewardStatus);
-            });
-            //缓存一个小时
-            if(dataList!=null&&dataList.size()>0){
-                redisUtil.set(cacheKey, JSONObject.toJSONString(dataList), 3600);
             }
         } catch (ServiceBaseException e) {
             if(e.getErrorId().equals(ServiceErrorCode.ERROR4013.errorCode)){
@@ -168,8 +182,8 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         }catch (Exception e) {
             //
         }
-
-        return dataList;
+        outDto.setRewardList(dataList);
+        return outDto;
     }
 
     @Override

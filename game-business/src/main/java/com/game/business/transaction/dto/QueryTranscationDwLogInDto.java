@@ -20,9 +20,11 @@ public class QueryTranscationDwLogInDto extends PageListVo {
     Integer searchDay;
 
     @ApiModelProperty(value = "开始时间")
+    @JsonIgnore
     String startDate;//开始时间
 
     @ApiModelProperty(value = "结束时间")
+    @JsonIgnore
     String endDate;//结束时间
 
 
