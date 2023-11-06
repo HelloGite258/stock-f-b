@@ -121,6 +121,8 @@ public class DepositServiceImpl implements DepositService {
         if (brazilPayBankListInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1042);
         }
+        AgentInfo agent = ThreadLocalUserData.getAgent();
+        CurrencyInfo currencyInfo = brazilCurrencyInfoMapper.selectById(agent.getCurrency());
         //生成订单信息
         BrazilTranscationLogInfo log = new BrazilTranscationLogInfo();
         log.setPlayerId(player.getId());
@@ -128,6 +130,7 @@ public class DepositServiceImpl implements DepositService {
         log.setAgentId(player.getAgentId());
         log.setOperateAmount(dto.getDepositAmount());
         log.setOperateTime(reqDate);
+        log.setCurrency(currencyInfo.getCurrencyCode());
         log.setOrderType(BaseConstants.DW_COMMON_DEPOSIT);
         log.setOperateStatus(BaseConstants.COMMON_ORDER_STATUS_WAIT);
         //玩家银行信息
