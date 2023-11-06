@@ -12,6 +12,9 @@ public class GameCarouseInfoOutDto {
     @ApiModelProperty(value = "活动名称")
     private String activityName;
 
+    @ApiModelProperty(value = "活动类型")
+    private Integer activityType;
+
     @ApiModelProperty(value = "图片地址")
     private String imgUrl;
 
