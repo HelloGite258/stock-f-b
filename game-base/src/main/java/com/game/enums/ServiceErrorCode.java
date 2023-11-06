@@ -301,6 +301,10 @@ public enum ServiceErrorCode {
      */
     ERROR1074("1074", "The recharge amount has not been reached!"),
     /**
+     * 彩票信息获取失败
+     */
+    ERROR1075("1075", "lottery information acquisition failed!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),

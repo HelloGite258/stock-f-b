@@ -22,6 +22,7 @@ game:
   pgBaseUrl: http://127.0.0.1:8101
   t1GameBaseUrl: http://127.0.0.1:8103/t1game
   ppGameBaseUrl: http://127.0.0.1:8104/prag
+  lotteryGameBaseUrl: http://127.0.0.1:8105/lottery
   #nginx跳转
   fcGameBaseUrl: http://127.0.0.1:8001/fc
 
