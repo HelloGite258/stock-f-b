@@ -105,7 +105,7 @@ public class GameServiceImpl implements GameService {
 
     @Override
     public List<GameOrBrandDtoOut> getHotGameList(Long agentId) {
-        String cacheKey=CacheConstant.API_COIN_OP_TYPE_SELECT_LIST_CACHE+agentId;
+        String cacheKey=CacheConstant.API_GAME_AGENT_HOT_LIST_CACHE+agentId;
         List<GameOrBrandDtoOut> list=new ArrayList<>();
         List<GameInfoEntity> gamelist=new ArrayList<>();
         if(redisUtil.hasKey(cacheKey)){
