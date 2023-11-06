@@ -58,8 +58,7 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
         BigDecimal rate = new BigDecimal(1);
         for (BrazilPlayerVipInfo brazilPlayerVipInfo : brazilPlayerVipInfos) {
             if (player.getPlayerInfo().getStatus().equals(brazilPlayerVipInfo.getVipLevel())) {
-                // TODO 设置为vip配置的打码率
-//                rate = brazilPlayerVipInfo.getRate();
+                rate = brazilPlayerVipInfo.getRate();
                 break;
             }
         }
@@ -73,10 +72,9 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
         if (brazilWelfareDeliveryLogsEntity.getIsClick()) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1031);
         }
-        if (!brazilWelfareDeliveryLogsEntity.getStatisticalDate().isEqual(LocalDate.now())) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1032);
-        }
-
+//        if (!brazilWelfareDeliveryLogsEntity.getStatisticalDate().isEqual(LocalDate.now())) {
+//            throw new ServiceBaseException(ServiceErrorCode.ERROR1032);
+//        }
         //设置订单id
         String txid = MD5Util.MD5Encode(brazilWelfareDeliveryLogsEntity.getPlayerId() + ":" + new Date().getTime(), "utf8");
         brazilWelfareDeliveryLogsEntity.setTxid(txid);
@@ -118,8 +116,7 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
         List<BrazilPlayerVipInfo> brazilPlayerVipInfos = brazilPlayerVipInfoMapper.queryPlayerVipList(ThreadLocalUserData.getAgent().getId());
         for (BrazilPlayerVipInfo brazilPlayerVipInfo : brazilPlayerVipInfos) {
             if (player.getPlayerInfo().getStatus().equals(brazilPlayerVipInfo.getVipLevel())) {
-                // TODO 设置为vip配置的打码率
-//                rate = brazilPlayerVipInfo.getRate();
+                rate = brazilPlayerVipInfo.getRate();
                 break;
             }
         }

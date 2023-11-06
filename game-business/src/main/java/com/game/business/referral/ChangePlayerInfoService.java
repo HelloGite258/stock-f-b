@@ -2,6 +2,7 @@ package com.game.business.referral;
 
 import com.game.business.referral.dto.ChangePlayerInfoOutDto;
 import com.game.business.referral.dto.ChangePlayerOutDto;
+import com.game.business.referral.dto.InviteConfigDto;
 import com.game.business.referral.dto.InviteParamConfigDto;
 
 import java.util.List;
@@ -11,7 +12,11 @@ public interface ChangePlayerInfoService {
 
     List<ChangePlayerInfoOutDto> effectiveBetting();
 
-    List<InviteParamConfigDto> queryInviteCarouseConfigList();
+    /**
+     * 获取邀请奖励信息
+     * @return
+     */
+    InviteConfigDto queryInviteCarouseConfigList();
 
     /**
      * 领取对应邀请人数的奖励

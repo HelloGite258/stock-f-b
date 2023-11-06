@@ -1,5 +1,6 @@
 package com.game.business.game.dto;
 
+import com.game.lottery.LotteryNodeFetchOutDto;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -24,6 +25,12 @@ public class GameOrBrandDtoOut {
     @ApiModelProperty(value = "类型")
     private Integer type;
 
+    @ApiModelProperty(value = "游戏大分类")
+    private Integer gameCategory;
+
+    @ApiModelProperty(value = "彩票类型的彩票信息详情")
+    private LotteryNodeFetchOutDto lotteryNodeFetchOutDto;
+
     @ApiModelProperty(value = "游戏数据id")
     private Integer gameRealId;
 
@@ -34,13 +41,14 @@ public class GameOrBrandDtoOut {
     private Integer gameBrand;
 
     @ApiModelProperty(value = "游戏排序")
-    private Integer gameOrder=0;
+    private Integer gameOrder = 0;
 
-    public GameOrBrandDtoOut(GameInfoEntity data){
+    public GameOrBrandDtoOut(GameInfoEntity data) {
         this.setName(data.getGameName());
         this.setGameCode(data.getGameCode());
         this.setImage(data.getGameImg());
         this.setType(2);
+        this.setGameCategory(data.getGameCategory());
         this.setGameRealId(data.getId());
         this.setGameId(data.getGameId());
         this.setGameBrand(data.getGameBrand());

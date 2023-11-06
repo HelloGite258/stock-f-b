@@ -340,7 +340,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         BrazilPayBankLimitInfo limitInfo = bankInfoService.queryBankLimit(agent.getId(), limitType);
         WithdrawalRequiredOutDto dto = new WithdrawalRequiredOutDto();
         dto.setWithdrawalStartTime(limitInfo.getWithdrawStartTime());
-        dto.setWithdrawalStartTime(limitInfo.getWithdrawEndTime());
+        dto.setWithdrawalEndTime(limitInfo.getWithdrawEndTime());
         dto.setWithdrawalMin(limitInfo.getWithdrawMin());
         dto.setWithdrawalMax(limitInfo.getWithdrawMax());
         VerificationOfWithdrawalValueMapOutDto verificationOfWithdrawalValue = verificationOfWithdrawalLogMapper.getVerificationOfWithdrawalValue(player.getPlayerId(), agent.getId());

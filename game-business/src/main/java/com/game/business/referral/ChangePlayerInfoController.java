@@ -1,6 +1,7 @@
 package com.game.business.referral;
 
 import com.game.business.referral.dto.ChangePlayerOutDto;
+import com.game.business.referral.dto.InviteConfigDto;
 import com.game.business.referral.dto.InviteParamConfigDto;
 import com.game.common.annotation.token.PassToken;
 import com.game.utils.formatting.ProResult;
@@ -34,7 +35,7 @@ public class ChangePlayerInfoController {
     @PassToken
     @GetMapping("queryInviteCarouseConfigList")
     @ApiOperation(value = "获取邀请活动配置以及是否可领取对应奖励", notes = "获取邀请活动配置以及是否可领取对应奖励")
-    public ProResult<List<InviteParamConfigDto>> queryInviteCarouseConfigList(){
+    public ProResult<InviteConfigDto> queryInviteCarouseConfigList(){
         return ProResult.success(changePlayerInfoService.queryInviteCarouseConfigList());
     }
 

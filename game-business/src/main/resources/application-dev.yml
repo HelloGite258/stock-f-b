@@ -23,4 +23,5 @@ game:
   pgBaseUrl: http://127.0.0.1:8101/pg
   t1GameBaseUrl: http://127.0.0.1:8103/t1game
   ppGameBaseUrl: http://127.0.0.1:8104/prag
+  lotteryGameBaseUrl: http://127.0.0.1:8105/lottery
   fcGameBaseUrl: http://127.0.0.1:8106/fc
