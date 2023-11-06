@@ -10,16 +10,13 @@
                      operate_amount,
                      statistical_date,
                      statistical_time,
-                     IF(is_click = TRUE, 1, IF(statistical_date <![CDATA[<]]> NOW(), 2, 0)) AS `status`,
+                     IF(is_click = TRUE, 1, 0) AS `status`,
                      click_time,
                      coin_log_id
               FROM game_oc_welfare_distribution_log wdl
               WHERE player_id = #{playerId}
-                <if test="data.startDate != null and data.startDate != ''">
-                    AND statistical_date >= #{data.startDate}
-                </if>
-                <if test="data.endDate != null and data.endDate != ''">
-                    AND #{data.endDate} >= statistical_date
+                <if test="data.searchDate != null">
+                    AND statistical_date >= DATE_SUB(CURDATE(), INTERVAL CASE #{data.searchDate} WHEN 1 THEN 0 WHEN 2 THEN 1 WHEN 3 THEN 7 WHEN 4 THEN 30 ELSE 0 END day)
                 </if>
                 <if test="data.welfareType != null">
                     AND welfare_type = #{welfare_type}

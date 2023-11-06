@@ -22,15 +22,9 @@ public class WelfareDeliveryLogsInDto extends PageListVo {
     private Integer status;
 
     /**
-     * 开始时间
+     * 搜索时间类型 1 当天 2 昨天 3 近七天 4 近三十天
      */
     @ApiModelProperty("开始时间")
-    private String startDate;
-
-    /**
-     * 结束时间
-     */
-    @ApiModelProperty("结束时间")
-    private String endDate;
+    private Integer searchDate;
 
 }
