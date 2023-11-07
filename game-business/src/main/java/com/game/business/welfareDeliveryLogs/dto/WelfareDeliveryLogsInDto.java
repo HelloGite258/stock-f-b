@@ -12,7 +12,7 @@ public class WelfareDeliveryLogsInDto extends PageListVo {
     /**
      * 活动类型
      */
-    @ApiModelProperty("活动类型 3 投注返奖")
+    @ApiModelProperty("活动类型 1 邀请奖励 2 充值返佣 3 投注返奖 4 新人奖励 5 签到奖励 6 VIP升级奖励 7 转介奖励")
     private Integer welfareType;
 
     /**
@@ -24,7 +24,7 @@ public class WelfareDeliveryLogsInDto extends PageListVo {
     /**
      * 搜索时间类型 1 当天 2 昨天 3 近七天 4 近三十天
      */
-    @ApiModelProperty("开始时间")
+    @ApiModelProperty(value = "查询类型 1.当天 2.昨天 3.近7天 4.近30天")
     private Integer searchDate;
 
 }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.game.business.coinLog.mapper.CoinLogMapper">
+
+    <select id="getPlayerValidCountSum" resultType="com.game.business.coinLog.dto.CoinPlayerComputeDto">
+        SELECT IFNULL(SUM(IF(OPERATE_TYPE = 3, 1, IF(OPERATE_TYPE = 5, -1, 0))), 0)                              count,
+               IFNULL(SUM(IF(OPERATE_TYPE = 3, OPERATE_AMOUNT, IF(OPERATE_TYPE = 5, 0 - OPERATE_AMOUNT, 0))), 0) `sum`
+        FROM game_oc_coin_change_log
+        WHERE PLAYER_ID = #{playerId}
+        AND OPERATE_DATE = #{data}
+    </select>
+</mapper>

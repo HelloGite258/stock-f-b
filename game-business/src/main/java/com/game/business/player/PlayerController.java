@@ -1,5 +1,6 @@
 package com.game.business.player;
 
+import com.game.business.coinLog.dto.CoinPlayerComputeDto;
 import com.game.business.player.dto.in.*;
 import com.game.business.player.dto.out.PlayerLoginOutDto;
 import com.game.common.annotation.token.PassToken;
@@ -75,6 +76,12 @@ public class PlayerController {
     @ApiOperation(value = "获取玩家信息", notes = "获取玩家信息")
     public ProResult<PlayerLoginOutDto> getPlayerInfo() {
         return ProResult.success(playerService.queryPlayerBaseInfo());
+    }
+
+    @GetMapping("getPlayerValidBetDataToDay")
+    @ApiOperation(value = "获取玩家当天有效投注信息", notes = "获取玩家当天有效投注信息")
+    public ProResult<CoinPlayerComputeDto> getPlayerValidBetDataToDay() {
+        return ProResult.success(playerService.getPlayerValidBetDataToDay());
     }
 
     @GetMapping("getPlayerBankInfoList")

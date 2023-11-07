@@ -4,6 +4,8 @@ import com.YLZ.game.constants.BaseConstants;
 import com.YLZ.game.constants.CacheConstant;
 import com.alibaba.fastjson.JSONArray;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.game.business.coinLog.dto.CoinPlayerComputeDto;
+import com.game.business.coinLog.mapper.CoinLogMapper;
 import com.game.business.player.dto.in.*;
 import com.game.business.player.dto.out.PlayerLoginOutDto;
 import com.game.business.playerVip.PlayerVipService;
@@ -36,6 +38,7 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
@@ -567,6 +570,14 @@ public class PlayerServiceImpl implements PlayerService {
         String url = "account=" + playerInfo.getAccountId() + "&password=" + dto.getNewPassword() + "&salt" + playerInfo.getSalt();
         playerInfo.setSecurityPassword(MD5Util.MD5Encode(url, "utf8"));
         brazilPlayerInfoMapper.updateById(playerInfo);
+    }
+
+    @Resource
+    CoinLogMapper coinLogMapper;
+
+    @Override
+    public CoinPlayerComputeDto getPlayerValidBetDataToDay() {
+        return coinLogMapper.getPlayerValidCountSum(ThreadLocalUserData.getUser().getPlayerId(), LocalDate.now());
     }
 
 }

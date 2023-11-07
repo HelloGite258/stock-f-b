@@ -303,7 +303,11 @@ public enum ServiceErrorCode {
     /**
      * 彩票信息获取失败
      */
-    ERROR1075("1075", "lottery information acquisition failed!"),
+    ERROR1075("1075", "Lottery information acquisition failed!"),
+    /**
+     * 活动不存在
+     */
+    ERROR1076("1076", "The activity does not exist!"),
     /**
      * 系统错误
      */

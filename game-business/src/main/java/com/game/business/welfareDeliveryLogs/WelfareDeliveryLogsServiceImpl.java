@@ -27,7 +27,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
@@ -48,7 +47,7 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
     @Resource
     private BrazilReferralBenefitMapper brazilReferralBenefitMapper;
 
-    public static final DateTimeFormatter COMMON_YDM_FOMATTER= DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    public static final DateTimeFormatter COMMON_YDM_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     @Override
     public IPage<WelfareDeliveryLogsOutDto> getMyWelfareReceive(WelfareDeliveryLogsInDto welfareDeliveryLogsInDto) {
@@ -74,7 +73,9 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
         return clickWelfareReceive(brazilWelfareDeliveryLogsEntity, rate);
     }
 
-    private WelfareDeliveryLogsOutDto clickWelfareReceive(BrazilWelfareDeliveryLogsEntity brazilWelfareDeliveryLogsEntity, BigDecimal rate) {
+    @Override
+    @Transactional
+    public WelfareDeliveryLogsOutDto clickWelfareReceive(BrazilWelfareDeliveryLogsEntity brazilWelfareDeliveryLogsEntity, BigDecimal rate) {
         if (brazilWelfareDeliveryLogsEntity == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1030);
         }
@@ -101,7 +102,8 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
         OpPlayerBalanceOutDto outDto = playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
 
         verificationOfWithdrawalLogService.upVerificationOfWithdrawal(brazilWelfareDeliveryLogsEntity.getAgentId(),
-                brazilWelfareDeliveryLogsEntity.getPlayerId(), BigDecimal.ZERO, brazilWelfareDeliveryLogsEntity.getOperateAmount(), BigDecimal.ZERO, rate,  brazilWelfareDeliveryLogsEntity.getId());
+                brazilWelfareDeliveryLogsEntity.getPlayerId(), BigDecimal.ZERO, brazilWelfareDeliveryLogsEntity.getOperateAmount(),
+                BigDecimal.ZERO, rate,  brazilWelfareDeliveryLogsEntity.getId());
 
         WelfareDeliveryLogsOutDto welfareDeliveryLogsOutDto = new WelfareDeliveryLogsOutDto();
         welfareDeliveryLogsOutDto.setId(brazilWelfareDeliveryLogsEntity.getId());
@@ -109,7 +111,7 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
         welfareDeliveryLogsOutDto.setStatus(1);
         welfareDeliveryLogsOutDto.setWelfareType(brazilWelfareDeliveryLogsEntity.getWelfareType());
         if (WelfareConstants.WELFARE_TYPE_REFERRAL_TYPE.equals(brazilWelfareDeliveryLogsEntity.getWelfareType())){
-            brazilReferralBenefitMapper.updateCompleteReferral(brazilWelfareDeliveryLogsEntity.getPlayerId(), brazilWelfareDeliveryLogsEntity.getStatisticalDate().format(COMMON_YDM_FOMATTER));
+            brazilReferralBenefitMapper.updateCompleteReferral(brazilWelfareDeliveryLogsEntity.getPlayerId(), brazilWelfareDeliveryLogsEntity.getStatisticalDate().format(COMMON_YDM_FORMATTER));
         }
         return welfareDeliveryLogsOutDto;
     }

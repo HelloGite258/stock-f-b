@@ -1,5 +1,6 @@
 package com.game.business.player;
 
+import com.game.business.coinLog.dto.CoinPlayerComputeDto;
 import com.game.business.player.dto.in.*;
 import com.game.business.player.dto.out.PlayerLoginOutDto;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachBankInfo;
@@ -117,4 +118,7 @@ public interface PlayerService {
      * @param dto
      */
     void changeSecurityPwd(ChangePwdInDto dto);
+
+    CoinPlayerComputeDto getPlayerValidBetDataToDay();
+
 }

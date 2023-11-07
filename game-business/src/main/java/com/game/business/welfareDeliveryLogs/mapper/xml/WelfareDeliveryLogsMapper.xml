@@ -10,9 +10,9 @@
                operate_amount,
                statistical_date,
                statistical_time,
-               status,
+               `status`,
                click_time,
-               coin_log_id
+               txid
         from (SELECT id,
                      agent_id,
                      player_id,
@@ -22,12 +22,12 @@
                      statistical_time,
                      IF(is_click = TRUE, 1, 0) AS `status`,
                      click_time,
-                     coin_log_id
-              FROM game_oc_welfare_distribution_log wdl
+                     txid
+              FROM game_oc_welfare_distribution_log
               WHERE player_id = #{playerId}
                 <if test="data.searchDate != null">
                     AND statistical_date >= DATE_SUB(CURDATE(), INTERVAL CASE #{data.searchDate} WHEN 1 THEN 0 WHEN 2 THEN 1
-                    WHEN 3 THEN 7 WHEN 4 THEN 30 ELSE 0 END day)
+                    WHEN 3 THEN 7 WHEN 4 THEN 30 ELSE 0 END DAY)
                 </if>
                 <if test="data.welfareType != null">
                     AND welfare_type = #{welfare_type}
@@ -38,7 +38,7 @@
                 AND `status` = #{data.status}
             </if>
         </where>
-        ORDER BY statistical_time
+        ORDER BY `status`, statistical_time
     </select>
 
     <select id="queryInviteWelfareList" resultType="org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity">
