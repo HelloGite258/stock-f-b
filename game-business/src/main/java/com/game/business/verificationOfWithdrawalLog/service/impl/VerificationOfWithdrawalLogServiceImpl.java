@@ -23,12 +23,11 @@ public class VerificationOfWithdrawalLogServiceImpl implements VerificationOfWit
      * @param operateAmount 操作金额（充值金额）
      * @param rewardMoney   赠送彩金
      * @param rate          码率
-     * @param welfareId     关联活动
      * @param relevancyId   关联单号 充值记录表id
      */
     @Override
     public void upVerificationOfWithdrawal(Long agentId, Long playerId, BigDecimal operateAmount, BigDecimal rewardMoney,
-                                           BigDecimal rewardMoneyRate, BigDecimal rate, Long welfareId, Long relevancyId) {
+                                           BigDecimal rewardMoneyRate, BigDecimal rate,  Long relevancyId) {
         BrazilVerificationOfWithdrawalLog brazilVerificationOfWithdrawalLog = new BrazilVerificationOfWithdrawalLog();
         brazilVerificationOfWithdrawalLog.setAgentId(agentId);
         brazilVerificationOfWithdrawalLog.setPlayerId(playerId);
@@ -37,7 +36,7 @@ public class VerificationOfWithdrawalLogServiceImpl implements VerificationOfWit
         brazilVerificationOfWithdrawalLog.setRewardMoney(rewardMoney);
         brazilVerificationOfWithdrawalLog.setRewardMoneyRate(rewardMoneyRate);
         brazilVerificationOfWithdrawalLog.setRate(rate);
-        brazilVerificationOfWithdrawalLog.setAssociateWelfare(welfareId);
+//        brazilVerificationOfWithdrawalLog.setAssociateWelfare(welfareId);
         brazilVerificationOfWithdrawalLog.setRelevancyId(relevancyId);
         // 计算打码值
         BigDecimal verificationValue = operateAmount.add(rewardMoney.multiply(rate));

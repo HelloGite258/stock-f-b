@@ -26,6 +26,7 @@ import java.util.TimeZone;
         basePackages = {"com.game.business.*.mapper",
                 "org.jeecg.modules.system.mapper.brazil.area.mapper",
                 "org.jeecg.modules.system.mapper.brazil.currency.mapper",
+                "org.jeecg.modules.system.brazil.referral.mapper",
                 "org.jeecg.modules.system.mapper.brazil",
         }
 )

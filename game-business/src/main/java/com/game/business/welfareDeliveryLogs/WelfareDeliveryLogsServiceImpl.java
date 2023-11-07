@@ -1,6 +1,7 @@
 package com.game.business.welfareDeliveryLogs;
 
 import com.YLZ.game.constants.BaseConstants;
+import com.YLZ.game.constants.WelfareConstants;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -16,6 +17,8 @@ import com.game.err.ServiceBaseException;
 import com.game.utils.MD5Util;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceOutDto;
+import org.jeecg.modules.system.brazil.referral.entity.BrazilReferralBenefit;
+import org.jeecg.modules.system.brazil.referral.mapper.BrazilReferralBenefitMapper;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerVipInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerVipInfoMapper;
@@ -26,6 +29,7 @@ import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.List;
 
@@ -40,6 +44,11 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
     VerificationOfWithdrawalLogService verificationOfWithdrawalLogService;
     @Resource
     private BrazilPlayerVipInfoMapper brazilPlayerVipInfoMapper;
+
+    @Resource
+    private BrazilReferralBenefitMapper brazilReferralBenefitMapper;
+
+    public static final DateTimeFormatter COMMON_YDM_FOMATTER= DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     @Override
     public IPage<WelfareDeliveryLogsOutDto> getMyWelfareReceive(WelfareDeliveryLogsInDto welfareDeliveryLogsInDto) {
@@ -76,6 +85,7 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
 //            throw new ServiceBaseException(ServiceErrorCode.ERROR1032);
 //        }
         //设置订单id
+        BrazilReferralBenefit referralBenefit;
         String txid = MD5Util.MD5Encode(brazilWelfareDeliveryLogsEntity.getPlayerId() + ":" + new Date().getTime(), "utf8");
         brazilWelfareDeliveryLogsEntity.setTxid(txid);
         brazilWelfareDeliveryLogsEntity.setIsClick(true);
@@ -91,13 +101,16 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
         OpPlayerBalanceOutDto outDto = playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
 
         verificationOfWithdrawalLogService.upVerificationOfWithdrawal(brazilWelfareDeliveryLogsEntity.getAgentId(),
-                brazilWelfareDeliveryLogsEntity.getPlayerId(), BigDecimal.ZERO, brazilWelfareDeliveryLogsEntity.getOperateAmount(), BigDecimal.ZERO, rate, brazilWelfareDeliveryLogsEntity.getWelfareId(), brazilWelfareDeliveryLogsEntity.getId());
+                brazilWelfareDeliveryLogsEntity.getPlayerId(), BigDecimal.ZERO, brazilWelfareDeliveryLogsEntity.getOperateAmount(), BigDecimal.ZERO, rate,  brazilWelfareDeliveryLogsEntity.getId());
 
         WelfareDeliveryLogsOutDto welfareDeliveryLogsOutDto = new WelfareDeliveryLogsOutDto();
         welfareDeliveryLogsOutDto.setId(brazilWelfareDeliveryLogsEntity.getId());
         welfareDeliveryLogsOutDto.setClickTime(brazilWelfareDeliveryLogsEntity.getClickTime());
         welfareDeliveryLogsOutDto.setStatus(1);
         welfareDeliveryLogsOutDto.setWelfareType(brazilWelfareDeliveryLogsEntity.getWelfareType());
+        if (WelfareConstants.WELFARE_TYPE_REFERRAL_TYPE.equals(brazilWelfareDeliveryLogsEntity.getWelfareType())){
+            brazilReferralBenefitMapper.updateCompleteReferral(brazilWelfareDeliveryLogsEntity.getPlayerId(), brazilWelfareDeliveryLogsEntity.getStatisticalDate().format(COMMON_YDM_FOMATTER));
+        }
         return welfareDeliveryLogsOutDto;
     }
 
@@ -125,4 +138,7 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
             clickWelfareReceive(brazilWelfareDeliveryLogsEntity, rate);
         }
     }
+
+
+
 }

@@ -17,6 +17,6 @@ public interface VerificationOfWithdrawalLogService {
      * @param relevancyId     关联单号 充值记录表id
      */
     void upVerificationOfWithdrawal(Long agentId, Long playerId, BigDecimal operateAmount, BigDecimal rewardMoney,
-                                    BigDecimal rewardMoneyRate, BigDecimal rate, Long welfareId, Long relevancyId);
+                                    BigDecimal rewardMoneyRate, BigDecimal rate,  Long relevancyId);
 
 }
