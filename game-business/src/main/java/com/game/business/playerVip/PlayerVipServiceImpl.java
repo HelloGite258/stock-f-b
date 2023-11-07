@@ -8,7 +8,6 @@ import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
-import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceOutDto;
 import org.jeecg.modules.system.dto.BrazilPlayerVipInfoDto;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerVipInfo;
@@ -83,9 +82,9 @@ public class PlayerVipServiceImpl implements PlayerVipService {
                 opPlayerBalanceInDto.setRewardLevel(brazilPlayerVipInfoDto.getVipLevel());
                 player.setStatus(brazilPlayerVipInfoDto.getVipLevel());
                 //金币 福利日志 修改余额
-                OpPlayerBalanceOutDto opPlayerBalanceOutDto = brazilPlayerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
+                brazilPlayerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
                 //增加打码
-                verificationOfWithdrawalLogService.upVerificationOfWithdrawal(player.getAgentId(), player.getId(), BigDecimal.ZERO, rewardAmount, BigDecimal.ZERO, brazilPlayerVipInfoDto.getRate(),  opPlayerBalanceOutDto.getId());
+                verificationOfWithdrawalLogService.upVerificationOfWithdrawal(player.getAgentId(), player.getId(), BigDecimal.ZERO, rewardAmount, BigDecimal.ZERO, brazilPlayerVipInfoDto.getRate(),  null);
             }
         }
         //修改VIP等级
