@@ -78,6 +78,9 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         if (player == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
         }
+        if (playerInfo.getTotalin() == null || playerInfo.getTotalin().compareTo(BigDecimal.ZERO) < 1) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1077);
+        }
         //提现金额校验
         if (dto.getWithdrawalAmount().compareTo(BigDecimal.ZERO) <= 0) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1049);

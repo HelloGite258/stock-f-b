@@ -309,6 +309,10 @@ public enum ServiceErrorCode {
      */
     ERROR1076("1076", "The activity does not exist!"),
     /**
+     * 充值次数未达标
+     */
+    ERROR1077("1077", "Recharge times not meeting the standard!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),

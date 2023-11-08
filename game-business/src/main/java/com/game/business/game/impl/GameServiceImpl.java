@@ -20,7 +20,9 @@ import com.game.util.RestUtil;
 import com.game.utils.RedisUtil;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.*;
+import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
 import org.jeecg.modules.system.entity.brazil.AgentGameEntity;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.entity.brazil.GameInfoEntity;
 import org.jeecg.modules.system.mapper.brazil.AgentGameMapper;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
@@ -31,6 +33,7 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -175,11 +178,18 @@ public class GameServiceImpl implements GameService {
     @Override
     public String getGameLink(GetGameLinkInDto dto, HttpServletRequest servletRequest) {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        BrazilPlayerInfo outDto = ThreadLocalUserData.getUser().getPlayerInfo();
+        if (outDto == null) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
+        }
+        if (outDto.getTotalin() == null || outDto.getTotalin().compareTo(BigDecimal.ZERO) < 1) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1077);
+        }
         String url;
         try {
             switch (dto.getGameBrand()) {
                 case 1:
-                    url=String.format("https://lottery.lmybet777.com/thirdLogin?memberUsername=%s&userToken=%s&redirectGameId=%s&lang=id-id&redirectUrl=%s",player.getVCustId(),player.getToken(),dto.getGameId(),dto.getReturnUrl());
+                    url = String.format("https://lottery.lmybet777.com/thirdLogin?memberUsername=%s&userToken=%s&redirectGameId=%s&lang=id-id&redirectUrl=%s", player.getVCustId(), player.getToken(), dto.getGameId(), dto.getReturnUrl());
                     break;
                 case 2://获取pg游戏链接
                     String pgUrl = pgBaeUrl + "/url/getPgUrl";
