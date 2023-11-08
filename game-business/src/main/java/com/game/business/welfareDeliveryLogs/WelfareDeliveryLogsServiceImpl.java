@@ -17,7 +17,6 @@ import com.game.err.ServiceBaseException;
 import com.game.utils.MD5Util;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceOutDto;
-import org.jeecg.modules.system.brazil.referral.entity.BrazilReferralBenefit;
 import org.jeecg.modules.system.brazil.referral.mapper.BrazilReferralBenefitMapper;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerVipInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
@@ -27,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
@@ -85,8 +85,14 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
 //        if (!brazilWelfareDeliveryLogsEntity.getStatisticalDate().isEqual(LocalDate.now())) {
 //            throw new ServiceBaseException(ServiceErrorCode.ERROR1032);
 //        }
+
+        Long ipClick = welfareDeliveryLogsMapper.selectCount(new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
+                .eq(BrazilWelfareDeliveryLogsEntity::getStatisticalDate, LocalDate.now())
+                .eq(BrazilWelfareDeliveryLogsEntity::getClickIp, ThreadLocalUserData.getUserIp()));
+        if (ipClick > 0) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1031);
+        }
         //设置订单id
-        BrazilReferralBenefit referralBenefit;
         String txid = MD5Util.MD5Encode(brazilWelfareDeliveryLogsEntity.getPlayerId() + ":" + new Date().getTime(), "utf8");
         brazilWelfareDeliveryLogsEntity.setTxid(txid);
         brazilWelfareDeliveryLogsEntity.setIsClick(true);
@@ -103,14 +109,14 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
 
         verificationOfWithdrawalLogService.upVerificationOfWithdrawal(brazilWelfareDeliveryLogsEntity.getAgentId(),
                 brazilWelfareDeliveryLogsEntity.getPlayerId(), BigDecimal.ZERO, brazilWelfareDeliveryLogsEntity.getOperateAmount(),
-                BigDecimal.ZERO, rate,  brazilWelfareDeliveryLogsEntity.getId());
+                BigDecimal.ZERO, rate, brazilWelfareDeliveryLogsEntity.getId());
 
         WelfareDeliveryLogsOutDto welfareDeliveryLogsOutDto = new WelfareDeliveryLogsOutDto();
         welfareDeliveryLogsOutDto.setId(brazilWelfareDeliveryLogsEntity.getId());
         welfareDeliveryLogsOutDto.setClickTime(brazilWelfareDeliveryLogsEntity.getClickTime());
         welfareDeliveryLogsOutDto.setStatus(1);
         welfareDeliveryLogsOutDto.setWelfareType(brazilWelfareDeliveryLogsEntity.getWelfareType());
-        if (WelfareConstants.WELFARE_TYPE_REFERRAL_TYPE.equals(brazilWelfareDeliveryLogsEntity.getWelfareType())){
+        if (WelfareConstants.WELFARE_TYPE_REFERRAL_TYPE.equals(brazilWelfareDeliveryLogsEntity.getWelfareType())) {
             brazilReferralBenefitMapper.updateCompleteReferral(brazilWelfareDeliveryLogsEntity.getPlayerId(), brazilWelfareDeliveryLogsEntity.getStatisticalDate().format(COMMON_YDM_FORMATTER));
         }
         return welfareDeliveryLogsOutDto;
@@ -140,7 +146,6 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
             clickWelfareReceive(brazilWelfareDeliveryLogsEntity, rate);
         }
     }
-
 
 
 }

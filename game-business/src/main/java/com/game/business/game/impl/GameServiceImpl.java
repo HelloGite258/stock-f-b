@@ -20,7 +20,6 @@ import com.game.util.RestUtil;
 import com.game.utils.RedisUtil;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.*;
-import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
 import org.jeecg.modules.system.entity.brazil.AgentGameEntity;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.entity.brazil.GameInfoEntity;
@@ -31,7 +30,6 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -178,7 +176,7 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
-    public String getGameLink(GetGameLinkInDto dto, HttpServletRequest servletRequest) {
+    public String getGameLink(GetGameLinkInDto dto) {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         BrazilPlayerInfo outDto = ThreadLocalUserData.getUser().getPlayerInfo();
         if (outDto == null) {

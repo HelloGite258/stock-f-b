@@ -6,7 +6,6 @@ import com.game.business.player.dto.out.PlayerLoginOutDto;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachBankInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachVirtualInfo;
 
-import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
@@ -16,17 +15,16 @@ public interface PlayerService {
     /**
      * 校验玩家账号是否重复
      * @param playerAccount
-     * @param request
      * @return
      */
-    Boolean playerAccountVaild(String playerAccount, HttpServletRequest request);
+    Boolean playerAccountVaild(String playerAccount);
 
     /**
      * 玩家注册
      *
      * @param dto 注册信息
      */
-    void registerPlayer(RegisterPlayerInDto dto,HttpServletRequest servletRequest);
+    void registerPlayer(RegisterPlayerInDto dto);
 
     /**
      * 玩家登录
@@ -92,15 +90,14 @@ public interface PlayerService {
     /**
      * 玩家忘记密码-发送验证码
      * @param dto
-     * @param servletRequest
      */
-    void forgetPwdSendVerifyCode(ForgetPasswordSendVerifyCodeInDto dto, HttpServletRequest servletRequest);
+    void forgetPwdSendVerifyCode(ForgetPasswordSendVerifyCodeInDto dto);
+
     /**
      * 玩家忘记密码-验证码验证、修改密码
      * @param dto
-     * @param servletRequest
      */
-    void forgetPwdChangePwd(ForgetPasswordInDto dto,HttpServletRequest servletRequest);
+    void forgetPwdChangePwd(ForgetPasswordInDto dto);
 
     /**
      * 修改密码

@@ -27,7 +27,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
 
 /**
@@ -50,8 +49,8 @@ public class ExchangeServiceImpl implements ExchangeService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void exchangeCode(HttpServletRequest request, ExchangeInDto exchangeInDto) {
-        if(StringUtils.isEmpty(exchangeInDto.getGiftPackageCode())){
+    public void exchangeCode(ExchangeInDto exchangeInDto) {
+        if (StringUtils.isEmpty(exchangeInDto.getGiftPackageCode())) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1038);
         }
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
@@ -59,7 +58,7 @@ public class ExchangeServiceImpl implements ExchangeService {
         lambdaQueryWrapper.eq(GiftPackageCode::getGiftPackageCode, exchangeInDto.getGiftPackageCode());
         lambdaQueryWrapper.eq(GiftPackageCode::getAgentId, agentInfo.getId());
         GiftPackageCode gift = giftPackageCodeMapper.selectOne(lambdaQueryWrapper);
-        if(gift==null){
+        if (gift == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1039);
         }
         //判断使用状态
@@ -84,10 +83,10 @@ public class ExchangeServiceImpl implements ExchangeService {
 
     @Override
     public IPage<QueryExchangeGiftListOutDto> queryExchangeList(Page<QueryExchangeGiftListOutDto> page, QueryExchangeGiftListInDto dto) {
-        PlayerRedisEntity player=ThreadLocalUserData.getUser();
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
         dto.setPlayerId(player.getPlayerId());
         dto.setAgentId(player.getAgentId());
-        IPage<QueryExchangeGiftListOutDto> pageList=exchangeMapper.queryExchangeList(page,dto);
+        IPage<QueryExchangeGiftListOutDto> pageList = exchangeMapper.queryExchangeList(page, dto);
         return pageList;
     }
 
@@ -101,8 +100,8 @@ public class ExchangeServiceImpl implements ExchangeService {
         //设置订单id
         String txid = MD5Util.MD5Encode(brazilPlayerInfo.getPlayerId() + ":" + System.currentTimeMillis(), "utf8");
         //操作用户余额
-        BigDecimal opAmount=giftPackageCode.getAmountOfMoney();
-        OpPlayerBalanceInDto dto=new OpPlayerBalanceInDto();
+        BigDecimal opAmount = giftPackageCode.getAmountOfMoney();
+        OpPlayerBalanceInDto dto = new OpPlayerBalanceInDto();
         dto.setTransactionId(txid);
         dto.setPlayerId(brazilPlayerInfo.getPlayerId());
         dto.setAgentId(brazilPlayerInfo.getAgentId());

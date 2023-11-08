@@ -313,6 +313,10 @@ public enum ServiceErrorCode {
      */
     ERROR1077("1077", "Recharge times not meeting the standard!"),
     /**
+     * 奖励同ip领取异常
+     */
+    ERROR1078("1078", "The IP has already claimed the reward!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),
@@ -334,13 +338,13 @@ public enum ServiceErrorCode {
     @Getter
     public final String errorMessage;
 
-    ServiceErrorCode(String errorCode, String errorMessage){
+    ServiceErrorCode(String errorCode, String errorMessage) {
         this.errorCode = errorCode;
         this.errorMessage = errorMessage;
     }
 
     @Override
-    public String toString(){
+    public String toString() {
         return this.errorCode;
     }
 

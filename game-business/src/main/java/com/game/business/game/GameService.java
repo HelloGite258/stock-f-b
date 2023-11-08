@@ -6,7 +6,6 @@ import com.game.business.game.dto.GameCategoryOutDto;
 import com.game.business.game.dto.GameOrBrandDtoOut;
 import com.game.business.game.dto.GetGameLinkInDto;
 
-import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 
 public interface GameService {
@@ -17,7 +16,7 @@ public interface GameService {
 
     List<GameOrBrandDtoOut> getHotGameList(Long agentId);
 
-    String getGameLink(GetGameLinkInDto dto, HttpServletRequest request);
+    String getGameLink(GetGameLinkInDto dto);
 
     List<GameBrandSelectListOutDto> queryBrandSelectList();
 }

@@ -14,14 +14,13 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
 
 @RestController
 @RequestMapping("player")
-@Api(tags="玩家相关功能")
+@Api(tags = "玩家相关功能")
 public class PlayerController {
     @Resource
     PlayerService playerService;
@@ -29,16 +28,16 @@ public class PlayerController {
     @PassToken
     @GetMapping("validAccount")
     @ApiOperation(value = "注册时校验玩家账号是否重复", notes = "注册时校验玩家账号是否重复")
-    public ProResult<Boolean> playerAccountVaild(String playerAccount, HttpServletRequest request) {
-        return ProResult.success(playerService.playerAccountVaild(playerAccount,request));
+    public ProResult<Boolean> playerAccountVaild(String playerAccount) {
+        return ProResult.success(playerService.playerAccountVaild(playerAccount));
     }
 
     @PassToken
     @GetMapping("sendSmsCode")
     @ApiOperation(value = "发送手机短信验证码", notes = "发送手机短信验证码")
-    public ProResult<Integer> sendCode(@ApiParam("发送类型")Integer type,
-                                 @ApiParam("手机号码") String phone) {
-        return ProResult.success(playerService.sendCode(type,phone));
+    public ProResult<Integer> sendCode(@ApiParam("发送类型") Integer type,
+                                       @ApiParam("手机号码") String phone) {
+        return ProResult.success(playerService.sendCode(type, phone));
     }
 
 
@@ -53,8 +52,8 @@ public class PlayerController {
     @PassToken
     @PostMapping("register")
     @ApiOperation(value = "玩家注册", notes = "玩家注册")
-    public ProResult<?> register(@RequestBody @Validated RegisterPlayerInDto dto,HttpServletRequest request) {
-        playerService.registerPlayer(dto,request);
+    public ProResult<?> register(@RequestBody @Validated RegisterPlayerInDto dto) {
+        playerService.registerPlayer(dto);
         return ProResult.success();
     }
 
@@ -92,7 +91,7 @@ public class PlayerController {
 
     @GetMapping("getPlayerVirtualInfoList")
     @ApiOperation(value = "获取玩家虚拟账户信息", notes = "获取玩家虚拟账户信息")
-    public ProResult<List<BrazilPlayerAttachVirtualInfo> > getPlayerVirtualInfoList() {
+    public ProResult<List<BrazilPlayerAttachVirtualInfo>> getPlayerVirtualInfoList() {
         return ProResult.success(playerService.getPlayerVirtualInfoList());
     }
 
@@ -103,44 +102,48 @@ public class PlayerController {
         playerService.addPlayerBankInfo(data);
         return ProResult.success();
     }
+
     @PostMapping("addPlayerVirtualInfo")
     @ApiOperation(value = "添加虚拟钱包地址", notes = "添加虚拟钱包地址")
     public ProResult<?> addPlayerVirtualInfo(@RequestBody @Validated PlayerAddVirtualAttachInDto data) {
         playerService.addPlayerVirtualInfo(data);
         return ProResult.success();
     }
+
     @PostMapping("forgetPwdSendVerifyCode")
     @ApiOperation(value = "忘记密码-发送验证码", notes = "忘记密码-发送验证码")
-    public ProResult<?> forgetPwdSendVerifyCode(@RequestBody @Validated ForgetPasswordSendVerifyCodeInDto data,HttpServletRequest request) {
-        playerService.forgetPwdSendVerifyCode(data,request);
+    public ProResult<?> forgetPwdSendVerifyCode(@RequestBody @Validated ForgetPasswordSendVerifyCodeInDto data) {
+        playerService.forgetPwdSendVerifyCode(data);
         return ProResult.success();
     }
+
     @PostMapping("forgetPwdChangePwd")
     @ApiOperation(value = "忘记密码-修改密码", notes = "忘记密码-修改密码")
-    public ProResult<?> forgetPwdChangePwd(@RequestBody @Validated ForgetPasswordInDto data, HttpServletRequest request) {
-        playerService.forgetPwdChangePwd(data,request);
+    public ProResult<?> forgetPwdChangePwd(@RequestBody @Validated ForgetPasswordInDto data) {
+        playerService.forgetPwdChangePwd(data);
         return ProResult.success();
     }
+
     @PostMapping("changePwd")
     @ApiOperation(value = "修改密码", notes = "修改密码")
-    public ProResult<?> changePwd(@RequestBody @Validated ChangePwdInDto data, HttpServletRequest request) {
+    public ProResult<?> changePwd(@RequestBody @Validated ChangePwdInDto data) {
         playerService.changePwd(data);
         return ProResult.success();
     }
+
     @GetMapping("bindSecurityPwd")
     @ApiOperation(value = "绑定支付密码", notes = "绑定支付密码")
-    public ProResult<?> bindSecurityPwd(@RequestParam String password, HttpServletRequest request) {
+    public ProResult<?> bindSecurityPwd(@RequestParam String password) {
         playerService.bindSecurityPwd(password);
         return ProResult.success();
     }
 
     @PostMapping("changeSecurityPwd")
     @ApiOperation(value = "修改支付密码", notes = "修改支付密码")
-    public ProResult<?> changeSecurityPwd(@RequestBody @Validated ChangePwdInDto data, HttpServletRequest request) {
+    public ProResult<?> changeSecurityPwd(@RequestBody @Validated ChangePwdInDto data) {
         playerService.changeSecurityPwd(data);
         return ProResult.success();
     }
-
 
 
 }

@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Map;
 
@@ -34,7 +33,7 @@ public class CustomerController {
     @PassToken
     @GetMapping("/list")
     @ApiOperation(value = "获取客服列表", notes = "获取客服列表")
-    public ProResult<Map<String,List<CustomerListOutDto>>> bannerChartConfigList(HttpServletRequest servletRequest){
+    public ProResult<Map<String,List<CustomerListOutDto>>> bannerChartConfigList(){
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         if (agentInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1005);

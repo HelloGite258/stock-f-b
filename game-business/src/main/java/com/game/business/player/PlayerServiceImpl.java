@@ -17,7 +17,10 @@ import com.game.config.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
-import com.game.utils.*;
+import com.game.utils.MD5Util;
+import com.game.utils.PlayerLoginUtils;
+import com.game.utils.RedisUtil;
+import com.game.utils.StringUtils;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
 import org.jeecg.modules.system.entity.brazil.*;
@@ -31,7 +34,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import javax.imageio.ImageIO;
-import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -83,7 +85,7 @@ public class PlayerServiceImpl implements PlayerService {
     SmsVerifyService smsVerifyService;
 
     @Override
-    public Boolean playerAccountVaild(String playerAccount, HttpServletRequest request) {
+    public Boolean playerAccountVaild(String playerAccount) {
         if (StringUtils.isEmpty(playerAccount)) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1006);
         }
@@ -99,14 +101,14 @@ public class PlayerServiceImpl implements PlayerService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void registerPlayer(RegisterPlayerInDto dto, HttpServletRequest servletRequest) {
+    public void registerPlayer(RegisterPlayerInDto dto) {
         //设置代理信息
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         //代理账号状态校验
         PlayerLoginUtils.verifyAgentStatus(agentInfo);
         dto.setAgentId(agentInfo.getId());
         //设置注册ip
-        dto.setIp(IpUtils.getIpAddr(servletRequest));
+        dto.setIp(ThreadLocalUserData.getUserIp());
         // 用户账号去除空格
         dto.setPlayerAccount(dto.getPlayerAccount().replaceAll(" ", ""));
         // 判断玩家账号是否重复
@@ -465,7 +467,7 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     @Override
-    public void forgetPwdSendVerifyCode(ForgetPasswordSendVerifyCodeInDto dto, HttpServletRequest servletRequest) {
+    public void forgetPwdSendVerifyCode(ForgetPasswordSendVerifyCodeInDto dto) {
         //设置代理信息
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         //找玩家
@@ -494,7 +496,7 @@ public class PlayerServiceImpl implements PlayerService {
 
 
     @Override
-    public void forgetPwdChangePwd(ForgetPasswordInDto dto, HttpServletRequest servletRequest) {
+    public void forgetPwdChangePwd(ForgetPasswordInDto dto) {
         //设置代理信息
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         //找玩家
