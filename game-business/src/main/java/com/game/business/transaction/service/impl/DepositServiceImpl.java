@@ -99,7 +99,7 @@ public class DepositServiceImpl implements DepositService {
 
     private QueryDwDetailInfoOutDto createBankOrder(DepositInDto dto, BrazilPlayerInfo player) {
         Date reqDate = new Date();
-        //获取校验玩家的银行卡信息
+        // 获取校验玩家的银行卡信息
         BrazilPlayerAttachBankInfo playerAttachBankInfo = brazilPlayerAttachBankInfoMapper.selectOne(
                 new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
                         .eq(BrazilPlayerAttachBankInfo::getPlayerId, player.getId())
@@ -108,24 +108,26 @@ public class DepositServiceImpl implements DepositService {
         if (playerAttachBankInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1041);
         }
-        //校验对应充值银行是否可用
+        // 校验对应充值银行是否可用
         if (!bankInfoService.queryDepositBankAvailable(player.getAgentId(), playerAttachBankInfo.getBankName())) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1037);
         }
-        //根据玩家分组随机获取对应的卡池
+        // 根据玩家分组随机获取对应的卡池
         QueryDepositBankInfoInDto depositBankInfoInDto = new QueryDepositBankInfoInDto();
         depositBankInfoInDto.setAgentId(player.getAgentId());
         depositBankInfoInDto.setBankName(playerAttachBankInfo.getBankName());
         depositBankInfoInDto.setPlayerGroup(player.getPlayerGroup());
+        depositBankInfoInDto.setChannelType(playerAttachBankInfo.getChannelType());
         BrazilPayBankListInfo brazilPayBankListInfo = bankInfoService.queryDepositBankInfo(depositBankInfoInDto);
         if (brazilPayBankListInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1042);
         }
         AgentInfo agent = ThreadLocalUserData.getAgent();
         CurrencyInfo currencyInfo = brazilCurrencyInfoMapper.selectById(agent.getCurrency());
-        //生成订单信息
+        // 生成订单信息
         BrazilTranscationLogInfo log = new BrazilTranscationLogInfo();
         log.setPlayerId(player.getId());
+        log.setChannelType(playerAttachBankInfo.getChannelType());
         log.setPlayerAccount(player.getCustId());
         log.setAgentId(player.getAgentId());
         log.setOperateAmount(dto.getDepositAmount());
@@ -133,15 +135,17 @@ public class DepositServiceImpl implements DepositService {
         log.setCurrency(currencyInfo.getCurrencyCode());
         log.setOrderType(BaseConstants.DW_COMMON_DEPOSIT);
         log.setOperateStatus(BaseConstants.COMMON_ORDER_STATUS_WAIT);
-        //玩家银行信息
+        // 玩家银行信息
         log.setOperateSourceBank(playerAttachBankInfo.getBankName());
         log.setOperateSourceBankAccountName(playerAttachBankInfo.getRealName());
         log.setOperateSourceBankAccountNum(playerAttachBankInfo.getBankCode());
-        //代理银行信息
+        log.setOperateSourceBankAccountPix(playerAttachBankInfo.getPix());
+        // 代理银行信息
         log.setTargetSourceBank(brazilPayBankListInfo.getBankType());
         log.setTargetSourceBankAccountName(brazilPayBankListInfo.getRealName());
         log.setTargetSourceBankAccountNum(brazilPayBankListInfo.getBankCode());
-        //设置订单id
+        log.setTargetSourceBankAccountPix(brazilPayBankListInfo.getPix());
+        // 设置订单id
         String txid = MD5Util.MD5Encode(player.getId() + ":" + new Date().getTime(), "utf8");
         log.setTransactionId(txid);
         log.setProcessGroupIdx(player.getPlayerGroup());

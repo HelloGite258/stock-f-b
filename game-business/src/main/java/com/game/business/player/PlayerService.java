@@ -3,6 +3,7 @@ package com.game.business.player;
 import com.game.business.coinLog.dto.CoinPlayerComputeDto;
 import com.game.business.player.dto.in.*;
 import com.game.business.player.dto.out.PlayerLoginOutDto;
+import org.apache.ibatis.annotations.Param;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachBankInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachVirtualInfo;
 
@@ -14,10 +15,11 @@ public interface PlayerService {
 
     /**
      * 校验玩家账号是否重复
-     * @param playerAccount
-     * @return
+     *
+     * @param playerAccount 玩家账号
+     * @return 是否重复
      */
-    Boolean playerAccountVaild(String playerAccount);
+    Boolean playerAccountValid(String playerAccount);
 
     /**
      * 玩家注册
@@ -48,71 +50,83 @@ public interface PlayerService {
 
     /**
      * 根据手机号发送验证码
-     * @param type 1-玩家注册 2-忘记密码
-     * @param phone
-     * @return
+     *
+     * @param type  1-玩家注册 2-忘记密码
+     * @param phone 手机号
+     * @return 是否发送成功
      */
-    Integer sendCode(Integer type,String phone);
+    Integer sendCode(Integer type, String phone);
 
 
     /**
      * 获取登录验证码
-     * @param id
-     * @param response
-     * @throws IOException
+     *
+     * @param id       随机id
+     * @param response 网络返回体
+     * @throws IOException 返回失败
      */
     void getLoginVerificationCode(String id, HttpServletResponse response) throws IOException;
 
     /**
      * 玩家账户-银行信息列表
-     * @return
+     *
+     * @return 银行信息列表
      */
-    List<BrazilPlayerAttachBankInfo> getPlayerBankInfoList();
+    List<BrazilPlayerAttachBankInfo> getPlayerBankInfoList(String channelType);
 
     /**
      * 玩家账户-虚拟钱包列表
-     * @return
+     *
+     * @return 虚拟钱包列表
      */
     List<BrazilPlayerAttachVirtualInfo> getPlayerVirtualInfoList();
 
     /**
      * 添加账户银行卡
-     * @param data
+     *
+     * @param data 账户银行卡数据
      */
     void addPlayerBankInfo(PlayerAddBankAttachInDto data);
 
     /**
      * 添加账户虚拟钱包信息
-     * @param data
+     *
+     * @param data 虚拟钱包信息
      */
     void addPlayerVirtualInfo(PlayerAddVirtualAttachInDto data);
 
     /**
      * 玩家忘记密码-发送验证码
-     * @param dto
+     *
+     * @param dto 发送验证码dto
      */
-    void forgetPwdSendVerifyCode(ForgetPasswordSendVerifyCodeInDto dto);
+    void forgetPwdSendVerifyCode(@Param("dto") ForgetPasswordSendVerifyCodeInDto dto);
 
     /**
      * 玩家忘记密码-验证码验证、修改密码
-     * @param dto
+     *
+     * @param dto 验证码验证、修改密码 dto
      */
     void forgetPwdChangePwd(ForgetPasswordInDto dto);
 
     /**
      * 修改密码
-     * @param dto
+     *
+     * @param dto 修改密码dto
      */
     void changePwd(ChangePwdInDto dto);
 
     /**
      * 绑定支付安全密码
-     * @param password
+     *
+     * @param password 安全密码
      */
     void bindSecurityPwd(String password);
+
     /**
      * 修改支付安全密码
-     * @param dto
+     *
+     * @param dto 修改支付安全密码dto
      */
     void changeSecurityPwd(ChangePwdInDto dto);
 

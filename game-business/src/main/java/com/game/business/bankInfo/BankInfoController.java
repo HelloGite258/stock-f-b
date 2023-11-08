@@ -5,6 +5,7 @@ import com.game.config.ThreadLocalUserData;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.jeecg.modules.system.entity.brazil.BrazilPayChannelInfo;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -20,10 +21,16 @@ public class BankInfoController {
     @Resource
     private BankInfoService bankInfoService;
 
+    @GetMapping("getChannelType")
+    @ApiOperation(value = "获取可用渠道", notes = "获取可用渠道")
+    public ProResult<List<BrazilPayChannelInfo>> getChannelType() {
+        return ProResult.success(bankInfoService.getChannelType(ThreadLocalUserData.getAgent().getId()));
+    }
+
     @GetMapping("bankActiveList")
     @ApiOperation(value = "获取银行分类列表", notes = "获取银行分类列表")
-    public ProResult<List<QueryBankActiveOutDto>> bannerChartConfigList() {
-        return ProResult.success(bankInfoService.queryBankActiveList(ThreadLocalUserData.getAgent().getId()));
+    public ProResult<List<QueryBankActiveOutDto>> bankActiveList(String channelType) {
+        return ProResult.success(bankInfoService.queryBankActiveList(ThreadLocalUserData.getAgent().getId(), channelType));
     }
 
 }

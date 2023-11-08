@@ -85,7 +85,7 @@ public class PlayerServiceImpl implements PlayerService {
     SmsVerifyService smsVerifyService;
 
     @Override
-    public Boolean playerAccountVaild(String playerAccount) {
+    public Boolean playerAccountValid(String playerAccount) {
         if (StringUtils.isEmpty(playerAccount)) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1006);
         }
@@ -395,7 +395,7 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     @Override
-    public List<BrazilPlayerAttachBankInfo> getPlayerBankInfoList() {
+    public List<BrazilPlayerAttachBankInfo> getPlayerBankInfoList(String channelType) {
         AgentInfo agent = ThreadLocalUserData.getAgent();
         PlayerRedisEntity user = ThreadLocalUserData.getUser();
         BrazilPlayerInfo playerInfo = user.getPlayerInfo();

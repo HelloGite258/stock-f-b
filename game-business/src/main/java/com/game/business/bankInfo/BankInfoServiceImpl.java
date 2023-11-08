@@ -9,11 +9,11 @@ import org.jeecg.modules.system.dto.QueryDepositBankInfoInDto;
 import org.jeecg.modules.system.entity.brazil.BrazilPayBankActiveInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPayBankLimitInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPayBankListInfo;
-import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachBankInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilPayChannelInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilPayBankActiveInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPayBankLimitMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPayBankListInfoMapper;
-import org.jeecg.modules.system.mapper.brazil.BrazilPlayerAttachBankInfoMapper;
+import org.jeecg.modules.system.mapper.brazil.BrazilPayChannelInfoMapper;
 import org.springframework.beans.BeanUtils;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -26,20 +26,27 @@ import java.util.List;
 public class BankInfoServiceImpl implements BankInfoService {
 
     @Resource
+    BrazilPayChannelInfoMapper brazilPayChannelInfoMapper;
+    @Resource
     BrazilPayBankActiveInfoMapper brazilPayBankActiveInfoMapper;
     @Resource
     BrazilPayBankLimitMapper brazilPayBankLimitMapper;
     @Resource
     BrazilPayBankListInfoMapper brazilPayBankListInfoMapper;
-    @Resource
-    private BrazilPlayerAttachBankInfoMapper brazilPlayerAttachBankInfoMapper;
 
     @Override
-    @Cacheable(value = CacheConstant.API_WEB_BANK_ACTIVE_CACHE, key = "#agentId", unless = "#result == null or #result.size()==0 ")
-    public List<QueryBankActiveOutDto> queryBankActiveList(Long agentId) {
+    public List<BrazilPayChannelInfo> getChannelType(Long agentId) {
+        return brazilPayChannelInfoMapper.selectList(new LambdaQueryWrapper<BrazilPayChannelInfo>()
+                .eq(BrazilPayChannelInfo::getAgentId, agentId).eq(BrazilPayChannelInfo::getAvailable, true));
+    }
+
+    @Override
+    @Cacheable(value = CacheConstant.API_WEB_BANK_ACTIVE_CACHE, key = "#agentId + ':' + #channelType", unless = "#result == null or #result.size()==0 ")
+    public List<QueryBankActiveOutDto> queryBankActiveList(Long agentId, String channelType) {
         List<BrazilPayBankActiveInfo> activeInfoList = brazilPayBankActiveInfoMapper.selectList(
                 new LambdaQueryWrapper<BrazilPayBankActiveInfo>()
                         .eq(BrazilPayBankActiveInfo::getAgentId, agentId)
+                        .eq(BrazilPayBankActiveInfo::getChannelType, channelType)
         );
         List<QueryBankActiveOutDto> list = new ArrayList<>();
         for (BrazilPayBankActiveInfo bankActiveInfo : activeInfoList) {
@@ -64,7 +71,7 @@ public class BankInfoServiceImpl implements BankInfoService {
     }
 
     @Override
-    @Cacheable(value = CacheConstant.BRAZIL_BANK_LIMIT_CACHE, key = "#agentId + '_' + #limitType", unless = "#result == null")
+    @Cacheable(value = CacheConstant.BRAZIL_BANK_LIMIT_CACHE, key = "#agentId + ':' + #limitType", unless = "#result == null")
     public BrazilPayBankLimitInfo queryBankLimit(Long agentId, Integer limitType) {
         BrazilPayBankLimitInfo limitInfo = brazilPayBankLimitMapper.selectOne(
                 new LambdaQueryWrapper<BrazilPayBankLimitInfo>()
@@ -82,13 +89,4 @@ public class BankInfoServiceImpl implements BankInfoService {
         return brazilPayBankListInfoMapper.queryDepositBankInfo(dto);
     }
 
-    @Override
-    public BrazilPlayerAttachBankInfo queryPlayerAttachBankInfo(Long playerId, String bankCode, String bankName) {
-        return brazilPlayerAttachBankInfoMapper.selectOne(
-                new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
-                        .eq(BrazilPlayerAttachBankInfo::getPlayerId, playerId)
-                        .eq(BrazilPlayerAttachBankInfo::getBankCode, bankCode)
-                        .eq(BrazilPlayerAttachBankInfo::getBankName, bankName)
-        );
-    }
 }
