@@ -62,6 +62,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         String origin = request.getHeader("Origin");
         String ip = IpUtils.getIpAddr(request);
         ThreadLocalUserData.setUserIp(ip);
+        // TODO 校验IP正确性
         // 跨域
         response.setHeader("Access-Control-Allow-Origin", origin);
         response.setHeader("Access-Control-Allow-Methods", "POST, GET, OPTIONS, DELETE, PUT");

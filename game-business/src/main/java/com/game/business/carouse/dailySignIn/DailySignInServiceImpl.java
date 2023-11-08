@@ -5,7 +5,7 @@ import com.YLZ.game.constants.WelfareConstants;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.carouse.GameCarouseInfoService;
-import com.game.business.carouse.dailySignIn.dto.SignInRewardDto;
+import com.game.business.carouse.dailySignIn.dto.SignInRewardParamDto;
 import com.game.business.carouse.dto.out.GameCarouseInfoOutDto;
 import com.game.business.coinLog.dto.CoinPlayerComputeDto;
 import com.game.business.player.PlayerService;
@@ -55,6 +55,7 @@ public class DailySignInServiceImpl implements DailySignInService {
     RedisUtil redisUtil;
 
     private final static String PLAYER_SIGN_IN_KEY = "PLAYER_SIGN_IN_KEY:";
+    private final static String PLAYER_SIGN_IN_IP_KEY = "PLAYER_SIGN_IN_IP_KEY:";
     DateTimeFormatter fmt_day_time = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     @Override
@@ -93,6 +94,10 @@ public class DailySignInServiceImpl implements DailySignInService {
     @Override
     @Transactional
     public WelfareDeliveryLogsOutDto getMySignInReward() {
+        String SIGN_IN_IP_KEY = PLAYER_SIGN_IN_IP_KEY + ThreadLocalUserData.getUserIp();
+        if (redisUtil.hasKey(SIGN_IN_IP_KEY)) {
+            throw new ServiceBaseException(ERROR1078);
+        }
         PlayerRedisEntity user = ThreadLocalUserData.getUser();
         QueryPlayerPageListOutDto playerInfo = user.getPlayerInfo();
         AgentInfo agent = ThreadLocalUserData.getAgent();
@@ -101,41 +106,35 @@ public class DailySignInServiceImpl implements DailySignInService {
             throw new ServiceBaseException(ERROR1031);
         }
         // 获取活动进行判断 金额
-        GameCarouseInfoOutDto SignInRewardCarouse = getSignInReward();
-        if (SignInRewardCarouse == null) {
+        GameCarouseInfoOutDto signInRewardCarouse = getSignInReward();
+        if (signInRewardCarouse == null) {
             throw new ServiceBaseException(ERROR1076);
         }
-        List<SignInRewardDto> javaList = JSONObject.parseArray(SignInRewardCarouse.getParams()).toJavaList(SignInRewardDto.class);
-        javaList.sort(Comparator.comparing(SignInRewardDto::getSignInDay));
-        SignInRewardDto signInReward = null;
-        // 当前天
-        int signInDay = playerInfo.getSignInDay() + 1;
-
-        // 获取当前区间
-        for (SignInRewardDto SignInRewardDto : javaList) {
-            if (signInDay >= SignInRewardDto.getSignInDay()) {
-                signInReward = SignInRewardDto;
-                break;
-            }
-        }
-        if (signInReward == null) {
-            return null;
-        }
+        List<SignInRewardParamDto> paramDtoList = JSONObject.parseArray(signInRewardCarouse.getParams()).toJavaList(SignInRewardParamDto.class);
+        SignInRewardParamDto signInRewardParamDto = paramDtoList.get(0);
         // 判断条件
         CoinPlayerComputeDto playerValidBetDataToDay = playerService.getPlayerValidBetDataToDay();
-        if (playerValidBetDataToDay.getCount() < signInReward.getBetNum()) {
+        if (playerValidBetDataToDay.getCount() < signInRewardParamDto.getBetNum()) {
             throw new ServiceBaseException(ERROR1072);
         }
-
+        // 当前天
+        int signInDay = playerInfo.getSignInDay() + 1;
         // 无论如何都能签到
         playerInfo.setSignInDay(signInDay);
         brazilPlayerInfoMapper.updateById(playerInfo);
-        // 使用缓存进行签到存储
-        LocalDateTime end = LocalDateTime.now().withHour(23).withMinute(59).withSecond(59);
-        String key = PLAYER_SIGN_IN_KEY + ThreadLocalUserData.getAgent().getId() + ":" + user.getPlayerId();
-        redisUtil.set(key, LocalDateTime.now().format(fmt_day_time), Duration.between(LocalDateTime.now(), end).getSeconds());
-        // 正好等于的时候
-        if (signInReward.getSignInDay().equals(playerInfo.getSignInDay())) {
+        // 获取奖励项目
+        List<SignInRewardParamDto.SignInReward> paramList = signInRewardParamDto.getParamList();
+        paramList.sort(Comparator.comparing(SignInRewardParamDto.SignInReward::getSignInDay));
+        SignInRewardParamDto.SignInReward signInReward = null;
+        // 获取当前区间
+        for (SignInRewardParamDto.SignInReward inReward : paramList) {
+            if (signInDay >= inReward.getSignInDay()) {
+                signInReward = inReward;
+                break;
+            }
+        }
+        // 正好等于的时候 下发奖励
+        if (signInReward != null && signInReward.getSignInDay().equals(playerInfo.getSignInDay())) {
             BrazilWelfareDeliveryLogsEntity welfareDeliveryLogsEntity = new BrazilWelfareDeliveryLogsEntity();
             welfareDeliveryLogsEntity.setPlayerId(user.getPlayerId());
             welfareDeliveryLogsEntity.setAgentId(agent.getId());
@@ -144,12 +143,19 @@ public class DailySignInServiceImpl implements DailySignInService {
             welfareDeliveryLogsEntity.setStatisticalDate(LocalDate.now());
             welfareDeliveryLogsEntity.setStatisticalTime(LocalDateTime.now());
             welfareDeliveryLogsEntity.setOperateAmount(signInReward.getRewardMoney());
-            welfareDeliveryLogsEntity.setWelfareId(SignInRewardCarouse.getId());
+            welfareDeliveryLogsEntity.setWelfareId(signInRewardCarouse.getId());
             // 下发奖励
             welfareDeliveryLogsMapper.insert(welfareDeliveryLogsEntity);
             // 领取掉下发奖励
-            return welfareDeliveryLogsService.clickWelfareReceive(welfareDeliveryLogsEntity, signInReward.getBetAmountLimit());
+            welfareDeliveryLogsOutDto = welfareDeliveryLogsService.clickWelfareReceive(welfareDeliveryLogsEntity, signInReward.getBetAmountLimit());
         }
-        return null;
+        // 使用缓存进行签到存储
+        LocalDateTime end = LocalDateTime.now().withHour(23).withMinute(59).withSecond(59);
+        String key = PLAYER_SIGN_IN_KEY + ThreadLocalUserData.getAgent().getId() + ":" + user.getPlayerId();
+        long todayEndSeconds = Duration.between(LocalDateTime.now(), end).getSeconds();
+        redisUtil.set(key, LocalDateTime.now().format(fmt_day_time), todayEndSeconds);
+        // 使用缓存进行签到存储
+        redisUtil.set(SIGN_IN_IP_KEY, LocalDateTime.now().format(fmt_day_time), todayEndSeconds);
+        return welfareDeliveryLogsOutDto;
     }
 }
