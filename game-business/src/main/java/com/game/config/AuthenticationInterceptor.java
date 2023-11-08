@@ -115,7 +115,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         }
         String s = (String) redisUtil.get(StaticConstant.PREFIX_USER_TOKEN + token);
         if (StringUtils.isBlank(s)) {
-            throw new NoLoginException("Token is empty!");
+            throw new NoLoginException("Login invalid!");
         }
 
         PlayerRedisEntity playerRedisEntity = JSONObject.parseObject(s, PlayerRedisEntity.class);
