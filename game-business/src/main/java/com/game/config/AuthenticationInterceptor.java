@@ -83,7 +83,6 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         if (!(handler instanceof HandlerMethod)) {
             return true;
         }
-        log.info("origin{}",origin);
         if (origin != null && !origin.isEmpty()) {
             AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(origin);
             if (agentInfo == null) {
@@ -91,7 +90,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
             }
             ThreadLocalUserData.setAgent(agentInfo);
         } else {
-            if (StringUtils.isNotBlank(active)) {
+            if (StringUtils.isNotBlank(active) && "dev".equals(active)) {
                 AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain("http://127.0.0.1:801");
                 if (agentInfo == null) {
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
