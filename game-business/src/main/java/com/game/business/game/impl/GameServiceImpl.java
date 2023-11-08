@@ -1,6 +1,7 @@
 package com.game.business.game.impl;
 
 import com.YLZ.game.constants.CacheConstant;
+import com.YLZ.game.constants.GameConstants;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.game.business.game.GameListService;
@@ -107,7 +108,9 @@ public class GameServiceImpl implements GameService {
         }
         //排序
         list.sort(Comparator.comparing(GameOrBrandDtoOut::getGameOrder));
-        list = processLottery(list);
+        if(GameConstants.GAME_CATEGORY_LOTTERY.equals(categoryId)&&GameConstants.GAME_TYPE_LOTTERY.equals(brandId)){
+            list = processLottery(list);
+        }
         return list;
     }
 
