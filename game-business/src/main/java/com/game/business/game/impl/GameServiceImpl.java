@@ -73,6 +73,8 @@ public class GameServiceImpl implements GameService {
     String t1GameBaseUrl;
     @Value("${game.fcGameBaseUrl}")
     String fcGameBaseUrl;
+    @Value("${game.dataGameBaseUrl}")
+    String tadaGameBaseUrl;
 
 /*    @Autowired(required = false) // 这个可以解决idea报错
     @Qualifier("restTemplateOfServe") // 表示根据名称来找bean
@@ -207,6 +209,10 @@ public class GameServiceImpl implements GameService {
                     String fcUrl = fcGameBaseUrl + "/gameLogin";
                     url = getFcGameUrl(fcUrl, player, dto);
                     break;
+                case 6:
+                    String tadaUrl = tadaGameBaseUrl + "/gameLogin";
+                    url = getTadaGameUrl(tadaUrl, player, dto);
+                    break;
                 default:
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1051);
             }
@@ -308,6 +314,36 @@ public class GameServiceImpl implements GameService {
     }
 
     private String getFcGameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto) {
+        OkHttpClient.Builder builder =
+                new OkHttpClient.Builder()
+                        .callTimeout(300, TimeUnit.SECONDS);
+        JSONObject reqDto = new JSONObject();
+        reqDto.put("gameCode", dto.getGameCode());
+        reqDto.put("language", dto.getLanguage());
+        reqDto.put("returnUrl", dto.getReturnUrl());
+        RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), JSONObject.toJSONString(reqDto));
+        Request request = new Request.Builder()
+                .url(reqUrl)
+                .addHeader(StaticConstant.X_ACCESS_TOKEN, player.getToken())
+                .post(body)
+                .build();
+        OkHttpClient client = builder.build();
+        JSONObject result;
+        try (Response response = client.newCall(request).execute()) {
+            String str = Objects.requireNonNull(response.body()).string();
+            log.info(str);
+            result = JSONObject.parseObject(str);
+        } catch (IOException e) {
+            log.error(e.getMessage(), e);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR500);
+        }
+        if (!result.getBoolean("success")) {
+            throw new ServiceException(result.getString("message"));
+        }
+        return result.getString("result");
+    }
+
+    private String getTadaGameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto) {
         OkHttpClient.Builder builder =
                 new OkHttpClient.Builder()
                         .callTimeout(300, TimeUnit.SECONDS);
