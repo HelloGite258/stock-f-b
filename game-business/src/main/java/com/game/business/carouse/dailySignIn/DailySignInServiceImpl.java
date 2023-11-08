@@ -139,6 +139,7 @@ public class DailySignInServiceImpl implements DailySignInService {
             BrazilWelfareDeliveryLogsEntity welfareDeliveryLogsEntity = new BrazilWelfareDeliveryLogsEntity();
             welfareDeliveryLogsEntity.setPlayerId(user.getPlayerId());
             welfareDeliveryLogsEntity.setAgentId(agent.getId());
+            welfareDeliveryLogsEntity.setIsClick(false);
             welfareDeliveryLogsEntity.setWelfareType(WelfareConstants.WELFARE_TYPE_CHECK_IN_REWARDS);
             welfareDeliveryLogsEntity.setStatisticalDate(LocalDate.now());
             welfareDeliveryLogsEntity.setStatisticalTime(LocalDateTime.now());
