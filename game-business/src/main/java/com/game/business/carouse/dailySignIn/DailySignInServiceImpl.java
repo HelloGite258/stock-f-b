@@ -131,7 +131,7 @@ public class DailySignInServiceImpl implements DailySignInService {
         playerInfo.setSignInDay(signInDay);
         brazilPlayerInfoMapper.updateById(playerInfo);
         // 使用缓存进行签到存储
-        LocalDateTime end = LocalDateTime.from(LocalDate.now().plusDays(1));
+        LocalDateTime end = LocalDateTime.now().withHour(23).withMinute(59).withSecond(59);
         String key = PLAYER_SIGN_IN_KEY + ThreadLocalUserData.getAgent().getId() + ":" + user.getPlayerId();
         redisUtil.set(key, LocalDateTime.now().format(fmt_day_time), Duration.between(LocalDateTime.now(), end).getSeconds());
         // 正好等于的时候
