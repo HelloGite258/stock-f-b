@@ -40,7 +40,8 @@ mybatis-plus:
 logging:
   config: classpath:logback_pro.xml
   level:
-    com.game: info
+    com.game: debug
+    org.jeecg.modules: debug
     org.springframework.boot.autoconfigure: error
     org.springframework.context.annotation: error
     org.springframework.beans.factory.support: error
