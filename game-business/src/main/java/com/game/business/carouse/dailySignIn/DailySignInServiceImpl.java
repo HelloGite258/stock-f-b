@@ -123,7 +123,7 @@ public class DailySignInServiceImpl implements DailySignInService {
         }
         // 判断条件
         CoinPlayerComputeDto playerValidBetDataToDay = playerService.getPlayerValidBetDataToDay();
-        if (playerValidBetDataToDay.getCount() < signInReward.getBetNum() || playerValidBetDataToDay.getSum().compareTo(signInReward.getBetAmountLimit()) < 0) {
+        if (playerValidBetDataToDay.getCount() < signInReward.getBetNum()) {
             throw new ServiceBaseException(ERROR1072);
         }
 
