@@ -77,6 +77,9 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         if (player == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
         }
+        if (playerInfo.getMobile() == null) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1052);
+        }
         if (playerInfo.getTotalin() == null || playerInfo.getTotalin().compareTo(BigDecimal.ZERO) < 1) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1077);
         }
