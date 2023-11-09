@@ -260,6 +260,7 @@ public class PlayerServiceImpl implements PlayerService {
         outDto.setPlayerGrowthValue(playerInfo.getGrowthValue());
         outDto.setRegisterTime(playerInfo.getRegisterTime());
         outDto.setIcon(playerInfo.getCurrencyIcon());
+        outDto.setDepositNum(playerInfo.getDepositNum());
         //获取下级vip配置
         BrazilPlayerVipInfo playerVipInfo = playerVipService.queryNextLevelInfo(playerInfo);
         if (playerVipInfo != null) {
@@ -301,6 +302,7 @@ public class PlayerServiceImpl implements PlayerService {
         outDto.setRegisterTime(player.getRegisterTime());
         outDto.setCurrencyCode(player.getCurrencyCode());
         outDto.setIcon(player.getCurrencyIcon());
+        outDto.setDepositNum(player.getDepositNum());
         if (playerVipInfo != null) {
             outDto.setLevelUpGrowthValue(playerVipInfo.getLevelUpDepositAmount());
             BigDecimal playerGrowPercentage = outDto.getPlayerGrowthValue().divide(outDto.getLevelUpGrowthValue(), 4, RoundingMode.HALF_UP);

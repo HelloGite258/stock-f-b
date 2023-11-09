@@ -179,7 +179,7 @@ public class GameServiceImpl implements GameService {
     public String getGameLink(GetGameLinkInDto dto) {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         BrazilPlayerInfo outDto = ThreadLocalUserData.getUser().getPlayerInfo();
-        if (outDto == null) {
+        if (outDto.getDepositNum() == null || outDto.getDepositNum() <= 0) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
         }
         if (outDto.getTotalin() == null || outDto.getTotalin().compareTo(BigDecimal.ZERO) < 1) {

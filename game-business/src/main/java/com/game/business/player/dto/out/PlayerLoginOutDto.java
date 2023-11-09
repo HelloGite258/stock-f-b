@@ -62,4 +62,7 @@ public class PlayerLoginOutDto {
 
     @ApiModelProperty(value = "货币符号")
     private String icon;
+
+    @ApiModelProperty(value = "充值次数")
+    private Integer depositNum;
 }
