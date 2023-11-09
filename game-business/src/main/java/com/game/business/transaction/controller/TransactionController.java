@@ -12,6 +12,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.util.Map;
 
 /**
  * @author Yu
@@ -94,6 +95,12 @@ public class TransactionController {
     public ProResult<IPage<QueryTranscationBetLogOutDto>> queryTranscationBetLog(@RequestBody @Validated QueryTranscationBetLogInDto dto) {
         Page<QueryTranscationBetLogOutDto> page = new Page<>(dto.getPageNo(), dto.getPageSize());
         return ProResult.success(transcationService.queryTranscationBetLog(page, dto));
+    }
+
+    @PostMapping("/queryTranscationBetStatic")
+    @ApiOperation(value = "查询玩家投注交易统计数据", notes = "查询玩家投注交易统计数据")
+    public ProResult<Map<String, QueryTranscationBetStatic>> queryTranscationBetStatic(@RequestBody @Validated QueryTranscationBetLogInDto dto) {
+        return ProResult.success(transcationService.queryTranscationBetStatic( dto));
     }
 
     @GetMapping("/getDepositWithdrawalRequired")

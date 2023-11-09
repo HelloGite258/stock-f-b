@@ -25,6 +25,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -170,9 +171,53 @@ public class TranscationServiceImpl implements TranscationService {
                 dto.setViewName("game_log_6");
                 break;
             default:
-                throw new ServiceBaseException(ServiceErrorCode.ERROR1026);
+                //throw new ServiceBaseException(ServiceErrorCode.ERROR1026);
+                return null;
         }
         IPage<QueryTranscationBetLogOutDto> pageList=gameBetLogMapper.queryBetGameLog(page,dto);
         return pageList;
+    }
+
+    @Override
+    public Map<String, QueryTranscationBetStatic> queryTranscationBetStatic(QueryTranscationBetLogInDto dto) {
+        // 获取玩家信息
+        PlayerRedisEntity player=ThreadLocalUserData.getUser();
+        dto.setPlayerId(player.getPlayerId());
+        dto.setAgentId(player.getAgentId());
+        //时间条件
+        Map<String, String> map = TimeQueryUtil.timeQuery(dto.getSearchDay());
+        dto.setStartDate(map.get("startTime"));
+        dto.setEndDate(map.get("endTime"));
+        switch (dto.getGameBrandId()){
+            case 2://PG
+                dto.setViewName("game_log_2");
+                break;
+            case 3://PP
+                dto.setViewName("game_log_3");
+                break;
+            case 4://T1
+                dto.setViewName("game_log_4");
+                break;
+            case 5://发财
+                dto.setViewName("game_log_5");
+                break;
+            case 6://TADA
+                dto.setViewName("game_log_6");
+                break;
+            default:
+                return null;
+        }
+        List<QueryTranscationBetStatic> queryTranscationBetStatics=gameBetLogMapper.queryTranscationBetStatic(dto);
+        Map<String, QueryTranscationBetStatic> outMap=new HashMap<>();
+        QueryTranscationBetStatic all=new QueryTranscationBetStatic();
+        for (QueryTranscationBetStatic data : queryTranscationBetStatics) {
+            outMap.put(data.getGameDate(),data);
+            //统计数据统计
+            all.setBetCount(all.getBetCount()+data.getBetCount());
+            all.setTotalBet(all.getTotalBet().add(data.getTotalBet()));
+            all.setTotalWinlose(all.getTotalWinlose().add(data.getTotalWinlose()));
+        }
+        outMap.put(all.getGameDate(),all);
+        return outMap;
     }
 }

@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.game.business.transaction.dto.*;
 
 import java.util.List;
+import java.util.Map;
 
 public interface TranscationService {
 
@@ -18,5 +19,7 @@ public interface TranscationService {
 
 
     IPage<QueryTranscationBetLogOutDto> queryTranscationBetLog(Page<QueryTranscationBetLogOutDto> page, QueryTranscationBetLogInDto dto);
+
+    Map<String,QueryTranscationBetStatic> queryTranscationBetStatic(QueryTranscationBetLogInDto dto);
 
 }

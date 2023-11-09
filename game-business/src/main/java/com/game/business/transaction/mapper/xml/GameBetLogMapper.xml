@@ -19,4 +19,22 @@
             </where>
             order by betTime desc
     </select>
+    <select id="queryTranscationBetStatic" resultType="com.game.business.transaction.dto.QueryTranscationBetStatic">
+        select * from (
+            select
+            gameDate,
+            count(1) as betCount,
+            sum(betAmount) as  totalBet,
+            sum(winloseAmount) as totalWinlose
+            from ${data.viewName}
+            <where>
+                and playerId = ${data.playerId} and agentId = ${data.agentId}
+                <if test="(data.startDate!=null and data.startDate!='') and (data.endDate!=null and data.endDate!='')">
+                    and gameDate between #{data.startDate} and #{data.endDate}
+                </if>
+            </where>
+            group by gameDate
+        )as alltb order by gameDate desc
+
+    </select>
 </mapper>
