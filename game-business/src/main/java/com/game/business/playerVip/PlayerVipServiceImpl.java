@@ -77,8 +77,7 @@ public class PlayerVipServiceImpl implements PlayerVipService {
                 opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_VIP_UPGRADE_BONUS);
                 opPlayerBalanceInDto.setOperator("VIP Gift Money");
                 opPlayerBalanceInDto.setCarouseId(brazilPlayerVipInfoDto.getId());
-                opPlayerBalanceInDto.setOperateSource("LV." + brazilPlayerVipInfoDto.getVipLevel() + "VIP upgrade bonus");
-                opPlayerBalanceInDto.setOperateType(BaseConstants.CAROUSE_TYPE_UPGRADE);
+                opPlayerBalanceInDto.setOperateSource("LV." + brazilPlayerVipInfoDto.getVipLevel() + " VIP upgrade bonus");
                 opPlayerBalanceInDto.setRewardLevel(brazilPlayerVipInfoDto.getVipLevel());
                 player.setStatus(brazilPlayerVipInfoDto.getVipLevel());
                 //金币 福利日志 修改余额
