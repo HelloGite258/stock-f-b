@@ -166,6 +166,9 @@ public class TranscationServiceImpl implements TranscationService {
             case 5://发财
                 dto.setViewName("game_log_5");
                 break;
+            case 6://TADA
+                dto.setViewName("game_log_6");
+                break;
             default:
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1026);
         }
