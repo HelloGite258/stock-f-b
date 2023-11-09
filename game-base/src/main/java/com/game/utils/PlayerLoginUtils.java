@@ -92,6 +92,25 @@ public class PlayerLoginUtils {
         redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE + playerRedisEntity.getAgentId(), playerRedisEntity.getVCustId(), 1, JwtUtil.EXPIRE_TIME * 2 / 1000);
     }
 
+    public static void flushedToekn(String userId, RedisUtil redisUtil) {
+        if(!redisUtil.hasKey(StaticConstant.PREFIX_ONLY_USER_TOKEN + userId)){
+            return;
+        }
+        String token=redisUtil.get(StaticConstant.PREFIX_ONLY_USER_TOKEN + userId).toString();
+        // 玩家登录唯一校验key
+        redisUtil.expire(StaticConstant.PREFIX_ONLY_USER_TOKEN + userId, JwtUtil.EXPIRE_TIME * 2 / 1000);
+        Object obj=redisUtil.get(StaticConstant.PREFIX_USER_TOKEN + token);
+        if(obj==null){
+            return;
+        }
+        // 玩家登录key
+        redisUtil.expire(StaticConstant.PREFIX_USER_TOKEN + token, JwtUtil.EXPIRE_TIME * 2 / 1000);
+        PlayerRedisEntity playerRedis=JSONObject.parseObject(obj.toString(),PlayerRedisEntity.class);
+        // 设置一个集合-用于获取在线用户数
+        redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE + 0, playerRedis.getVCustId(), 1, JwtUtil.EXPIRE_TIME * 2 / 1000);
+        redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE + playerRedis.getAgentId(), playerRedis.getVCustId(), 1, JwtUtil.EXPIRE_TIME * 2 / 1000);
+    }
+
     public static void deleteUserCache(String vCustId, Long agentId, RedisUtil redisUtil) {
         //获取用户token
         String token;
