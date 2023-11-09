@@ -9,9 +9,9 @@ import java.math.BigDecimal;
 @Data
 public class WithdrawalInDto {
 
-    @ApiModelProperty(value = "提现类型 1银行转账 2虚拟货币")
+    @ApiModelProperty(value = "支付类型 BANK 银行 USDT 虚拟货币 PIX")
     @NotNull(message = "Please select payment type!")
-    private Integer withdrawalType;
+    private String channelType;
     // 协议类型
     @ApiModelProperty(value = "协议类型")
     private String virtualProtocolType;

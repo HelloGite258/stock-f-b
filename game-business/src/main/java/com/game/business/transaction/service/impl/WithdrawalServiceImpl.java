@@ -108,7 +108,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
             return processingOrder;
         }
         // 校验提现时间是否允许
-        BrazilPayBankLimitInfo limitInfo = bankInfoService.queryBankLimit(playerInfo.getAgentId(), dto.getWithdrawalType());
+        BrazilPayBankLimitInfo limitInfo = bankInfoService.queryBankLimit(playerInfo.getAgentId(), dto.getChannelType().equals("USDT") ? 2 : 1);
         LocalTime now = LocalTime.now();
         DateTimeFormatter localTimeFormat = DateTimeFormatter.ofPattern("HH:mm:ss");
         if (limitInfo.getWithdrawStartTime() != null) {
@@ -146,14 +146,14 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_WITHDRAW);
         QueryDwDetailInfoOutDto bankWithdrawalOrder;
         // 判断创建银行卡提现订单还是虚拟钱包提现订单
-        if (dto.getWithdrawalType() == 1) {
-            opPlayerBalanceInDto.setOperateSource("Player Withdraw");
-            OpPlayerBalanceOutDto outDto = playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
-            bankWithdrawalOrder = createBankWithdrawalOrder(dto, playerInfo, brazilPlayerVipInfo, outDto, txid);
-        } else {
+        if (dto.getChannelType().equals("USDT")) {
             opPlayerBalanceInDto.setOperateSource("Player Withdraw USDT");
             OpPlayerBalanceOutDto outDto = playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
             bankWithdrawalOrder = createVirtualWithdrawalOrder(dto, playerInfo, brazilPlayerVipInfo, outDto, txid);
+        } else {
+            opPlayerBalanceInDto.setOperateSource("Player Withdraw");
+            OpPlayerBalanceOutDto outDto = playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
+            bankWithdrawalOrder = createBankWithdrawalOrder(dto, playerInfo, brazilPlayerVipInfo, outDto, txid);
         }
         return bankWithdrawalOrder;
     }
