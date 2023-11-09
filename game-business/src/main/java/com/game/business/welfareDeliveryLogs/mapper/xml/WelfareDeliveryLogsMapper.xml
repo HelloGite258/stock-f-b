@@ -30,7 +30,7 @@
                     WHEN 3 THEN 7 WHEN 4 THEN 30 ELSE 0 END DAY)
                 </if>
                 <if test="data.welfareType != null">
-                    AND welfare_type = #{welfare_type}
+                    AND welfare_type = #{data.welfareType}
                 </if>
               ) wdl
         <where>
