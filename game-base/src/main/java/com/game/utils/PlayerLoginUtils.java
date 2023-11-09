@@ -92,13 +92,13 @@ public class PlayerLoginUtils {
         redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE + playerRedisEntity.getAgentId(), playerRedisEntity.getVCustId(), 1, JwtUtil.EXPIRE_TIME * 2 / 1000);
     }
 
-    public static void flushedToekn(String userId, RedisUtil redisUtil) {
-        if(!redisUtil.hasKey(StaticConstant.PREFIX_ONLY_USER_TOKEN + userId)){
+    public static void flushedToekn(String vcustId, RedisUtil redisUtil) {
+        if(!redisUtil.hasKey(StaticConstant.PREFIX_ONLY_USER_TOKEN + vcustId)){
             return;
         }
-        String token=redisUtil.get(StaticConstant.PREFIX_ONLY_USER_TOKEN + userId).toString();
+        String token=redisUtil.get(StaticConstant.PREFIX_ONLY_USER_TOKEN + vcustId).toString();
         // 玩家登录唯一校验key
-        redisUtil.expire(StaticConstant.PREFIX_ONLY_USER_TOKEN + userId, JwtUtil.EXPIRE_TIME * 2 / 1000);
+        redisUtil.expire(StaticConstant.PREFIX_ONLY_USER_TOKEN + vcustId, JwtUtil.EXPIRE_TIME * 2 / 1000);
         Object obj=redisUtil.get(StaticConstant.PREFIX_USER_TOKEN + token);
         if(obj==null){
             return;
