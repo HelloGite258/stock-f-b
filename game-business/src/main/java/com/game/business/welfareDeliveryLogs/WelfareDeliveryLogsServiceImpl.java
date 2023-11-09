@@ -96,6 +96,7 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
         String txid = MD5Util.MD5Encode(brazilWelfareDeliveryLogsEntity.getPlayerId() + ":" + new Date().getTime(), "utf8");
         brazilWelfareDeliveryLogsEntity.setTxid(txid);
         brazilWelfareDeliveryLogsEntity.setIsClick(true);
+        brazilWelfareDeliveryLogsEntity.setClickIp(ThreadLocalUserData.getUserIp());
         brazilWelfareDeliveryLogsEntity.setClickTime(LocalDateTime.now());
         welfareDeliveryLogsMapper.updateById(brazilWelfareDeliveryLogsEntity);
         // 更新钱包数据-上分

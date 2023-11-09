@@ -29,7 +29,7 @@ public class PlayerController {
     @GetMapping("validAccount")
     @ApiOperation(value = "注册时校验玩家账号是否重复", notes = "注册时校验玩家账号是否重复")
     public ProResult<Boolean> playerAccountVaild(String playerAccount) {
-        return ProResult.success(playerService.playerAccountVaild(playerAccount));
+        return ProResult.success(playerService.playerAccountValid(playerAccount));
     }
 
     @PassToken
@@ -85,8 +85,8 @@ public class PlayerController {
 
     @GetMapping("getPlayerBankInfoList")
     @ApiOperation(value = "获取玩家银行账户信息", notes = "获取玩家银行账户信息")
-    public ProResult<List<BrazilPlayerAttachBankInfo>> getPlayerBankInfoList() {
-        return ProResult.success(playerService.getPlayerBankInfoList());
+    public ProResult<List<BrazilPlayerAttachBankInfo>> getPlayerBankInfoList(String channelType) {
+        return ProResult.success(playerService.getPlayerBankInfoList(channelType));
     }
 
     @GetMapping("getPlayerVirtualInfoList")

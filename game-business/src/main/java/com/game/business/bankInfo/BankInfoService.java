@@ -4,13 +4,15 @@ import com.game.business.bankInfo.dto.QueryBankActiveOutDto;
 import org.jeecg.modules.system.dto.QueryDepositBankInfoInDto;
 import org.jeecg.modules.system.entity.brazil.BrazilPayBankLimitInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPayBankListInfo;
-import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachBankInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilPayChannelInfo;
 
 import java.util.List;
 
 public interface BankInfoService {
 
-    List<QueryBankActiveOutDto> queryBankActiveList(Long agentId);
+    List<BrazilPayChannelInfo> getChannelType(Long agentId);
+
+    List<QueryBankActiveOutDto> queryBankActiveList(Long agentId, String channelType);
 
     /**
      * 获取该银行是否充值可用
@@ -33,17 +35,8 @@ public interface BankInfoService {
     /**
      * 获取充值银行卡
      *
-     * @return
+     * @return 充值银行卡
      */
     BrazilPayBankListInfo queryDepositBankInfo(QueryDepositBankInfoInDto dto);
-
-    /**
-     * 根据卡号获取玩家信息
-     *
-     * @param playerId
-     * @param bankCode
-     * @return
-     */
-    BrazilPlayerAttachBankInfo queryPlayerAttachBankInfo(Long playerId, String bankCode, String bankName);
 
 }

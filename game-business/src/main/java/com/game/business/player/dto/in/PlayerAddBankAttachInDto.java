@@ -1,6 +1,5 @@
 package com.game.business.player.dto.in;
 
-import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
@@ -18,9 +17,16 @@ public class PlayerAddBankAttachInDto {
     @NotBlank
     private String bankName;
 
-    @ApiModelProperty("银行卡号")
+    @ApiModelProperty("银行卡号 类型为pix时为CPF")
     @NotBlank
     private String bankCode;
+
+    @ApiModelProperty("渠道")
+    @NotBlank
+    private String channelType;
+
+    @ApiModelProperty("渠道为pix时需要提供pix")
+    private String pix;
 
     @ApiModelProperty("持卡人姓名")
     @NotBlank

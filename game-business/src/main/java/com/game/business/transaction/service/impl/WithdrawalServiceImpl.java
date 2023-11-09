@@ -56,7 +56,6 @@ public class WithdrawalServiceImpl implements WithdrawalService {
     private BrazilPlayerAttachVirtualInfoMapper brazilPlayerAttachVirtualInfoMapper;
     @Resource
     private BrazilVirtualPayConfigInfoMapper brazilVirtualPayConfigInfoMapper;
-
     @Resource
     private BrazilVirtualExchangeLogInfoMapper brazilVirtualExchangeLogInfoMapper;
     @Resource
@@ -81,13 +80,13 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         if (playerInfo.getTotalin() == null || playerInfo.getTotalin().compareTo(BigDecimal.ZERO) < 1) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1077);
         }
-        //提现金额校验
+        // 提现金额校验
         if (dto.getWithdrawalAmount().compareTo(BigDecimal.ZERO) <= 0) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1049);
         }
         String url = "account=" + playerInfo.getAccountId() + "&password=" + dto.getSecurityPassword() + "&salt" + playerInfo.getSalt();
         String securityPassword = MD5Util.MD5Encode(url, "utf8");
-        //校验安全密码
+        // 校验安全密码
         if (StringUtils.isNotEmpty(dto.getSecurityPassword())) {
             if (StringUtils.isEmpty(playerInfo.getSecurityPassword())) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1070);
@@ -103,7 +102,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         if (brazilPlayerVipInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1048);
         }
-        //判断是否存在下分订单
+        // 判断是否存在下分订单
         QueryDwDetailInfoOutDto processingOrder = this.queryProcessingOrder();
         if (processingOrder != null) {
             return processingOrder;
@@ -136,7 +135,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         if (verificationOfWithdrawalValue.getRemainder().compareTo(BigDecimal.ZERO) > 0) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1029);
         }
-        //设置订单id
+        // 设置订单id
         String txid = MD5Util.MD5Encode(player.getPlayerId() + ":" + new Date().getTime(), "utf8");
         // 更新钱包数据-下分
         OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
@@ -162,7 +161,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
     @Override
     public QueryDwDetailInfoOutDto queryProcessingOrder() {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
-        //查询银行交易记录
+        // 查询银行交易记录
         BrazilTranscationLogInfo logInfo = brazilTranscationLogInfoMapper.selectOne(
                 new LambdaQueryWrapper<BrazilTranscationLogInfo>()
                         .eq(BrazilTranscationLogInfo::getAgentId, player.getAgentId())
@@ -173,7 +172,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         if (logInfo != null) {
             return new QueryDwDetailInfoOutDto(logInfo);
         }
-        //查询虚拟币交易记录
+        // 查询虚拟币交易记录
         BrazilVirtualExchangeLogInfo virtualLog = brazilVirtualExchangeLogInfoMapper.selectOne(
                 new LambdaQueryWrapper<BrazilVirtualExchangeLogInfo>()
                         .eq(BrazilVirtualExchangeLogInfo::getAgentId, player.getAgentId())
@@ -189,7 +188,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
 
     private QueryDwDetailInfoOutDto createBankWithdrawalOrder(WithdrawalInDto dto, BrazilPlayerInfo player, BrazilPlayerVipInfo brazilPlayerVipInfo, OpPlayerBalanceOutDto outDto, String txid) {
         Date reqDate = new Date();
-        //获取校验玩家的银行卡信息
+        // 获取校验玩家的银行卡信息
         BrazilPlayerAttachBankInfo playerAttachBankInfo = brazilPlayerAttachBankInfoMapper.selectById(dto.getPayId());
         if (playerAttachBankInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1041);
@@ -200,19 +199,21 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         }
         // 生成订单信息
         BrazilTranscationLogInfo log = new BrazilTranscationLogInfo();
+        log.setOperateTime(reqDate);
         log.setPlayerId(player.getId());
         log.setAgentId(player.getAgentId());
         log.setPlayerAccount(player.getCustId());
         log.setCurrency(player.getCurrencyCode());
-        log.setOperateBeforeBalance(outDto.getBeforeBalance());
-        log.setOperateAfterBalance(outDto.getAfterBalance());
-        log.setOperateTime(reqDate);
         log.setOrderType(BaseConstants.DW_COMMON_WITHDRAW);
+        log.setOperateAfterBalance(outDto.getAfterBalance());
+        log.setOperateBeforeBalance(outDto.getBeforeBalance());
+        log.setChannelType(playerAttachBankInfo.getChannelType());
         log.setOperateStatus(BaseConstants.COMMON_ORDER_STATUS_WAIT);
         // 玩家银行信息
         log.setTargetSourceBank(playerAttachBankInfo.getBankName());
         log.setTargetSourceBankAccountName(playerAttachBankInfo.getRealName());
         log.setTargetSourceBankAccountNum(playerAttachBankInfo.getBankCode());
+        log.setTargetSourceBankAccountPix(playerAttachBankInfo.getPix());
         log.setTransactionId(txid);
         log.setProcessGroupIdx(player.getPlayerGroup());
 
@@ -223,6 +224,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         BrazilPlayerWalletInfo playerWalletInfo = playerWalletInfoService.getOne(new LambdaQueryWrapper<BrazilPlayerWalletInfo>()
                 .eq(BrazilPlayerWalletInfo::getPlayerId, player.getId())
                 .last(" FOR UPDATE"));
+
         // 校验提现额度
         if (dto.getWithdrawalAmount() == null) {
             log.setExchangeDeductionFee(BigDecimal.ZERO);
