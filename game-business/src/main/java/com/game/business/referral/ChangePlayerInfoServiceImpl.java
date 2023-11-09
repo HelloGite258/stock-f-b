@@ -119,6 +119,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         InviteConfigDto outDto=new InviteConfigDto();
         outDto.setBetWater(param.getBigDecimal("betWater"));
         outDto.setDepositCount(param.getInteger("depositCount"));
+        outDto.setDepositSum(param.getBigDecimal("depositSum"));
         Long count;
         List<BrazilWelfareDeliveryLogsEntity> welfareList;
         //获取领取奖励历史

@@ -19,6 +19,8 @@ public class InviteConfigDto {
     BigDecimal betWater;//需求打码量
     @ApiModelProperty("被邀请人-需要充值次数")
     Integer depositCount;//需要充值次数
+    @ApiModelProperty("被邀请人-需要充值金额")
+    BigDecimal depositSum;//需要充值金额
 
     @ApiModelProperty("奖励列表")
     List<InviteParamConfigDto> rewardList;
