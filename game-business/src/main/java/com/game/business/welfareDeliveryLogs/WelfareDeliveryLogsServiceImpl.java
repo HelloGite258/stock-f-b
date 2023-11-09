@@ -16,7 +16,6 @@ import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
 import com.game.utils.MD5Util;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
-import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceOutDto;
 import org.jeecg.modules.system.brazil.referral.mapper.BrazilReferralBenefitMapper;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerVipInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
@@ -79,8 +78,11 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
         if (brazilWelfareDeliveryLogsEntity == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1030);
         }
-        if (brazilWelfareDeliveryLogsEntity.getIsClick()) {
+        if (brazilWelfareDeliveryLogsEntity.getStatus() == 1) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1031);
+        }
+        if (brazilWelfareDeliveryLogsEntity.getStatus() == 2) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1032);
         }
 //        if (!brazilWelfareDeliveryLogsEntity.getStatisticalDate().isEqual(LocalDate.now())) {
 //            throw new ServiceBaseException(ServiceErrorCode.ERROR1032);
@@ -90,12 +92,15 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
                 .eq(BrazilWelfareDeliveryLogsEntity::getStatisticalDate, LocalDate.now())
                 .eq(BrazilWelfareDeliveryLogsEntity::getClickIp, ThreadLocalUserData.getUserIp()));
         if (ipClick > 0) {
+            // 如果同ip领取则将奖励直接过期
+            brazilWelfareDeliveryLogsEntity.setStatus(2);
+            welfareDeliveryLogsMapper.updateById(brazilWelfareDeliveryLogsEntity);
             throw new ServiceBaseException(ServiceErrorCode.ERROR1031);
         }
         //设置订单id
         String txid = MD5Util.MD5Encode(brazilWelfareDeliveryLogsEntity.getPlayerId() + ":" + new Date().getTime(), "utf8");
         brazilWelfareDeliveryLogsEntity.setTxid(txid);
-        brazilWelfareDeliveryLogsEntity.setIsClick(true);
+        brazilWelfareDeliveryLogsEntity.setStatus(1);
         brazilWelfareDeliveryLogsEntity.setClickIp(ThreadLocalUserData.getUserIp());
         brazilWelfareDeliveryLogsEntity.setClickTime(LocalDateTime.now());
         welfareDeliveryLogsMapper.updateById(brazilWelfareDeliveryLogsEntity);
@@ -106,7 +111,8 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
         opPlayerBalanceInDto.setAgentId(brazilWelfareDeliveryLogsEntity.getAgentId());
         opPlayerBalanceInDto.setOpAmount(brazilWelfareDeliveryLogsEntity.getOperateAmount());
         opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_REWARD);
-        OpPlayerBalanceOutDto outDto = playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
+
+        playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
 
         verificationOfWithdrawalLogService.upVerificationOfWithdrawal(brazilWelfareDeliveryLogsEntity.getAgentId(),
                 brazilWelfareDeliveryLogsEntity.getPlayerId(), BigDecimal.ZERO, brazilWelfareDeliveryLogsEntity.getOperateAmount(),
@@ -132,7 +138,7 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
                 .eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, type)
                 .last(" FOR UPDATE");
         if (type != null) {
-            last.eq(BrazilWelfareDeliveryLogsEntity::getIsClick, false);
+            last.eq(BrazilWelfareDeliveryLogsEntity::getStatus, 1);
         }
         BigDecimal rate = new BigDecimal(1);
         List<BrazilPlayerVipInfo> brazilPlayerVipInfos = brazilPlayerVipInfoMapper.queryPlayerVipList(ThreadLocalUserData.getAgent().getId());
