@@ -23,10 +23,10 @@ public class QueryDwDetailInfoOutDto {
     String txid;
     @ApiModelProperty(value = "订单时间")
     Date orderTime;
-    @ApiModelProperty(value = "交易方式 1银行转账 2虚拟货币转账")
-    Integer transferType;//交易方式
-    @ApiModelProperty(value = "交易类型")
-    Integer orderType;//交易类型 1存款、2提现
+    @ApiModelProperty(value = "交易渠道")
+    String channelType;
+    @ApiModelProperty(value = "交易类型 1存款、2提现")
+    Integer orderType;
     @ApiModelProperty(value = "操作金额")
     BigDecimal opAmount;//操作金额
     @ApiModelProperty(value = "操作虚拟货币金额")
@@ -57,7 +57,6 @@ public class QueryDwDetailInfoOutDto {
     @ApiModelProperty(value = "打款银行账号持有人姓名")
     String opSourceBankAccountName;
 
-
     // 以下为虚拟货币转账参数
     @ApiModelProperty(value = "收款地址")
     String targetSourceAddress;
@@ -67,7 +66,7 @@ public class QueryDwDetailInfoOutDto {
     public QueryDwDetailInfoOutDto(BrazilTranscationLogInfo data){
         this.setTxid(data.getTransactionId());
         this.setOrderTime(data.getOperateTime());
-        this.setTransferType(1);
+        this.setChannelType(data.getChannelType());
         this.setOrderType(data.getOrderType());
         this.setOpAmount(data.getOperateAmount());
         this.setOrderStatus(data.getOperateStatus());
@@ -84,7 +83,7 @@ public class QueryDwDetailInfoOutDto {
     public QueryDwDetailInfoOutDto(BrazilVirtualExchangeLogInfo data){
         this.setTxid(data.getTransactionId());
         this.setOrderTime(data.getOperateTime());
-        this.setTransferType(2);
+        this.setChannelType("USDT");
         this.setOrderType(data.getOrderType());
         this.setOpAmount(data.getOperateAmount());
         this.setOrderStatus(data.getOperateStatus());

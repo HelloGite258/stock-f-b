@@ -39,12 +39,11 @@ public class BrazilPlayerWalletInfoServiceImpl extends ServiceImpl<BrazilPlayerW
         if (playerId == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1064);
         }
-        BrazilPlayerWalletInfo entity = this.getOne(
+        return this.getOne(
                 new LambdaQueryWrapper<BrazilPlayerWalletInfo>()
                         .eq(BrazilPlayerWalletInfo::getPlayerId, playerId)
                         .last(" for update ")
         );
-        return entity;
     }
 
     @Override
@@ -58,7 +57,7 @@ public class BrazilPlayerWalletInfoServiceImpl extends ServiceImpl<BrazilPlayerW
         BigDecimal operateAmount = dto.getOpAmount();
         BigDecimal afterBalance= beforeBalance.add(operateAmount);
         //如果操作后余额小于0 则余额不足
-        if(afterBalance.compareTo(BigDecimal.ZERO)==-1){
+        if(afterBalance.compareTo(BigDecimal.ZERO) < 0){
             throw new ServiceBaseException(ServiceErrorCode.ERROR1002);
         }
         //更新玩家钱包余额
@@ -95,7 +94,7 @@ public class BrazilPlayerWalletInfoServiceImpl extends ServiceImpl<BrazilPlayerW
             deliveryLog.setStatisticalDate(LocalDate.now());
             deliveryLog.setStatisticalTime(LocalDateTime.now());
             deliveryLog.setClickTime(LocalDateTime.now());
-            deliveryLog.setIsClick(true);
+            deliveryLog.setStatus(1);
             deliveryLog.setTxid(dto.getTransactionId());
             deliveryLog.setRewardLevel(dto.getRewardLevel());
             welfareDeliveryLogsMapper.insert(deliveryLog);

@@ -77,17 +77,17 @@ public class DepositServiceImpl implements DepositService {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1044);
             }
             // 限额判断
-            BrazilPayBankLimitInfo limitInfo = bankInfoService.queryBankLimit(player.getAgentId(), dto.getPaymentType());
+            BrazilPayBankLimitInfo limitInfo = bankInfoService.queryBankLimit(player.getAgentId(), dto.getChannelType().equals("USDT") ? 1 : 2);
             if (limitInfo.getDepositMin().compareTo(dto.getDepositAmount()) > 0) {
                 throw new ServiceException("The recharge amount must be greater than " + limitInfo.getDepositMin() + " !");
             }
             if (limitInfo.getDepositMax().compareTo(dto.getDepositAmount()) < 0) {
                 throw new ServiceException("The recharge amount must be less than " + limitInfo.getDepositMax() + " !");
             }
-            if (dto.getPaymentType() == 1) {
-                return createBankOrder(dto, player);
-            } else {
+            if (dto.getChannelType().equals("USDT")) {
                 return createVirtualCurrencyOrder(dto, player);
+            } else {
+                return createBankOrder(dto, player);
             }
         } finally {
             //解锁

@@ -9,10 +9,10 @@ import java.math.BigDecimal;
 @Data
 public class DepositInDto {
 
-    // 支付类型 1 银行 2 虚拟货币
-    @ApiModelProperty(value = "支付类型 1 银行 2 虚拟货币")
+    // 支付类型 BANK 银行 USDT 虚拟货币 PIX
+    @ApiModelProperty(value = "支付类型 BANK 银行 USDT 虚拟货币 PIX")
     @NotNull(message = "Please select payment type!")
-    private Integer paymentType;
+    private String channelType;
     // 协议类型
     @ApiModelProperty(value = "协议类型")
     private String virtualProtocolType;
