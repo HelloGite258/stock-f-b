@@ -69,7 +69,7 @@ public class DailySignInServiceImpl implements DailySignInService {
         if (brazilWelfareDeliveryLogsEntity != null) {
             welfareDeliveryLogsOutDto = new WelfareDeliveryLogsOutDto();
             welfareDeliveryLogsOutDto.setId(brazilWelfareDeliveryLogsEntity.getId());
-            welfareDeliveryLogsOutDto.setStatus(brazilWelfareDeliveryLogsEntity.getIsClick() ? 1 : 0);
+            welfareDeliveryLogsOutDto.setStatus(brazilWelfareDeliveryLogsEntity.getStatus());
             welfareDeliveryLogsOutDto.setTxid(brazilWelfareDeliveryLogsEntity.getTxid());
             welfareDeliveryLogsOutDto.setClickTime(brazilWelfareDeliveryLogsEntity.getClickTime());
         } else if (redisUtil.hasKey(PLAYER_SIGN_IN_KEY + ThreadLocalUserData.getAgent().getId() + ":" + user.getPlayerId())) {
@@ -138,7 +138,7 @@ public class DailySignInServiceImpl implements DailySignInService {
             BrazilWelfareDeliveryLogsEntity welfareDeliveryLogsEntity = new BrazilWelfareDeliveryLogsEntity();
             welfareDeliveryLogsEntity.setPlayerId(user.getPlayerId());
             welfareDeliveryLogsEntity.setAgentId(agent.getId());
-            welfareDeliveryLogsEntity.setIsClick(false);
+            welfareDeliveryLogsEntity.setStatus(0);
             welfareDeliveryLogsEntity.setWelfareType(WelfareConstants.WELFARE_TYPE_CHECK_IN_REWARDS);
             welfareDeliveryLogsEntity.setStatisticalDate(LocalDate.now());
             welfareDeliveryLogsEntity.setStatisticalTime(LocalDateTime.now());
