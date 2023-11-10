@@ -1,8 +1,8 @@
 package com.game.utils;
 
 import com.alibaba.fastjson.JSONObject;
-import com.game.config.PlayerRedisEntity;
 import com.game.common.constant.StaticConstant;
+import com.game.config.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.err.NoLoginException;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
@@ -41,14 +41,14 @@ public class PlayerLoginUtils {
      * @param player 玩家
      */
     public static void verifyPlayerStatus(BrazilPlayerInfo player) {
-//        if (!StaticConstant.STATUS_NORMAL.equals(player.getLockFlag())) {
-//            //账号已被禁用
-//            throw new NoLoginException("Account is locked!");
-//        }
-//        if (!StaticConstant.DEL_FLAG_0.equals(player.getDelFlag())) {
-//            //账号已被删除
-//            throw new NoLoginException("Account is deleted!");
-//        }
+        if (!StaticConstant.STATUS_NORMAL.equals(player.getLockFlag())) {
+            //账号已被禁用
+            throw new NoLoginException("Account is locked!");
+        }
+        if (!StaticConstant.DEL_FLAG_0.equals(player.getDelFlag())) {
+            //账号已被删除
+            throw new NoLoginException("Account is deleted!");
+        }
     }
 
     public static String attachPlayerInfo(BrazilPlayerInfo player, RedisUtil redisUtil, BrazilPlayerInfoMapper brazilPlayerInfoMapper) {
@@ -93,19 +93,19 @@ public class PlayerLoginUtils {
     }
 
     public static void flushedToekn(String vcustId, RedisUtil redisUtil) {
-        if(!redisUtil.hasKey(StaticConstant.PREFIX_ONLY_USER_TOKEN + vcustId)){
+        if (!redisUtil.hasKey(StaticConstant.PREFIX_ONLY_USER_TOKEN + vcustId)) {
             return;
         }
-        String token=redisUtil.get(StaticConstant.PREFIX_ONLY_USER_TOKEN + vcustId).toString();
+        String token = redisUtil.get(StaticConstant.PREFIX_ONLY_USER_TOKEN + vcustId).toString();
         // 玩家登录唯一校验key
         redisUtil.expire(StaticConstant.PREFIX_ONLY_USER_TOKEN + vcustId, JwtUtil.EXPIRE_TIME * 2 / 1000);
-        Object obj=redisUtil.get(StaticConstant.PREFIX_USER_TOKEN + token);
-        if(obj==null){
+        Object obj = redisUtil.get(StaticConstant.PREFIX_USER_TOKEN + token);
+        if (obj == null) {
             return;
         }
         // 玩家登录key
         redisUtil.expire(StaticConstant.PREFIX_USER_TOKEN + token, JwtUtil.EXPIRE_TIME * 2 / 1000);
-        PlayerRedisEntity playerRedis=JSONObject.parseObject(obj.toString(),PlayerRedisEntity.class);
+        PlayerRedisEntity playerRedis = JSONObject.parseObject(obj.toString(), PlayerRedisEntity.class);
         // 设置一个集合-用于获取在线用户数
         redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE + 0, playerRedis.getVCustId(), 1, JwtUtil.EXPIRE_TIME * 2 / 1000);
         redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE + playerRedis.getAgentId(), playerRedis.getVCustId(), 1, JwtUtil.EXPIRE_TIME * 2 / 1000);
