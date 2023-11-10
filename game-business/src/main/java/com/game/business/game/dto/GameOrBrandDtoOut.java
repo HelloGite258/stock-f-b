@@ -41,7 +41,7 @@ public class GameOrBrandDtoOut {
     private Integer gameBrand;
 
     @ApiModelProperty(value = "游戏排序")
-    private Integer gameOrder = 0;
+    private Long gameOrder = 0L;
 
     public GameOrBrandDtoOut(GameInfoEntity data) {
         this.setName(data.getGameName());
