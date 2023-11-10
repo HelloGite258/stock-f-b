@@ -145,7 +145,10 @@ public class GameServiceImpl implements GameService {
                     if (lotteryNodeFetchOutDto.getLotteryStopTime() != null) {
                         try {
                             LocalDateTime stop = LocalDateTime.parse(lotteryNodeFetchOutDto.getLotteryStopTime(), dateTimeFormatter);
-                            gameNodeConfig.setGameOrder(Duration.between(now, stop).getSeconds() - (60 * 60 * 24 * 365));
+                            long seconds = Duration.between(now, stop).getSeconds();
+                            if (seconds > 0) {
+                                gameNodeConfig.setGameOrder(seconds - (60 * 60 * 24 * 365));
+                            }
                         } catch (Exception ignored) {
 
                         }
