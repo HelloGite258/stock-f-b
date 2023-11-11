@@ -9,6 +9,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 
 @RestController
@@ -41,8 +42,8 @@ public class ChangePlayerInfoController {
 
     @GetMapping("getInviteCarouseReward")
     @ApiOperation(value = "领取对应邀请宝箱奖励", notes = "领取对应邀请宝箱奖励")
-    public ProResult<?> getInviteCarouseReward(@RequestParam Integer inviteNum){
-        changePlayerInfoService.getInviteCarouseReward(inviteNum);
+    public ProResult<?> getInviteCarouseReward(@RequestParam Integer inviteNum, HttpServletRequest request){
+        changePlayerInfoService.getInviteCarouseReward(inviteNum,request);
         return ProResult.success();
     }
 
