@@ -7,7 +7,7 @@ package com.game.common.constant;
  * @since 2023/2/28
  */
 public class StaticConstant {
-    public static final String PREFIX_ONLY_USER_TOKEN = "auth_";
+    public static final String PREFIX_ONLY_USER_TOKEN = "auth:";
     /**
      * 登录用户Token令牌缓存KEY前缀
      */

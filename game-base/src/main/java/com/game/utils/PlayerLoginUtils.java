@@ -1,8 +1,9 @@
 package com.game.utils;
 
 import com.alibaba.fastjson.JSONObject;
-import com.game.config.PlayerRedisEntity;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.game.common.constant.StaticConstant;
+import com.game.config.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.err.NoLoginException;
 import org.jeecg.modules.brazil.base.utils.TimeUtils;
@@ -11,6 +12,7 @@ import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -69,15 +71,24 @@ public class PlayerLoginUtils {
         playerRedisEntity.setToken(token);
         // 判断ip用户校验集合是否大于三个
         String key = StaticConstant.ONLINE_PLAYER_IP_RESTRICTIONS + ThreadLocalUserData.getAgent().getId() + ":" + ThreadLocalUserData.getUserIp();
-        if (redisUtil.getHashSize(key) >= 3) {
-            player.setStatus(StaticConstant.STATUS_DISABLE);
-            brazilPlayerInfoMapper.updateById(player);
-            throw new NoLoginException("player logon status is abnormal!");
+        if (redisUtil.hasKey(key)) {
+            Map<Object, Object> ipMap = redisUtil.hmget(key);
+            if (ipMap.keySet().size() >= 3) {
+                for (Object o : ipMap.keySet()) {
+                    String custId = o.toString();
+                    if (!redisUtil.hasKey(StaticConstant.PREFIX_ONLY_USER_TOKEN + custId)) {
+                        redisUtil.hdel(key, custId);
+                    }
+                }
+                if (redisUtil.getHashSize(key) >= 3) {
+                    brazilPlayerInfoMapper.update(null, new LambdaUpdateWrapper<BrazilPlayerInfo>().set(BrazilPlayerInfo::getLockFlag, 1).eq(BrazilPlayerInfo::getId, player.getId()));
+                    throw new NoLoginException("player logon status is abnormal!");
+                }
+            }
         }
-        redisUtil.hset(key, playerRedisEntity.getVCustId(), 1);
+        redisUtil.hset(key, playerRedisEntity.getVCustId(), 1, JwtUtil.EXPIRE_TIME * 2 / 1000 * 24);
         // 玩家登录唯一校验key
-        redisUtil.set(StaticConstant.PREFIX_ONLY_USER_TOKEN + player.getVCustId(), token);
-
+        redisUtil.set(StaticConstant.PREFIX_ONLY_USER_TOKEN + playerRedisEntity.getAgentId() + ":" + player.getVCustId(), token);
         flushedLapseTime(token, playerRedisEntity, redisUtil);
         return token;
     }
@@ -89,9 +100,9 @@ public class PlayerLoginUtils {
         // 玩家登录唯一校验key
         redisUtil.expire(StaticConstant.PREFIX_ONLY_USER_TOKEN + playerRedisEntity.getVCustId(), JwtUtil.EXPIRE_TIME * 2 / 1000);
         // 设置一个集合-用于获取在线用户数
-        String nowdate= TimeUtils.getNowTime2();
-        redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE +nowdate+":" + 0, playerRedisEntity.getVCustId(), 1, JwtUtil.EXPIRE_TIME * 2*24 / 1000);
-        redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE  +nowdate+":" + playerRedisEntity.getAgentId(), playerRedisEntity.getVCustId(), 1, JwtUtil.EXPIRE_TIME * 2*24 / 1000);
+        String nowdate = TimeUtils.getNowTime2();
+        redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE + nowdate + ":" + 0, playerRedisEntity.getVCustId(), 1, JwtUtil.EXPIRE_TIME * 2 * 24 / 1000);
+        redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE + nowdate + ":" + playerRedisEntity.getAgentId(), playerRedisEntity.getVCustId(), 1, JwtUtil.EXPIRE_TIME * 2 * 24 / 1000);
     }
 
     public static void flushedToekn(String vcustId, RedisUtil redisUtil) {
@@ -112,8 +123,9 @@ public class PlayerLoginUtils {
     public static void deleteUserCache(String vCustId, Long agentId, RedisUtil redisUtil) {
         //获取用户token
         String token;
-        if (redisUtil.hasKey(StaticConstant.PREFIX_ONLY_USER_TOKEN + vCustId)) {
-            token = redisUtil.get(StaticConstant.PREFIX_ONLY_USER_TOKEN + vCustId).toString();
+        String key = StaticConstant.PREFIX_ONLY_USER_TOKEN + agentId + ":" + vCustId;
+        if (redisUtil.hasKey(key)) {
+            token = redisUtil.get(key).toString();
             // 校验Token有效性
             // 用户退出逻辑
             if (StringUtils.isEmpty(token)) {
