@@ -213,7 +213,6 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public PlayerLoginOutDto playerLogin(PlayerLoginInDto dto) {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         if (!redisUtil.hasKey(CacheConstant.LOGIN_CODE_KEY_CACHE + dto.getCodeId())) {
@@ -247,7 +246,6 @@ public class PlayerServiceImpl implements PlayerService {
         loginLog.setLoginIp(ThreadLocalUserData.getUserIp());
         loginLog.setPlayerAccount(playerAccount);
         loginLog.setAgentId(playerInfo.getAgentId());
-        brazilPlayerLoginLogInfoMapper.insert(loginLog);
         //生成玩家token
         String token = PlayerLoginUtils.attachPlayerInfo(playerInfo, redisUtil, brazilPlayerInfoMapper);
         //返回对象
@@ -272,6 +270,7 @@ public class PlayerServiceImpl implements PlayerService {
             outDto.setPlayerGrowPercentage(new BigDecimal(100));
         }
         outDto.setBindSecurityPassword(org.apache.commons.lang3.StringUtils.isNotBlank(playerInfo.getSecurityPassword()));
+        brazilPlayerLoginLogInfoMapper.insert(loginLog);
         return outDto;
     }
 
