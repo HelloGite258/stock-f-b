@@ -5,6 +5,7 @@ import com.game.config.PlayerRedisEntity;
 import com.game.common.constant.StaticConstant;
 import com.game.config.ThreadLocalUserData;
 import com.game.err.NoLoginException;
+import org.jeecg.modules.brazil.base.utils.TimeUtils;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
@@ -106,10 +107,6 @@ public class PlayerLoginUtils {
         }
         // 玩家登录key
         redisUtil.expire(StaticConstant.PREFIX_USER_TOKEN + token, JwtUtil.EXPIRE_TIME * 2 / 1000);
-        PlayerRedisEntity playerRedis = JSONObject.parseObject(obj.toString(), PlayerRedisEntity.class);
-        // 设置一个集合-用于获取在线用户数
-        redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE + 0, playerRedis.getVCustId(), 1, JwtUtil.EXPIRE_TIME * 2 / 1000);
-        redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE + playerRedis.getAgentId(), playerRedis.getVCustId(), 1, JwtUtil.EXPIRE_TIME * 2 / 1000);
     }
 
     public static void deleteUserCache(String vCustId, Long agentId, RedisUtil redisUtil) {
@@ -132,8 +129,6 @@ public class PlayerLoginUtils {
             // 清空登录用户唯一缓存
             redisUtil.del(StaticConstant.PREFIX_ONLY_USER_TOKEN + vCustId);
             // 删除在线用户
-            redisUtil.hdel(StaticConstant.ONLINE_PLAYER_CACHE + 0, vCustId);
-            redisUtil.hdel(StaticConstant.ONLINE_PLAYER_CACHE + agentId, vCustId);
             PlayerRedisEntity playerRedisEntity = JSONObject.parseObject(s, PlayerRedisEntity.class);
             // 删除ip登录数量限制
             redisUtil.hdel(StaticConstant.ONLINE_PLAYER_IP_RESTRICTIONS + playerRedisEntity.getAgent() + ":" + playerRedisEntity.getIp(), playerRedisEntity.getVCustId());
