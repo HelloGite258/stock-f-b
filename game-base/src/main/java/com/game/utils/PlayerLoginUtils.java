@@ -88,7 +88,7 @@ public class PlayerLoginUtils {
         }
         redisUtil.hset(key, playerRedisEntity.getVCustId(), 1, JwtUtil.EXPIRE_TIME * 2 / 1000 * 24);
         // 玩家登录唯一校验key
-        redisUtil.set(StaticConstant.PREFIX_ONLY_USER_TOKEN + playerRedisEntity.getAgentId() + ":" + player.getVCustId(), token);
+        redisUtil.set(StaticConstant.PREFIX_ONLY_USER_TOKEN + player.getVCustId(), token);
         flushedLapseTime(token, playerRedisEntity, redisUtil);
         return token;
     }
@@ -123,7 +123,7 @@ public class PlayerLoginUtils {
     public static void deleteUserCache(String vCustId, Long agentId, RedisUtil redisUtil) {
         //获取用户token
         String token;
-        String key = StaticConstant.PREFIX_ONLY_USER_TOKEN + agentId + ":" + vCustId;
+        String key = StaticConstant.PREFIX_ONLY_USER_TOKEN + vCustId;
         if (redisUtil.hasKey(key)) {
             token = redisUtil.get(key).toString();
             // 校验Token有效性
