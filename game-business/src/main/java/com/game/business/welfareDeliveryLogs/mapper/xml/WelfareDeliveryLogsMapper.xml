@@ -22,11 +22,9 @@
         <if test="data.welfareType != null">
             AND welfare_type = #{data.welfareType}
         </if>
-        <where>
-            <if test="data.status != null">
-                AND `status` = #{data.status}
-            </if>
-        </where>
+        <if test="data.status != null">
+            AND `status` = #{data.status}
+        </if>
         ORDER BY `status`, statistical_time
     </select>
 
