@@ -317,6 +317,14 @@ public enum ServiceErrorCode {
      */
     ERROR1078("1078", "The IP has already claimed the reward!"),
     /**
+     * PIX 信息已存在
+     */
+    ERROR1079("1079", "PIX info already exist!"),
+    /**
+     * PIX 信息与已绑定信息不符
+     */
+    ERROR1080("1080", "PIX wrong Or Real Name Wrong!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),

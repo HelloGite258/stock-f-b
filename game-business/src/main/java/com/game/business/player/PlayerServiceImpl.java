@@ -198,7 +198,7 @@ public class PlayerServiceImpl implements PlayerService {
             JSONArray path = new JSONArray();
             if (parentReferralInfo == null || parentReferralInfo.getPath() == null) {
                 path.add(parentPlayer.getId());
-            }else{
+            } else {
                 path = parentReferralInfo.getPath();
             }
             path.add(playerInfoData.getId());
@@ -434,6 +434,26 @@ public class PlayerServiceImpl implements PlayerService {
         bankInfo.setBankCode(bankInfo.getBankCode().replaceAll(" ", ""));
         bankInfo.setAgentId(playerInfo.getAgentId());
         bankInfo.setPlayerId(playerInfo.getId());
+        if (data.getChannelType().equals("PIX")) {
+            // 判断PIX唯一性
+            if (brazilPlayerAttachBankInfoMapper.selectCount(
+                    new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
+                            .eq(BrazilPlayerAttachBankInfo::getAgentId, bankInfo.getAgentId())
+                            .eq(BrazilPlayerAttachBankInfo::getPix, bankInfo.getPix())
+                            .ne(BrazilPlayerAttachBankInfo::getPlayerId, player.getPlayerId())
+            ) > 0) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1079);
+            }
+            // 判断PIX是否存在
+            BrazilPlayerAttachBankInfo brazilPlayerAttachBankInfo = brazilPlayerAttachBankInfoMapper.selectOne(
+                    new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
+                            .eq(BrazilPlayerAttachBankInfo::getAgentId, bankInfo.getAgentId())
+                            .eq(BrazilPlayerAttachBankInfo::getPix, bankInfo.getPix())
+            );
+            if (brazilPlayerAttachBankInfo != null && (!brazilPlayerAttachBankInfo.getPix().equals(bankInfo.getPix()) || !brazilPlayerAttachBankInfo.getRealName().equals(bankInfo.getRealName()))) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1080);
+            }
+        }
         //根据代理查询是否存在相同卡号
         if (brazilPlayerAttachBankInfoMapper.selectCount(
                 new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
