@@ -90,8 +90,8 @@ public class PlayerLoginUtils {
         redisUtil.expire(StaticConstant.PREFIX_ONLY_USER_TOKEN + playerRedisEntity.getVCustId(), JwtUtil.EXPIRE_TIME * 2 / 1000);
         // 设置一个集合-用于获取在线用户数
         String nowdate= TimeUtils.getNowTime2();
-        redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE +nowdate+":" + 0, playerRedisEntity.getVCustId(), 1, JwtUtil.EXPIRE_TIME * 2 / 1000);
-        redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE  +nowdate+":" + playerRedisEntity.getAgentId(), playerRedisEntity.getVCustId(), 1, JwtUtil.EXPIRE_TIME * 2 / 1000);
+        redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE +nowdate+":" + 0, playerRedisEntity.getVCustId(), 1, JwtUtil.EXPIRE_TIME * 2*24 / 1000);
+        redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE  +nowdate+":" + playerRedisEntity.getAgentId(), playerRedisEntity.getVCustId(), 1, JwtUtil.EXPIRE_TIME * 2*24 / 1000);
     }
 
     public static void flushedToekn(String vcustId, RedisUtil redisUtil) {
