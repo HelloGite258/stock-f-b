@@ -32,6 +32,7 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -109,11 +110,11 @@ public class GameServiceImpl implements GameService {
                 }
             }
         }
-        //排序
-        list.sort(Comparator.comparing(GameOrBrandDtoOut::getGameOrder));
-        if(GameConstants.GAME_CATEGORY_LOTTERY.equals(categoryId)&&GameConstants.GAME_TYPE_LOTTERY.equals(brandId)){
+        if (GameConstants.GAME_CATEGORY_LOTTERY.equals(categoryId) && GameConstants.GAME_TYPE_LOTTERY.equals(brandId)) {
             list = processLottery(list);
         }
+        //排序
+        list.sort(Comparator.comparing(GameOrBrandDtoOut::getGameOrder));
         return list;
     }
 
@@ -124,7 +125,9 @@ public class GameServiceImpl implements GameService {
      * @return 处理后的游戏节点
      */
     public List<GameOrBrandDtoOut> processLottery(List<GameOrBrandDtoOut> gameNodeConfigList) {
-        String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        LocalDateTime now = LocalDateTime.now();
+        String nowStr = now.format(dateTimeFormatter);
         Map<String, LotteryNodeFetchOutDto> lotteryNodeFetchOutDtoMap = null;
         for (GameOrBrandDtoOut gameNodeConfig : gameNodeConfigList) {
             if (gameNodeConfig.getType() == 2 && gameNodeConfig.getGameCategory() != null && gameNodeConfig.getGameCategory().equals(GAME_CATEGORY_LOTTERY)) {
@@ -136,8 +139,20 @@ public class GameServiceImpl implements GameService {
                     }
                 }
                 if (lotteryNodeFetchOutDtoMap != null && lotteryNodeFetchOutDtoMap.containsKey(gameNodeConfig.getGameId())) {
-                    lotteryNodeFetchOutDtoMap.get(gameNodeConfig.getGameId()).setServerNowTime(now);
-                    gameNodeConfig.setLotteryNodeFetchOutDto(lotteryNodeFetchOutDtoMap.get(gameNodeConfig.getGameId()));
+                    lotteryNodeFetchOutDtoMap.get(gameNodeConfig.getGameId()).setServerNowTime(nowStr);
+                    LotteryNodeFetchOutDto lotteryNodeFetchOutDto = lotteryNodeFetchOutDtoMap.get(gameNodeConfig.getGameId());
+                    gameNodeConfig.setLotteryNodeFetchOutDto(lotteryNodeFetchOutDto);
+                    if (lotteryNodeFetchOutDto.getLotteryStopTime() != null) {
+                        try {
+                            LocalDateTime stop = LocalDateTime.parse(lotteryNodeFetchOutDto.getLotteryStopTime(), dateTimeFormatter);
+                            long seconds = Duration.between(now, stop).getSeconds();
+                            if (seconds > 0) {
+                                gameNodeConfig.setGameOrder(seconds - (60 * 60 * 24 * 365));
+                            }
+                        } catch (Exception ignored) {
+
+                        }
+                    }
                 }
             }
         }
@@ -258,6 +273,7 @@ public class GameServiceImpl implements GameService {
         JSONObject reqDto = new JSONObject();
         reqDto.put("languageCode", dto.getLanguage());
         reqDto.put("gameId", dto.getGameId());
+        reqDto.put("homeLink", dto.getReturnUrl());
         reqDto.put("gameBrand", dto.getGameBrand());
         RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), JSONObject.toJSONString(reqDto));
         Request request = new Request.Builder()

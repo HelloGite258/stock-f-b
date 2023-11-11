@@ -196,17 +196,17 @@ public class PlayerServiceImpl implements PlayerService {
                             .eq(BrazilPlayerReferralInfo::getPlayerId, parentPlayer.getId())
             );
             JSONArray path = new JSONArray();
-            String paths;
             if (parentReferralInfo == null || parentReferralInfo.getPath() == null) {
                 path.add(parentPlayer.getId());
+            }else{
+                path = parentReferralInfo.getPath();
             }
             path.add(playerInfoData.getId());
-            paths = String.valueOf(path);
             BrazilPlayerReferralInfo referralInfo = new BrazilPlayerReferralInfo();
             referralInfo.setPlayerId(playerInfoData.getId());
             referralInfo.setParentPlayerId(parentPlayer.getId());
             referralInfo.setParentPlayerAccount(parentPlayer.getCustId());
-            referralInfo.setPath(paths);
+            referralInfo.setPath(path);
             referralInfo.setAvailFlag(false);
             brazilPlayerReferralInfoMapper.insert(referralInfo);
         }
