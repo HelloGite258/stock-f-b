@@ -16,8 +16,10 @@ import com.game.config.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
+import com.game.utils.IpUtils;
 import com.game.utils.MD5Util;
 import com.game.utils.RedisUtil;
+import org.apache.commons.lang3.StringUtils;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.dto.InvitationReportOutDto;
 import org.jeecg.modules.system.entity.brazil.BrazilGameCarouseInfo;
@@ -30,7 +32,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
@@ -189,7 +194,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void getInviteCarouseReward(Integer inviteLevel) {
+    public void getInviteCarouseReward(Integer inviteLevel, HttpServletRequest request) {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         //判断是否邀请总人数是否达标
         Integer invitePlayerValidCount = changePlayerInfoMapper.invitePlayerValidCount(player.getPlayerId());
@@ -227,20 +232,47 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
                 if (changePlayerInfoMapper.isClickReward(player.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE, inviteNum) > 0) {
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1031);
                 }
-                //发送对应奖励
-                OpPlayerBalanceInDto dto = new OpPlayerBalanceInDto();
+                //判断同ip是否领取
+                String ip=IpUtils.getIpAddr(request);
+                if(StringUtils.isBlank(ip)){
+                    throw new ServiceBaseException(ServiceErrorCode.ERROR1058);
+                }
+                Integer clickIPNum=changePlayerInfoMapper.isClickFroIp(BaseConstants.CAROUSE_TYPE_INVITE, inviteNum,ip);
                 //设置订单id
                 String txid = MD5Util.MD5Encode(player.getPlayerId() + ":" + new Date().getTime(), "utf8");
-                dto.setTransactionId(txid);
-                dto.setPlayerId(player.getPlayerId());
-                dto.setAgentId(player.getAgentId());
-                dto.setOpAmount(rewardMoney);
-                dto.setOperateType(BaseConstants.WALLET_LOG_INVITE_NUM_REWARD);
-                dto.setOperateSource("INVITE NUM REWARD");
-                dto.setCarouseId(info.getId());
-                dto.setCarouseType(BaseConstants.CAROUSE_TYPE_INVITE);
-                dto.setRewardLevel(inviteNum);
-                brazilPlayerWalletInfoService.opPlayerBalance(dto);
+                //领取状态
+                Integer status;
+                if(clickIPNum==0){
+                    //发送对应奖励
+                    OpPlayerBalanceInDto dto = new OpPlayerBalanceInDto();
+                    dto.setTransactionId(txid);
+                    dto.setPlayerId(player.getPlayerId());
+                    dto.setAgentId(player.getAgentId());
+                    dto.setOpAmount(rewardMoney);
+                    dto.setOperateType(BaseConstants.WALLET_LOG_INVITE_NUM_REWARD);
+                    dto.setOperateSource("INVITE NUM REWARD");
+                    dto.setCarouseId(info.getId());
+                    dto.setCarouseType(BaseConstants.CAROUSE_TYPE_INVITE);
+                    dto.setRewardLevel(inviteNum);
+                    dto.setClickIp(ip);
+                    brazilPlayerWalletInfoService.opPlayerBalance(dto);
+                    status = 1;
+                }else{
+                    BrazilWelfareDeliveryLogsEntity deliveryLog=new BrazilWelfareDeliveryLogsEntity();
+                    deliveryLog.setPlayerId(player.getPlayerId());
+                    deliveryLog.setAgentId(player.getAgentId());
+                    deliveryLog.setWelfareType(BaseConstants.CAROUSE_TYPE_INVITE);
+                    deliveryLog.setOperateAmount(rewardMoney);
+                    deliveryLog.setStatisticalDate(LocalDate.now());
+                    deliveryLog.setStatisticalTime(LocalDateTime.now());
+                    deliveryLog.setClickTime(LocalDateTime.now());
+                    deliveryLog.setStatus(2);
+                    deliveryLog.setTxid(txid);
+                    deliveryLog.setClickIp(ip);
+                    deliveryLog.setRewardLevel(inviteNum);
+                    welfareDeliveryLogsMapper.insert(deliveryLog);
+                    status=2;
+                }
 
                 //查询缓存中是否存在
                 String cacheKey = "FB:INVITE:queryInviteCarouseConfigList:" + player.getPlayerId();
@@ -250,7 +282,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
                     list.forEach(item->{
                         Integer level=item.getInviteNum();
                         if(level==inviteLevel){
-                            item.setRewardStatus(1);
+                            item.setRewardStatus(status);
                         }
                     });
                     redisUtil.set(cacheKey, JSONObject.toJSONString(list), 3600);

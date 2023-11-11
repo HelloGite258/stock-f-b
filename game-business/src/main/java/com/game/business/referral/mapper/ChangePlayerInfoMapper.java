@@ -21,4 +21,7 @@ public interface ChangePlayerInfoMapper {
      */
     Integer isClickReward(@Param("playerId") Long playerId, @Param("carouseType") Integer carouseType, @Param("rewardLevel") Integer rewardLevel);
 
+
+    Integer isClickFroIp( @Param("carouseType") Integer carouseType, @Param("rewardLevel") Integer rewardLevel,@Param("ip")String ip);
+
 }

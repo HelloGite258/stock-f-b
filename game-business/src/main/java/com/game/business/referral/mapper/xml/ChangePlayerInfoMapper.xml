@@ -36,4 +36,9 @@
         where player_id = ${playerId} and welfare_type = ${carouseType}  and reward_level=${rewardLevel}
     </select>
 
+    <select id="isClickFroIp" resultType="int" >
+        select count(1) from game_oc_welfare_distribution_log
+        where  welfare_type = ${carouseType}  and reward_level=${rewardLevel} and click_ip=#{ip}
+    </select>
+
 </mapper>
