@@ -6,8 +6,6 @@ import com.alibaba.fastjson.JSONArray;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.bindRewards.dto.BindRewardsInDto;
 import com.game.business.bindRewards.dto.BindRewardsOutDto;
-import com.game.business.carouse.GameCarouseInfoService;
-import com.game.business.carouse.dto.out.GameCarouseInfoOutDto;
 import com.game.business.verificationOfWithdrawalLog.service.VerificationOfWithdrawalLogService;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.business.welfareDeliveryLogs.mapper.WelfareDeliveryLogsMapper;
@@ -23,8 +21,6 @@ import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 import org.jeecg.modules.system.mapper.brazil.BrazilGameCarouseInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerAttachBankInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.constants.BrazilConstants;
-import org.jeecg.modules.system.mapper.brazil.area.entity.SysSmsCollectionRecord;
-import org.jeecg.modules.system.mapper.brazil.area.mapper.BraziSysSmsCollectionRecordMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
