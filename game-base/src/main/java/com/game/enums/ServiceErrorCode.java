@@ -327,7 +327,7 @@ public enum ServiceErrorCode {
     /**
      * 不在活动时效内
      */
-    ERROR1081("1081", "The activity does not exist!"),
+    ERROR1081("1081", "Not within the time limit of the activity!"),
     /**
      * 系统错误
      */
