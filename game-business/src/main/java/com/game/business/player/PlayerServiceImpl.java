@@ -405,7 +405,9 @@ public class PlayerServiceImpl implements PlayerService {
         }
         return playerAttachBankInfoMapper.selectList(new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
                 .eq(BrazilPlayerAttachBankInfo::getAgentId, agent.getId())
-                .eq(BrazilPlayerAttachBankInfo::getPlayerId, playerInfo.getId()));
+                .eq(BrazilPlayerAttachBankInfo::getPlayerId, playerInfo.getId())
+                .eq(BrazilPlayerAttachBankInfo::getChannelType, channelType.toUpperCase(Locale.ROOT).replaceAll(" ",""))
+        );
     }
 
     @Override
