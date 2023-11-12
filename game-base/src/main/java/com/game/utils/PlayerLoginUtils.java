@@ -1,12 +1,13 @@
 package com.game.utils;
 
 import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.game.common.constant.StaticConstant;
-import com.game.utils.login.dto.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.err.NoLoginException;
 import com.game.utils.login.dto.PlayerLoginInDto;
+import com.game.utils.login.dto.PlayerRedisEntity;
 import org.jeecg.modules.brazil.base.utils.TimeUtils;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
@@ -103,7 +104,7 @@ public class PlayerLoginUtils {
     public static void flushedLapseTime(String token, PlayerRedisEntity playerRedisEntity, RedisUtil redisUtil) {
         playerRedisEntity.setLapseTime(LocalDateTime.now().plusSeconds(JwtUtil.EXPIRE_TIME * 2 / 1000));
         // 玩家登录key
-        redisUtil.set(StaticConstant.PREFIX_USER_TOKEN + token, JSONObject.toJSONString(playerRedisEntity), JwtUtil.EXPIRE_TIME * 2 / 1000);
+        redisUtil.set(StaticConstant.PREFIX_USER_TOKEN + token, JSONObject.toJSONString(playerRedisEntity, SerializerFeature.WriteDateUseDateFormat), JwtUtil.EXPIRE_TIME * 2 / 1000);
         // 玩家登录唯一校验key
         redisUtil.expire(StaticConstant.PREFIX_ONLY_USER_TOKEN + playerRedisEntity.getVCustId(), JwtUtil.EXPIRE_TIME * 2 / 1000);
         // 设置一个集合-用于获取在线用户数
@@ -160,7 +161,7 @@ public class PlayerLoginUtils {
             // 删除ip登录数量限制
             redisUtil.hdel(StaticConstant.ONLINE_PLAYER_IP_RESTRICTIONS + playerRedisEntity.getAgent() + ":" + playerRedisEntity.getIp(), playerRedisEntity.getVCustId());
             // 当前登录设备id
-            redisUtil.hdel(StaticConstant.ONLINE_PLAYER_IP_RESTRICTIONS + playerRedisEntity.getAgent() + ":" + playerRedisEntity.getDeviceInfo().getDeviceId(), playerRedisEntity.getVCustId());
+            redisUtil.hdel(StaticConstant.ONLINE_PLAYER_DEVICE_RESTRICTIONS + playerRedisEntity.getAgent() + ":" + playerRedisEntity.getDeviceInfo().getDeviceId(), playerRedisEntity.getVCustId());
         }
     }
 
