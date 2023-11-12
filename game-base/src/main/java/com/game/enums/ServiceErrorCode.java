@@ -333,6 +333,10 @@ public enum ServiceErrorCode {
      */
     ERROR1082("1082", "Real name is empty!"),
     /**
+     * 充值请求失败
+     */
+    ERROR1083("1083", "Recharge request failed!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),
