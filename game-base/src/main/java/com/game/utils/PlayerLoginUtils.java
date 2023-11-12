@@ -81,7 +81,7 @@ public class PlayerLoginUtils {
                     if (!redisUtil.hasKey(StaticConstant.PREFIX_ONLY_USER_TOKEN + custId)) {
                         String deviceId = redisUtil.hget(ipKey, custId).toString();
                         redisUtil.hdel(ipKey, custId);
-                        redisUtil.hdel(StaticConstant.ONLINE_PLAYER_DEVICE_RESTRICTIONS + ThreadLocalUserData.getAgent().getId() + ":" + deviceId);
+                        redisUtil.hdel(StaticConstant.ONLINE_PLAYER_DEVICE_RESTRICTIONS + ThreadLocalUserData.getAgent().getId() + ":" + deviceId, custId);
                     }
                 }
                 if (redisUtil.getHashSize(ipKey) >= 3) {

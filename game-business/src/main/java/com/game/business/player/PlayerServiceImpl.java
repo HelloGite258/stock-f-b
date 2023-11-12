@@ -217,6 +217,7 @@ public class PlayerServiceImpl implements PlayerService {
         dto.getDeviceInfo().setPlayerId(playerInfoData.getId());
         dto.getDeviceInfo().setIp(ThreadLocalUserData.getUserIp());
         dto.getDeviceInfo().setRegisterTime(LocalDateTime.now());
+        dto.getDeviceInfo().setUserSystem(dto.getDeviceInfo().getSystem());
         brazilPlayerRegisterInfoMapper.insert(dto.getDeviceInfo());
     }
 
@@ -280,6 +281,7 @@ public class PlayerServiceImpl implements PlayerService {
         outDto.setBindSecurityPassword(org.apache.commons.lang3.StringUtils.isNotBlank(playerInfo.getSecurityPassword()));
         loginLog.setLoginDomain(ThreadLocalUserData.getUserOrigin());
         BeanUtils.copyProperties(dto.getDeviceInfo(), loginLog);
+        loginLog.setUserSystem(dto.getDeviceInfo().getSystem());
         brazilPlayerLoginLogInfoMapper.insert(loginLog);
         return outDto;
     }
