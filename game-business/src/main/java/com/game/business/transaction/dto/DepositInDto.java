@@ -2,9 +2,11 @@ package com.game.business.transaction.dto;
 
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
+import java.util.Locale;
 
 @Data
 public class DepositInDto {
@@ -21,7 +23,7 @@ public class DepositInDto {
     private String currencyCode;
     // 支付方式 数据库id
     @ApiModelProperty(value = "玩家账户数据id")
-    @NotNull(message = "Please select payment account!")
+    //@NotNull(message = "Please select payment account!")
     private Integer payId;
     // 充值金额
     @ApiModelProperty(value = "充值金额")
@@ -31,4 +33,7 @@ public class DepositInDto {
     @ApiModelProperty(value = "是否参加充值活动-默认为是")
     private Boolean joinCarouse;
 
+    public String getChannelType() {
+        return StringUtils.isNotBlank(channelType)?channelType.toUpperCase(Locale.ROOT).replaceAll(" ",""):channelType;
+    }
 }

@@ -14,6 +14,7 @@ import com.game.utils.ExchangeRate;
 import com.game.utils.MD5Util;
 import com.game.utils.RedisUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.jeecg.modules.brazil.exchangeRate.dto.GetExchangeRateDto;
 import org.jeecg.modules.system.dto.QueryDepositBankInfoInDto;
 import org.jeecg.modules.system.entity.brazil.*;
@@ -84,10 +85,14 @@ public class DepositServiceImpl implements DepositService {
             if (limitInfo.getDepositMax().compareTo(dto.getDepositAmount()) < 0) {
                 throw new ServiceException("The recharge amount must be less than " + limitInfo.getDepositMax() + " !");
             }
-            if (dto.getChannelType().equals("USDT")) {
+            if (dto.getChannelType().equals("USDT")&& dto.getPayId()!=null) {
                 return createVirtualCurrencyOrder(dto, player);
-            } else {
+            } else if(dto.getChannelType().equals("Bank")&& dto.getPayId()!=null){
                 return createBankOrder(dto, player);
+            }else if(dto.getChannelType().equals("PIX")){
+                return null;
+            }else{
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1041);
             }
         } finally {
             //解锁
