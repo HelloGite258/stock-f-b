@@ -271,6 +271,7 @@ public class PlayerServiceImpl implements PlayerService {
         outDto.setRegisterTime(playerInfo.getRegisterTime());
         outDto.setIcon(playerInfo.getCurrencyIcon());
         outDto.setDepositNum(playerInfo.getDepositNum());
+        outDto.setRealName(playerInfo.getRealName());
         //获取下级vip配置
         BrazilPlayerVipInfo playerVipInfo = playerVipService.queryNextLevelInfo(playerInfo);
         if (playerVipInfo != null) {
@@ -317,6 +318,7 @@ public class PlayerServiceImpl implements PlayerService {
         outDto.setCurrencyCode(player.getCurrencyCode());
         outDto.setIcon(player.getCurrencyIcon());
         outDto.setDepositNum(player.getDepositNum());
+        outDto.setRealName(player.getRealName());
         if (playerVipInfo != null) {
             outDto.setLevelUpGrowthValue(playerVipInfo.getLevelUpDepositAmount());
             BigDecimal playerGrowPercentage = outDto.getPlayerGrowthValue().divide(outDto.getLevelUpGrowthValue(), 4, RoundingMode.HALF_UP);
@@ -451,6 +453,7 @@ public class PlayerServiceImpl implements PlayerService {
         bankInfo.setBankCode(bankInfo.getBankCode().replaceAll(" ", ""));
         bankInfo.setAgentId(playerInfo.getAgentId());
         bankInfo.setPlayerId(playerInfo.getId());
+        bankInfo.setRealName(StringUtils.isNotBlank(playerInfo.getRealName())?playerInfo.getRealName(): data.getRealName());
         if (data.getChannelType().equals("PIX")) {
             // 判断PIX唯一性
             if (brazilPlayerAttachBankInfoMapper.selectCount(

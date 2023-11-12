@@ -13,6 +13,10 @@ import java.math.BigDecimal;
 @Data
 public class PlayerLoginOutDto {
 
+
+    @ApiModelProperty(value = "玩家真实姓名")
+    private String realName;
+
     @ApiModelProperty(value = "玩家账号")
     private String accountId;
 
@@ -65,4 +69,6 @@ public class PlayerLoginOutDto {
 
     @ApiModelProperty(value = "充值次数")
     private Integer depositNum;
+
+
 }
