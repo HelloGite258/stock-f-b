@@ -5,6 +5,7 @@ import com.YLZ.game.constants.CacheConstant;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.verificationOfWithdrawalLog.service.VerificationOfWithdrawalLogService;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
+import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
@@ -79,6 +80,7 @@ public class PlayerVipServiceImpl implements PlayerVipService {
                 opPlayerBalanceInDto.setCarouseId(brazilPlayerVipInfoDto.getId());
                 opPlayerBalanceInDto.setOperateSource("LV." + brazilPlayerVipInfoDto.getVipLevel() + " VIP upgrade bonus");
                 opPlayerBalanceInDto.setRewardLevel(brazilPlayerVipInfoDto.getVipLevel());
+                opPlayerBalanceInDto.setClickIp(ThreadLocalUserData.getUserIp());
                 player.setStatus(brazilPlayerVipInfoDto.getVipLevel());
                 //金币 福利日志 修改余额
                 brazilPlayerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);

@@ -325,21 +325,25 @@ public enum ServiceErrorCode {
      */
     ERROR1080("1080", "PIX wrong Or Real Name Wrong!"),
     /**
+     * 不在活动时效内
+     */
+    ERROR1081("1081", "The activity does not exist!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),
     /**
      * 用户登录信息错误
      */
-    ERROR4013("401", "User Login Info Error!"),
+    ERROR4013("4013", "User Login Info Error!"),
     /**
      * 未登录
      */
-    ERROR4011("401", "Not Login!"),
+    ERROR4011("4011", "Not Login!"),
     /**
      * 登录过期
      */
-    ERROR4012("401", "Login expires!"),
+    ERROR4012("4012", "Login expires!"),
     ;
 
     public final String errorCode;
