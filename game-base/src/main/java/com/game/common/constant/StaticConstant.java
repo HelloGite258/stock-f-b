@@ -17,7 +17,11 @@ public class StaticConstant {
     /**
      * 在线IP玩家限制
      */
-    public static final String ONLINE_PLAYER_IP_RESTRICTIONS = "online:restrictions:";
+    public static final String ONLINE_PLAYER_IP_RESTRICTIONS = "online:restrictions:ip:";
+    /**
+     * 在线IP玩家限制
+     */
+    public static final String ONLINE_PLAYER_DEVICE_RESTRICTIONS = "online:restrictions:device:";
     /**
      * 正常状态
      */

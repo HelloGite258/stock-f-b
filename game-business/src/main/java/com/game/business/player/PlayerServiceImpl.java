@@ -13,7 +13,7 @@ import com.game.business.registration.RegistrationConfigurationService;
 import com.game.business.verify.SmsVerifyService;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.common.constant.StaticConstant;
-import com.game.config.PlayerRedisEntity;
+import com.game.utils.login.dto.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
@@ -21,6 +21,7 @@ import com.game.utils.MD5Util;
 import com.game.utils.PlayerLoginUtils;
 import com.game.utils.RedisUtil;
 import com.game.utils.StringUtils;
+import com.game.utils.login.dto.PlayerLoginInDto;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
 import org.jeecg.modules.system.entity.brazil.*;
@@ -68,6 +69,8 @@ public class PlayerServiceImpl implements PlayerService {
     private BrazilPlayerAttachVirtualInfoMapper brazilPlayerAttachVirtualInfoMapper;
     @Resource
     private BrazilPlayerReferralInfoMapper brazilPlayerReferralInfoMapper;
+    @Resource
+    private BrazilPlayerRegisterInfoMapper brazilPlayerRegisterInfoMapper;
     @Resource
     private BrazilPlayerLoginLogInfoMapper brazilPlayerLoginLogInfoMapper;
     @Resource
@@ -210,6 +213,11 @@ public class PlayerServiceImpl implements PlayerService {
             referralInfo.setAvailFlag(false);
             brazilPlayerReferralInfoMapper.insert(referralInfo);
         }
+        dto.getDeviceInfo().setAgentId(playerInfoData.getAgentId());
+        dto.getDeviceInfo().setPlayerId(playerInfoData.getId());
+        dto.getDeviceInfo().setIp(ThreadLocalUserData.getUserIp());
+        dto.getDeviceInfo().setRegisterTime(LocalDateTime.now());
+        brazilPlayerRegisterInfoMapper.insert(dto.getDeviceInfo());
     }
 
     @Override
@@ -247,7 +255,7 @@ public class PlayerServiceImpl implements PlayerService {
         loginLog.setPlayerAccount(playerAccount);
         loginLog.setAgentId(playerInfo.getAgentId());
         //生成玩家token
-        String token = PlayerLoginUtils.attachPlayerInfo(playerInfo, redisUtil, brazilPlayerInfoMapper);
+        String token = PlayerLoginUtils.attachPlayerInfo(dto, playerInfo, redisUtil, brazilPlayerInfoMapper);
         //返回对象
         PlayerLoginOutDto outDto = new PlayerLoginOutDto();
         outDto.setRealBalance(playerInfo.getMoney());
@@ -270,6 +278,8 @@ public class PlayerServiceImpl implements PlayerService {
             outDto.setPlayerGrowPercentage(new BigDecimal(100));
         }
         outDto.setBindSecurityPassword(org.apache.commons.lang3.StringUtils.isNotBlank(playerInfo.getSecurityPassword()));
+        loginLog.setLoginDomain(ThreadLocalUserData.getUserOrigin());
+        BeanUtils.copyProperties(dto.getDeviceInfo(), loginLog);
         brazilPlayerLoginLogInfoMapper.insert(loginLog);
         return outDto;
     }

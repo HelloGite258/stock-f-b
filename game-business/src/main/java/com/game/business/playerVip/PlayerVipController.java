@@ -1,7 +1,7 @@
 package com.game.business.playerVip;
 
 import com.game.common.annotation.token.PassToken;
-import com.game.config.PlayerRedisEntity;
+import com.game.utils.login.dto.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;

@@ -9,7 +9,7 @@ import com.game.business.transaction.dto.WithdrawalRequiredOutDto;
 import com.game.business.transaction.mapper.TransactionMapper;
 import com.game.business.transaction.service.WithdrawalService;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
-import com.game.config.PlayerRedisEntity;
+import com.game.utils.login.dto.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;

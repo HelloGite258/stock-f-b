@@ -1,4 +1,4 @@
-package com.game.business.player.dto.in;
+package com.game.utils.login.dto;
 
 import lombok.Data;
 
@@ -17,5 +17,7 @@ public class PlayerLoginInDto {
     String code;
 
     String codeId;
+
+    LoginDeviceInfo deviceInfo;
 
 }

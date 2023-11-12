@@ -1,10 +1,9 @@
 package com.game.business.welfareDeliveryLogs;
 
 import com.game.HashFbApiApplication;
-import com.game.config.PlayerRedisEntity;
+import com.game.utils.login.dto.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
-import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.junit.jupiter.api.Test;

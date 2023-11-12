@@ -10,7 +10,7 @@ import com.game.business.transaction.mapper.GameBetLogMapper;
 import com.game.business.transaction.mapper.TransactionMapper;
 import com.game.business.transaction.service.TranscationService;
 import com.game.common.constant.StaticConstant;
-import com.game.config.PlayerRedisEntity;
+import com.game.utils.login.dto.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;

@@ -3,9 +3,10 @@ package com.game.utils;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.game.common.constant.StaticConstant;
-import com.game.config.PlayerRedisEntity;
+import com.game.utils.login.dto.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.err.NoLoginException;
+import com.game.utils.login.dto.PlayerLoginInDto;
 import org.jeecg.modules.brazil.base.utils.TimeUtils;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
@@ -54,7 +55,7 @@ public class PlayerLoginUtils {
         }
     }
 
-    public static String attachPlayerInfo(BrazilPlayerInfo player, RedisUtil redisUtil, BrazilPlayerInfoMapper brazilPlayerInfoMapper) {
+    public static String attachPlayerInfo(PlayerLoginInDto dto, BrazilPlayerInfo player, RedisUtil redisUtil, BrazilPlayerInfoMapper brazilPlayerInfoMapper) {
         String token = UUID.randomUUID().toString();
         deleteUserCache(player.getVCustId(), player.getAgentId(), redisUtil);
         PlayerRedisEntity playerRedisEntity = new PlayerRedisEntity();
@@ -70,23 +71,29 @@ public class PlayerLoginUtils {
         playerRedisEntity.setCurrency(player.getCurrencyCode());
         playerRedisEntity.setToken(token);
         // 判断ip用户校验集合是否大于三个
-        String key = StaticConstant.ONLINE_PLAYER_IP_RESTRICTIONS + ThreadLocalUserData.getAgent().getId() + ":" + ThreadLocalUserData.getUserIp();
-        if (redisUtil.hasKey(key)) {
-            Map<Object, Object> ipMap = redisUtil.hmget(key);
+        String ipKey = StaticConstant.ONLINE_PLAYER_IP_RESTRICTIONS + ThreadLocalUserData.getAgent().getId() + ":" + ThreadLocalUserData.getUserIp();
+        String deviceKey = StaticConstant.ONLINE_PLAYER_DEVICE_RESTRICTIONS + ThreadLocalUserData.getAgent().getId() + ":" + dto.getDeviceInfo().getDeviceId();
+        if (redisUtil.hasKey(ipKey)) {
+            Map<Object, Object> ipMap = redisUtil.hmget(ipKey);
             if (ipMap.keySet().size() >= 3) {
                 for (Object o : ipMap.keySet()) {
                     String custId = o.toString();
                     if (!redisUtil.hasKey(StaticConstant.PREFIX_ONLY_USER_TOKEN + custId)) {
-                        redisUtil.hdel(key, custId);
+                        String deviceId = redisUtil.hget(ipKey, custId).toString();
+                        redisUtil.hdel(ipKey, custId);
+                        redisUtil.hdel(StaticConstant.ONLINE_PLAYER_DEVICE_RESTRICTIONS + ThreadLocalUserData.getAgent().getId() + ":" + deviceId);
                     }
                 }
-                if (redisUtil.getHashSize(key) >= 3) {
+                if (redisUtil.getHashSize(ipKey) >= 3) {
                     brazilPlayerInfoMapper.update(null, new LambdaUpdateWrapper<BrazilPlayerInfo>().set(BrazilPlayerInfo::getLockFlag, 1).eq(BrazilPlayerInfo::getId, player.getId()));
                     throw new NoLoginException("player logon status is abnormal!");
                 }
             }
         }
-        redisUtil.hset(key, playerRedisEntity.getVCustId(), 1, JwtUtil.EXPIRE_TIME * 2 / 1000 * 24);
+        playerRedisEntity.setDeviceInfo(dto.getDeviceInfo());
+        redisUtil.hset(ipKey, playerRedisEntity.getVCustId(), dto.getDeviceInfo().getDeviceId(), JwtUtil.EXPIRE_TIME * 2 / 1000 * 24);
+        // 设备id
+        redisUtil.hset(deviceKey, playerRedisEntity.getVCustId(), JSONObject.toJSONString(dto.getDeviceInfo()), JwtUtil.EXPIRE_TIME * 2 / 1000 * 24);
         // 玩家登录唯一校验key
         redisUtil.set(StaticConstant.PREFIX_ONLY_USER_TOKEN + player.getVCustId(), token);
         flushedLapseTime(token, playerRedisEntity, redisUtil);
@@ -103,6 +110,14 @@ public class PlayerLoginUtils {
         String nowdate = TimeUtils.getNowTime2();
         redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE + nowdate + ":" + 0, playerRedisEntity.getVCustId(), 1, JwtUtil.EXPIRE_TIME * 2 * 24 / 1000);
         redisUtil.hset(StaticConstant.ONLINE_PLAYER_CACHE + nowdate + ":" + playerRedisEntity.getAgentId(), playerRedisEntity.getVCustId(), 1, JwtUtil.EXPIRE_TIME * 2 * 24 / 1000);
+
+        // ip
+        String ipKey = StaticConstant.ONLINE_PLAYER_IP_RESTRICTIONS + ThreadLocalUserData.getAgent().getId() + ":" + ThreadLocalUserData.getUserIp();
+        // 设备id
+        String deviceKey = StaticConstant.ONLINE_PLAYER_DEVICE_RESTRICTIONS + ThreadLocalUserData.getAgent().getId() + ":" + playerRedisEntity.getDeviceInfo().getDeviceId();
+        redisUtil.expire(ipKey, JwtUtil.EXPIRE_TIME * 2 / 1000 * 24);
+        // 设备id
+        redisUtil.expire(deviceKey, JwtUtil.EXPIRE_TIME * 2 / 1000 * 24);
     }
 
     public static void flushedToekn(String vcustId, RedisUtil redisUtil) {
@@ -144,6 +159,8 @@ public class PlayerLoginUtils {
             PlayerRedisEntity playerRedisEntity = JSONObject.parseObject(s, PlayerRedisEntity.class);
             // 删除ip登录数量限制
             redisUtil.hdel(StaticConstant.ONLINE_PLAYER_IP_RESTRICTIONS + playerRedisEntity.getAgent() + ":" + playerRedisEntity.getIp(), playerRedisEntity.getVCustId());
+            // 当前登录设备id
+            redisUtil.hdel(StaticConstant.ONLINE_PLAYER_IP_RESTRICTIONS + playerRedisEntity.getAgent() + ":" + playerRedisEntity.getDeviceInfo().getDeviceId(), playerRedisEntity.getVCustId());
         }
     }
 

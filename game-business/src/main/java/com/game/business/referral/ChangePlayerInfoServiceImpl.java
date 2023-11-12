@@ -12,7 +12,7 @@ import com.game.business.referral.dto.InviteParamConfigDto;
 import com.game.business.referral.mapper.ChangePlayerInfoMapper;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.business.welfareDeliveryLogs.mapper.WelfareDeliveryLogsMapper;
-import com.game.config.PlayerRedisEntity;
+import com.game.utils.login.dto.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;

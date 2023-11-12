@@ -10,7 +10,7 @@ import com.game.business.game.brand.GameBrandService;
 import com.game.business.game.dto.*;
 import com.game.business.game.mapper.GameCategoryGameMapper;
 import com.game.common.constant.StaticConstant;
-import com.game.config.PlayerRedisEntity;
+import com.game.utils.login.dto.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;

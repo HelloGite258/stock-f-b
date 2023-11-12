@@ -14,14 +14,11 @@ import javax.servlet.http.HttpSession;
 import java.util.Date;
 import java.util.Objects;
 
-/**
- * @Author Scott
- * @Date 2018-07-12 14:23
- * @Desc JWT工具类
- **/
 public class JwtUtil {
 
-    // Token过期时间30分钟（用户登录过期时间是此时间的两倍，以token在reids缓存时间为准）
+    /**
+     * Token过期时间30分钟（用户登录过期时间是此时间的两倍，以token在reids缓存时间为准）
+     */
     public static final long EXPIRE_TIME = 30 * 60 * 1000;
 
     /**

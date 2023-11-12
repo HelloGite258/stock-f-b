@@ -11,6 +11,7 @@ import com.game.utils.IpUtils;
 import com.game.utils.PlayerLoginUtils;
 import com.game.utils.RedisUtil;
 import com.game.utils.StringUtils;
+import com.game.utils.login.dto.PlayerRedisEntity;
 import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
 import org.jeecg.modules.system.mapper.brazil.BrazilAgentGameDomainNameBaseMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
@@ -73,7 +74,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         if ("OPTIONS".equals(request.getMethod())) {
             return true;
         }
-        if (releaseUrl.containsKey(request.getRequestURI())){
+        if (releaseUrl.containsKey(request.getRequestURI())) {
             return true;
         }
 //        MultiReadHttpServletRequestWrapper requestWrapper = new MultiReadHttpServletRequestWrapper(request);
@@ -99,11 +100,12 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
                 ThreadLocalUserData.setAgent(agentInfo);
             }
         }
+        ThreadLocalUserData.setOrigin(origin);
         String token = request.getHeader("X-T");
         HandlerMethod handlerMethod = (HandlerMethod) handler;
         Method method = handlerMethod.getMethod();
         //检查是否有passToken注释，有则跳过认证
-        if (method.isAnnotationPresent(PassToken.class)&&StringUtils.isBlank(token)) {
+        if (method.isAnnotationPresent(PassToken.class) && StringUtils.isBlank(token)) {
             PassToken passToken = method.getAnnotation(PassToken.class);
             if (passToken.required()) {
                 return true;
@@ -126,8 +128,8 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
             throw new NoLoginException("Login time expires!");
         }
         //玩家账号状态校验
-        QueryPlayerPageListOutDto playerInfo=brazilPlayerInfoMapper.queryBytId(playerRedisEntity.getPlayerId());
-        if(playerInfo==null){
+        QueryPlayerPageListOutDto playerInfo = brazilPlayerInfoMapper.queryBytId(playerRedisEntity.getPlayerId());
+        if (playerInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
         }
         PlayerLoginUtils.verifyPlayerStatus(playerInfo);

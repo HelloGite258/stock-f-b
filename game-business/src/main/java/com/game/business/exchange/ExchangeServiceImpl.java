@@ -10,7 +10,7 @@ import com.game.business.exchange.dto.in.QueryExchangeGiftListInDto;
 import com.game.business.exchange.dto.out.QueryExchangeGiftListOutDto;
 import com.game.business.exchange.mapper.ExchangeMapper;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
-import com.game.config.PlayerRedisEntity;
+import com.game.utils.login.dto.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
@@ -66,7 +66,7 @@ public class ExchangeServiceImpl implements ExchangeService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1040);
         }
 
-        if (BrazilConstants.ES_SEND_STATUS.equals(gift.getGiftPackageType())) {
+        if (BrazilConstants.ES_SEND_STATUS.equals(gift.getGiftPackageType().toString())) {
             //判断使用次数
             if (gift.getUsedTimes() >= gift.getUsableTimes()) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1039);
