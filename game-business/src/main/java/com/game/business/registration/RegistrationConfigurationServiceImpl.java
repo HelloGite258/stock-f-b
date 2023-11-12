@@ -77,6 +77,13 @@ public class RegistrationConfigurationServiceImpl implements RegistrationConfigu
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1055);
             }
         }
+        //真实姓名
+        if(configMap.containsKey(WebConfigConstants.REGISTER_CONFIG_REAL_NAME)){
+            RegistrationConfigurationOutDto config=configMap.get(WebConfigConstants.REGISTER_CONFIG_REAL_NAME);
+            if(config.getDisplayOrNot()&&config.getIsItMandatory()&& StringUtils.isEmpty(dto.getRealName())){
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1082);
+            }
+        }
         //银行信息
         if(configMap.containsKey(WebConfigConstants.REGISTER_CONFIG_BANK_INFO)){
             RegistrationConfigurationOutDto config=configMap.get(WebConfigConstants.REGISTER_CONFIG_BANK_INFO);

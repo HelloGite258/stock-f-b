@@ -151,6 +151,9 @@ public class PlayerServiceImpl implements PlayerService {
         playerInfoData.setLockFlag(0);
         playerInfoData.setStatus(StaticConstant.STATUS_NORMAL);
         playerInfoData.setDelFlag(0);
+        if(StringUtils.isNotBlank(dto.getRealName())){
+            playerInfoData.setRealName(dto.getRealName());
+        }
         brazilPlayerInfoMapper.insert(playerInfoData);
         // 生成玩家钱包数据
         BrazilPlayerWalletInfo data = new BrazilPlayerWalletInfo();

@@ -329,6 +329,10 @@ public enum ServiceErrorCode {
      */
     ERROR1081("1081", "Not within the time limit of the activity!"),
     /**
+     * 真实姓名为空
+     */
+    ERROR1082("1082", "Real name is empty!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),
