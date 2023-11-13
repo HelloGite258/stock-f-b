@@ -15,6 +15,9 @@ import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
 import java.util.List;
 
+/**
+ * @author lw
+ */
 @RestController
 @RequestMapping("bindRewards")
 @Api(tags = "绑定奖励")
@@ -23,7 +26,7 @@ public class BindRewardsController {
     @Resource
     private BindRewardsService bindRewardsService;
 
-    @PostMapping("gameCarouseInfoList")
+    @PostMapping("bindRewardsQuery")
     @ApiOperation(value = "获取绑定活动信息", notes = "获取绑定活动信息")
     public ProResult<List<BindRewardsOutDto>> bindRewardsQuery() {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();

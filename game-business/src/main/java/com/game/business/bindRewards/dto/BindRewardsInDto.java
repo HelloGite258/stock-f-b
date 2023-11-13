@@ -8,7 +8,13 @@ import lombok.Data;
 @Data
 public class BindRewardsInDto {
 
+    /**
+     * 代理ID
+     */
     private Long agentId;
 
+    /**
+     * 活动类型
+     */
     private String activityType;
 }
