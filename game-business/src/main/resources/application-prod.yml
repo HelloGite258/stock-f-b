@@ -26,6 +26,7 @@ game:
   lotteryGameBaseUrl: http://127.0.0.1:8001/lottery
   fcGameBaseUrl: http://127.0.0.1:8001/fc
   dataGameBaseUrl: http://127.0.0.1:8001/tada
+  pixPayBaseUrl: http://127.0.0.1:8188/pixPay
 
 mybatis-plus:
   configuration:
