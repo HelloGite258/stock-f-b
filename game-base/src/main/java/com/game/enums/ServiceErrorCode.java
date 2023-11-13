@@ -337,6 +337,14 @@ public enum ServiceErrorCode {
      */
     ERROR1083("1083", "Recharge request failed!"),
     /**
+     * 充值请求失败
+     */
+    ERROR1084("1084", "Withdraw request failed!"),
+    /**
+     * PIX 提现请求 - 第三方拒绝 回滚玩家余额失败-此时会标记为退还失败
+     */
+    ERROR1085("1085", "PIX withdraw - Player balance refund failed!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),

@@ -109,4 +109,16 @@ public class BrazilPlayerWalletInfoServiceImpl extends ServiceImpl<BrazilPlayerW
         outDto.setOpAccount(dto.getOperator());
         return outDto;
     }
+
+    @Transactional(rollbackFor = Exception.class)
+    public OpPlayerBalanceOutDto refundBalance(OpPlayerBalanceInDto dto,BigDecimal fee){
+        OpPlayerBalanceOutDto outDto = this.opPlayerBalance(dto);
+        //返回玩家的提现手续费
+        if (fee.compareTo(BigDecimal.ZERO) == 1) {
+            BrazilPlayerWalletInfo walletInfo = this.getPlayerWalletInfoForUpdate(dto.getPlayerId());
+            walletInfo.setWithdrawalFreeLimit(walletInfo.getWithdrawalFreeLimit().add(fee));
+            this.updateById(walletInfo);
+        }
+        return outDto;
+    }
 }

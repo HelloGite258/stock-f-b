@@ -1,6 +1,7 @@
 package com.game.business.transaction.service.impl;
 
 import com.YLZ.game.constants.BaseConstants;
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.bankInfo.BankInfoService;
 import com.game.business.transaction.dto.QueryDwDetailInfoOutDto;
@@ -9,6 +10,7 @@ import com.game.business.transaction.dto.WithdrawalRequiredOutDto;
 import com.game.business.transaction.mapper.TransactionMapper;
 import com.game.business.transaction.service.WithdrawalService;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
+import com.game.common.constant.StaticConstant;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
@@ -17,6 +19,7 @@ import com.game.utils.ExchangeRate;
 import com.game.utils.MD5Util;
 import com.game.utils.StringUtils;
 import lombok.Data;
+import lombok.extern.slf4j.Slf4j;
 import org.jeecg.modules.brazil.exchangeRate.dto.GetExchangeRateDto;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceOutDto;
@@ -26,8 +29,14 @@ import org.jeecg.modules.system.mapper.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jeecg.modules.system.mapper.brazil.currency.entity.CurrencyInfo;
 import org.jeecg.modules.system.mapper.brazil.currency.mapper.BrazilCurrencyInfoMapper;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
@@ -38,6 +47,7 @@ import java.util.Date;
 
 @Data
 @Service
+@Slf4j
 public class WithdrawalServiceImpl implements WithdrawalService {
 
     @Resource
@@ -68,6 +78,10 @@ public class WithdrawalServiceImpl implements WithdrawalService {
     private BrazilPlayerVipInfoMapper brazilPlayerVipInfoMapper;
     @Resource
     private BrazilVerificationOfWithdrawalLogMapper verificationOfWithdrawalLogMapper;
+    @Resource
+    private RestTemplate restTemplate;
+    @Value("${game.pixPayBaseUrl}")
+    String pixPayBaseUrl;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -256,7 +270,8 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         log.setExchangeFeeOdd(brazilPlayerVipInfo.getCommission());
         // 实际金额 - 提现手续费
         log.setOperateAmount(dto.getWithdrawalAmount().subtract(withdrawFree));
-
+        //如果类型为PIX 则请求第三方接口
+        this.reqPixChannelRequest(log,ThreadLocalUserData.getUser().getToken());
         brazilTranscationLogInfoMapper.insert(log);
         return new QueryDwDetailInfoOutDto(log);
     }
@@ -367,5 +382,56 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         dto.setFreeWithdrawalFee(playerWalletInfo.getWithdrawalFreeLimit());
         return dto;
     }
+
+    public void reqPixChannelRequest(BrazilTranscationLogInfo logInfo,String token){
+        String reqUrl=pixPayBaseUrl+"/createWithdrawOrder";
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(StaticConstant.X_ACCESS_TOKEN,token);
+        HttpEntity<BrazilTranscationLogInfo> httpEntity = new HttpEntity<BrazilTranscationLogInfo>(logInfo,headers);
+        try {
+            ResponseEntity<JSONObject> rsp=restTemplate.exchange(reqUrl, HttpMethod.GET,httpEntity,JSONObject.class);
+            JSONObject data=rsp.getBody();
+            if(!data.getInteger("code").equals(200)){
+                log.error("代付请求失败，请求成功-返回错误,dto:{}",data);
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1084);
+            }
+            logInfo.setThirdTransactionId(data.getString("dis_order_no"));
+            //订单状态
+            Integer status=data.getInteger("status");
+            if(status==2){//代付成功
+                logInfo.setOperateStatus(BaseConstants.COMMON_ORDER_STATUS_SUCCESS);
+                //更新玩家的总充值、总提现、流水
+                playerInfoMapper.updatePlayerTotalWater(logInfo.getPlayerId(), BigDecimal.ZERO, logInfo.getOperateAmount(), 0, 1);
+            }else if(status==3||status==7){
+                logInfo.setOperateStatus(BaseConstants.COMMON_ORDER_STATUS_REJECT);
+                try {
+                    //需要把钱退回给玩家
+                    OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
+                    opPlayerBalanceInDto.setPlayerId(logInfo.getPlayerId());
+                    opPlayerBalanceInDto.setAgentId(logInfo.getAgentId());
+                    BigDecimal opAmount = logInfo.getOperateAmount().add(logInfo.getExchangeFee());
+                    opPlayerBalanceInDto.setOpAmount(opAmount);
+                    opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_WITHDRAW_REJECT);
+                    opPlayerBalanceInDto.setOperateSource("PIX Withdraw-Reject");
+                    opPlayerBalanceInDto.setTransactionId(logInfo.getThirdTransactionId());
+                    OpPlayerBalanceOutDto outDto=playerWalletInfoService.refundBalance(opPlayerBalanceInDto,logInfo.getExchangeDeductionFee());
+                    logInfo.setOperateBeforeBalance(outDto.getBeforeBalance());
+                    logInfo.setOperateAfterBalance(outDto.getAfterBalance());
+                }catch (Exception e){
+                    log.error(e.getMessage(),e);
+                    logInfo.setOperateStatus(BaseConstants.COMMON_ORDER_STATUS_REFUND_FAIL);//系统异常,提现退还失败
+                }
+
+            }
+        }catch (Exception e){//未捕获异常不回滚
+            log.error(e.getMessage(),e);
+            logInfo.setOperateStatus(BaseConstants.COMMON_ORDER_STATUS_FAIL);
+            //throw new ServiceBaseException(ServiceErrorCode.ERROR1084);
+        }
+
+    }
+
+
+
 
 }
