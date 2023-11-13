@@ -44,8 +44,8 @@ public class DayDepositServiceImpl implements DayDepositService {
                 DayDepositOutDto dayDepositOutDto = new DayDepositOutDto();
                 Map<String, Object> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, Object>>() {
                 });
-                dayDepositOutDto.setDepositAmountLimit(new BigDecimal(Integer.parseInt(map.get("depositAmountLimit").toString())));
-                dayDepositOutDto.setRewardAmount(new BigDecimal(Integer.parseInt(map.get("rewardAmount").toString())));
+                dayDepositOutDto.setDepositAmountLimit(new BigDecimal(map.get("depositAmountLimit").toString()));
+                dayDepositOutDto.setRewardMoney(new BigDecimal(map.get("rewardMoney").toString()));
                 bindRewardsOutDtoList.add(dayDepositOutDto);
 
             }

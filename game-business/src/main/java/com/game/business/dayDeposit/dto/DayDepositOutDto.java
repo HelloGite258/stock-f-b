@@ -17,9 +17,6 @@ public class DayDepositOutDto {
     BigDecimal depositAmountLimit;
 
     @ApiModelProperty(value = "赠送奖励金额")
-    BigDecimal rewardAmount;
-
-    @ApiModelProperty(value = "是否达到领取条件")
-    Boolean dayNum;
+    BigDecimal rewardMoney;
 
 }

@@ -68,7 +68,7 @@ public class BindRewardsServiceImpl implements BindRewardsService {
                 Map<String, Object> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, Object>>() {
                 });
                 bindRewardsOutDto.setActivityType(map.get("signInDay").toString());
-                bindRewardsOutDto.setRewardAmount(new BigDecimal((Integer) map.get("rewardMoney")));
+                bindRewardsOutDto.setRewardAmount(new BigDecimal(map.get("rewardMoney").toString()));
                 bindRewardsOutDtoList.add(bindRewardsOutDto);
             }
         }
@@ -133,7 +133,7 @@ public class BindRewardsServiceImpl implements BindRewardsService {
                     }
 
                     OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
-                    BigDecimal rewardAmount = new BigDecimal((Integer) map.get("rewardMoney"));
+                    BigDecimal rewardAmount = new BigDecimal(map.get("rewardMoney").toString());
                     opPlayerBalanceInDto.setAgentId(bindRewardsInDto.getAgentId());
                     opPlayerBalanceInDto.setPlayerId(brazilPlayerInfo.getId());
                     opPlayerBalanceInDto.setOpAmount(rewardAmount);
