@@ -26,6 +26,7 @@ import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 import org.jeecg.modules.system.mapper.brazil.BrazilTranscationLogInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.constants.Constants;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
@@ -92,6 +93,7 @@ public class DayDepositServiceImpl implements DayDepositService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void dayDepositCollection(DayDepositInDto dayDepositInDto) {
         BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CHECK_IN_DAYDEPOSIT, dayDepositInDto.getAgentId());
         if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
