@@ -87,7 +87,7 @@ public class DepositServiceImpl implements DepositService {
             }
             if (dto.getChannelType().equals("USDT")&& dto.getPayId()!=null) {
                 return createVirtualCurrencyOrder(dto, player);
-            } else if(dto.getChannelType().equals("Bank")&& dto.getPayId()!=null){
+            } else if(dto.getChannelType().equals("BANK")&& dto.getPayId()!=null){
                 return createBankOrder(dto, player);
             }else if(dto.getChannelType().equals("PIX")){
                 return null;
