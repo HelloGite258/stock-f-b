@@ -18,4 +18,6 @@ public class BindRewardsOutDto {
     @ApiModelProperty(value = "奖励金额")
     private BigDecimal rewardAmount;
 
+    @ApiModelProperty(value = "绑定状态")
+    private Boolean bindingStatus = false;
 }

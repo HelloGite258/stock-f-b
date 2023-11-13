@@ -56,18 +56,43 @@ public class BindRewardsServiceImpl implements BindRewardsService {
 
     @Override
     public List<BindRewardsOutDto> bindRewardsQuery(Long agentId) {
+        BrazilPlayerInfo brazilPlayerInfo = ThreadLocalUserData.getUser().getPlayerInfo();
         List<BindRewardsOutDto> bindRewardsOutDtoList = new ArrayList<>();
         BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CHECK_IN_BINDING, agentId);
         if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
             JSONArray jsonArray = JSONArray.parseArray(brazilGameCarouseInfo.getParams());
             for (Object object : jsonArray) {
-                if (object == null) {
-                    continue;
-                }
                 BindRewardsOutDto bindRewardsOutDto = new BindRewardsOutDto();
                 Map<String, Object> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, Object>>() {
                 });
-                bindRewardsOutDto.setActivityType(map.get("signInDay").toString());
+                String signInDay = map.get("signInDay").toString();
+                //判断手机绑定状态
+                if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_PHONE.equals(signInDay)) {
+                    if (brazilPlayerInfo.getMobile() != null) {
+                        bindRewardsOutDto.setBindingStatus(true);
+                    }
+                }
+
+                //判断邮箱绑定状态
+                if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_EMAIL.equals(signInDay)) {
+                    if (brazilPlayerInfo.getMailAddress() != null) {
+                        bindRewardsOutDto.setBindingStatus(true);
+                    }
+                }
+
+                //判断Telegram绑定状态
+                //if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_TELEGRAM.equals(signInDay)) {}
+
+                //判断银行卡绑定状态
+                if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_BANK_CARD.equals(signInDay)) {
+                    Long integer = brazilPlayerAttachBankInfoMapper.selectCount(new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
+                            .eq(BrazilPlayerAttachBankInfo::getAgentId, agentId)
+                            .eq(BrazilPlayerAttachBankInfo::getPlayerId, brazilPlayerInfo.getId()));
+                    if (integer > 0L) {
+                        bindRewardsOutDto.setBindingStatus(true);
+                    }
+                }
+                bindRewardsOutDto.setActivityType(signInDay);
                 bindRewardsOutDto.setRewardAmount(new BigDecimal(map.get("rewardMoney").toString()));
                 bindRewardsOutDtoList.add(bindRewardsOutDto);
             }
@@ -91,31 +116,28 @@ public class BindRewardsServiceImpl implements BindRewardsService {
             }
             JSONArray jsonArray = JSONArray.parseArray(brazilGameCarouseInfo.getParams());
             for (Object object : jsonArray) {
-                if (object == null) {
-                    continue;
-                }
                 Map<String, Object> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, Object>>() {
                 });
                 String signInDay = map.get("signInDay").toString();
                 if (StringUtils.isNotBlank(signInDay) && signInDay.equals(bindRewardsInDto.getActivityType())) {
                     String bindingType = "";
-                    if ("1".equals(signInDay)) {
+                    if (BrazilConstants.BIND_REWARDS_TYPE_PHONE.equals(signInDay)) {
                         if (brazilPlayerInfo.getMailAddress() == null) {
                             throw new ServiceBaseException(ServiceErrorCode.ERROR1072);
                         }
                         bindingType = "Phone";
                     }
-                    if ("2".equals(signInDay)) {
+                    if (BrazilConstants.BIND_REWARDS_TYPE_EMAIL.equals(signInDay)) {
                         if (brazilPlayerInfo.getMailAddress() == null) {
                             throw new ServiceBaseException(ServiceErrorCode.ERROR1072);
                         }
                         bindingType = "Email";
                     }
-                    if ("3".equals(signInDay)) {
+                    if (BrazilConstants.BIND_REWARDS_TYPE_TELEGRAM.equals(signInDay)) {
                         //bindingType = "Telegram";
                         throw new ServiceBaseException(ServiceErrorCode.ERROR1072);
                     }
-                    if ("4".equals(signInDay)) {
+                    if (BrazilConstants.BIND_REWARDS_TYPE_BANK_CARD.equals(signInDay)) {
                         Long integer = brazilPlayerAttachBankInfoMapper.selectCount(new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
                                 .eq(BrazilPlayerAttachBankInfo::getAgentId, brazilPlayerInfo.getAgentId())
                                 .eq(BrazilPlayerAttachBankInfo::getPlayerId, brazilPlayerInfo.getId()));
@@ -127,6 +149,8 @@ public class BindRewardsServiceImpl implements BindRewardsService {
                     //判断是否已经领取
                     BrazilWelfareDeliveryLogsEntity brazilWelfareDeliveryLogsEntity = welfareDeliveryLogsMapper.selectOne(new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
                             .eq(BrazilWelfareDeliveryLogsEntity::getTxid, brazilPlayerInfo.getAccountId() + brazilGameCarouseInfo.getId() + signInDay)
+                            .eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, brazilPlayerInfo.getId())
+                            .eq(BrazilWelfareDeliveryLogsEntity::getAgentId, brazilPlayerInfo.getAgentId())
                             .eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, brazilGameCarouseInfo.getActivityType()));
                     if (brazilWelfareDeliveryLogsEntity != null && BrazilConstants.ES_CLAIM_STATUS_IS.equals(brazilWelfareDeliveryLogsEntity.getStatus())) {
                         throw new ServiceBaseException(ServiceErrorCode.ERROR1004);
@@ -148,7 +172,8 @@ public class BindRewardsServiceImpl implements BindRewardsService {
                     //金币 福利日志 修改余额
                     brazilPlayerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
                     //增加打码
-                    verificationOfWithdrawalLogService.upVerificationOfWithdrawal(brazilPlayerInfo.getAgentId(), brazilPlayerInfo.getId(), BigDecimal.ZERO, rewardAmount, BigDecimal.ZERO, new BigDecimal(map.get("betAmountLimit").toString()), null);
+                    verificationOfWithdrawalLogService.upVerificationOfWithdrawal(brazilPlayerInfo.getAgentId(), brazilPlayerInfo.getId(),
+                            BigDecimal.ZERO, rewardAmount, BigDecimal.ZERO, new BigDecimal(map.get("betAmountLimit").toString()), null);
                 }
             }
         }
