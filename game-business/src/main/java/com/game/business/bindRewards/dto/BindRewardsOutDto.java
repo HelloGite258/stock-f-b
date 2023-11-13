@@ -5,6 +5,10 @@ import lombok.Data;
 
 import java.math.BigDecimal;
 
+/**
+ * 绑定奖励返回实体类
+ * @author lw
+ */
 @Data
 public class BindRewardsOutDto {
 
@@ -14,6 +18,4 @@ public class BindRewardsOutDto {
     @ApiModelProperty(value = "奖励金额")
     private BigDecimal rewardAmount;
 
-    @ApiModelProperty(value = "绑定状态")
-    private Boolean bindingStatus = false;
 }
