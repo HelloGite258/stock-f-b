@@ -20,4 +20,7 @@ public class PlayerLoginInDto {
 
     LoginDeviceInfo deviceInfo;
 
+    public LoginDeviceInfo getDeviceInfo() {
+        return deviceInfo==null?new LoginDeviceInfo():deviceInfo;
+    }
 }
