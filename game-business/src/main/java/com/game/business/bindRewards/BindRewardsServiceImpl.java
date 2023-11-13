@@ -2,7 +2,9 @@ package com.game.business.bindRewards;
 
 import com.YLZ.game.constants.BaseConstants;
 import com.YLZ.game.constants.WelfareConstants;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.TypeReference;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.bindRewards.dto.BindRewardsInDto;
 import com.game.business.bindRewards.dto.BindRewardsOutDto;
@@ -63,7 +65,8 @@ public class BindRewardsServiceImpl implements BindRewardsService {
                     continue;
                 }
                 BindRewardsOutDto bindRewardsOutDto = new BindRewardsOutDto();
-                Map<String, Object> map = (Map<String, Object>) object;
+                Map<String, Object> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, Object>>() {
+                });
                 bindRewardsOutDto.setActivityType(map.get("signInDay").toString());
                 bindRewardsOutDto.setRewardAmount(new BigDecimal((Integer) map.get("rewardMoney")));
                 bindRewardsOutDtoList.add(bindRewardsOutDto);
@@ -91,7 +94,8 @@ public class BindRewardsServiceImpl implements BindRewardsService {
                 if (object == null) {
                     continue;
                 }
-                Map<String, Object> map = (Map<String, Object>) object;
+                Map<String, Object> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, Object>>() {
+                });
                 String signInDay = map.get("signInDay").toString();
                 if (StringUtils.isNotBlank(signInDay) && signInDay.equals(bindRewardsInDto.getActivityType())) {
                     String bindingType = "";

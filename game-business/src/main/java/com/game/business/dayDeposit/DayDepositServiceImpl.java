@@ -1,7 +1,9 @@
 package com.game.business.dayDeposit;
 
 import com.YLZ.game.constants.WelfareConstants;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.TypeReference;
 import com.game.business.dayDeposit.dto.DayDepositInDto;
 import com.game.business.dayDeposit.dto.DayDepositOutDto;
 import com.game.business.getActivities.GetActivitiesService;
@@ -40,7 +42,8 @@ public class DayDepositServiceImpl implements DayDepositService {
                     continue;
                 }
                 DayDepositOutDto dayDepositOutDto = new DayDepositOutDto();
-                Map<String, Object> map = (Map<String, Object>) object;
+                Map<String, Object> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, Object>>() {
+                });
                 dayDepositOutDto.setDepositAmountLimit(new BigDecimal(Integer.parseInt(map.get("depositAmountLimit").toString())));
                 dayDepositOutDto.setRewardAmount(new BigDecimal(Integer.parseInt(map.get("rewardAmount").toString())));
                 bindRewardsOutDtoList.add(dayDepositOutDto);
