@@ -153,10 +153,14 @@ public class WithdrawalServiceImpl implements WithdrawalService {
             opPlayerBalanceInDto.setOperateSource("Player Withdraw USDT");
             OpPlayerBalanceOutDto outDto = playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
             bankWithdrawalOrder = createVirtualWithdrawalOrder(dto, playerInfo, brazilPlayerVipInfo, outDto, txid);
-        } else {
+        } else if(dto.getChannelType().equals("BANK")||dto.getChannelType().equals("PIX")){
+            //提现金额取整操作
+            opPlayerBalanceInDto.setOpAmount(opPlayerBalanceInDto.getOpAmount().setScale(0,BigDecimal.ROUND_DOWN));
             opPlayerBalanceInDto.setOperateSource("Player Withdraw");
             OpPlayerBalanceOutDto outDto = playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
             bankWithdrawalOrder = createBankWithdrawalOrder(dto, playerInfo, brazilPlayerVipInfo, outDto, txid);
+        }else{
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1016);
         }
         return bankWithdrawalOrder;
     }
@@ -195,6 +199,10 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         BrazilPlayerAttachBankInfo playerAttachBankInfo = brazilPlayerAttachBankInfoMapper.selectById(dto.getPayId());
         if (playerAttachBankInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1041);
+        }
+        //渠道类型不匹配
+        if(!dto.getChannelType().equals(playerAttachBankInfo.getChannelType())){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1080);
         }
         // 校验对应提现银行是否可用
         if (!bankInfoService.queryDepositBankAvailable(player.getAgentId(), playerAttachBankInfo.getBankName())) {

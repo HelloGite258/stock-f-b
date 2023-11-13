@@ -68,6 +68,7 @@ public class BrazilPlayerWalletInfoServiceImpl extends ServiceImpl<BrazilPlayerW
         logEntity.setPlayerId(dto.getPlayerId());
         logEntity.setAgentId(dto.getAgentId());
         logEntity.setBalanceBefore(beforeBalance);
+        operateAmount=operateAmount.compareTo(BigDecimal.ZERO)==-1?operateAmount.negate():operateAmount;
         logEntity.setOperateAmount(operateAmount);
         logEntity.setBalanceAfter(afterBalance);
         logEntity.setOperateType(dto.getOperateType());
@@ -90,7 +91,7 @@ public class BrazilPlayerWalletInfoServiceImpl extends ServiceImpl<BrazilPlayerW
             deliveryLog.setPlayerId(dto.getPlayerId());
             deliveryLog.setAgentId(dto.getAgentId());
             deliveryLog.setWelfareType(dto.getCarouseType());
-            deliveryLog.setOperateAmount(dto.getOpAmount());
+            deliveryLog.setOperateAmount(operateAmount);
             deliveryLog.setStatisticalDate(LocalDate.now());
             deliveryLog.setStatisticalTime(LocalDateTime.now());
             deliveryLog.setClickTime(LocalDateTime.now());
