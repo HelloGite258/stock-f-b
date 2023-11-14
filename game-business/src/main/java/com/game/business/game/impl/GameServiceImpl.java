@@ -195,7 +195,7 @@ public class GameServiceImpl implements GameService {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         BrazilPlayerInfo outDto = ThreadLocalUserData.getUser().getPlayerInfo();
         if (outDto.getDepositNum() == null || outDto.getDepositNum() <= 0) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1077);
         }
         if (outDto.getTotalin() == null || outDto.getTotalin().compareTo(BigDecimal.ZERO) < 1) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1077);
