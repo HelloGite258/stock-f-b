@@ -337,7 +337,7 @@ public enum ServiceErrorCode {
      */
     ERROR1083("1083", "Recharge request failed!"),
     /**
-     * 充值请求失败
+     * 提现请求失败
      */
     ERROR1084("1084", "Withdraw request failed!"),
     /**

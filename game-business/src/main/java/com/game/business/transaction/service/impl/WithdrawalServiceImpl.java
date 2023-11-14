@@ -392,7 +392,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         headers.add(StaticConstant.X_ACCESS_TOKEN,token);
         HttpEntity<BrazilTranscationLogInfo> httpEntity = new HttpEntity<BrazilTranscationLogInfo>(logInfo,headers);
         try {
-            ResponseEntity<JSONObject> rsp=restTemplate.exchange(reqUrl, HttpMethod.GET,httpEntity,JSONObject.class);
+            ResponseEntity<JSONObject> rsp=restTemplate.exchange(reqUrl, HttpMethod.POST,httpEntity,JSONObject.class);
             JSONObject data=rsp.getBody();
             if(!data.getInteger("code").equals(200)){
                 log.error("代付请求失败，请求成功-返回错误,dto:{}",data);

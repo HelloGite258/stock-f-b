@@ -63,6 +63,10 @@ public class QueryDwDetailInfoOutDto {
     @ApiModelProperty(value = "打款地址")
     String opSourceAddress;
 
+
+    @ApiModelProperty(value = "付款二维码地址")
+    String codeUrl;
+
     public QueryDwDetailInfoOutDto(BrazilTranscationLogInfo data){
         this.setTxid(data.getTransactionId());
         this.setOrderTime(data.getOperateTime());

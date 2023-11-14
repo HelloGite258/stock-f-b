@@ -1,11 +1,13 @@
 package com.game.business.transaction.service.impl;
 
 import com.YLZ.game.constants.BaseConstants;
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.bankInfo.BankInfoService;
 import com.game.business.transaction.dto.DepositInDto;
 import com.game.business.transaction.dto.QueryDwDetailInfoOutDto;
 import com.game.business.transaction.service.DepositService;
+import com.game.common.constant.StaticConstant;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
@@ -22,8 +24,14 @@ import org.jeecg.modules.system.mapper.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jeecg.modules.system.mapper.brazil.currency.entity.CurrencyInfo;
 import org.jeecg.modules.system.mapper.brazil.currency.mapper.BrazilCurrencyInfoMapper;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
@@ -54,6 +62,10 @@ public class DepositServiceImpl implements DepositService {
     private BrazilCurrencyInfoMapper brazilCurrencyInfoMapper;
     @Resource
     private BrazilVirtualPayConfigInfoMapper brazilVirtualPayConfigInfoMapper;
+    @Resource
+    private RestTemplate restTemplate;
+    @Value("${game.pixPayBaseUrl}")
+    String pixPayBaseUrl;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -90,7 +102,7 @@ public class DepositServiceImpl implements DepositService {
             } else if(dto.getChannelType().equals("BANK")&& dto.getPayId()!=null){
                 return createBankOrder(dto, player);
             }else if(dto.getChannelType().equals("PIX")){
-                return null;
+                return createPixDepositOrder(dto,player);
             }else{
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1041);
             }
@@ -222,6 +234,37 @@ public class DepositServiceImpl implements DepositService {
         brazilVirtualExchangeLogInfoMapper.insert(brazilVirtualExchangeLogInfo);
         // 返回dto
         return new QueryDwDetailInfoOutDto(brazilVirtualExchangeLogInfo);
+    }
+
+    private QueryDwDetailInfoOutDto createPixDepositOrder(DepositInDto dto, BrazilPlayerInfo player) {
+        String reqUrl=pixPayBaseUrl+"/createOrder";
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(StaticConstant.X_ACCESS_TOKEN,ThreadLocalUserData.getUser().getToken());
+        JSONObject reqData=new JSONObject();
+        reqData.put("depositAmount",dto.getDepositAmount());
+        reqData.put("joinCarouse",dto.getJoinCarouse());
+        HttpEntity<JSONObject> httpEntity = new HttpEntity<JSONObject>(reqData,headers);
+        try {
+            ResponseEntity<JSONObject> rsp=restTemplate.exchange(reqUrl, HttpMethod.POST,httpEntity,JSONObject.class);
+            JSONObject data=rsp.getBody();
+            if(!data.getInteger("code").equals(200)){
+                log.error("代收请求失败，请求成功-返回错误,dto:{}",data);
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1083);
+            }
+            JSONObject result=data.getJSONObject("result");
+            QueryDwDetailInfoOutDto outDto=new QueryDwDetailInfoOutDto();
+            outDto.setOpAmount(dto.getDepositAmount());
+            outDto.setCodeUrl(result.getString("payUrl"));
+            outDto.setChannelType(dto.getChannelType());
+            outDto.setOrderType(BaseConstants.DW_COMMON_DEPOSIT);
+            outDto.setOrderStatus(BaseConstants.COMMON_ORDER_STATUS_WAIT);
+            outDto.setOrderTime(new Date());
+            outDto.setCurrency(player.getCurrencyCode());
+            return outDto;
+        }catch (Exception e){
+            log.error(e.getMessage(),e);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1083);
+        }
     }
 
 }
