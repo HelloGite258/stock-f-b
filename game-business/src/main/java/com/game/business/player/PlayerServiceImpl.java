@@ -43,6 +43,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -214,6 +215,7 @@ public class PlayerServiceImpl implements PlayerService {
             referralInfo.setParentPlayerAccount(parentPlayer.getCustId());
             referralInfo.setPath(path);
             referralInfo.setAvailFlag(false);
+            referralInfo.setCreateTime(new Date());
             brazilPlayerReferralInfoMapper.insert(referralInfo);
         }
         dto.getDeviceInfo().setAgentId(playerInfoData.getAgentId());
