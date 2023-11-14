@@ -43,6 +43,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -151,6 +152,7 @@ public class PlayerServiceImpl implements PlayerService {
         playerInfoData.setLockFlag(0);
         playerInfoData.setStatus(StaticConstant.STATUS_NORMAL);
         playerInfoData.setDelFlag(0);
+        playerInfoData.setCreateTime(new Date());
         if(StringUtils.isNotBlank(dto.getRealName())){
             playerInfoData.setRealName(dto.getRealName());
         }
