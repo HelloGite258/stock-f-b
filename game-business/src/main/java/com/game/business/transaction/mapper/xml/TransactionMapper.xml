@@ -38,7 +38,8 @@
                     opTime,
                     opAmount,
                     txid,
-                    orderStatus
+                    orderStatus,
+                    channelType
                 from transaction_view_1
                 <where>
                     agentId=${data.agentId}
@@ -60,7 +61,8 @@
                        opTime,
                        opAmount,
                        txid,
-                       orderStatus
+                       orderStatus,
+                        channelType
                    from transaction_view_2
                    <where>
                        agentId=${data.agentId}

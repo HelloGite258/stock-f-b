@@ -28,6 +28,9 @@ public class QueryTranscationDwLogOutDto {
     String txid;//交易id
 
     //订单状态
-    @ApiModelProperty(value = "订单状态 0进行中 1通过 2拒绝 3失效 4异常")
+    @ApiModelProperty(value = "订单状态 0进行中 1通过 2拒绝 3失效 4异常 5异常")
     Integer orderStatus;
+
+    @ApiModelProperty(value = "渠道类型")
+    String channelType;
 }
