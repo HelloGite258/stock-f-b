@@ -152,7 +152,6 @@ public class PlayerServiceImpl implements PlayerService {
         playerInfoData.setLockFlag(0);
         playerInfoData.setStatus(StaticConstant.STATUS_NORMAL);
         playerInfoData.setDelFlag(0);
-        playerInfoData.setCreateTime(new Date());
         if(StringUtils.isNotBlank(dto.getRealName())){
             playerInfoData.setRealName(dto.getRealName());
         }
@@ -216,6 +215,7 @@ public class PlayerServiceImpl implements PlayerService {
             referralInfo.setParentPlayerAccount(parentPlayer.getCustId());
             referralInfo.setPath(path);
             referralInfo.setAvailFlag(false);
+            referralInfo.setCreateTime(new Date());
             brazilPlayerReferralInfoMapper.insert(referralInfo);
         }
         dto.getDeviceInfo().setAgentId(playerInfoData.getAgentId());
