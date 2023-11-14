@@ -241,7 +241,7 @@ public class DepositServiceImpl implements DepositService {
         HttpHeaders headers = new HttpHeaders();
         headers.add(StaticConstant.X_ACCESS_TOKEN,ThreadLocalUserData.getUser().getToken());
         JSONObject reqData=new JSONObject();
-        reqData.put("depositAmount",dto.getDepositAmount());
+        reqData.put("depositAmount",dto.getDepositAmount().setScale(2,BigDecimal.ROUND_UP));
         reqData.put("joinCarouse",dto.getJoinCarouse());
         HttpEntity<JSONObject> httpEntity = new HttpEntity<JSONObject>(reqData,headers);
         try {

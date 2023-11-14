@@ -169,7 +169,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
             bankWithdrawalOrder = createVirtualWithdrawalOrder(dto, playerInfo, brazilPlayerVipInfo, outDto, txid);
         } else if(dto.getChannelType().equals("BANK")||dto.getChannelType().equals("PIX")){
             //提现金额取整操作
-            opPlayerBalanceInDto.setOpAmount(opPlayerBalanceInDto.getOpAmount().setScale(0,BigDecimal.ROUND_DOWN));
+            opPlayerBalanceInDto.setOpAmount(opPlayerBalanceInDto.getOpAmount().setScale(2,BigDecimal.ROUND_DOWN));
             opPlayerBalanceInDto.setOperateSource("Player Withdraw");
             OpPlayerBalanceOutDto outDto = playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
             bankWithdrawalOrder = createBankWithdrawalOrder(dto, playerInfo, brazilPlayerVipInfo, outDto, txid);
