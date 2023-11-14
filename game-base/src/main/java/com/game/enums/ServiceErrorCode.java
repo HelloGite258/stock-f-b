@@ -345,6 +345,14 @@ public enum ServiceErrorCode {
      */
     ERROR1085("1085", "PIX withdraw - Player balance refund failed!"),
     /**
+     * 注册用户名长度不足或超出
+     */
+    ERROR1086("1086", "The registered username length is insufficient or exceeds!"),
+    /**
+     * 注册密码长度不足或超出
+     */
+    ERROR1087("1087", "The registration password length is insufficient or exceeds!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),

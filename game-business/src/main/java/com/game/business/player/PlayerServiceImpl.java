@@ -106,6 +106,12 @@ public class PlayerServiceImpl implements PlayerService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void registerPlayer(RegisterPlayerInDto dto) {
+        if (dto.getPlayerAccount() != null && (dto.getPlayerAccount().length() < 6 || dto.getPlayerAccount().length() > 15)) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1086);
+        }
+        if (dto.getPassword() != null && (dto.getPassword().length() < 8 || dto.getPassword().length() > 20)) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1087);
+        }
         //设置代理信息
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         //代理账号状态校验
@@ -152,7 +158,7 @@ public class PlayerServiceImpl implements PlayerService {
         playerInfoData.setLockFlag(0);
         playerInfoData.setStatus(StaticConstant.STATUS_NORMAL);
         playerInfoData.setDelFlag(0);
-        if(StringUtils.isNotBlank(dto.getRealName())){
+        if (StringUtils.isNotBlank(dto.getRealName())) {
             playerInfoData.setRealName(dto.getRealName());
         }
         brazilPlayerInfoMapper.insert(playerInfoData);
@@ -425,7 +431,7 @@ public class PlayerServiceImpl implements PlayerService {
         return playerAttachBankInfoMapper.selectList(new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
                 .eq(BrazilPlayerAttachBankInfo::getAgentId, agent.getId())
                 .eq(BrazilPlayerAttachBankInfo::getPlayerId, playerInfo.getId())
-                .eq(BrazilPlayerAttachBankInfo::getChannelType, channelType.toUpperCase(Locale.ROOT).replaceAll(" ",""))
+                .eq(BrazilPlayerAttachBankInfo::getChannelType, channelType.toUpperCase(Locale.ROOT).replaceAll(" ", ""))
         );
     }
 
@@ -455,7 +461,7 @@ public class PlayerServiceImpl implements PlayerService {
         bankInfo.setBankCode(bankInfo.getBankCode().replaceAll(" ", ""));
         bankInfo.setAgentId(playerInfo.getAgentId());
         bankInfo.setPlayerId(playerInfo.getId());
-        bankInfo.setRealName(StringUtils.isNotBlank(playerInfo.getRealName())?playerInfo.getRealName(): data.getRealName());
+        bankInfo.setRealName(StringUtils.isNotBlank(playerInfo.getRealName()) ? playerInfo.getRealName() : data.getRealName());
         if (data.getChannelType().equals("PIX")) {
             // 判断PIX唯一性
             if (brazilPlayerAttachBankInfoMapper.selectCount(
