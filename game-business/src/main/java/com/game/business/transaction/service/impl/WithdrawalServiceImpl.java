@@ -245,31 +245,34 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         // 设置提现手续费
         BigDecimal withdrawFree = dto.getWithdrawalAmount().multiply(brazilPlayerVipInfo.getCommission()
                 .divide(new BigDecimal(100), 4, RoundingMode.UNNECESSARY));
+        if(withdrawFree.compareTo(BigDecimal.ZERO)==1){
+            BrazilPlayerWalletInfo playerWalletInfo = playerWalletInfoService.getOne(new LambdaQueryWrapper<BrazilPlayerWalletInfo>()
+                    .eq(BrazilPlayerWalletInfo::getPlayerId, player.getId())
+                    .last(" FOR UPDATE"));
 
-        BrazilPlayerWalletInfo playerWalletInfo = playerWalletInfoService.getOne(new LambdaQueryWrapper<BrazilPlayerWalletInfo>()
-                .eq(BrazilPlayerWalletInfo::getPlayerId, player.getId())
-                .last(" FOR UPDATE"));
+            // 如果手续费大于提现手续费免费额度
+            if (withdrawFree.compareTo(playerWalletInfo.getWithdrawalFreeLimit()) == 1) {
+                if(playerWalletInfo.getWithdrawalFreeLimit().compareTo(BigDecimal.ZERO)==1){
+                    log.setExchangeDeductionFee(playerWalletInfo.getWithdrawalFreeLimit());
+                    playerWalletInfo.setWithdrawalFreeLimit(BigDecimal.ZERO);
+                    playerWalletInfoService.updateById(playerWalletInfo);
+                }
 
-        // 校验提现额度
-        if (dto.getWithdrawalAmount() == null) {
-            log.setExchangeDeductionFee(BigDecimal.ZERO);
+            } else {
+                // 手续费小于提现手续费免费额度
+                log.setExchangeDeductionFee(withdrawFree);
+                playerWalletInfo.setWithdrawalFreeLimit(playerWalletInfo.getWithdrawalFreeLimit().subtract(withdrawFree));
+                playerWalletInfoService.updateById(playerWalletInfo);
+            }
         }
-        // 如果手续费大于提现手续费免费额度
-        else if (withdrawFree.compareTo(playerWalletInfo.getWithdrawalFreeLimit()) > 0) {
-            log.setExchangeDeductionFee(playerWalletInfo.getWithdrawalFreeLimit());
-            playerWalletInfo.setWithdrawalFreeLimit(BigDecimal.ZERO);
-            playerWalletInfoService.updateById(playerWalletInfo);
-        } else {
-            // 手续费小于提现手续费免费额度
-            log.setExchangeDeductionFee(withdrawFree);
-            playerWalletInfo.setWithdrawalFreeLimit(playerWalletInfo.getWithdrawalFreeLimit().subtract(withdrawFree));
-            playerWalletInfoService.updateById(playerWalletInfo);
-        }
+
 
         log.setExchangeFee(withdrawFree);
         log.setExchangeFeeOdd(brazilPlayerVipInfo.getCommission());
         // 实际金额 - 提现手续费
-        log.setOperateAmount(dto.getWithdrawalAmount().subtract(withdrawFree));
+        log.setOperateRealAmount(dto.getWithdrawalAmount().subtract(withdrawFree));
+        // 实际金额 - 提现手续费
+        log.setOperateAmount(dto.getWithdrawalAmount());
         //如果类型为PIX 则请求第三方接口
         this.reqPixChannelRequest(log,ThreadLocalUserData.getUser().getToken());
         brazilTranscationLogInfoMapper.insert(log);
@@ -409,7 +412,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
                     OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
                     opPlayerBalanceInDto.setPlayerId(logInfo.getPlayerId());
                     opPlayerBalanceInDto.setAgentId(logInfo.getAgentId());
-                    BigDecimal opAmount = logInfo.getOperateAmount().add(logInfo.getExchangeFee());
+                    BigDecimal opAmount = logInfo.getOperateAmount();
                     opPlayerBalanceInDto.setOpAmount(opAmount);
                     opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_WITHDRAW_REJECT);
                     opPlayerBalanceInDto.setOperateSource("PIX Withdraw-Reject");
