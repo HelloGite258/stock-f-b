@@ -10,6 +10,7 @@ import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.business.welfareDeliveryLogs.dto.WelfareDeliveryLogsInDto;
 import com.game.business.welfareDeliveryLogs.dto.WelfareDeliveryLogsOutDto;
 import com.game.business.welfareDeliveryLogs.mapper.WelfareDeliveryLogsMapper;
+import com.game.utils.TimeQueryUtil;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
@@ -30,6 +31,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsService {
@@ -50,8 +52,9 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
 
     @Override
     public IPage<WelfareDeliveryLogsOutDto> getMyWelfareReceive(WelfareDeliveryLogsInDto welfareDeliveryLogsInDto) {
+        Map<String, String> mapTime = TimeQueryUtil.timeQuery(welfareDeliveryLogsInDto.getSearchDay());
         return welfareDeliveryLogsMapper.getMyWelfareReceive(new Page<>(welfareDeliveryLogsInDto.getPageNo(),
-                welfareDeliveryLogsInDto.getPageSize()), welfareDeliveryLogsInDto, ThreadLocalUserData.getUser().getPlayerId());
+                welfareDeliveryLogsInDto.getPageSize()), welfareDeliveryLogsInDto, ThreadLocalUserData.getUser().getPlayerId(), mapTime.get("startTime"), mapTime.get("endTime"));
     }
 
     @Override

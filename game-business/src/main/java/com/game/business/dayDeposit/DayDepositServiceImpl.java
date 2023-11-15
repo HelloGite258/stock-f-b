@@ -218,7 +218,7 @@ public class DayDepositServiceImpl implements DayDepositService {
                         .eq(BrazilTranscationLogInfo::getAgentId, agentId)
                         .eq(BrazilTranscationLogInfo::getOrderType, StaticConstant.TRANSCATION_SELECT_TYPE_DEPOSIT)
                         .eq(BrazilTranscationLogInfo::getOperateStatus, Constants.COMMON_ORDER_STATE_PASS)
-                        .in(list != null && list.size() > 0, BrazilTranscationLogInfo::getTransactionId, list)
+                        .in(BrazilTranscationLogInfo::getTransactionId, list)
                         .between(BrazilTranscationLogInfo::getOperateTime, startTime + " 00:00:00", endTime + " 23:59:59"));
     }
 
@@ -232,8 +232,8 @@ public class DayDepositServiceImpl implements DayDepositService {
      * @return 已领取订单Map
      */
     private Map<BigDecimal, Integer> getReceivedNumMap(Long playerId, Long agentId, List<String> list, Map<String, String> mapTime) {
-        List<BrazilTranscationLogInfo> brazilTransCationLogInfoList = getReceivedNumQuery(playerId, agentId,
-                list, mapTime.get("startTime"), mapTime.get("endTime"));
+        List<BrazilTranscationLogInfo> brazilTransCationLogInfoList = list != null && list.size() > 0 ? getReceivedNumQuery(playerId, agentId,
+                list, mapTime.get("startTime"), mapTime.get("endTime")) : null;
         Map<BigDecimal, Integer> receivedNumMap = new HashMap<>(0);
         if (brazilTransCationLogInfoList != null && brazilTransCationLogInfoList.size() > 0) {
             for (BrazilTranscationLogInfo brazilTranscationLogInfo : brazilTransCationLogInfoList) {
