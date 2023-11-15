@@ -8,7 +8,7 @@
                player_id,
                welfare_type,
                operate_amount,
-               statistical_date,
+               statistical_date AS deliveryTime,
                statistical_time,
                `status` AS `status`,
                click_time,
