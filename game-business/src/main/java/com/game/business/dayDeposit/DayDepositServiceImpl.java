@@ -83,8 +83,8 @@ public class DayDepositServiceImpl implements DayDepositService {
                     if (transCationLogInfoList != null && transCationLogInfoList.size() > 0) {
                         dayDepositOutDto.setBindingStatus(true);
                     }
+                    dayDepositOutDto.setReceivedNum(transCationLogInfoList != null ? transCationLogInfoList.size() : 0);
                 }
-                dayDepositOutDto.setReceivedNum(brazilWelfareDeliveryLogsEntity != null ? brazilWelfareDeliveryLogsEntity.size() : 0);
                 dayDepositOutDto.setDayNum(Integer.parseInt(map.get("dayNum").toString()));
                 dayDepositOutDto.setDepositAmountLimit(bigDecimal);
                 dayDepositOutDto.setRewardMoney(new BigDecimal(map.get("rewardMoney").toString()));
