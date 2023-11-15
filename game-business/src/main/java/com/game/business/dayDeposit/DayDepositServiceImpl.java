@@ -80,7 +80,7 @@ public class DayDepositServiceImpl implements DayDepositService {
                 DayDepositOutDto dayDepositOutDto = new DayDepositOutDto();
                 Map<String, Object> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, Object>>() {
                 });
-                BigDecimal bigDecimal = new BigDecimal(map.get("depositAmountLimit").toString());
+                BigDecimal bigDecimal = new BigDecimal(map.get("depositAmountLimit").toString()).setScale(3, BigDecimal.ROUND_HALF_UP);
                 Integer receivedNum = 0;
                 if (receivedNumMap.containsKey(bigDecimal)) {
                     receivedNum = receivedNumMap.get(bigDecimal);
@@ -114,7 +114,7 @@ public class DayDepositServiceImpl implements DayDepositService {
             for (Object object : jsonArray) {
                 Map<String, Object> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, Object>>() {
                 });
-                BigDecimal depositAmountLimit = new BigDecimal(map.get("depositAmountLimit").toString());
+                BigDecimal depositAmountLimit = new BigDecimal(map.get("depositAmountLimit").toString()).setScale(3, BigDecimal.ROUND_HALF_UP);
                 if (dayDepositInDto.getDepositAmountLimit().compareTo(depositAmountLimit) == 0) {
                     Map<String, String> mapTime = TimeQueryUtil.timeQuery(1);
                     List<String> list = null;
@@ -213,7 +213,7 @@ public class DayDepositServiceImpl implements DayDepositService {
     private List<BrazilTranscationLogInfo> getReceivedNumQuery(Long playerId, Long agentId, List<String> list, String startTime, String endTime) {
         return brazilTranscationLogInfoMapper.selectList(
                 new LambdaQueryWrapper<BrazilTranscationLogInfo>()
-                        .select(BrazilTranscationLogInfo::getId, BrazilTranscationLogInfo::getTransactionId)
+                        .select(BrazilTranscationLogInfo::getOperateAmount)
                         .eq(BrazilTranscationLogInfo::getPlayerId, playerId)
                         .eq(BrazilTranscationLogInfo::getAgentId, agentId)
                         .eq(BrazilTranscationLogInfo::getOrderType, StaticConstant.TRANSCATION_SELECT_TYPE_DEPOSIT)
@@ -224,6 +224,7 @@ public class DayDepositServiceImpl implements DayDepositService {
 
     /**
      * 计算每个活动金额的领取次数
+     *
      * @param playerId 玩家ID
      * @param agentId  代理ID
      * @param list     查询的订单集合
@@ -237,7 +238,7 @@ public class DayDepositServiceImpl implements DayDepositService {
         if (brazilTransCationLogInfoList != null && brazilTransCationLogInfoList.size() > 0) {
             for (BrazilTranscationLogInfo brazilTranscationLogInfo : brazilTransCationLogInfoList) {
                 if (receivedNumMap.containsKey(brazilTranscationLogInfo.getOperateAmount())) {
-                    receivedNumMap.put(brazilTranscationLogInfo.getOperateAmount(), receivedNumMap.get(brazilTranscationLogInfo.getOperateAmount()) + 1);
+                    receivedNumMap.put(brazilTranscationLogInfo.getOperateAmount().setScale(3, BigDecimal.ROUND_HALF_UP), receivedNumMap.get(brazilTranscationLogInfo.getOperateAmount()) + 1);
                 } else {
                     receivedNumMap.put(brazilTranscationLogInfo.getOperateAmount(), 1);
                 }
