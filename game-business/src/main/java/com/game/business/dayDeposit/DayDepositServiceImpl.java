@@ -31,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -68,24 +69,42 @@ public class DayDepositServiceImpl implements DayDepositService {
         BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CHECK_IN_DAYDEPOSIT, agentId);
         if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
             JSONArray jsonArray = JSONArray.parseArray(brazilGameCarouseInfo.getParams());
+            //判断是否已经领取
+            List<BrazilWelfareDeliveryLogsEntity> brazilWelfareDeliveryLogsEntity = getWelfareDeliveryLogs(player.getId(), player.getAgentId(), brazilGameCarouseInfo.getActivityType(), mapTime.get("startTime"));
+            List<String> list = null;
+            if (brazilWelfareDeliveryLogsEntity != null && brazilWelfareDeliveryLogsEntity.size() > 0) {
+                list = brazilWelfareDeliveryLogsEntity.stream().map(BrazilWelfareDeliveryLogsEntity::getTxid).collect(Collectors.toList());
+            }
+            List<BrazilTranscationLogInfo> brazilTransCationLogInfoList = getReceivedNumQuery(player.getId(), player.getAgentId(),
+                    list, mapTime.get("startTime"), mapTime.get("endTime"));
+            Map<BigDecimal, Integer> receivedNumMap = new HashMap<>(0);
+            if (brazilTransCationLogInfoList != null && brazilTransCationLogInfoList.size() > 0) {
+                for (BrazilTranscationLogInfo brazilTranscationLogInfo : brazilTransCationLogInfoList) {
+                    if (receivedNumMap.containsKey(brazilTranscationLogInfo.getOperateAmount())) {
+                        receivedNumMap.put(brazilTranscationLogInfo.getOperateAmount(), receivedNumMap.get(brazilTranscationLogInfo.getOperateAmount()) + 1);
+                    } else {
+                        receivedNumMap.put(brazilTranscationLogInfo.getOperateAmount(), 1);
+                    }
+                }
+            }
             for (Object object : jsonArray) {
                 DayDepositOutDto dayDepositOutDto = new DayDepositOutDto();
                 Map<String, Object> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, Object>>() {
                 });
                 BigDecimal bigDecimal = new BigDecimal(map.get("depositAmountLimit").toString());
-                //判断是否已经领取
-                List<BrazilWelfareDeliveryLogsEntity> brazilWelfareDeliveryLogsEntity = getWelfareDeliveryLogs(player.getId(), player.getAgentId(), brazilGameCarouseInfo.getActivityType(), mapTime.get("startTime"));
-                if (brazilWelfareDeliveryLogsEntity != null && brazilWelfareDeliveryLogsEntity.size() < Integer.parseInt(map.get("dayNum").toString())) {
-                    List<String> list = brazilWelfareDeliveryLogsEntity.stream().map(BrazilWelfareDeliveryLogsEntity::getTxid).collect(Collectors.toList());
+                Integer receivedNum = 0;
+                if (receivedNumMap.containsKey(bigDecimal)) {
+                    receivedNum = receivedNumMap.get(bigDecimal);
+                }
+                if (receivedNum < Integer.parseInt(map.get("dayNum").toString())) {
                     //获取当天的充值订单
                     List<BrazilTranscationLogInfo> transCationLogInfoList = getTransCationLogInfo(player.getId(), player.getAgentId(),
                             bigDecimal, list, mapTime.get("startTime"), mapTime.get("endTime"));
                     if (transCationLogInfoList != null && transCationLogInfoList.size() > 0) {
                         dayDepositOutDto.setBindingStatus(true);
                     }
-                    dayDepositOutDto.setReceivedNum(getReceivedNumQuery(player.getId(), player.getAgentId(),
-                            bigDecimal, list, mapTime.get("startTime"), mapTime.get("endTime")));
                 }
+                dayDepositOutDto.setReceivedNum(receivedNum);
                 dayDepositOutDto.setDayNum(Integer.parseInt(map.get("dayNum").toString()));
                 dayDepositOutDto.setDepositAmountLimit(bigDecimal);
                 dayDepositOutDto.setRewardMoney(new BigDecimal(map.get("rewardMoney").toString()));
@@ -192,22 +211,21 @@ public class DayDepositServiceImpl implements DayDepositService {
 
     /**
      * 获取当日充值订单已领取次数
-     * @param playerId      玩家ID
-     * @param agentId       代理ID
-     * @param operateAmount 充值金额
-     * @param list          查询的订单集合
-     * @param startTime     当前日期开始时间
-     * @param endTime       当前日期结束时间
-     * @return 已领取次数
+     *
+     * @param playerId  玩家ID
+     * @param agentId   代理ID
+     * @param list      查询的订单集合
+     * @param startTime 当前日期开始时间
+     * @param endTime   当前日期结束时间
+     * @return 已领取订单集合
      */
-    private Long getReceivedNumQuery(Long playerId, Long agentId, BigDecimal operateAmount, List<String> list, String startTime, String endTime) {
-        return brazilTranscationLogInfoMapper.selectCount(
+    private List<BrazilTranscationLogInfo> getReceivedNumQuery(Long playerId, Long agentId, List<String> list, String startTime, String endTime) {
+        return brazilTranscationLogInfoMapper.selectList(
                 new LambdaQueryWrapper<BrazilTranscationLogInfo>()
                         .select(BrazilTranscationLogInfo::getId, BrazilTranscationLogInfo::getTransactionId)
                         .eq(BrazilTranscationLogInfo::getPlayerId, playerId)
                         .eq(BrazilTranscationLogInfo::getAgentId, agentId)
                         .eq(BrazilTranscationLogInfo::getOrderType, StaticConstant.TRANSCATION_SELECT_TYPE_DEPOSIT)
-                        .eq(BrazilTranscationLogInfo::getOperateAmount, operateAmount)
                         .eq(BrazilTranscationLogInfo::getOperateStatus, Constants.COMMON_ORDER_STATE_PASS)
                         .in(list != null && list.size() > 0, BrazilTranscationLogInfo::getTransactionId, list)
                         .between(BrazilTranscationLogInfo::getOperateTime, startTime + " 00:00:00", endTime + " 23:59:59"));

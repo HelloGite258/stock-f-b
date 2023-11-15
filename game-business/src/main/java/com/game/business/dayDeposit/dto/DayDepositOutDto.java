@@ -23,7 +23,7 @@ public class DayDepositOutDto {
     Integer dayNum;
 
     @ApiModelProperty(value = "已领取次数")
-    Long receivedNum;
+    Integer receivedNum;
 
     @ApiModelProperty(value = "是否达到领取条件")
     private Boolean bindingStatus = false;
