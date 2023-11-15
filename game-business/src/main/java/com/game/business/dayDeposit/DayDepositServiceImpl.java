@@ -75,18 +75,7 @@ public class DayDepositServiceImpl implements DayDepositService {
             if (brazilWelfareDeliveryLogsEntity != null && brazilWelfareDeliveryLogsEntity.size() > 0) {
                 list = brazilWelfareDeliveryLogsEntity.stream().map(BrazilWelfareDeliveryLogsEntity::getTxid).collect(Collectors.toList());
             }
-            List<BrazilTranscationLogInfo> brazilTransCationLogInfoList = getReceivedNumQuery(player.getId(), player.getAgentId(),
-                    list, mapTime.get("startTime"), mapTime.get("endTime"));
-            Map<BigDecimal, Integer> receivedNumMap = new HashMap<>(0);
-            if (brazilTransCationLogInfoList != null && brazilTransCationLogInfoList.size() > 0) {
-                for (BrazilTranscationLogInfo brazilTranscationLogInfo : brazilTransCationLogInfoList) {
-                    if (receivedNumMap.containsKey(brazilTranscationLogInfo.getOperateAmount())) {
-                        receivedNumMap.put(brazilTranscationLogInfo.getOperateAmount(), receivedNumMap.get(brazilTranscationLogInfo.getOperateAmount()) + 1);
-                    } else {
-                        receivedNumMap.put(brazilTranscationLogInfo.getOperateAmount(), 1);
-                    }
-                }
-            }
+            Map<BigDecimal, Integer> receivedNumMap = getReceivedNumMap(player.getId(), player.getAgentId(), list, mapTime);
             for (Object object : jsonArray) {
                 DayDepositOutDto dayDepositOutDto = new DayDepositOutDto();
                 Map<String, Object> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, Object>>() {
@@ -125,19 +114,21 @@ public class DayDepositServiceImpl implements DayDepositService {
             for (Object object : jsonArray) {
                 Map<String, Object> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, Object>>() {
                 });
-                if (dayDepositInDto.getDepositAmountLimit().compareTo(new BigDecimal(map.get("depositAmountLimit").toString())) == 0) {
+                BigDecimal depositAmountLimit = new BigDecimal(map.get("depositAmountLimit").toString());
+                if (dayDepositInDto.getDepositAmountLimit().compareTo(depositAmountLimit) == 0) {
                     Map<String, String> mapTime = TimeQueryUtil.timeQuery(1);
                     List<String> list = null;
                     //判断是否已经领取
                     List<BrazilWelfareDeliveryLogsEntity> brazilWelfareDeliveryLogsEntity = getWelfareDeliveryLogs(player.getId(), player.getAgentId(), brazilGameCarouseInfo.getActivityType(), mapTime.get("startTime"));
                     if (brazilWelfareDeliveryLogsEntity != null) {
-                        if (brazilWelfareDeliveryLogsEntity.size() >= Integer.parseInt(map.get("dayNum").toString())) {
+                        list = brazilWelfareDeliveryLogsEntity.stream().map(BrazilWelfareDeliveryLogsEntity::getTxid).collect(Collectors.toList());
+                        Map<BigDecimal, Integer> receivedNumMap = getReceivedNumMap(player.getId(), player.getAgentId(), list, mapTime);
+                        if (receivedNumMap.containsKey(depositAmountLimit) && receivedNumMap.get(depositAmountLimit) >= Integer.parseInt(map.get("dayNum").toString())) {
                             throw new ServiceBaseException(ServiceErrorCode.ERROR1004);
                         }
-                        list = brazilWelfareDeliveryLogsEntity.stream().map(BrazilWelfareDeliveryLogsEntity::getTxid).collect(Collectors.toList());
                     }
                     //获取当天的充值订单
-                    List<BrazilTranscationLogInfo> transCationLogInfoList = getTransCationLogInfo(player.getId(), player.getAgentId(), dayDepositInDto.getDepositAmountLimit(),
+                    List<BrazilTranscationLogInfo> transCationLogInfoList = getTransCationLogInfo(player.getId(), player.getAgentId(), depositAmountLimit,
                             list, mapTime.get("startTime"), mapTime.get("endTime"));
                     if (transCationLogInfoList != null && transCationLogInfoList.size() > 0) {
                         OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
@@ -229,5 +220,28 @@ public class DayDepositServiceImpl implements DayDepositService {
                         .eq(BrazilTranscationLogInfo::getOperateStatus, Constants.COMMON_ORDER_STATE_PASS)
                         .in(list != null && list.size() > 0, BrazilTranscationLogInfo::getTransactionId, list)
                         .between(BrazilTranscationLogInfo::getOperateTime, startTime + " 00:00:00", endTime + " 23:59:59"));
+    }
+
+    /**
+     * @param playerId 玩家ID
+     * @param agentId  代理ID
+     * @param list     查询的订单集合
+     * @param mapTime  当前日期集合
+     * @return 已领取订单Map
+     */
+    private Map<BigDecimal, Integer> getReceivedNumMap(Long playerId, Long agentId, List<String> list, Map<String, String> mapTime) {
+        List<BrazilTranscationLogInfo> brazilTransCationLogInfoList = getReceivedNumQuery(playerId, agentId,
+                list, mapTime.get("startTime"), mapTime.get("endTime"));
+        Map<BigDecimal, Integer> receivedNumMap = new HashMap<>(0);
+        if (brazilTransCationLogInfoList != null && brazilTransCationLogInfoList.size() > 0) {
+            for (BrazilTranscationLogInfo brazilTranscationLogInfo : brazilTransCationLogInfoList) {
+                if (receivedNumMap.containsKey(brazilTranscationLogInfo.getOperateAmount())) {
+                    receivedNumMap.put(brazilTranscationLogInfo.getOperateAmount(), receivedNumMap.get(brazilTranscationLogInfo.getOperateAmount()) + 1);
+                } else {
+                    receivedNumMap.put(brazilTranscationLogInfo.getOperateAmount(), 1);
+                }
+            }
+        }
+        return receivedNumMap;
     }
 }
