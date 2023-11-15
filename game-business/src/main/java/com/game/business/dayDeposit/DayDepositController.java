@@ -27,7 +27,7 @@ public class DayDepositController {
     @Resource
     private DayDepositService dayDepositService;
 
-    @PostMapping("dayDepositQuery")
+    @GetMapping("dayDepositQuery")
     @ApiOperation(value = "获取每日充值活动信息", notes = "获取每日充值活动信息")
     public ProResult<List<DayDepositOutDto>> dayDepositQuery() {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();

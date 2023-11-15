@@ -26,7 +26,7 @@ public class BindRewardsController {
     @Resource
     private BindRewardsService bindRewardsService;
 
-    @PostMapping("bindRewardsQuery")
+    @GetMapping("bindRewardsQuery")
     @ApiOperation(value = "获取绑定活动信息", notes = "获取绑定活动信息")
     public ProResult<List<BindRewardsOutDto>> bindRewardsQuery() {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
