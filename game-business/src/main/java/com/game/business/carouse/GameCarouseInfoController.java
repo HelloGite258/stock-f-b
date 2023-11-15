@@ -35,4 +35,24 @@ public class GameCarouseInfoController {
         return ProResult.success(gameCarouseInfoService.gameCarouseInfoList(agentInfo.getId()));
     }
 
+    @PassToken
+    @GetMapping("gameCarouseInfoByType")
+    @ApiOperation(value = "根据类型获取活动", notes = "根据类型获取活动")
+    public ProResult<GameCarouseInfoOutDto> gameCarouseInfoByType(Integer type) {
+        if (type==null){
+            return ProResult.success(new GameCarouseInfoOutDto());
+        }
+        AgentInfo agentInfo = ThreadLocalUserData.getAgent();
+        if (agentInfo == null) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
+        }
+        List<GameCarouseInfoOutDto> list=gameCarouseInfoService.gameCarouseInfoList(agentInfo.getId());
+        for (GameCarouseInfoOutDto gameCarouseInfoOutDto : list) {
+            if(gameCarouseInfoOutDto.getActivityType().equals(type)){
+                return ProResult.success(gameCarouseInfoOutDto);
+            }
+        }
+        return ProResult.success(new GameCarouseInfoOutDto());
+    }
+
 }
