@@ -16,7 +16,7 @@ public interface WelfareDeliveryLogsMapper extends BaseMapper<BrazilWelfareDeliv
 
     IPage<WelfareDeliveryLogsOutDto> getMyWelfareReceive(@Param("objectPage") Page<Object> objectPage,
                                                          @Param("data") WelfareDeliveryLogsInDto welfareDeliveryLogsInDto,
-                                                         @Param("playerId") Long playerId);
+                                                         @Param("playerId") Long playerId,@Param("startTime") String startTime,@Param("endTime") String endTime);
 
     /**
      * 查询玩家指定活动的领取记录list

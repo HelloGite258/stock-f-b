@@ -3,6 +3,7 @@ package com.game.business.welfareDeliveryLogs.dto;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.NonNull;
 import org.jeecg.common.system.vo.PageListVo;
 
 @EqualsAndHashCode(callSuper = true)
@@ -25,6 +26,6 @@ public class WelfareDeliveryLogsInDto extends PageListVo {
      * 搜索时间类型 1 当天 2 昨天 3 近七天 4 近三十天
      */
     @ApiModelProperty(value = "查询类型 1.当天 2.昨天 3.近7天 4.近30天")
-    private Integer searchDate;
+    private Integer searchDay;
 
 }
