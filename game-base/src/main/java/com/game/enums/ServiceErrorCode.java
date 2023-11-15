@@ -353,6 +353,10 @@ public enum ServiceErrorCode {
      */
     ERROR1087("1087", "The registration password length is insufficient or exceeds!"),
     /**
+     * 测试玩家，不允许该操作
+     */
+    ERROR1088("1088","Test player, this operation is not allowed"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),

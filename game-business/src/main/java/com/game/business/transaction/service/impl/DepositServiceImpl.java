@@ -75,6 +75,9 @@ public class DepositServiceImpl implements DepositService {
         if (player == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
         }
+        if(player.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST)){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1088);
+        }
         Boolean isLock = false;
         // 缓存锁
         String taskExecuteCacheKey = "FB:PROCESS:DEPOSIT:" + player.getId();
