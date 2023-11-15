@@ -83,7 +83,8 @@ public class DayDepositServiceImpl implements DayDepositService {
                     if (transCationLogInfoList != null && transCationLogInfoList.size() > 0) {
                         dayDepositOutDto.setBindingStatus(true);
                     }
-                    dayDepositOutDto.setReceivedNum(transCationLogInfoList != null ? transCationLogInfoList.size() : 0);
+                    dayDepositOutDto.setReceivedNum(getReceivedNumQuery(player.getId(), player.getAgentId(),
+                            bigDecimal, list, mapTime.get("startTime"), mapTime.get("endTime")));
                 }
                 dayDepositOutDto.setDayNum(Integer.parseInt(map.get("dayNum").toString()));
                 dayDepositOutDto.setDepositAmountLimit(bigDecimal);
@@ -187,5 +188,28 @@ public class DayDepositServiceImpl implements DayDepositService {
                         .notIn(list != null && list.size() > 0, BrazilTranscationLogInfo::getTransactionId, list)
                         .between(BrazilTranscationLogInfo::getOperateTime, startTime + " 00:00:00", endTime + " 23:59:59")
                         .last("limit 1"));
+    }
+
+    /**
+     * 获取当日充值订单已领取次数
+     * @param playerId      玩家ID
+     * @param agentId       代理ID
+     * @param operateAmount 充值金额
+     * @param list          查询的订单集合
+     * @param startTime     当前日期开始时间
+     * @param endTime       当前日期结束时间
+     * @return 已领取次数
+     */
+    private Long getReceivedNumQuery(Long playerId, Long agentId, BigDecimal operateAmount, List<String> list, String startTime, String endTime) {
+        return brazilTranscationLogInfoMapper.selectCount(
+                new LambdaQueryWrapper<BrazilTranscationLogInfo>()
+                        .select(BrazilTranscationLogInfo::getId, BrazilTranscationLogInfo::getTransactionId)
+                        .eq(BrazilTranscationLogInfo::getPlayerId, playerId)
+                        .eq(BrazilTranscationLogInfo::getAgentId, agentId)
+                        .eq(BrazilTranscationLogInfo::getOrderType, StaticConstant.TRANSCATION_SELECT_TYPE_DEPOSIT)
+                        .eq(BrazilTranscationLogInfo::getOperateAmount, operateAmount)
+                        .eq(BrazilTranscationLogInfo::getOperateStatus, Constants.COMMON_ORDER_STATE_PASS)
+                        .in(list != null && list.size() > 0, BrazilTranscationLogInfo::getTransactionId, list)
+                        .between(BrazilTranscationLogInfo::getOperateTime, startTime + " 00:00:00", endTime + " 23:59:59"));
     }
 }
