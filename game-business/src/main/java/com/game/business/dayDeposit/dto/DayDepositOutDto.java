@@ -19,6 +19,12 @@ public class DayDepositOutDto {
     @ApiModelProperty(value = "赠送奖励金额")
     BigDecimal rewardMoney;
 
+    @ApiModelProperty(value = "可领取次数")
+    Integer dayNum;
+
+    @ApiModelProperty(value = "已领取次数")
+    Integer receivedNum;
+
     @ApiModelProperty(value = "是否达到领取条件")
     private Boolean bindingStatus = false;
 

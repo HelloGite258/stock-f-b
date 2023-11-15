@@ -84,6 +84,8 @@ public class DayDepositServiceImpl implements DayDepositService {
                         dayDepositOutDto.setBindingStatus(true);
                     }
                 }
+                dayDepositOutDto.setReceivedNum(brazilWelfareDeliveryLogsEntity != null ? brazilWelfareDeliveryLogsEntity.size() : 0);
+                dayDepositOutDto.setDayNum(Integer.parseInt(map.get("dayNum").toString()));
                 dayDepositOutDto.setDepositAmountLimit(bigDecimal);
                 dayDepositOutDto.setRewardMoney(new BigDecimal(map.get("rewardMoney").toString()));
                 bindRewardsOutDtoList.add(dayDepositOutDto);
