@@ -223,6 +223,7 @@ public class DayDepositServiceImpl implements DayDepositService {
     }
 
     /**
+     * 计算每个活动金额的领取次数
      * @param playerId 玩家ID
      * @param agentId  代理ID
      * @param list     查询的订单集合
