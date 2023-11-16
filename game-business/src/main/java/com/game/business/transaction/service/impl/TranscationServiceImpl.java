@@ -155,6 +155,9 @@ public class TranscationServiceImpl implements TranscationService {
         }
         dto.setGameBrandName(brandEntity.getBrandName());
         switch (dto.getGameBrandId()){
+            case 1://LOTTERY
+                dto.setViewName("game_log_1");
+                break;
             case 2://PG
                 dto.setViewName("game_log_2");
                 break;
