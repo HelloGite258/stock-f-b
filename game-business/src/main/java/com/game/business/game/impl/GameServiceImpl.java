@@ -1,5 +1,6 @@
 package com.game.business.game.impl;
 
+import com.YLZ.game.constants.BaseConstants;
 import com.YLZ.game.constants.CacheConstant;
 import com.YLZ.game.constants.GameConstants;
 import com.alibaba.fastjson.JSONArray;
@@ -61,19 +62,32 @@ public class GameServiceImpl implements GameService {
 
     @Resource
     RedisUtil redisUtil;
-
+    //TODO TEST
     @Value("${game.pgBaseUrl}")
     String pgBaeUrl;
     @Value("${game.ppGameBaseUrl}")
     String ppGameBaseUrl;
-    @Value("${game.lotteryGameBaseUrl}")
-    String lotteryGameBaseUrl;
     @Value("${game.t1GameBaseUrl}")
     String t1GameBaseUrl;
     @Value("${game.fcGameBaseUrl}")
     String fcGameBaseUrl;
-    @Value("${game.dataGameBaseUrl}")
+    @Value("${game.tadaGameBaseUrl}")
     String tadaGameBaseUrl;
+
+    @Value("${game.lotteryGameBaseUrl}")
+    String lotteryGameBaseUrl;
+    
+    //TODO PROD!!!!!!!
+    @Value("${prod-game.pgBaseUrl}")
+    String pgProdBaeUrl;
+    @Value("${prod-game.ppGameBaseUrl}")
+    String ppProdGameBaseUrl;
+    @Value("${prod-game.t1GameBaseUrl}")
+    String t1ProdGameBaseUrl;
+    @Value("${prod-game.fcGameBaseUrl}")
+    String fcProdGameBaseUrl;
+    @Value("${prod-game.tadaGameBaseUrl}")
+    String tadaProdGameBaseUrl;
 
 /*    @Autowired(required = false) // 这个可以解决idea报错
     @Qualifier("restTemplateOfServe") // 表示根据名称来找bean
@@ -200,6 +214,7 @@ public class GameServiceImpl implements GameService {
         if (outDto.getTotalin() == null || outDto.getTotalin().compareTo(BigDecimal.ZERO) < 1) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1077);
         }
+        Boolean isTest=outDto.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST);
         String url;
         try {
             switch (dto.getGameBrand()) {
@@ -207,23 +222,28 @@ public class GameServiceImpl implements GameService {
                     url = String.format("https://lottery.lmybet777.com/thirdLogin?memberUsername=%s&userToken=%s&redirectGameId=%s&lang=id-id&redirectUrl=%s", player.getVCustId(), player.getToken(), dto.getGameId(), dto.getReturnUrl());
                     break;
                 case 2://获取pg游戏链接
-                    String pgUrl = pgBaeUrl + "/url/getPgUrl";
+                    String pgUrl = (isTest?pgBaeUrl:pgProdBaeUrl) + "/url/getPgUrl";
+                    log.info("PG-URL:"+pgUrl);
                     url = getPgGameUrl(pgUrl, player, dto);
                     break;
                 case 3:
-                    String ppUrl = ppGameBaseUrl + "/getPpUrl";
+                    String ppUrl = (isTest?ppGameBaseUrl:ppProdGameBaseUrl) + "/getPpUrl";
+                    log.info("PP-URL:"+ppUrl);
                     url = getPpGameUrl(ppUrl, player, dto);
                     break;
                 case 4:
-                    String t1Url = t1GameBaseUrl + "/gameLogin";
+                    String t1Url = (isTest?t1GameBaseUrl:t1ProdGameBaseUrl) + "/gameLogin";
+                    log.info("T1-URL:"+t1Url);
                     url = getT1GameUrl(t1Url, player, dto);
                     break;
                 case 5:
-                    String fcUrl = fcGameBaseUrl + "/gameLogin";
+                    String fcUrl = (isTest?fcGameBaseUrl:fcProdGameBaseUrl) + "/gameLogin";
+                    log.info("FC-URL:"+fcUrl);
                     url = getFcGameUrl(fcUrl, player, dto);
                     break;
                 case 6:
-                    String tadaUrl = tadaGameBaseUrl + "/gameLogin";
+                    String tadaUrl = (isTest?tadaGameBaseUrl:tadaProdGameBaseUrl) + "/gameLogin";
+                    log.info("TADA-URL:"+tadaUrl);
                     url = getTadaGameUrl(tadaUrl, player, dto);
                     break;
                 default:
@@ -235,6 +255,7 @@ public class GameServiceImpl implements GameService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1073);
         }
     }
+
 
     private String getPgGameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto) {
         OkHttpClient.Builder builder =

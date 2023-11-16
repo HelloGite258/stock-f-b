@@ -25,5 +25,5 @@ game:
   ppGameBaseUrl: http://127.0.0.1:8104/prag
   lotteryGameBaseUrl: http://127.0.0.1:8105/lottery
   fcGameBaseUrl: http://127.0.0.1:8106/fc
-  dataGameBaseUrl: http://127.0.0.1:8107/tada
+  tadaGameBaseUrl: http://127.0.0.1:8107/tada
   pixPayBaseUrl: http://127.0.0.1:8188/pixPay

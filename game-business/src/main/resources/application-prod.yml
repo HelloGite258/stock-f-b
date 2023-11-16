@@ -25,8 +25,14 @@ game:
   ppGameBaseUrl: http://172.22.0.8:8001/pp
   lotteryGameBaseUrl: http://172.22.0.8:8001/lottery
   fcGameBaseUrl: http://172.22.0.8:8001/fc
-  dataGameBaseUrl: http://172.22.0.8:8001/tada
+  tadaGameBaseUrl: http://172.22.0.8:8001/tada
   pixPayBaseUrl: http://172.22.0.8:8001/pixPay
+prod-game:
+  pgBaseUrl: http://172.22.0.8:8000/pg
+  t1GameBaseUrl: http://172.22.0.8:8000/t1game
+  ppGameBaseUrl: http://172.22.0.8:8000/pp
+  tadaGameBaseUrl: http://172.22.0.8:8000/tada
+  fcGameBaseUrl: http://172.22.0.8:8001/fc
 
 mybatis-plus:
   configuration:
