@@ -18,15 +18,15 @@ spring:
 server:
   port: 801
 
+#nginx跳转
 game:
-  pgBaseUrl: http://127.0.0.1:8101
-  t1GameBaseUrl: http://127.0.0.1:8103/t1game
-  ppGameBaseUrl: http://127.0.0.1:8104/prag
-  #nginx跳转
-  lotteryGameBaseUrl: http://127.0.0.1:8001/lottery
-  fcGameBaseUrl: http://127.0.0.1:8001/fc
-  dataGameBaseUrl: http://127.0.0.1:8001/tada
-  pixPayBaseUrl: http://127.0.0.1:8001/pixPay
+  pgBaseUrl: http://172.22.0.8:8001/pg
+  t1GameBaseUrl: http://172.22.0.8:8001/t1game
+  ppGameBaseUrl: http://172.22.0.8:8001/pp
+  lotteryGameBaseUrl: http://172.22.0.8:8001/lottery
+  fcGameBaseUrl: http://172.22.0.8:8001/fc
+  dataGameBaseUrl: http://172.22.0.8:8001/tada
+  pixPayBaseUrl: http://172.22.0.8:8001/pixPay
 
 mybatis-plus:
   configuration:
