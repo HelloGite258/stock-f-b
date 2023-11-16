@@ -81,11 +81,13 @@ public class PlayerVipServiceImpl implements PlayerVipService {
                 opPlayerBalanceInDto.setOperateSource("LV." + brazilPlayerVipInfoDto.getVipLevel() + " VIP upgrade bonus");
                 opPlayerBalanceInDto.setRewardLevel(brazilPlayerVipInfoDto.getVipLevel());
                 opPlayerBalanceInDto.setClickIp(ThreadLocalUserData.getUserIp());
+                opPlayerBalanceInDto.setCarouseType(BaseConstants.CAROUSE_TYPE_UPGRADE);
+                opPlayerBalanceInDto.setTransactionId("vip" + System.currentTimeMillis() + "upgrade" + player.getId() + brazilPlayerVipInfoDto.getVipLevel());
                 player.setStatus(brazilPlayerVipInfoDto.getVipLevel());
                 //金币 福利日志 修改余额
                 brazilPlayerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
                 //增加打码
-                verificationOfWithdrawalLogService.upVerificationOfWithdrawal(player.getAgentId(), player.getId(), BigDecimal.ZERO, rewardAmount, BigDecimal.ZERO, brazilPlayerVipInfoDto.getRate(),  null);
+                verificationOfWithdrawalLogService.upVerificationOfWithdrawal(player.getAgentId(), player.getId(), BigDecimal.ZERO, rewardAmount, BigDecimal.ZERO, brazilPlayerVipInfoDto.getRate(), null);
             }
         }
         //修改VIP等级
