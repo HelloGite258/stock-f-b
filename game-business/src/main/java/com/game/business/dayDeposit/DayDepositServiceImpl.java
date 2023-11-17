@@ -192,8 +192,9 @@ public class DayDepositServiceImpl implements DayDepositService {
                         .select(BrazilTranscationLogInfo::getId, BrazilTranscationLogInfo::getTransactionId)
                         .eq(BrazilTranscationLogInfo::getPlayerId, playerId)
                         .eq(BrazilTranscationLogInfo::getAgentId, agentId)
-                        .eq(BrazilTranscationLogInfo::getOrderType, StaticConstant.TRANSCATION_SELECT_TYPE_DEPOSIT)
+                        .and(o -> o.gt(BrazilTranscationLogInfo::getOrderType, StaticConstant.TRANSCATION_SELECT_TYPE_DEPOSIT).or().gt(BrazilTranscationLogInfo::getOrderType, StaticConstant.TRANSCATION_SELECT_TYPE_SYS_DEPOSIT))
                         .eq(BrazilTranscationLogInfo::getOperateAmount, operateAmount)
+                        .eq(BrazilTranscationLogInfo::getJoinDepositCarouse, true)
                         .eq(BrazilTranscationLogInfo::getOperateStatus, Constants.COMMON_ORDER_STATE_PASS)
                         .notIn(list != null && list.size() > 0, BrazilTranscationLogInfo::getTransactionId, list)
                         .between(BrazilTranscationLogInfo::getOperateTime, startTime + " 00:00:00", endTime + " 23:59:59")
@@ -216,7 +217,6 @@ public class DayDepositServiceImpl implements DayDepositService {
                         .select(BrazilTranscationLogInfo::getOperateAmount)
                         .eq(BrazilTranscationLogInfo::getPlayerId, playerId)
                         .eq(BrazilTranscationLogInfo::getAgentId, agentId)
-                        .eq(BrazilTranscationLogInfo::getOrderType, StaticConstant.TRANSCATION_SELECT_TYPE_DEPOSIT)
                         .eq(BrazilTranscationLogInfo::getOperateStatus, Constants.COMMON_ORDER_STATE_PASS)
                         .in(BrazilTranscationLogInfo::getTransactionId, list)
                         .between(BrazilTranscationLogInfo::getOperateTime, startTime + " 00:00:00", endTime + " 23:59:59"));
