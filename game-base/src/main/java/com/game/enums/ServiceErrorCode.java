@@ -357,6 +357,14 @@ public enum ServiceErrorCode {
      */
     ERROR1088("1088","Test player, this operation is not allowed"),
     /**
+     * 充值金额必须大于
+     */
+    ERROR1089("1089","The recharge amount must be greater than "),
+    /**
+     * 充值金额必须小于
+     */
+    ERROR1090("1090","The recharge amount must be less than"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),

@@ -75,7 +75,7 @@ public class DepositServiceImpl implements DepositService {
         if (player == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
         }
-        if(player.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST)){
+        if (player.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST)) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1088);
         }
         Boolean isLock = false;
@@ -95,18 +95,18 @@ public class DepositServiceImpl implements DepositService {
             // 限额判断
             BrazilPayBankLimitInfo limitInfo = bankInfoService.queryBankLimit(player.getAgentId(), dto.getChannelType().equals("USDT") ? 1 : 2);
             if (limitInfo.getDepositMin().compareTo(dto.getDepositAmount()) > 0) {
-                throw new ServiceException("The recharge amount must be greater than " + limitInfo.getDepositMin() + " !");
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1089, limitInfo.getDepositMin().toString());
             }
             if (limitInfo.getDepositMax().compareTo(dto.getDepositAmount()) < 0) {
-                throw new ServiceException("The recharge amount must be less than " + limitInfo.getDepositMax() + " !");
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1090, limitInfo.getDepositMax().toString());
             }
-            if (dto.getChannelType().equals("USDT")&& dto.getPayId()!=null) {
+            if (dto.getChannelType().equals("USDT") && dto.getPayId() != null) {
                 return createVirtualCurrencyOrder(dto, player);
-            } else if(dto.getChannelType().equals("BANK")&& dto.getPayId()!=null){
+            } else if (dto.getChannelType().equals("BANK") && dto.getPayId() != null) {
                 return createBankOrder(dto, player);
-            }else if(dto.getChannelType().equals("PIX")){
-                return createPixDepositOrder(dto,player);
-            }else{
+            } else if (dto.getChannelType().equals("PIX")) {
+                return createPixDepositOrder(dto, player);
+            } else {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1041);
             }
         } finally {
@@ -240,22 +240,22 @@ public class DepositServiceImpl implements DepositService {
     }
 
     private QueryDwDetailInfoOutDto createPixDepositOrder(DepositInDto dto, BrazilPlayerInfo player) {
-        String reqUrl=pixPayBaseUrl+"/createOrder";
+        String reqUrl = pixPayBaseUrl + "/createOrder";
         HttpHeaders headers = new HttpHeaders();
-        headers.add(StaticConstant.X_ACCESS_TOKEN,ThreadLocalUserData.getUser().getToken());
-        JSONObject reqData=new JSONObject();
-        reqData.put("depositAmount",dto.getDepositAmount().setScale(2,BigDecimal.ROUND_UP));
-        reqData.put("joinCarouse",dto.getJoinCarouse());
-        HttpEntity<JSONObject> httpEntity = new HttpEntity<JSONObject>(reqData,headers);
+        headers.add(StaticConstant.X_ACCESS_TOKEN, ThreadLocalUserData.getUser().getToken());
+        JSONObject reqData = new JSONObject();
+        reqData.put("depositAmount", dto.getDepositAmount().setScale(2, BigDecimal.ROUND_UP));
+        reqData.put("joinCarouse", dto.getJoinCarouse());
+        HttpEntity<JSONObject> httpEntity = new HttpEntity<JSONObject>(reqData, headers);
         try {
-            ResponseEntity<JSONObject> rsp=restTemplate.exchange(reqUrl, HttpMethod.POST,httpEntity,JSONObject.class);
-            JSONObject data=rsp.getBody();
-            if(!data.getInteger("code").equals(200)){
-                log.error("代收请求失败，请求成功-返回错误,dto:{}",data);
+            ResponseEntity<JSONObject> rsp = restTemplate.exchange(reqUrl, HttpMethod.POST, httpEntity, JSONObject.class);
+            JSONObject data = rsp.getBody();
+            if (!data.getInteger("code").equals(200)) {
+                log.error("代收请求失败，请求成功-返回错误,dto:{}", data);
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1083);
             }
-            JSONObject result=data.getJSONObject("result");
-            QueryDwDetailInfoOutDto outDto=new QueryDwDetailInfoOutDto();
+            JSONObject result = data.getJSONObject("result");
+            QueryDwDetailInfoOutDto outDto = new QueryDwDetailInfoOutDto();
             outDto.setOpAmount(dto.getDepositAmount());
             outDto.setCodeUrl(result.getString("payUrl"));
             outDto.setChannelType(dto.getChannelType());
@@ -264,8 +264,8 @@ public class DepositServiceImpl implements DepositService {
             outDto.setOrderTime(new Date());
             outDto.setCurrency(player.getCurrencyCode());
             return outDto;
-        }catch (Exception e){
-            log.error(e.getMessage(),e);
+        } catch (Exception e) {
+            log.error(e.getMessage(), e);
             throw new ServiceBaseException(ServiceErrorCode.ERROR1083);
         }
     }

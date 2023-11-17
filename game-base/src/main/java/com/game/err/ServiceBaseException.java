@@ -29,6 +29,11 @@ public class ServiceBaseException extends RuntimeException {
         this.message = errorCode.getErrorMessage();
     }
 
+    public ServiceBaseException(ServiceErrorCode errorCode, String money) {
+        this.errorId = errorCode.toString();
+        this.message = errorCode.getErrorMessage() + money;
+    }
+
     @Override
     public String getMessage() {
         return message;
