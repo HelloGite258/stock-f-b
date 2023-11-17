@@ -363,7 +363,7 @@ public enum ServiceErrorCode {
     /**
      * 充值金额必须小于
      */
-    ERROR1090("1090","The recharge amount must be less than"),
+    ERROR1090("1090","The recharge amount must be less than "),
     /**
      * 系统错误
      */
