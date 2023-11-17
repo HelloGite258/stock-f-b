@@ -84,6 +84,8 @@ public class GameServiceImpl implements GameService {
     String ppProdGameBaseUrl;
     @Value("${prod-game.t1GameBaseUrl}")
     String t1ProdGameBaseUrl;
+    @Value("${prod-game.fcGameBaseUrl}")
+    String fcProdGameBaseUrl;
     @Value("${prod-game.tadaGameBaseUrl}")
     String tadaProdGameBaseUrl;
 
@@ -235,8 +237,7 @@ public class GameServiceImpl implements GameService {
                     url = getT1GameUrl(t1Url, player, dto);
                     break;
                 case 5:
-                    //todo 地址用同一个，配置区分
-                    String fcUrl = fcGameBaseUrl + "/gameLogin";
+                    String fcUrl = (isTest?fcGameBaseUrl:fcProdGameBaseUrl) + "/gameLogin";
                     log.info("FC-URL:"+fcUrl);
                     url = getFcGameUrl(fcUrl, player, dto);
                     break;
