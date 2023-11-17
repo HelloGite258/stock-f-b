@@ -264,7 +264,7 @@ public class GameServiceImpl implements GameService {
         GetPgGameLinkReqDto reqDto = new GetPgGameLinkReqDto();
         reqDto.setPlayerId(player.getPlayerId());
         reqDto.setAid(player.getAgentId());
-        reqDto.setGameCode(dto.getGameCode());
+        reqDto.setGameCode(dto.getGameId());
         reqDto.setLanguage(dto.getLanguage());
         RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), JSONObject.toJSONString(reqDto));
         Request request = new Request.Builder()
