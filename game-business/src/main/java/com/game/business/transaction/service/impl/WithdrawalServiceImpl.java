@@ -277,7 +277,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         // 实际金额 - 提现手续费
         log.setOperateAmount(dto.getWithdrawalAmount());
         //如果类型为PIX 则请求第三方接口
-        this.reqPixChannelRequest(log,ThreadLocalUserData.getUser().getToken());
+        //this.reqPixChannelRequest(log,ThreadLocalUserData.getUser().getToken());
         brazilTranscationLogInfoMapper.insert(log);
         return new QueryDwDetailInfoOutDto(log);
     }

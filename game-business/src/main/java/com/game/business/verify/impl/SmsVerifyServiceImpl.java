@@ -95,7 +95,7 @@ public class SmsVerifyServiceImpl implements SmsVerifyService {
             }
             try {
                 //生成验证码
-                String code = StringUtils.randomGen(6);
+                String code = StringUtils.randomGenNum(6);
                 //发送验证码
                 this.sendCode(key, phone, code, min, websiteInformationConfiguration_KEY_ID.getValue(), websiteInformationConfiguration_KEY_SECRET.getValue());
             } catch (Exception e) {

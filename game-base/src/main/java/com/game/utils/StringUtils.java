@@ -34,6 +34,21 @@ public class StringUtils {
      * @param place 定义随机数的位数
      */
     public static String randomGen(int place) {
+        String base = "qwertyuioplkjhgfdsazxcvbnmQAZWSXEDCRFVTGBYHNUJMIKLOP0123456789";
+        //String base = "0123456789";
+        StringBuilder sb = new StringBuilder();
+        Random rd = new Random();
+        for(int i=0;i<place;i++) {
+            sb.append(base.charAt(rd.nextInt(base.length())));
+        }
+        return sb.toString();
+    }
+
+    /**
+     * 随机数
+     * @param place 定义随机数的位数
+     */
+    public static String randomGenNum(int place) {
         //String base = "qwertyuioplkjhgfdsazxcvbnmQAZWSXEDCRFVTGBYHNUJMIKLOP0123456789";
         String base = "0123456789";
         StringBuilder sb = new StringBuilder();

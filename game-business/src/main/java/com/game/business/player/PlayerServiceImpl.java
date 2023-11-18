@@ -369,6 +369,17 @@ public class PlayerServiceImpl implements PlayerService {
         return num;
     }
 
+    public static void main(String[] args) {
+        String name="41231231";
+        Pattern pattern = Pattern.compile("^[a-zA-Z0-9_]+[?![0-9~@*()_]+$]");
+        Matcher matcher = pattern.matcher(name);
+        boolean usernameValid = matcher.matches();
+        if (!usernameValid) {
+            log.info("no");
+        }else{
+            log.info("yes");
+        }
+    }
 
     public void checkPlayerAccount(String playerAccount, Long agentId) {
         //用户名正则表达式-大小写英文、数字、下划线
