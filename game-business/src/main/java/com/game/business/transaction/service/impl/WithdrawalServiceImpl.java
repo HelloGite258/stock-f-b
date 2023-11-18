@@ -401,6 +401,13 @@ public class WithdrawalServiceImpl implements WithdrawalService {
                 log.error("代付请求失败，请求成功-返回错误,dto:{}",data);
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1084);
             }
+            //打印回调
+            log.info("*************************");
+            log.info("提现回调1：{}",rsp);
+            log.info("提现回调2：{}",data);
+            log.info("*************************");
+            data=data.getJSONObject("result");
+            log.info("提现回调3：{}",data);
             logInfo.setThirdTransactionId(data.getString("dis_order_no"));
             //订单状态
             Integer status=data.getInteger("status");
