@@ -380,14 +380,22 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         dto.setWithdrawalEndTime(limitInfo.getWithdrawEndTime());
         dto.setWithdrawalMin(limitInfo.getWithdrawMin());
         dto.setWithdrawalMax(limitInfo.getWithdrawMax());
-        dto.setDepositMin(limitInfo.getDepositMin());
-        dto.setDepositMax(limitInfo.getDepositMax());
         VerificationOfWithdrawalValueMapOutDto verificationOfWithdrawalValue = verificationOfWithdrawalLogMapper.getVerificationOfWithdrawalValue(player.getPlayerId(), agent.getId());
         dto.setTotal(verificationOfWithdrawalValue.getTotal());
         dto.setRemainder(verificationOfWithdrawalValue.getRemainder());
         BrazilPlayerWalletInfo playerWalletInfo = playerWalletInfoService.getOne(new LambdaQueryWrapper<BrazilPlayerWalletInfo>()
                 .eq(BrazilPlayerWalletInfo::getPlayerId, player.getPlayerId()));
         dto.setFreeWithdrawalFee(playerWalletInfo.getWithdrawalFreeLimit());
+        return dto;
+    }
+
+    @Override
+    public WithdrawalRequiredOutDto getQueryDepositRestrictions(Integer limitType) {
+        AgentInfo agent = ThreadLocalUserData.getAgent();
+        BrazilPayBankLimitInfo limitInfo = bankInfoService.queryBankLimit(agent.getId(), limitType);
+        WithdrawalRequiredOutDto dto = new WithdrawalRequiredOutDto();
+        dto.setDepositMin(limitInfo.getDepositMin());
+        dto.setDepositMax(limitInfo.getDepositMax());
         return dto;
     }
 

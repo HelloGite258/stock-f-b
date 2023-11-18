@@ -21,4 +21,12 @@ public interface WithdrawalService {
      * @return 提现要求
      */
     WithdrawalRequiredOutDto getDepositWithdrawalRequired(Integer limitType);
+
+    /**
+     * 获取玩家的存款要求
+     *
+     * @param limitType 提现类型 1 银行 2 虚拟币
+     * @return 存款要求
+     */
+    WithdrawalRequiredOutDto getQueryDepositRestrictions(Integer limitType);
 }

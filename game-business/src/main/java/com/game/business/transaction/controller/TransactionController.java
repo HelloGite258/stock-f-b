@@ -112,4 +112,12 @@ public class TransactionController {
         return ProResult.success(withdrawalService.getDepositWithdrawalRequired(limitType));
     }
 
+    @GetMapping("/getQueryDepositRestrictions")
+    @ApiOperation(value = "查询玩家充值条件", notes = "查询玩家充值条件")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "limitType", value = "限制类型：1 银行卡 2 USDT", required = true, dataType = "Integer"),
+    })
+    public ProResult<WithdrawalRequiredOutDto> getQueryDepositRestrictions(@Validated Integer limitType) {
+        return ProResult.success(withdrawalService.getQueryDepositRestrictions(limitType));
+    }
 }
