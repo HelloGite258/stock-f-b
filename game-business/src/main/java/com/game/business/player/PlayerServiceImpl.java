@@ -106,10 +106,10 @@ public class PlayerServiceImpl implements PlayerService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void registerPlayer(RegisterPlayerInDto dto) {
-        if (dto.getPlayerAccount() != null && (dto.getPlayerAccount().length() < 6 || dto.getPlayerAccount().length() > 15)) {
+        if (!dto.getPlayerAccount().matches("\\w{6,15}") && !dto.getPlayerAccount().matches(".*[a-zA-Z].*")) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1086);
         }
-        if (dto.getPassword() != null && (dto.getPassword().length() < 8 || dto.getPassword().length() > 20)) {
+        if (dto.getPassword().length() < 8 || dto.getPassword().length() > 20) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1087);
         }
         //设置代理信息
@@ -370,13 +370,13 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     public static void main(String[] args) {
-        String name="41231231";
+        String name = "41231231";
         Pattern pattern = Pattern.compile("^[a-zA-Z0-9_]+[?![0-9~@*()_]+$]");
         Matcher matcher = pattern.matcher(name);
         boolean usernameValid = matcher.matches();
         if (!usernameValid) {
             log.info("no");
-        }else{
+        } else {
             log.info("yes");
         }
     }

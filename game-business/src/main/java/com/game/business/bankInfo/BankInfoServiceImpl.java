@@ -71,6 +71,19 @@ public class BankInfoServiceImpl implements BankInfoService {
     }
 
     @Override
+    public Boolean queryWithdrawAvailable(Long agentId, String bankName) {
+        BrazilPayBankActiveInfo bankActiveInfo = brazilPayBankActiveInfoMapper.selectOne(
+                new LambdaQueryWrapper<BrazilPayBankActiveInfo>()
+                        .eq(BrazilPayBankActiveInfo::getAgentId, agentId)
+                        .eq(BrazilPayBankActiveInfo::getBankName, bankName)
+        );
+        if (bankActiveInfo == null) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1037);
+        }
+        return bankActiveInfo.getWithdrawAvailable();
+    }
+
+    @Override
     @Cacheable(value = CacheConstant.BRAZIL_BANK_LIMIT_CACHE, key = "#agentId + ':' + #limitType", unless = "#result == null")
     public BrazilPayBankLimitInfo queryBankLimit(Long agentId, Integer limitType) {
         BrazilPayBankLimitInfo limitInfo = brazilPayBankLimitMapper.selectOne(

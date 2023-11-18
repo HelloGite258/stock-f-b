@@ -24,6 +24,15 @@ public interface BankInfoService {
     Boolean queryDepositBankAvailable(Long agentId, String bankName);
 
     /**
+     * 获取该银行提现是否可用
+     *
+     * @param agentId  代理id
+     * @param bankName 银行名称
+     * @return 是否可用
+     */
+    Boolean queryWithdrawAvailable(Long agentId, String bankName);
+
+    /**
      * 获取代理的限额配置
      *
      * @param agentId   代理id

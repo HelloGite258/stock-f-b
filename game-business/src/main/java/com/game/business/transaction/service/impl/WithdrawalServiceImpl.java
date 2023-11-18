@@ -222,7 +222,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1080);
         }
         // 校验对应提现银行是否可用
-        if (!bankInfoService.queryDepositBankAvailable(player.getAgentId(), playerAttachBankInfo.getBankName())) {
+        if (!bankInfoService.queryWithdrawAvailable(player.getAgentId(), playerAttachBankInfo.getBankName())) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1037);
         }
         // 生成订单信息
