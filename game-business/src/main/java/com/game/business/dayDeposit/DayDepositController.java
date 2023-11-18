@@ -2,6 +2,7 @@ package com.game.business.dayDeposit;
 
 import com.game.business.dayDeposit.dto.DayDepositInDto;
 import com.game.business.dayDeposit.dto.DayDepositOutDto;
+import com.game.common.annotation.token.PassToken;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
@@ -27,6 +28,7 @@ public class DayDepositController {
     @Resource
     private DayDepositService dayDepositService;
 
+    @PassToken
     @GetMapping("dayDepositQuery")
     @ApiOperation(value = "获取每日充值活动信息", notes = "获取每日充值活动信息")
     public ProResult<List<DayDepositOutDto>> dayDepositQuery() {
