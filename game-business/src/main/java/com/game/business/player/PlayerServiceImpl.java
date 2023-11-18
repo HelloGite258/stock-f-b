@@ -106,9 +106,6 @@ public class PlayerServiceImpl implements PlayerService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void registerPlayer(RegisterPlayerInDto dto) {
-        if (!dto.getPlayerAccount().matches("\\w{6,15}") && !dto.getPlayerAccount().matches(".*[a-zA-Z].*")) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1086);
-        }
         if (dto.getPassword().length() < 8 || dto.getPassword().length() > 20) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1087);
         }
@@ -382,11 +379,19 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     public void checkPlayerAccount(String playerAccount, Long agentId) {
-        //用户名正则表达式-大小写英文、数字、下划线
-        Pattern pattern = Pattern.compile("^[a-zA-Z0-9_]+$");
+        //用户名正则表达式-大小写英文、数字、下划线且6-15位
+        Pattern pattern = Pattern.compile("\\w{6,15}");
+
+        Pattern patternTo = Pattern.compile(".*[a-zA-Z].*");
+
         Matcher matcher = pattern.matcher(playerAccount);
+
+        Matcher matcherTo = patternTo.matcher(playerAccount);
+
         boolean usernameValid = matcher.matches();
-        if (!usernameValid) {
+
+        boolean usernameValidTo = matcherTo.matches();
+        if (!usernameValid || !usernameValidTo) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1015);
         }
         String vcustId = agentId + "_" + playerAccount.toLowerCase(Locale.ROOT);
