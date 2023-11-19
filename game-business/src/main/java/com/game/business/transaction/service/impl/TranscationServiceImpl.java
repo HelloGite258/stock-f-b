@@ -147,13 +147,13 @@ public class TranscationServiceImpl implements TranscationService {
         }
         dto.setPlayerId(player.getPlayerId());
         dto.setAgentId(player.getAgentId());
-/*        Map<String, String> map = TimeQueryUtil.timeQuery(dto.getSearchDay());
+        Map<String, String> map = TimeQueryUtil.timeQuery(dto.getSearchDay());
         dto.setStartDate(map.get("startTime"));
-        dto.setEndDate(map.get("endTime"));*/
+        dto.setEndDate(map.get("endTime"));
         //为空默认查询当日数据
-        if(StringUtils.isBlank(dto.getSearchDate())){
+/*        if(StringUtils.isBlank(dto.getSearchDate())){
             dto.setSearchDate(TimeUtils.getNowTime());
-        }
+        }*/
         //获取品牌信息
         GameBrandEntity brandEntity=gameBrandMapper.selectById(dto.getGameBrandId());
         if(brandEntity==null){
