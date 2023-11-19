@@ -1,12 +1,17 @@
 package com.game.business.exchange;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.game.business.exchange.dto.in.ExchangeInDto;
-import com.game.business.exchange.dto.in.QueryExchangeGiftListInDto;
-import com.game.business.exchange.dto.out.QueryExchangeGiftListOutDto;
 
+/**
+ * @author lw
+ * @date 2023-11-20
+ */
 public interface ExchangeService {
+
+    /**
+     * 礼包码兑换
+     * @param exchangeInDto 礼包码实体类
+     */
     void exchangeCode(ExchangeInDto exchangeInDto);
-    IPage<QueryExchangeGiftListOutDto> queryExchangeList(Page<QueryExchangeGiftListOutDto> page, QueryExchangeGiftListInDto dto);
+
 }
