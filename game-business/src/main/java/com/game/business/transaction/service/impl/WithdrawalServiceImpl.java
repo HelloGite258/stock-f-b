@@ -389,6 +389,16 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         return dto;
     }
 
+    @Override
+    public WithdrawalRequiredOutDto getQueryDepositRestrictions(Integer limitType) {
+        AgentInfo agent = ThreadLocalUserData.getAgent();
+        BrazilPayBankLimitInfo limitInfo = bankInfoService.queryBankLimit(agent.getId(), limitType);
+        WithdrawalRequiredOutDto dto = new WithdrawalRequiredOutDto();
+        dto.setDepositMin(limitInfo.getDepositMin());
+        dto.setDepositMax(limitInfo.getDepositMax());
+        return dto;
+    }
+
     public void reqPixChannelRequest(BrazilTranscationLogInfo logInfo,String token){
         String reqUrl=pixPayBaseUrl+"/createWithdrawOrder";
         HttpHeaders headers = new HttpHeaders();

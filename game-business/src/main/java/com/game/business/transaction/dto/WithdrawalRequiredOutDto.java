@@ -34,6 +34,16 @@ public class WithdrawalRequiredOutDto {
     @ApiModelProperty(value = "提现限制开始时间")
     private String withdrawalStartTime;
     /**
+     * 充值最小额度
+     */
+    @ApiModelProperty(value = "充值最小额度")
+    private BigDecimal depositMin;
+    /**
+     * 充值最大额度
+     */
+    @ApiModelProperty(value = "充值最大额度")
+    private BigDecimal depositMax;
+    /**
      * 提现限制结束时间
      */
     @ApiModelProperty(value = "提现限制结束时间")

@@ -61,9 +61,9 @@ public enum ServiceErrorCode {
      */
     ERROR1014("1014", "This account already exists!"),
     /**
-     * 帐户仅支持大写或小写英文、数字和下划线
+     * 帐户仅支持大写或小写英文、数字和下划线(6-15位，必须包含字母)
      */
-    ERROR1015("1015", "Account only support uppercase or lowercase English, numbers, and underscores!"),
+    ERROR1015("1015", "The account only supports uppercase or lowercase English, numbers, and underscores (6-15 digits, must contain letters)!"),
     /**
      * 类型错误
      */
