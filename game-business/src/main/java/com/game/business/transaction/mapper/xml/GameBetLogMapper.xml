@@ -13,8 +13,8 @@
             from ${data.viewName}
             <where>
                 and playerId = ${data.playerId} and agentId = ${data.agentId}
-                <if test="(data.startDate!=null and data.startDate!='') and (data.endDate!=null and data.endDate!='')">
-                    and gameDate between #{data.startDate} and #{data.endDate}
+                <if test="data.searchDate!=null and data.searchDate!=''">
+                    and gameDate = #{data.searchDate}
                 </if>
             </where>
             order by betTime desc
