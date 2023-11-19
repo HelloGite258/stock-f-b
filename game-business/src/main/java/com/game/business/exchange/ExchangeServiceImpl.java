@@ -13,6 +13,7 @@ import com.game.err.ServiceBaseException;
 import com.game.utils.MD5Util;
 import com.game.utils.StringUtils;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
+import org.jeecg.modules.system.mapper.brazil.area.constants.BrazilConstants;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jeecg.modules.system.mapper.brazil.area.entity.GiftPackConfig;
 import org.jeecg.modules.system.mapper.brazil.area.entity.GiftPackUsageRecord;
@@ -71,6 +72,10 @@ public class ExchangeServiceImpl implements ExchangeService {
         }
         //获取登录用户
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        //当兑换码为指定玩家非指定玩家领取
+        if(BrazilConstants.BIND_SINGLE_PLAYER_NAME_APPOINT.equals(gift.getGiftPackageType()) && !gift.getSinglePlayer().equals(player.getPlayerId())){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1039);
+        }
         //判断当前玩家是否已使用
         Integer count = brazilGiftPackUsageRecordMapper.giftPackUsageRecord(player.getPlayerId(), gift.getId());
         if (count > 0) {
