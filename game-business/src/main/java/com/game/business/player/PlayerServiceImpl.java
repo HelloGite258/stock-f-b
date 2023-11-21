@@ -106,7 +106,7 @@ public class PlayerServiceImpl implements PlayerService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void registerPlayer(RegisterPlayerInDto dto) {
-        if (dto.getPassword().length() < 8 || dto.getPassword().length() > 20) {
+        if (dto.getPassword().length() < 6 || dto.getPassword().length() > 20) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1087);
         }
         //设置代理信息
