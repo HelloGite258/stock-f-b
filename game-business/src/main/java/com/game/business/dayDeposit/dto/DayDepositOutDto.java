@@ -25,7 +25,4 @@ public class DayDepositOutDto {
     @ApiModelProperty(value = "已领取次数")
     Integer receivedNum;
 
-    @ApiModelProperty(value = "是否达到领取条件")
-    private Boolean bindingStatus = false;
-
 }

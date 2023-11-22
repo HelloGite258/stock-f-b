@@ -18,12 +18,14 @@ import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
 import com.game.utils.StringUtils;
 import com.game.utils.TimeQueryUtil;
+import com.game.utils.login.dto.PlayerRedisEntity;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.entity.brazil.BrazilGameCarouseInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilTranscationLogInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 import org.jeecg.modules.system.mapper.brazil.BrazilTranscationLogInfoMapper;
+import org.jeecg.modules.system.mapper.brazil.BrazilWelfareDeliveryLogsMapper;
 import org.jeecg.modules.system.mapper.brazil.area.constants.Constants;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -61,29 +63,19 @@ public class DayDepositServiceImpl implements DayDepositService {
     @Resource
     private VerificationOfWithdrawalLogService verificationOfWithdrawalLogService;
 
+    @Resource
+    private BrazilWelfareDeliveryLogsMapper brazilWelfareDeliveryLogsMapper;
+
     @Override
     public List<DayDepositOutDto> dayDepositQuery(Long agentId) {
         List<DayDepositOutDto> bindRewardsOutDtoList = new ArrayList<>();
         BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CHECK_IN_DAYDEPOSIT, agentId);
+        Map<String, String> mapTime = TimeQueryUtil.timeQuery(1);
         try {
-            BrazilPlayerInfo player = ThreadLocalUserData.getUser().getPlayerInfo();
-            Map<String, String> mapTime = TimeQueryUtil.timeQuery(1);
-            if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
-                JSONArray jsonArray = JSONArray.parseArray(brazilGameCarouseInfo.getParams());
-                //判断是否已经领取
-                List<BrazilWelfareDeliveryLogsEntity> brazilWelfareDeliveryLogsEntity = getWelfareDeliveryLogs(player.getId(), player.getAgentId(), brazilGameCarouseInfo.getActivityType(), mapTime.get("startTime"));
-                List<String> list = null;
-                if (brazilWelfareDeliveryLogsEntity != null && brazilWelfareDeliveryLogsEntity.size() > 0) {
-                    list = brazilWelfareDeliveryLogsEntity.stream().map(BrazilWelfareDeliveryLogsEntity::getTxid).collect(Collectors.toList());
-                }
-                Map<BigDecimal, Integer> receivedNumMap = getReceivedNumMap(player.getId(), player.getAgentId(), list, mapTime);
-                dayDepositOutJson(jsonArray, receivedNumMap, player, mapTime, list, bindRewardsOutDtoList);
-            }
+            PlayerRedisEntity player = ThreadLocalUserData.getUser();
+            dayDepositOutJson(brazilGameCarouseInfo, player, mapTime, bindRewardsOutDtoList);
         } catch (Exception e) {
-            if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
-                JSONArray jsonArray = JSONArray.parseArray(brazilGameCarouseInfo.getParams());
-                dayDepositOutJson(jsonArray, null, null, null, null, bindRewardsOutDtoList);
-            }
+            dayDepositOutJson(brazilGameCarouseInfo, null, mapTime, bindRewardsOutDtoList);
         }
         return bindRewardsOutDtoList;
     }
@@ -235,36 +227,46 @@ public class DayDepositServiceImpl implements DayDepositService {
     /**
      * 活动返回
      *
-     * @param jsonArray             活动JSON
-     * @param receivedNumMap        领取Map
-     * @param player                玩家
+     * @param brazilGameCarouseInfo 活动
+     * @param player                玩家信息
      * @param mapTime               时间区间
-     * @param list                  已领取订单集合
      * @param bindRewardsOutDtoList 返回的活动
      */
-    private void dayDepositOutJson(JSONArray jsonArray, Map<BigDecimal, Integer> receivedNumMap, BrazilPlayerInfo player, Map<String, String> mapTime, List<String> list, List<DayDepositOutDto> bindRewardsOutDtoList) {
-        for (Object object : jsonArray) {
-            DayDepositOutDto dayDepositOutDto = new DayDepositOutDto();
-            Map<String, Object> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, Object>>() {
-            });
-            BigDecimal bigDecimal = new BigDecimal(map.get("depositAmountLimit").toString()).setScale(3, BigDecimal.ROUND_HALF_UP);
-            Integer receivedNum = 0;
-            if (receivedNumMap != null && receivedNumMap.containsKey(bigDecimal)) {
-                receivedNum = receivedNumMap.get(bigDecimal);
-            }
-            if (player != null && receivedNum < Integer.parseInt(map.get("dayNum").toString())) {
-                //获取当天的充值订单
-                List<BrazilTranscationLogInfo> transCationLogInfoList = getTransCationLogInfo(player.getId(), player.getAgentId(),
-                        bigDecimal, list, mapTime.get("startTime"), mapTime.get("endTime"));
-                if (transCationLogInfoList != null && transCationLogInfoList.size() > 0) {
-                    dayDepositOutDto.setBindingStatus(true);
+    private void dayDepositOutJson(BrazilGameCarouseInfo brazilGameCarouseInfo, PlayerRedisEntity player, Map<String, String> mapTime, List<DayDepositOutDto> bindRewardsOutDtoList) {
+        if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
+            Integer level = 0;
+            JSONArray jsonArray = JSONArray.parseArray(brazilGameCarouseInfo.getParams());
+            for (Object object : jsonArray) {
+                Map<String, Object> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, Object>>() {
+                });
+                //已领取次数
+                Integer receivedNum = 0;
+                //可领取次数
+                Integer dayNum = Integer.parseInt(map.get("dayNum").toString());
+                if (player != null) {
+                    //今日日期
+                    String startTime = mapTime.get("startTime");
+                    //判断玩家领取次数
+                    Integer clickNum = brazilWelfareDeliveryLogsMapper.queryClickNumByCarouse(brazilGameCarouseInfo.getActivityType(), level, player.getPlayerId(), startTime);
+                    if (clickNum >= dayNum) {
+                        continue;
+                    } else {
+                        receivedNum = clickNum;
+                    }
+                    //判断同IP领取次数
+                    Integer clickNumByIp = brazilWelfareDeliveryLogsMapper.queryClickNumByCarouseOfIp(brazilGameCarouseInfo.getActivityType(), level, player.getIp(), startTime, player.getAgentId());
+                    if (clickNumByIp >= dayNum) {
+                        continue;
+                    }
                 }
+                DayDepositOutDto dayDepositOutDto = new DayDepositOutDto();
+                BigDecimal bigDecimal = new BigDecimal(map.get("depositAmountLimit").toString()).setScale(3, BigDecimal.ROUND_HALF_UP);
+                dayDepositOutDto.setReceivedNum(receivedNum);
+                dayDepositOutDto.setDayNum(dayNum);
+                dayDepositOutDto.setDepositAmountLimit(bigDecimal);
+                dayDepositOutDto.setRewardMoney(new BigDecimal(map.get("rewardMoney").toString()));
+                bindRewardsOutDtoList.add(dayDepositOutDto);
             }
-            dayDepositOutDto.setReceivedNum(receivedNum);
-            dayDepositOutDto.setDayNum(Integer.parseInt(map.get("dayNum").toString()));
-            dayDepositOutDto.setDepositAmountLimit(bigDecimal);
-            dayDepositOutDto.setRewardMoney(new BigDecimal(map.get("rewardMoney").toString()));
-            bindRewardsOutDtoList.add(dayDepositOutDto);
         }
     }
 }

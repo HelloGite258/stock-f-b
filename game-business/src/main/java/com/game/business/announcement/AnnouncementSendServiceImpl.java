@@ -161,7 +161,7 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
         //发送状态为发送的
         sysAnnouncementInDto.setEsSendStatus(BrazilConstants.ES_SEND_STATUS_SENDING);
         //接收人为当前玩家的
-        sysAnnouncementInDto.setEsAccountId(String.valueOf(ThreadLocalUserData.getUser().getPlayerId()));
+        sysAnnouncementInDto.setEsAccountId(String.valueOf(player.getPlayerId()));
         //推送方式为邮件
         sysAnnouncementInDto.setEsTypeList(esTypeList);
         //发送时间开始时间
