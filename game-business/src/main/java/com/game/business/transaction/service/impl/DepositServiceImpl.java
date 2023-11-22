@@ -170,6 +170,7 @@ public class DepositServiceImpl implements DepositService {
         log.setTransactionId(txid);
         log.setProcessGroupIdx(player.getPlayerGroup());
         log.setJoinDepositCarouse(dto.getJoinCarouse());
+        log.setPlayerIp(ThreadLocalUserData.getUserIp());
         brazilTranscationLogInfoMapper.insert(log);
         //返回dto
         return new QueryDwDetailInfoOutDto(log);
@@ -234,6 +235,7 @@ public class DepositServiceImpl implements DepositService {
         String txid = MD5Util.MD5Encode(player.getId() + ":" + new Date().getTime(), "utf8");
         brazilVirtualExchangeLogInfo.setTransactionId(txid);
         brazilVirtualExchangeLogInfo.setJoinDepositCarouse(dto.getJoinCarouse());
+        brazilVirtualExchangeLogInfo.setPlayerIp(ThreadLocalUserData.getUserIp());
         brazilVirtualExchangeLogInfoMapper.insert(brazilVirtualExchangeLogInfo);
         // 返回dto
         return new QueryDwDetailInfoOutDto(brazilVirtualExchangeLogInfo);
@@ -246,6 +248,7 @@ public class DepositServiceImpl implements DepositService {
         JSONObject reqData = new JSONObject();
         reqData.put("depositAmount", dto.getDepositAmount().setScale(2, BigDecimal.ROUND_UP));
         reqData.put("joinCarouse", dto.getJoinCarouse());
+        reqData.put("playerIp",ThreadLocalUserData.getUserIp());
         HttpEntity<JSONObject> httpEntity = new HttpEntity<JSONObject>(reqData, headers);
         try {
             ResponseEntity<JSONObject> rsp = restTemplate.exchange(reqUrl, HttpMethod.POST, httpEntity, JSONObject.class);

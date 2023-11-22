@@ -42,14 +42,14 @@ public class DayDepositController {
     @GetMapping("dayDepositCollection")
     @ApiOperation(value = "每日充值活动领取", notes = "每日充值活动领取")
     public ProResult<?> dayDepositCollection(@RequestParam("depositAmountLimit") @ApiParam("充值金额") BigDecimal depositAmountLimit) {
-        AgentInfo agentInfo = ThreadLocalUserData.getAgent();
+/*        AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         if (agentInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
         }
         DayDepositInDto dayDepositInDto = new DayDepositInDto();
         dayDepositInDto.setDepositAmountLimit(depositAmountLimit);
         dayDepositInDto.setAgentId(agentInfo.getId());
-        dayDepositService.dayDepositCollection(dayDepositInDto);
+        dayDepositService.dayDepositCollection(dayDepositInDto);*/
         return ProResult.success();
     }
 }
