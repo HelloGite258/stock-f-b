@@ -15,10 +15,8 @@ import com.game.utils.StringUtils;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.mapper.brazil.area.constants.BrazilConstants;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
-import org.jeecg.modules.system.mapper.brazil.area.entity.GiftPackConfig;
 import org.jeecg.modules.system.mapper.brazil.area.entity.GiftPackUsageRecord;
 import org.jeecg.modules.system.mapper.brazil.area.entity.GiftPackageCode;
-import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilGiftPackConfigMapper;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilGiftPackUsageRecordMapper;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilGiftPackageCodeMapper;
 import org.springframework.stereotype.Service;
@@ -42,8 +40,6 @@ public class ExchangeServiceImpl implements ExchangeService {
     @Resource
     private BrazilPlayerWalletInfoService brazilPlayerWalletInfoService;
 
-    @Resource
-    private BrazilGiftPackConfigMapper brazilGiftPackConfigMapper;
 
     @Resource
     private VerificationOfWithdrawalLogService verificationOfWithdrawalLogService;
@@ -113,15 +109,11 @@ public class ExchangeServiceImpl implements ExchangeService {
         giftPackUsageRecord.setGiftAmount(opAmount);
         brazilGiftPackUsageRecordMapper.giftPackUsageRecordInsert(giftPackUsageRecord);
         //修改礼包码状态
-        giftPackageCodeMapper.giftPackageCodeUadateById(giftPackageCode.getId());
-        //获取打码配置
-        GiftPackConfig giftPackConfig = brazilGiftPackConfigMapper.selectOne(new LambdaQueryWrapper<GiftPackConfig>()
-                .select(GiftPackConfig::getRate)
-                .eq(GiftPackConfig::getAgentId, player.getAgentId()));
-        if (giftPackConfig != null && giftPackConfig.getRate() != null && giftPackConfig.getRate().compareTo(new BigDecimal(0)) > 0) {
+        giftPackageCodeMapper.giftPackageCodeUpdateById(giftPackageCode.getId());
+        if (giftPackageCode.getRate() != null && giftPackageCode.getRate().compareTo(new BigDecimal(0)) > 0) {
             //增加打码量
             verificationOfWithdrawalLogService.upVerificationOfWithdrawal(player.getAgentId(), player.getPlayerId(), BigDecimal.ZERO, opAmount, BigDecimal.ZERO,
-                    giftPackConfig.getRate(), null);
+                    giftPackageCode.getRate(), null);
         }
     }
 }
