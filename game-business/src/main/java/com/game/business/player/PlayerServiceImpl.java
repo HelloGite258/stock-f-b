@@ -246,7 +246,7 @@ public class PlayerServiceImpl implements PlayerService {
         String playerAccount = dto.getAccount().replaceAll(" ", "").toLowerCase(Locale.ROOT);
         BrazilPlayerInfo playerInfo = brazilPlayerInfoMapper.queryByVcustId(agentInfo.getId() + "_" + playerAccount);
         if (playerInfo == null) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1013);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
         }
         String url = "password=" + dto.getPassword() + "&salt" + playerInfo.getSalt();
         //密码校验
