@@ -93,7 +93,7 @@ public class DepositServiceImpl implements DepositService {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1044);
             }
             // 限额判断
-            BrazilPayBankLimitInfo limitInfo = bankInfoService.queryBankLimit(player.getAgentId(), dto.getChannelType().equals("USDT") ? 1 : 2);
+            BrazilPayBankLimitInfo limitInfo = bankInfoService.queryBankLimit(player.getAgentId(), dto.getChannelType().equals("USDT") ? 2 : 1);
             if (limitInfo.getDepositMin().compareTo(dto.getDepositAmount()) > 0) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1089, limitInfo.getDepositMin().toString());
             }
