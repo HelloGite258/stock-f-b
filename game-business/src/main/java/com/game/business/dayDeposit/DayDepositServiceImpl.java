@@ -248,15 +248,12 @@ public class DayDepositServiceImpl implements DayDepositService {
                     String startTime = mapTime.get("startTime");
                     //判断玩家领取次数
                     Integer clickNum = brazilWelfareDeliveryLogsMapper.queryClickNumByCarouse(brazilGameCarouseInfo.getActivityType(), level, player.getPlayerId(), startTime);
-                    if (clickNum >= dayNum) {
-                        continue;
-                    } else {
-                        receivedNum = clickNum;
-                    }
                     //判断同IP领取次数
                     Integer clickNumByIp = brazilWelfareDeliveryLogsMapper.queryClickNumByCarouseOfIp(brazilGameCarouseInfo.getActivityType(), level, player.getIp(), startTime, player.getAgentId());
-                    if (clickNumByIp >= dayNum) {
-                        continue;
+                    if (clickNumByIp > clickNum) {
+                        receivedNum = clickNumByIp;
+                    } else {
+                        receivedNum = clickNum;
                     }
                 }
                 DayDepositOutDto dayDepositOutDto = new DayDepositOutDto();
