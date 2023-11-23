@@ -365,6 +365,14 @@ public enum ServiceErrorCode {
      */
     ERROR1090("1090","The recharge amount must be less than "),
     /**
+     * 邮箱格式不正确
+     */
+    ERROR1091("1091","E-mail format is incorrect!"),
+    /**
+     * CPF格式不正确
+     */
+    ERROR1092("1092","CPF format is incorrect!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),

@@ -13,6 +13,7 @@ import com.game.business.registration.RegistrationConfigurationService;
 import com.game.business.verify.SmsVerifyService;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.common.constant.StaticConstant;
+import com.game.util.PixInfoValidUtil;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
@@ -479,6 +480,8 @@ public class PlayerServiceImpl implements PlayerService {
         bankInfo.setPlayerId(playerInfo.getId());
         bankInfo.setRealName(StringUtils.isNotBlank(playerInfo.getRealName()) ? playerInfo.getRealName() : data.getRealName());
         if (data.getChannelType().equals("PIX")) {
+            //格式校验
+            PixInfoValidUtil.pixValid(data);
             // 判断PIX唯一性
             if (brazilPlayerAttachBankInfoMapper.selectCount(
                     new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
