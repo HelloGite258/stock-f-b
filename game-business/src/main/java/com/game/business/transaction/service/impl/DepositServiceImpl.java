@@ -100,15 +100,19 @@ public class DepositServiceImpl implements DepositService {
             if (limitInfo.getDepositMax().compareTo(dto.getDepositAmount()) < 0) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1090, limitInfo.getDepositMax().toString());
             }
+            QueryDwDetailInfoOutDto outDto=null;
             if (dto.getChannelType().equals("USDT") && dto.getPayId() != null) {
-                return createVirtualCurrencyOrder(dto, player);
+                outDto= createVirtualCurrencyOrder(dto, player);
             } else if (dto.getChannelType().equals("BANK") && dto.getPayId() != null) {
-                return createBankOrder(dto, player);
+                outDto=  createBankOrder(dto, player);
             } else if (dto.getChannelType().equals("PIX")) {
-                return createPixDepositOrder(dto, player);
+                outDto=  createPixDepositOrder(dto, player);
             } else {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1041);
             }
+            //订单推送到后台
+            this.pushOrder(outDto);
+            return outDto;
         } finally {
             //解锁
             if (isLock) {
@@ -272,5 +276,16 @@ public class DepositServiceImpl implements DepositService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1083);
         }
     }
+    public void pushOrder(QueryDwDetailInfoOutDto dto){
+        String url="http://172.22.0.8:8000/game-oc/transaction/api/pushOrder";
+        //String url="http://127.0.0.1:8090/gameoc/transaction/api/pushOrder";
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            HttpEntity<QueryDwDetailInfoOutDto> httpEntity = new HttpEntity<QueryDwDetailInfoOutDto>(dto, headers);
+            restTemplate.exchange(url, HttpMethod.POST, httpEntity, JSONObject.class);
+        }catch (Exception e){
+            log.error(e.getMessage(),e);
+        }
 
+    }
 }

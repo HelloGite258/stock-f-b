@@ -7,4 +7,5 @@ public interface DepositService {
 
     QueryDwDetailInfoOutDto submitDeposit(DepositInDto depositInDto);
 
+    void pushOrder(QueryDwDetailInfoOutDto dto);
 }

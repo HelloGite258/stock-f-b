@@ -27,3 +27,9 @@ game:
   fcGameBaseUrl: http://127.0.0.1:8106/fc
   tadaGameBaseUrl: http://127.0.0.1:8107/tada
   pixPayBaseUrl: http://127.0.0.1:8188/pixPay
+prod-game:
+  pgBaseUrl: http://172.22.0.8:8000/pg
+  t1GameBaseUrl: http://172.22.0.8:8000/t1game
+  ppGameBaseUrl: http://172.22.0.8:8000/pp
+  tadaGameBaseUrl: http://172.22.0.8:8000/tada
+  fcGameBaseUrl: http://172.22.0.8:8000/fc

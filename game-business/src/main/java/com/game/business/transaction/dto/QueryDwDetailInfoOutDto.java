@@ -67,6 +67,9 @@ public class QueryDwDetailInfoOutDto {
     @ApiModelProperty(value = "付款二维码地址")
     String codeUrl;
 
+    @ApiModelProperty(value = "玩家账号")
+    String playerAccount;
+
     public QueryDwDetailInfoOutDto(BrazilTranscationLogInfo data){
         this.setTxid(data.getTransactionId());
         this.setOrderTime(data.getOperateTime());
@@ -83,6 +86,7 @@ public class QueryDwDetailInfoOutDto {
         this.setOpSourceBankAccountName(data.getOperateSourceBankAccountName());
         this.setExchangeFee(data.getExchangeFee());
         this.setExchangeDeductionFee(data.getExchangeDeductionFee());
+        this.setPlayerAccount(data.getPlayerAccount());
     }
     public QueryDwDetailInfoOutDto(BrazilVirtualExchangeLogInfo data){
         this.setTxid(data.getTransactionId());
@@ -96,5 +100,6 @@ public class QueryDwDetailInfoOutDto {
         this.setOpSourceAddress(data.getOperateSourceAddress());
         this.setExchangeFee(data.getExchangeFee());
         this.setExchangeDeductionFee(data.getExchangeFeeRate());
+        this.setPlayerAccount(data.getPlayerAccount());
     }
 }

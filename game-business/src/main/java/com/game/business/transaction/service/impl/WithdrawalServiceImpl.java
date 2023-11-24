@@ -8,6 +8,7 @@ import com.game.business.transaction.dto.QueryDwDetailInfoOutDto;
 import com.game.business.transaction.dto.WithdrawalInDto;
 import com.game.business.transaction.dto.WithdrawalRequiredOutDto;
 import com.game.business.transaction.mapper.TransactionMapper;
+import com.game.business.transaction.service.DepositService;
 import com.game.business.transaction.service.WithdrawalService;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.common.constant.StaticConstant;
@@ -82,6 +83,9 @@ public class WithdrawalServiceImpl implements WithdrawalService {
     private RestTemplate restTemplate;
     @Value("${game.pixPayBaseUrl}")
     String pixPayBaseUrl;
+
+    @Resource
+    private DepositService depositService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -179,6 +183,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         }else{
             throw new ServiceBaseException(ServiceErrorCode.ERROR1016);
         }
+        depositService.pushOrder(bankWithdrawalOrder);
         return bankWithdrawalOrder;
     }
 
