@@ -3,6 +3,7 @@ package com.game.business.player;
 import com.YLZ.game.constants.BaseConstants;
 import com.YLZ.game.constants.CacheConstant;
 import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.coinLog.dto.CoinPlayerComputeDto;
 import com.game.business.coinLog.mapper.CoinLogMapper;
@@ -107,6 +108,7 @@ public class PlayerServiceImpl implements PlayerService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void registerPlayer(RegisterPlayerInDto dto) {
+        log.info("register,dto {}", JSONObject.toJSONString(dto));
         if (dto.getPassword().length() < 6 || dto.getPassword().length() > 20) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1087);
         }
