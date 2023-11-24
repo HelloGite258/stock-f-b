@@ -270,6 +270,8 @@ public class DepositServiceImpl implements DepositService {
             outDto.setOrderStatus(BaseConstants.COMMON_ORDER_STATUS_WAIT);
             outDto.setOrderTime(new Date());
             outDto.setCurrency(player.getCurrencyCode());
+            outDto.setTxid(result.getString("txid"));
+            outDto.setPlayerAccount(player.getCustId());
             return outDto;
         } catch (Exception e) {
             log.error(e.getMessage(), e);
