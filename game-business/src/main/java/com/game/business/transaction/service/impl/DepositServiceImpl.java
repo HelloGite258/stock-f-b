@@ -110,8 +110,6 @@ public class DepositServiceImpl implements DepositService {
             } else {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1041);
             }
-            //订单推送到后台
-            this.pushOrder(outDto);
             return outDto;
         } finally {
             //解锁

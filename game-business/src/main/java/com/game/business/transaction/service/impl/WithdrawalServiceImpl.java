@@ -183,7 +183,6 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         }else{
             throw new ServiceBaseException(ServiceErrorCode.ERROR1016);
         }
-        depositService.pushOrder(bankWithdrawalOrder);
         return bankWithdrawalOrder;
     }
 
