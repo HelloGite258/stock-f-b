@@ -6,6 +6,6 @@ RUN mkdir -p /game-business
 
 WORKDIR /game-business
 
-ADD ./game-business/target/game-base-1.0.0.jar ./
+ADD ./game-business/target/game-business-1.0.0.jar ./
 
-CMD java -jar game-base-1.0.0.jar --spring.profiles.active=test -Duser.timezone="America/Sao_Paulo"
+CMD java -jar game-business-1.0.0.jar --spring.profiles.active=test -Duser.timezone="America/Sao_Paulo"
