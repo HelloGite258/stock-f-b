@@ -6,6 +6,7 @@ import com.game.business.game.dto.GameCategoryOutDto;
 import com.game.business.game.dto.GameOrBrandDtoOut;
 import com.game.business.game.dto.GetGameLinkInDto;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 public interface GameService {
@@ -19,4 +20,10 @@ public interface GameService {
     String getGameLink(GetGameLinkInDto dto);
 
     List<GameBrandSelectListOutDto> queryBrandSelectList();
+
+    /**
+     * 查询游戏奖池
+     * @return
+     */
+    BigDecimal queryGamePrizePool();
 }

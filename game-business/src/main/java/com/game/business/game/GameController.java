@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -77,5 +78,10 @@ public class GameController {
         return ProResult.success(gameService.queryBrandSelectList());
     }
 
-
+    @PassToken
+    @ApiOperation(value = "获取游戏奖池金额", notes = "获取游戏奖池金额")
+    @GetMapping("getGamePrizePool")
+    public ProResult<BigDecimal> getGamePrizePool() {
+        return ProResult.success(gameService.queryGamePrizePool());
+    }
 }

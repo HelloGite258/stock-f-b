@@ -5,6 +5,7 @@ import com.YLZ.game.constants.CacheConstant;
 import com.YLZ.game.constants.GameConstants;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.game.business.base.job.GamePrizeJob;
 import com.game.business.game.GameListService;
 import com.game.business.game.GameService;
 import com.game.business.game.brand.GameBrandService;
@@ -21,6 +22,7 @@ import com.game.util.RestUtil;
 import com.game.utils.RedisUtil;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.*;
+import org.jeecg.modules.brazil.base.utils.RandomUtils;
 import org.jeecg.modules.system.entity.brazil.AgentGameEntity;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.entity.brazil.GameInfoEntity;
@@ -420,5 +422,16 @@ public class GameServiceImpl implements GameService {
             outDtos.add(dto);
         }
         return outDtos;
+    }
+
+    @Override
+    public BigDecimal queryGamePrizePool() {
+        AgentInfo agentInfo=ThreadLocalUserData.getAgent();
+        String currency=agentInfo.getCurrencyCode();
+        BigDecimal poolAmount= GamePrizeJob.gamePrizePoolAmount;
+        if(currency.equals("IDR")){
+            poolAmount=poolAmount.multiply(new BigDecimal(3000));
+        }
+        return poolAmount;
     }
 }
