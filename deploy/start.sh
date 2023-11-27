@@ -1,6 +1,5 @@
 #!/bin/bash
 
-bash deploy/pull.sh
 bash deploy/package.sh
 bash deploy/build.sh
 docker stop game-business
