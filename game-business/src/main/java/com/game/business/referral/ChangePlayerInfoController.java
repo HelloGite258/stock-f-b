@@ -1,16 +1,16 @@
 package com.game.business.referral;
 
-import com.game.business.referral.dto.ChangePlayerOutDto;
-import com.game.business.referral.dto.InviteConfigDto;
-import com.game.business.referral.dto.InviteParamConfigDto;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.game.business.referral.dto.*;
 import com.game.common.annotation.token.PassToken;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import org.springframework.web.bind.annotation.*;
+
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
-import java.util.List;
 
 @RestController
 @Api(tags = "玩家邀请")
@@ -23,28 +23,54 @@ public class ChangePlayerInfoController {
     @PassToken
     @GetMapping("changePlayerInfoCount")
     @ApiOperation(value = "玩家邀请数据查询", notes = "玩家邀请数据查询")
-    public ProResult<ChangePlayerOutDto> changePlayerInfoCount(){
+    public ProResult<ChangePlayerOutDto> changePlayerInfoCount() {
         return ProResult.success(changePlayerInfoService.changePlayerInfoCount());
     }
 
     @GetMapping("effectiveBetting")
     @ApiOperation(value = "获取玩家有效投注和总返利", notes = "获取玩家有效投注和总返利")
-    public ProResult<?> effectiveBetting(){
+    public ProResult<?> effectiveBetting() {
         return ProResult.success(changePlayerInfoService.effectiveBetting());
     }
 
     @PassToken
     @GetMapping("queryInviteCarouseConfigList")
     @ApiOperation(value = "获取邀请活动配置以及是否可领取对应奖励", notes = "获取邀请活动配置以及是否可领取对应奖励")
-    public ProResult<InviteConfigDto> queryInviteCarouseConfigList(){
+    public ProResult<InviteConfigDto> queryInviteCarouseConfigList() {
         return ProResult.success(changePlayerInfoService.queryInviteCarouseConfigList());
     }
 
     @GetMapping("getInviteCarouseReward")
     @ApiOperation(value = "领取对应邀请宝箱奖励", notes = "领取对应邀请宝箱奖励")
-    public ProResult<?> getInviteCarouseReward(@RequestParam Integer inviteNum, HttpServletRequest request){
-        changePlayerInfoService.getInviteCarouseReward(inviteNum,request);
+    public ProResult<?> getInviteCarouseReward(@RequestParam Integer inviteNum, HttpServletRequest request) {
+        changePlayerInfoService.getInviteCarouseReward(inviteNum, request);
         return ProResult.success();
     }
 
+    @GetMapping("getMySubordinates")
+    @ApiOperation(value = "获取收益总数居", notes = "获取收益总数居")
+    public ProResult<MyInvitationDataOutDto> getMySubordinates() {
+        MyInvitationDataOutDto myInvitationDataDto = new MyInvitationDataOutDto();
+        return ProResult.success(myInvitationDataDto);
+    }
+
+    @GetMapping("getContributingUsers")
+    @ApiOperation(value = "获取游戏收益", notes = "获取游戏收益")
+    public ProResult<IPage<SubordinateDataOutDto>> getContributingUsers(@ApiParam("页") Integer pageNo, @ApiParam("数量") Integer pageSize,
+                                                                        String startTime, String endTime,
+                                                                        @ApiParam("游戏品牌类型")Integer gameType) {
+        return ProResult.success(null);
+    }
+
+    @GetMapping("getPlayersSubordinate")
+    @ApiOperation(value = "获取下级玩家", notes = "获取下级玩家")
+    public ProResult<IPage<ContributingUsersOutDto>> getPlayersSubordinate(PlayerInDto playerInDto) {
+        return ProResult.success(null);
+    }
+
+    @GetMapping("getPlayerSubordinate")
+    @ApiOperation(value = "获取所有有效玩家", notes = "获取所有有效玩家")
+    public ProResult<IPage<PlayerSubordinateOutDto>> getPlayerSubordinate(PlayerInDto playerInDto) {
+        return ProResult.success(null);
+    }
 }

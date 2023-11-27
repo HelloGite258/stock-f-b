@@ -1,0 +1,22 @@
+package com.game.business.referral.dto;
+
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+import org.jeecg.common.system.vo.PageListVo;
+
+/**
+ * @author lw
+ * @date 2023-11-27
+ */
+@Data
+public class PlayerInDto extends PageListVo {
+
+    @ApiModelProperty(value = "玩家账号")
+    private String playerId;
+
+    @ApiModelProperty(value = "开始日期")
+    private String startTime;
+
+    @ApiModelProperty(value = "结束日期")
+    private String endTime;
+}
