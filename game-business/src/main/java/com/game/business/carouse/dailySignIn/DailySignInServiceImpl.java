@@ -82,15 +82,13 @@ public class DailySignInServiceImpl implements DailySignInService {
     @Override
     public SignInParamConfigDto getSignInReward() {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
-        SignInParamConfigDto outDto = new SignInParamConfigDto();
+        SignInParamConfigDto outDto;
         for (GameCarouseInfoOutDto carouseInfoOutDto : gameCarouseInfoService.gameCarouseInfoList(agentInfo.getId())) {
             if (carouseInfoOutDto.getActivityType().equals(BaseConstants.CAROUSE_TYPE_SIGN)) {
-                GameCarouseInfoOutDto gameCarouseInfoOutDto = carouseInfoOutDto;
-                outDto=JSONObject.parseObject(gameCarouseInfoOutDto.getParams(),SignInParamConfigDto.class);
-                break;
+                return JSONObject.parseObject(carouseInfoOutDto.getParams(), SignInParamConfigDto.class);
             }
         }
-        return outDto;
+        return new SignInParamConfigDto();
     }
 
     @Override
