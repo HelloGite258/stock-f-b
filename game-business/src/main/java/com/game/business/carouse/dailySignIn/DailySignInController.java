@@ -4,6 +4,7 @@ import com.game.business.carouse.dto.out.GameCarouseInfoOutDto;
 import com.game.business.welfareDeliveryLogs.dto.WelfareDeliveryLogsOutDto;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.ApiOperation;
+import org.jeecg.modules.brazil.carouse.dto.rewardParam.signIn.SignInParamConfigDto;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -25,7 +26,7 @@ public class DailySignInController {
 
     @GetMapping("getSignInCarouseInfo")
     @ApiOperation(value = "获取签到活动列表", notes = "获取签到活动列表")
-    public ProResult<GameCarouseInfoOutDto> getSignInReward() {
+    public ProResult<SignInParamConfigDto> getSignInReward() {
         return ProResult.success(dailySignInService.getSignInReward());
     }
 

@@ -16,6 +16,7 @@ import com.game.utils.login.dto.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.err.ServiceBaseException;
 import com.game.utils.RedisUtil;
+import org.jeecg.modules.brazil.carouse.dto.rewardParam.signIn.SignInParamConfigDto;
 import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
 import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
@@ -79,22 +80,23 @@ public class DailySignInServiceImpl implements DailySignInService {
     }
 
     @Override
-    public GameCarouseInfoOutDto getSignInReward() {
+    public SignInParamConfigDto getSignInReward() {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
-        GameCarouseInfoOutDto gameCarouseInfoOutDto = new GameCarouseInfoOutDto();
+        SignInParamConfigDto outDto = new SignInParamConfigDto();
         for (GameCarouseInfoOutDto carouseInfoOutDto : gameCarouseInfoService.gameCarouseInfoList(agentInfo.getId())) {
             if (carouseInfoOutDto.getActivityType().equals(BaseConstants.CAROUSE_TYPE_SIGN)) {
-                gameCarouseInfoOutDto = carouseInfoOutDto;
+                GameCarouseInfoOutDto gameCarouseInfoOutDto = carouseInfoOutDto;
+                outDto=JSONObject.parseObject(gameCarouseInfoOutDto.getParams(),SignInParamConfigDto.class);
                 break;
             }
         }
-        return gameCarouseInfoOutDto;
+        return outDto;
     }
 
     @Override
     @Transactional
     public WelfareDeliveryLogsOutDto getMySignInReward() {
-        String SIGN_IN_IP_KEY = PLAYER_SIGN_IN_IP_KEY + ThreadLocalUserData.getUserIp();
+        /*String SIGN_IN_IP_KEY = PLAYER_SIGN_IN_IP_KEY + ThreadLocalUserData.getUserIp();
         if (redisUtil.hasKey(SIGN_IN_IP_KEY)) {
             throw new ServiceBaseException(ERROR1078);
         }
@@ -106,12 +108,10 @@ public class DailySignInServiceImpl implements DailySignInService {
             throw new ServiceBaseException(ERROR1031);
         }
         // 获取活动进行判断 金额
-        GameCarouseInfoOutDto signInRewardCarouse = getSignInReward();
-        if (signInRewardCarouse == null) {
+        SignInParamConfigDto signInRewardParamDto = getSignInReward();
+        if (signInRewardParamDto == null) {
             throw new ServiceBaseException(ERROR1076);
         }
-        List<SignInRewardParamDto> paramDtoList = JSONObject.parseArray(signInRewardCarouse.getParams()).toJavaList(SignInRewardParamDto.class);
-        SignInRewardParamDto signInRewardParamDto = paramDtoList.get(0);
         // 判断条件
         CoinPlayerComputeDto playerValidBetDataToDay = playerService.getPlayerValidBetDataToDay();
         if (playerValidBetDataToDay.getCount() < signInRewardParamDto.getBetNum()) {
@@ -156,6 +156,7 @@ public class DailySignInServiceImpl implements DailySignInService {
         redisUtil.set(key, LocalDateTime.now().format(fmt_day_time), todayEndSeconds);
         // 使用缓存进行签到存储
         redisUtil.set(SIGN_IN_IP_KEY, LocalDateTime.now().format(fmt_day_time), todayEndSeconds);
-        return welfareDeliveryLogsOutDto;
+        return welfareDeliveryLogsOutDto;*/
+        return null;
     }
 }
