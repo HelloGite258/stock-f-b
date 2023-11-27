@@ -4,10 +4,12 @@ spring:
     username: root
     password: postmysqlget
     driver-class-name: com.mysql.cj.jdbc.Driver
+
   redis:
     database: 6
     host: 172.22.0.3
     port: 6379
+
   mail:
     host: smtp.google.com
     port: 587
@@ -15,7 +17,8 @@ spring:
     password:
 
 server:
-  port: 9090
+  timezone: America/Sao_Paulo
+  port: 8090
 
 #nginx跳转
 game:
