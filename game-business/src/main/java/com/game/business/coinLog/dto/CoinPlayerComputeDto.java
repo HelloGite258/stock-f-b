@@ -17,4 +17,9 @@ public class CoinPlayerComputeDto {
      */
     @ApiModelProperty("有效总量")
     BigDecimal sum;
+    /**
+     * 有效充值
+     */
+    @ApiModelProperty("有效充值")
+    BigDecimal depositAmount;
 }
