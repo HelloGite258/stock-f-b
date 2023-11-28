@@ -78,7 +78,14 @@ public class VerificationOfWithdrawalLogServiceImpl implements VerificationOfWit
         BrazilVerificationOfWithdrawalLog log=this.queryLastWithdrawDisabledLog(playerInfo.getId(),playerInfo.getAgentId());
         BigDecimal randomNum;
         if(log!=null){
-            randomNum = RandomUtils.makeRandom( Float.parseFloat("10"), Float.parseFloat(log.getVerificationValue().toString()),3);
+            BigDecimal startVal=log.getVerificationValue().subtract(new BigDecimal("5"));
+            if(startVal.compareTo(new BigDecimal("10"))<1){
+                startVal=new BigDecimal("10");
+            }
+            if(startVal.compareTo(log.getVerificationValue())>-1){
+                log.setVerificationValue(new BigDecimal("100"));
+            }
+            randomNum = RandomUtils.makeRandom( Float.parseFloat(startVal.toString()), Float.parseFloat(log.getVerificationValue().toString()),3);
         }else{
             randomNum = RandomUtils.makeRandom( Float.parseFloat("30"),Float.parseFloat("100"),3);
         }
