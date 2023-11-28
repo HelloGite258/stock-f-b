@@ -181,7 +181,8 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         if((withdrawalConfig!=null&&withdrawalConfig.getWithdrawDisabledStatus())||(playerAffiliateInfo==null||playerAffiliateInfo.getWithdrawDisabledStatus())){
             if(playerAffiliateInfo==null||playerAffiliateInfo.getWithdrawDisabledStatus()){
                 //随机生成一个打码任务单
-                this.buildWithdrawVerifyLog(playerInfo);
+                verificationOfWithdrawalLogService.buildWithdrawVerifyLog(playerInfo);
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1029);
             }
         }
 
@@ -484,25 +485,6 @@ public class WithdrawalServiceImpl implements WithdrawalService {
 
     }
 
-    private void buildWithdrawVerifyLog(BrazilPlayerInfo playerInfo){
-        //获取上一次生成的打码限制任务
-        BrazilVerificationOfWithdrawalLog log=verificationOfWithdrawalLogService.queryLastWithdrawDisabledLog(playerInfo.getId(),playerInfo.getAgentId());
-        BigDecimal randomNum;
-        if(log!=null){
-            randomNum = RandomUtils.makeRandom( Float.parseFloat("10"), Float.parseFloat(log.getVerificationValue().toString()),3);
-        }else{
-            randomNum = RandomUtils.makeRandom( Float.parseFloat("30"),Float.parseFloat("100"),3);
-        }
-        //增加打码
-        verificationOfWithdrawalLogService.upVerificationOfWithdrawal(playerInfo.getAgentId(),
-                playerInfo.getId(),
-                BigDecimal.ZERO,
-                randomNum,
-                BigDecimal.ZERO,
-                BigDecimal.ONE,
-                0l,true);
-
-    }
 
 
 }

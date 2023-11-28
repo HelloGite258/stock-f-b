@@ -1,5 +1,6 @@
 package com.game.business.verificationOfWithdrawalLog.service;
 
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilVerificationOfWithdrawalLog;
 
 import java.math.BigDecimal;
@@ -28,5 +29,8 @@ public interface VerificationOfWithdrawalLogService {
      * @return
      */
     BrazilVerificationOfWithdrawalLog queryLastWithdrawDisabledLog(Long playerId,Long agentId);
+
+
+    void buildWithdrawVerifyLog(BrazilPlayerInfo playerInfo);
 
 }

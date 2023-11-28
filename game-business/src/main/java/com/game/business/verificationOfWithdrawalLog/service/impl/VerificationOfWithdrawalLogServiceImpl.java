@@ -2,10 +2,14 @@ package com.game.business.verificationOfWithdrawalLog.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.verificationOfWithdrawalLog.service.VerificationOfWithdrawalLogService;
+import org.jeecg.modules.brazil.base.utils.RandomUtils;
 import org.jeecg.modules.brazil.base.utils.TimeUtils;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilVerificationOfWithdrawalLog;
 import org.jeecg.modules.system.mapper.brazil.BrazilVerificationOfWithdrawalLogMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
@@ -65,6 +69,27 @@ public class VerificationOfWithdrawalLogServiceImpl implements VerificationOfWit
                         .last(" limit 1 ")
         );
         return log;
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void buildWithdrawVerifyLog(BrazilPlayerInfo playerInfo) {
+        //获取上一次生成的打码限制任务
+        BrazilVerificationOfWithdrawalLog log=this.queryLastWithdrawDisabledLog(playerInfo.getId(),playerInfo.getAgentId());
+        BigDecimal randomNum;
+        if(log!=null){
+            randomNum = RandomUtils.makeRandom( Float.parseFloat("10"), Float.parseFloat(log.getVerificationValue().toString()),3);
+        }else{
+            randomNum = RandomUtils.makeRandom( Float.parseFloat("30"),Float.parseFloat("100"),3);
+        }
+        //增加打码
+        this.upVerificationOfWithdrawal(playerInfo.getAgentId(),
+                playerInfo.getId(),
+                BigDecimal.ZERO,
+                randomNum,
+                BigDecimal.ZERO,
+                BigDecimal.ONE,
+                0l,true);
     }
 
 }
