@@ -166,7 +166,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         // 校验打码值
         VerificationOfWithdrawalValueMapOutDto verificationOfWithdrawalValue = verificationOfWithdrawalLogMapper.getVerificationOfWithdrawalValue(playerInfo.getId(), player.getAgentId());
         if (verificationOfWithdrawalValue.getRemainder().compareTo(BigDecimal.ZERO) > 0) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1029,verificationOfWithdrawalValue.getRemainder().toString());
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1029.toString(),verificationOfWithdrawalValue.getRemainder().toString());
         }
         //判断是否开启了提现打码限制-如果开启则会一直生成打码需求 无法提现
         BrazilVerificationOfWithdrawalConfig withdrawalConfig=brazilVerificationOfWithdrawalConfigMapper.selectOne(
@@ -182,7 +182,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
             if(playerAffiliateInfo==null||playerAffiliateInfo.getWithdrawDisabledStatus()){
                 //随机生成一个打码任务单
                 BigDecimal num=verificationOfWithdrawalLogService.buildWithdrawVerifyLog(playerInfo);
-                throw new ServiceBaseException(ServiceErrorCode.ERROR1029,num.toString());
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1029.toString(),num.toString());
             }
         }
 
