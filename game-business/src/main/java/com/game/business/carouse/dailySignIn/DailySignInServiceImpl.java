@@ -72,7 +72,8 @@ public class DailySignInServiceImpl implements DailySignInService {
                     .eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, WelfareConstants.WELFARE_TYPE_CHECK_IN_REWARDS)
                     .eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, user.getPlayerId()));
             if (yesterday == null) {
-                if (user.getPlayerInfo().getSignInDay() != 0){
+                if (user.getPlayerInfo().getSignInDay() != 0) {
+                    user.getPlayerInfo().setSignInDay(0);
                     // 更新玩家天数为零
                     brazilPlayerInfoMapper.update(null, new LambdaUpdateWrapper<BrazilPlayerInfo>()
                             .eq(BrazilPlayerInfo::getId, user.getPlayerId()).set(BrazilPlayerInfo::getSignInDay, 0));
@@ -88,7 +89,8 @@ public class DailySignInServiceImpl implements DailySignInService {
                         SignInParamDto signInParamDto = paramList.get(paramList.size() - 1);
                         // 如果当前天数大于等于最高天数则重置为零
                         if (user.getPlayerInfo().getSignInDay() >= signInParamDto.getSignInDay()) {
-                            if (user.getPlayerInfo().getSignInDay() != 0){
+                            if (user.getPlayerInfo().getSignInDay() != 0) {
+                                user.getPlayerInfo().setSignInDay(0);
                                 // 更新玩家天数为零
                                 brazilPlayerInfoMapper.update(null, new LambdaUpdateWrapper<BrazilPlayerInfo>()
                                         .eq(BrazilPlayerInfo::getId, user.getPlayerId()).set(BrazilPlayerInfo::getSignInDay, 0));
