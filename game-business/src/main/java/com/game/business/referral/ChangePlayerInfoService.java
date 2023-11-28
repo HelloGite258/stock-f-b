@@ -1,12 +1,9 @@
 package com.game.business.referral;
 
-import com.game.business.referral.dto.ChangePlayerInfoOutDto;
-import com.game.business.referral.dto.ChangePlayerOutDto;
-import com.game.business.referral.dto.InviteConfigDto;
-import com.game.business.referral.dto.InviteParamConfigDto;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.game.business.referral.dto.*;
 
 import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 
 public interface ChangePlayerInfoService {
@@ -25,4 +22,16 @@ public interface ChangePlayerInfoService {
      * @param inviteNum
      */
     void getInviteCarouseReward(Integer inviteNum, HttpServletRequest request);
+
+    /**
+     * 获取收益总数居
+     * @return MyInvitationDataOutDto
+     */
+    MyInvitationDataOutDto getMySubordinates();
+
+    IPage<SubordinateDataOutDto> getContributingUsers(Integer pageNo, Integer pageSize, String startTime, String endTime, Integer gameType);
+
+    IPage<ContributingUsersOutDto> getPlayersSubordinate(PlayerInDto playerInDto);
+
+    IPage<PlayerSubordinateOutDto> getPlayerSubordinate(PlayerInDto playerInDto);
 }

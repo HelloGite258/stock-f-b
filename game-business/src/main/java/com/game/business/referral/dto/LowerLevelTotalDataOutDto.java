@@ -17,7 +17,7 @@ public class LowerLevelTotalDataOutDto {
     @ApiModelProperty("直属下级")
     Integer effectivePlayerCount = 0;
 
-    @ApiModelProperty("其他")
+    @ApiModelProperty("其他下级")
     Integer carouseInvalidCount = 0;
 
     @ApiModelProperty(value = "总收益")

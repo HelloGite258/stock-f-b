@@ -15,9 +15,9 @@ public class InvitationCommissionOutDto {
     @ApiModelProperty(value = "佣金总额")
     private BigDecimal totalCommissionAmount = BigDecimal.ZERO;
 
-    @ApiModelProperty(value = "收到佣金")
+    @ApiModelProperty(value = "已发放佣金")
     private BigDecimal receiveCommission = BigDecimal.ZERO;
 
-    @ApiModelProperty(value = "最后一次佣金")
+    @ApiModelProperty(value = "未发放佣金")
     private BigDecimal lastCommission = BigDecimal.ZERO;
 }

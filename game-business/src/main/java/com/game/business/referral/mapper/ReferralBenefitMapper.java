@@ -1,0 +1,32 @@
+package com.game.business.referral.mapper;
+
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.game.business.referral.dto.*;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+
+/**
+ * @author 13676
+ * @date 2023-11-28
+ */
+@Mapper
+public interface ReferralBenefitMapper {
+
+    /**
+     * @param agentId
+     * @param playerId
+     */
+    InvitationCommissionOutDto getInvitationCommission(@Param("agentId") Long agentId, @Param("playerId") Long playerId);
+
+    LowerLevelTotalBettingDataOutDto getLowerLevelTotalBettingData(@Param("agentId") Long agentId, @Param("playerId") Long playerId);
+
+    LowerLevelTotalDataOutDto getLowerLevelTotalData(@Param("agentId") Long agentId, @Param("playerId") Long playerId);
+
+    IPage<SubordinateDataOutDto> getContributingUsers(Page<SubordinateDataOutDto> page, @Param("startTime") String startTime, @Param("endTime") String endTime, @Param("gameType") Integer gameType, @Param("playerId") Long playerId);
+
+    IPage<ContributingUsersOutDto> getPlayersSubordinate(Page<ContributingUsersOutDto> page, @Param("playerInDto") PlayerInDto playerInDto,@Param("playerId") Long playerId);
+
+    IPage<PlayerSubordinateOutDto> getPlayerSubordinate(Page<PlayerSubordinateOutDto> page,@Param("playerInDto")  PlayerInDto playerInDto,@Param("playerId") Long playerId);
+}

@@ -50,27 +50,26 @@ public class ChangePlayerInfoController {
     @GetMapping("getMySubordinates")
     @ApiOperation(value = "获取收益总数居", notes = "获取收益总数居")
     public ProResult<MyInvitationDataOutDto> getMySubordinates() {
-        MyInvitationDataOutDto myInvitationDataDto = new MyInvitationDataOutDto();
-        return ProResult.success(myInvitationDataDto);
+        return ProResult.success(changePlayerInfoService.getMySubordinates());
     }
 
     @GetMapping("getContributingUsers")
     @ApiOperation(value = "获取游戏收益", notes = "获取游戏收益")
     public ProResult<IPage<SubordinateDataOutDto>> getContributingUsers(@ApiParam("页") Integer pageNo, @ApiParam("数量") Integer pageSize,
-                                                                        String startTime, String endTime,
-                                                                        @ApiParam("游戏品牌类型")Integer gameType) {
-        return ProResult.success(null);
+                                                                        @ApiParam("开始日期") String startTime, @ApiParam("结束日期") String endTime,
+                                                                        @ApiParam("游戏品牌类型") Integer gameType) {
+        return ProResult.success(changePlayerInfoService.getContributingUsers(pageNo, pageSize, startTime, endTime, gameType));
     }
 
     @GetMapping("getPlayersSubordinate")
     @ApiOperation(value = "获取下级玩家", notes = "获取下级玩家")
     public ProResult<IPage<ContributingUsersOutDto>> getPlayersSubordinate(PlayerInDto playerInDto) {
-        return ProResult.success(null);
+        return ProResult.success(changePlayerInfoService.getPlayersSubordinate(playerInDto));
     }
 
     @GetMapping("getPlayerSubordinate")
     @ApiOperation(value = "获取所有有效玩家", notes = "获取所有有效玩家")
     public ProResult<IPage<PlayerSubordinateOutDto>> getPlayerSubordinate(PlayerInDto playerInDto) {
-        return ProResult.success(null);
+        return ProResult.success(changePlayerInfoService.getPlayerSubordinate(playerInDto));
     }
 }

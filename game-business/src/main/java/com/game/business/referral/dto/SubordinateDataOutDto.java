@@ -24,8 +24,8 @@ public class SubordinateDataOutDto {
     @ApiModelProperty(value = "在线玩家数量")
     private Integer playerLine;
 
-    @ApiModelProperty(value = "收益级别")
-    private Integer gameLevel;
+    @ApiModelProperty(value = "上级玩家")
+    private String gameLevel;
 
     @ApiModelProperty(value = "提供收益")
     private BigDecimal playerIncome;

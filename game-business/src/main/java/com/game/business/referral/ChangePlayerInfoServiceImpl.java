@@ -4,12 +4,12 @@ import com.YLZ.game.constants.BaseConstants;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.game.business.carouse.mapper.GameCarouseInfoMapper;
-import com.game.business.referral.dto.ChangePlayerInfoOutDto;
-import com.game.business.referral.dto.ChangePlayerOutDto;
-import com.game.business.referral.dto.InviteConfigDto;
-import com.game.business.referral.dto.InviteParamConfigDto;
+import com.game.business.referral.dto.*;
 import com.game.business.referral.mapper.ChangePlayerInfoMapper;
+import com.game.business.referral.mapper.ReferralBenefitMapper;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.business.welfareDeliveryLogs.mapper.WelfareDeliveryLogsMapper;
 import com.game.utils.login.dto.PlayerRedisEntity;
@@ -61,6 +61,9 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
 
     @Resource
     private BrazilPlayerInfoMapper brazilPlayerInfoMapper;
+
+    @Resource
+    private ReferralBenefitMapper referralBenefitMapper;
 
     @Override
     public ChangePlayerOutDto changePlayerInfoCount() {
@@ -292,6 +295,40 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         }
         //奖励不存在
         throw new ServiceBaseException(ServiceErrorCode.ERROR1030);
+    }
+
+    @Override
+    public MyInvitationDataOutDto getMySubordinates() {
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        MyInvitationDataOutDto myInvitationDataDto = new MyInvitationDataOutDto();
+        //佣金数据
+        myInvitationDataDto.setInvitationCommissionOutDto(referralBenefitMapper.getInvitationCommission(player.getAgentId(), player.getPlayerId()));
+        //下级总投注数据
+        myInvitationDataDto.setLowerLevelTotalDataOutDto(referralBenefitMapper.getLowerLevelTotalData(player.getAgentId(), player.getPlayerId()));
+        //下级总数据
+        myInvitationDataDto.setLowerLevelTotalBettingDataOutDto(referralBenefitMapper.getLowerLevelTotalBettingData(player.getAgentId(), player.getPlayerId()));
+        return myInvitationDataDto;
+    }
+
+    @Override
+    public IPage<SubordinateDataOutDto> getContributingUsers(Integer pageNo, Integer pageSize, String startTime, String endTime, Integer gameType) {
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        Page<SubordinateDataOutDto> page = new Page<>(pageNo, pageSize);
+        return referralBenefitMapper.getContributingUsers(page,startTime,endTime,gameType,player.getPlayerId());
+    }
+
+    @Override
+    public IPage<ContributingUsersOutDto> getPlayersSubordinate(PlayerInDto playerInDto) {
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        Page<ContributingUsersOutDto> page = new Page<>(playerInDto.getPageNo(), playerInDto.getPageSize());
+        return referralBenefitMapper.getPlayersSubordinate(page,playerInDto,player.getPlayerId());
+    }
+
+    @Override
+    public IPage<PlayerSubordinateOutDto> getPlayerSubordinate(PlayerInDto playerInDto) {
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        Page<PlayerSubordinateOutDto> page = new Page<>(playerInDto.getPageNo(), playerInDto.getPageSize());
+        return referralBenefitMapper.getPlayerSubordinate(page,playerInDto,player.getPlayerId());
     }
 
 }
