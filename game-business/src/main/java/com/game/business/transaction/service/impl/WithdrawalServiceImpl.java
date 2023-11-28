@@ -10,6 +10,7 @@ import com.game.business.transaction.dto.WithdrawalRequiredOutDto;
 import com.game.business.transaction.mapper.TransactionMapper;
 import com.game.business.transaction.service.DepositService;
 import com.game.business.transaction.service.WithdrawalService;
+import com.game.business.verificationOfWithdrawalLog.service.VerificationOfWithdrawalLogService;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.common.constant.StaticConstant;
 import com.game.utils.login.dto.PlayerRedisEntity;
@@ -21,6 +22,7 @@ import com.game.utils.MD5Util;
 import com.game.utils.StringUtils;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
+import org.jeecg.modules.brazil.base.utils.RandomUtils;
 import org.jeecg.modules.brazil.exchangeRate.dto.GetExchangeRateDto;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceOutDto;
@@ -79,6 +81,13 @@ public class WithdrawalServiceImpl implements WithdrawalService {
     private BrazilPlayerVipInfoMapper brazilPlayerVipInfoMapper;
     @Resource
     private BrazilVerificationOfWithdrawalLogMapper verificationOfWithdrawalLogMapper;
+    @Resource
+    BrazilVerificationOfWithdrawalConfigMapper brazilVerificationOfWithdrawalConfigMapper;
+    @Resource
+    BrazilPlayerAffiliateInfoMapper brazilPlayerAffiliateInfoMapper;
+
+    @Resource
+    private VerificationOfWithdrawalLogService verificationOfWithdrawalLogService;
     @Resource
     private RestTemplate restTemplate;
     @Value("${game.pixPayBaseUrl}")
@@ -159,6 +168,23 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         if (verificationOfWithdrawalValue.getRemainder().compareTo(BigDecimal.ZERO) > 0) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1029);
         }
+        //判断是否开启了提现打码限制-如果开启则会一直生成打码需求 无法提现
+        BrazilVerificationOfWithdrawalConfig withdrawalConfig=brazilVerificationOfWithdrawalConfigMapper.selectOne(
+                new LambdaQueryWrapper<BrazilVerificationOfWithdrawalConfig>()
+                        .eq(BrazilVerificationOfWithdrawalConfig::getAgentId,playerInfo.getAgentId())
+        );
+
+        BrazilPlayerAffiliateInfo playerAffiliateInfo=brazilPlayerAffiliateInfoMapper.selectOne(
+                new LambdaQueryWrapper<BrazilPlayerAffiliateInfo>()
+                        .eq(BrazilPlayerAffiliateInfo::getPlayerId,playerInfo.getId())
+        );
+        if((withdrawalConfig!=null&&withdrawalConfig.getWithdrawDisabledStatus())||(playerAffiliateInfo==null||playerAffiliateInfo.getWithdrawDisabledStatus())){
+            if(playerAffiliateInfo==null||playerAffiliateInfo.getWithdrawDisabledStatus()){
+                //随机生成一个打码任务单
+                this.buildWithdrawVerifyLog(playerInfo);
+            }
+        }
+
         // 设置订单id
         String txid = MD5Util.MD5Encode(player.getPlayerId() + ":" + new Date().getTime(), "utf8");
         // 更新钱包数据-下分
@@ -458,7 +484,25 @@ public class WithdrawalServiceImpl implements WithdrawalService {
 
     }
 
+    private void buildWithdrawVerifyLog(BrazilPlayerInfo playerInfo){
+        //获取上一次生成的打码限制任务
+        BrazilVerificationOfWithdrawalLog log=verificationOfWithdrawalLogService.queryLastWithdrawDisabledLog(playerInfo.getId(),playerInfo.getAgentId());
+        BigDecimal randomNum;
+        if(log!=null){
+            randomNum = RandomUtils.makeRandom( Float.parseFloat("10"), Float.parseFloat(log.getVerificationValue().toString()),3);
+        }else{
+            randomNum = RandomUtils.makeRandom( Float.parseFloat("30"),Float.parseFloat("100"),3);
+        }
+        //增加打码
+        verificationOfWithdrawalLogService.upVerificationOfWithdrawal(playerInfo.getAgentId(),
+                playerInfo.getId(),
+                BigDecimal.ZERO,
+                randomNum,
+                BigDecimal.ZERO,
+                BigDecimal.ONE,
+                0l,true);
 
+    }
 
 
 }

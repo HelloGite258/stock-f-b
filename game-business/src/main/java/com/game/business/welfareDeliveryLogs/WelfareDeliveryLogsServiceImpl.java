@@ -119,7 +119,7 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
 
         verificationOfWithdrawalLogService.upVerificationOfWithdrawal(brazilWelfareDeliveryLogsEntity.getAgentId(),
                 brazilWelfareDeliveryLogsEntity.getPlayerId(), BigDecimal.ZERO, brazilWelfareDeliveryLogsEntity.getOperateAmount(),
-                BigDecimal.ZERO, rate, brazilWelfareDeliveryLogsEntity.getId());
+                BigDecimal.ZERO, rate, brazilWelfareDeliveryLogsEntity.getId(),false);
 
         WelfareDeliveryLogsOutDto welfareDeliveryLogsOutDto = new WelfareDeliveryLogsOutDto();
         welfareDeliveryLogsOutDto.setId(brazilWelfareDeliveryLogsEntity.getId());

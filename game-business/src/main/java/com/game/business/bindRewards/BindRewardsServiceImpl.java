@@ -173,7 +173,7 @@ public class BindRewardsServiceImpl implements BindRewardsService {
                     brazilPlayerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
                     //增加打码
                     verificationOfWithdrawalLogService.upVerificationOfWithdrawal(brazilPlayerInfo.getAgentId(), brazilPlayerInfo.getId(),
-                            BigDecimal.ZERO, rewardAmount, BigDecimal.ZERO, new BigDecimal(map.get("betAmountLimit").toString()), null);
+                            BigDecimal.ZERO, rewardAmount, BigDecimal.ZERO, new BigDecimal(map.get("betAmountLimit").toString()), null,false);
                 }
             }
         }

@@ -1,5 +1,7 @@
 package com.game.business.verificationOfWithdrawalLog.service;
 
+import org.jeecg.modules.system.entity.brazil.BrazilVerificationOfWithdrawalLog;
+
 import java.math.BigDecimal;
 
 public interface VerificationOfWithdrawalLogService {
@@ -17,6 +19,14 @@ public interface VerificationOfWithdrawalLogService {
      * @param relevancyId     关联单号 充值记录表id
      */
     void upVerificationOfWithdrawal(Long agentId, Long playerId, BigDecimal operateAmount, BigDecimal rewardMoney,
-                                    BigDecimal rewardMoneyRate, BigDecimal rate,  Long relevancyId);
+                                    BigDecimal rewardMoneyRate, BigDecimal rate,  Long relevancyId,Boolean isWithdrawDisabled);
+
+    /**
+     * 查询3天内最近的一条打码限制任务
+     * @param playerId
+     * @param agentId
+     * @return
+     */
+    BrazilVerificationOfWithdrawalLog queryLastWithdrawDisabledLog(Long playerId,Long agentId);
 
 }

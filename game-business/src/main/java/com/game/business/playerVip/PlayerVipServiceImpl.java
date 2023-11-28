@@ -87,7 +87,7 @@ public class PlayerVipServiceImpl implements PlayerVipService {
                 //金币 福利日志 修改余额
                 brazilPlayerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
                 //增加打码
-                verificationOfWithdrawalLogService.upVerificationOfWithdrawal(player.getAgentId(), player.getId(), BigDecimal.ZERO, rewardAmount, BigDecimal.ZERO, brazilPlayerVipInfoDto.getRate(), null);
+                verificationOfWithdrawalLogService.upVerificationOfWithdrawal(player.getAgentId(), player.getId(), BigDecimal.ZERO, rewardAmount, BigDecimal.ZERO, brazilPlayerVipInfoDto.getRate(), null,false);
             }
         }
         //修改VIP等级

@@ -1,6 +1,8 @@
 package com.game.business.verificationOfWithdrawalLog.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.verificationOfWithdrawalLog.service.VerificationOfWithdrawalLogService;
+import org.jeecg.modules.brazil.base.utils.TimeUtils;
 import org.jeecg.modules.system.entity.brazil.BrazilVerificationOfWithdrawalLog;
 import org.jeecg.modules.system.mapper.brazil.BrazilVerificationOfWithdrawalLogMapper;
 import org.springframework.stereotype.Service;
@@ -27,7 +29,7 @@ public class VerificationOfWithdrawalLogServiceImpl implements VerificationOfWit
      */
     @Override
     public void upVerificationOfWithdrawal(Long agentId, Long playerId, BigDecimal operateAmount, BigDecimal rewardMoney,
-                                           BigDecimal rewardMoneyRate, BigDecimal rate,  Long relevancyId) {
+                                           BigDecimal rewardMoneyRate, BigDecimal rate,  Long relevancyId,Boolean isWithdrawDisabled) {
         BrazilVerificationOfWithdrawalLog brazilVerificationOfWithdrawalLog = new BrazilVerificationOfWithdrawalLog();
         brazilVerificationOfWithdrawalLog.setAgentId(agentId);
         brazilVerificationOfWithdrawalLog.setPlayerId(playerId);
@@ -45,7 +47,24 @@ public class VerificationOfWithdrawalLogServiceImpl implements VerificationOfWit
         }
         brazilVerificationOfWithdrawalLog.setVerificationValue(verificationValue);
         brazilVerificationOfWithdrawalLog.setUnFinishVerificationValue(verificationValue);
+        brazilVerificationOfWithdrawalLog.setIsWithdrawDisabledStatus(isWithdrawDisabled);
         brazilVerificationOfWithdrawalLogMapper.insert(brazilVerificationOfWithdrawalLog);
+    }
+
+    @Override
+    public BrazilVerificationOfWithdrawalLog queryLastWithdrawDisabledLog(Long playerId, Long agentId) {
+        Date endDate=new Date();
+        Date startDate= new Date(endDate.getTime()-(3600*24*3*1000));
+        BrazilVerificationOfWithdrawalLog log=brazilVerificationOfWithdrawalLogMapper.selectOne(
+                new LambdaQueryWrapper<BrazilVerificationOfWithdrawalLog>()
+                        .eq(BrazilVerificationOfWithdrawalLog::getPlayerId,playerId)
+                        .eq(BrazilVerificationOfWithdrawalLog::getAgentId,agentId)
+                        .eq(BrazilVerificationOfWithdrawalLog::getIsWithdrawDisabledStatus,true)
+                        .between(BrazilVerificationOfWithdrawalLog::getOperateTime,startDate,endDate)
+                        .orderByDesc(BrazilVerificationOfWithdrawalLog::getOperateTime)
+                        .last(" limit 1 ")
+        );
+        return log;
     }
 
 }

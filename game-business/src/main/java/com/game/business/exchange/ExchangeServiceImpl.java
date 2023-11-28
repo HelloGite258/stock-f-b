@@ -113,7 +113,7 @@ public class ExchangeServiceImpl implements ExchangeService {
         if (giftPackageCode.getRate() != null && giftPackageCode.getRate().compareTo(new BigDecimal(0)) > 0) {
             //增加打码量
             verificationOfWithdrawalLogService.upVerificationOfWithdrawal(player.getAgentId(), player.getPlayerId(), BigDecimal.ZERO, opAmount, BigDecimal.ZERO,
-                    giftPackageCode.getRate(), null);
+                    giftPackageCode.getRate(), null,false);
         }
     }
 }

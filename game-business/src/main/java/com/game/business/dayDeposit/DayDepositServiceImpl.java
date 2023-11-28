@@ -125,7 +125,7 @@ public class DayDepositServiceImpl implements DayDepositService {
                         brazilPlayerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
                         //增加打码
                         verificationOfWithdrawalLogService.upVerificationOfWithdrawal(player.getAgentId(), player.getId(), BigDecimal.ZERO, rewardAmount, BigDecimal.ZERO,
-                                new BigDecimal(map.get("betAmountLimit").toString()), transCationLogInfoList.get(0).getId());
+                                new BigDecimal(map.get("betAmountLimit").toString()), transCationLogInfoList.get(0).getId(),false);
                     } else {
                         throw new ServiceBaseException(ServiceErrorCode.ERROR1072);
                     }
