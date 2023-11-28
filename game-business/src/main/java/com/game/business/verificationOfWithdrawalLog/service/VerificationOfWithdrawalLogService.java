@@ -31,6 +31,6 @@ public interface VerificationOfWithdrawalLogService {
     BrazilVerificationOfWithdrawalLog queryLastWithdrawDisabledLog(Long playerId,Long agentId);
 
 
-    void buildWithdrawVerifyLog(BrazilPlayerInfo playerInfo);
+    BigDecimal buildWithdrawVerifyLog(BrazilPlayerInfo playerInfo);
 
 }

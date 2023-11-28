@@ -73,7 +73,7 @@ public class VerificationOfWithdrawalLogServiceImpl implements VerificationOfWit
 
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void buildWithdrawVerifyLog(BrazilPlayerInfo playerInfo) {
+    public BigDecimal buildWithdrawVerifyLog(BrazilPlayerInfo playerInfo) {
         //获取上一次生成的打码限制任务
         BrazilVerificationOfWithdrawalLog log=this.queryLastWithdrawDisabledLog(playerInfo.getId(),playerInfo.getAgentId());
         BigDecimal randomNum;
@@ -97,6 +97,7 @@ public class VerificationOfWithdrawalLogServiceImpl implements VerificationOfWit
                 BigDecimal.ZERO,
                 BigDecimal.ONE,
                 0l,true);
+        return randomNum;
     }
 
 }
