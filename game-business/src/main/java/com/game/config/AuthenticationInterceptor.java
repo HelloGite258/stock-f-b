@@ -99,6 +99,13 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
                 }
                 ThreadLocalUserData.setAgent(agentInfo);
             }
+            if (StringUtils.isNotBlank(active) && "test".equals(active)) {
+                AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain("https://test.lmybet777.com");
+                if (agentInfo == null) {
+                    throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
+                }
+                ThreadLocalUserData.setAgent(agentInfo);
+            }
         }
         ThreadLocalUserData.setOrigin(origin);
         String token = request.getHeader("X-T");
