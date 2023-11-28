@@ -123,6 +123,7 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
 
         WelfareDeliveryLogsOutDto welfareDeliveryLogsOutDto = new WelfareDeliveryLogsOutDto();
         welfareDeliveryLogsOutDto.setId(brazilWelfareDeliveryLogsEntity.getId());
+        welfareDeliveryLogsOutDto.setOperateAmount(brazilWelfareDeliveryLogsEntity.getOperateAmount());
         welfareDeliveryLogsOutDto.setClickTime(brazilWelfareDeliveryLogsEntity.getClickTime());
         welfareDeliveryLogsOutDto.setStatus(1);
         welfareDeliveryLogsOutDto.setWelfareType(brazilWelfareDeliveryLogsEntity.getWelfareType());
