@@ -34,4 +34,8 @@ public interface ChangePlayerInfoService {
     IPage<ContributingUsersOutDto> getPlayersSubordinate(PlayerInDto playerInDto);
 
     IPage<PlayerSubordinateOutDto> getPlayerSubordinate(PlayerInDto playerInDto);
+
+    IPage<RechargeStatisticsOutDto> getRechargeStatistics(PlayerInDto playerInDto);
+
+    IPage<BettingStatisticsOutDto> getBettingStatistics(PlayerInDto playerInDto);
 }

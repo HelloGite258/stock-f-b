@@ -72,4 +72,16 @@ public class ChangePlayerInfoController {
     public ProResult<IPage<PlayerSubordinateOutDto>> getPlayerSubordinate(PlayerInDto playerInDto) {
         return ProResult.success(changePlayerInfoService.getPlayerSubordinate(playerInDto));
     }
+
+    @GetMapping("getRechargeStatistics")
+    @ApiOperation(value = "下级玩家充提统计", notes = "下级玩家充提统计")
+    public ProResult<IPage<RechargeStatisticsOutDto>> getRechargeStatistics(PlayerInDto playerInDto) {
+        return ProResult.success(changePlayerInfoService.getRechargeStatistics(playerInDto));
+    }
+
+    @GetMapping("getBettingStatistics")
+    @ApiOperation(value = "下级玩家投注统计", notes = "下级玩家充提统计")
+    public ProResult<IPage<BettingStatisticsOutDto>> getBettingStatistics(PlayerInDto playerInDto) {
+        return ProResult.success(changePlayerInfoService.getBettingStatistics(playerInDto));
+    }
 }

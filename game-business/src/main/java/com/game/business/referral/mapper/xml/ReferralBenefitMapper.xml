@@ -53,7 +53,6 @@
             (select  IFNULL(sum(REFERRAL_AMOUNT),0) as lowerLevelBenefits  from game_oc_referral_benefit_info gopri
             left join game_oc_player_referral_info gosbhl
                 on gopri.player_info_pkid = gosbhl.player_id
-                and gopri.parent_player_info_pkid = gosbhl.parent_player_id
              where gosbhl.deduct_status = false
                and gosbhl.avail_flag = true
                and gopri.parent_player_info_pkid = #{playerId}) as lowerLevelBenefits
@@ -78,27 +77,28 @@
         group by gogb.brand_name,gogi.game_name,gopr.parent_player_account
     </select>
     <select id="getPlayersSubordinate" resultType="com.game.business.referral.dto.ContributingUsersOutDto">
-        select gopi.register_time as registrationTime,gopi.cust_id as playerAccount,sum(gorb.referral_amount) as
-        playerIncome,sum(gorb.amount) as playerTotalBet from
+        select gopi.register_time as registrationTime,gopi.cust_id as playerId,sum(gorb.referral_amount) as
+        playerIncome,sum(gorb.amount) as playerTotalBet,gopri.parent_player_account as playerAccount from
         game_oc_referral_benefit_info gorb
         left join game_oc_player_referral_info gopri on gopri.player_id = gorb.player_info_pkid
-        left join game_oc_player_info gopi on gopi.id = gopri.parent_player_id
+        left join game_oc_player_info gopi on gopi.id = gopri.player_id
         <where>
             gopri.deduct_status = false
             and gopri.avail_flag = true
-            and gopri.parent_player_id = #{playerId}
+            and JSON_CONTAINS(gopri.path,<![CDATA[ '${playerId}']]>)
             <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
-                and gopi.cust_id = #{playerInDto.playerId}
+                and gopri.parent_player_account = #{playerInDto.playerId}
             </if>
             and gopi.register_time between #{playerInDto.startTime} + ' 00:00:00' and #{playerInDto.endTime} + ' 23:59:59'
         </where>
-        group by gopi.register_time,gopi.cust_id
+        group by gopi.register_time,gopi.cust_id,gopri.parent_player_account
+        order by gopi.register_time desc
     </select>
     <select id="getPlayerSubordinate" resultType="com.game.business.referral.dto.PlayerSubordinateOutDto">
         select gopi.register_time as registrationTime,gopi.cust_id as playerId,ifnull(gopi.totalin,0) as totalRecharge,
                ifnull(gopi.bet_sum_value,0) as playerTotalBet,(ifnull(gopi.totalin,0) - ifnull(gopi.totalout,0)) as playerWinOrLose
         from game_oc_player_referral_info gopri
-        left join game_oc_player_info gopi on gopi.id = gopri.parent_player_id
+        left join game_oc_player_info gopi on gopi.id = gopri.player_id
         <where>
             gopri.deduct_status = false
             and gopri.avail_flag = true
@@ -108,5 +108,45 @@
             </if>
             and gopi.register_time between #{playerInDto.startTime} + ' 00:00:00' and #{playerInDto.endTime} + ' 23:59:59'
         </where>
+        order by gopi.register_time desc
+    </select>
+    <select id="getRechargeStatistics" resultType="com.game.business.referral.dto.RechargeStatisticsOutDto">
+        select gopi.last_login_time as statisticalTime,
+               gopi.deposit_num as totalOutNumber,
+               gopi.withdraw_num as totalInNumber,
+               gopi.totalin as totalRecharge,
+               gopi.totalout as totalWithdrawal,
+               gopi.cust_id as playerId,
+               pw.money as currentBalance,
+               (ifnull(gopi.totalin, 0) - ifnull(gopi.totalout, 0)) as chargingDifference
+        from game_oc_player_info gopi
+                 left join game_oc_player_referral_info gopri on gopi.id = gopri.player_id
+                 left join GAME_OC_PLAYER_WALLET as pw on gopi.id = pw.player_id
+        <where>
+            gopri.parent_player_id = #{playerId}
+            <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
+                and gopi.cust_id = #{playerInDto.playerId}
+            </if>
+            and gopi.last_login_time between #{playerInDto.startTime} + ' 00:00:00' and #{playerInDto.endTime} + ' 23:59:59'
+        </where>
+        order by gopi.last_login_time desc
+    </select>
+    <select id="getBettingStatistics" resultType="com.game.business.referral.dto.BettingStatisticsOutDto">
+        select bettingNum,effectiveBetting,(betOutAmount - effectiveBetting) as winLose,statisticalTime,playerId from (
+        select SUM(bet_in_count) AS bettingNum,
+        ifnull(SUM(bet_in_amount),0) - ifnull(SUM(bet_in_amount_cancel),0) AS effectiveBetting,
+        ifnull(SUM(bet_out_amount),0) AS betOutAmount,sum_date as statisticalTime,gopi.cust_id as playerId
+        from game_oc_statistical_bet_hour_log gosbhl
+        left join game_oc_player_referral_info gopri on gosbhl.player_id = gopri.player_id
+        left join game_oc_player_info gopi on gopi.id = gopri.player_id
+        <where>
+            gopri.parent_player_id = #{playerId}
+            <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
+                and gopi.cust_id = #{playerInDto.playerId}
+            </if>
+            and sum_date between #{playerInDto.startTime} and #{playerInDto.endTime}
+        </where>
+        group by sum_date,gopi.cust_id order by sum_date desc
+        ) as alltb
     </select>
 </mapper>

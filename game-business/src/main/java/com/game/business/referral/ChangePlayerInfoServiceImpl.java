@@ -331,4 +331,18 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         return referralBenefitMapper.getPlayerSubordinate(page,playerInDto,player.getPlayerId());
     }
 
+    @Override
+    public IPage<RechargeStatisticsOutDto> getRechargeStatistics(PlayerInDto playerInDto) {
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        Page<RechargeStatisticsOutDto> page = new Page<>(playerInDto.getPageNo(), playerInDto.getPageSize());
+        return referralBenefitMapper.getRechargeStatistics(page,playerInDto,player.getPlayerId());
+    }
+
+    @Override
+    public IPage<BettingStatisticsOutDto> getBettingStatistics(PlayerInDto playerInDto) {
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        Page<BettingStatisticsOutDto> page = new Page<>(playerInDto.getPageNo(), playerInDto.getPageSize());
+        return referralBenefitMapper.getBettingStatistics(page,playerInDto,player.getPlayerId());
+    }
+
 }

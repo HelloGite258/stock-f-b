@@ -26,7 +26,11 @@ public interface ReferralBenefitMapper {
 
     IPage<SubordinateDataOutDto> getContributingUsers(Page<SubordinateDataOutDto> page, @Param("startTime") String startTime, @Param("endTime") String endTime, @Param("gameType") Integer gameType, @Param("playerId") Long playerId);
 
-    IPage<ContributingUsersOutDto> getPlayersSubordinate(Page<ContributingUsersOutDto> page, @Param("playerInDto") PlayerInDto playerInDto,@Param("playerId") Long playerId);
+    IPage<ContributingUsersOutDto> getPlayersSubordinate(Page<ContributingUsersOutDto> page, @Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId);
 
-    IPage<PlayerSubordinateOutDto> getPlayerSubordinate(Page<PlayerSubordinateOutDto> page,@Param("playerInDto")  PlayerInDto playerInDto,@Param("playerId") Long playerId);
+    IPage<PlayerSubordinateOutDto> getPlayerSubordinate(Page<PlayerSubordinateOutDto> page, @Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId);
+
+    IPage<RechargeStatisticsOutDto> getRechargeStatistics(Page<RechargeStatisticsOutDto> page, @Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId);
+
+    IPage<BettingStatisticsOutDto> getBettingStatistics(Page<BettingStatisticsOutDto> page, @Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId);
 }
