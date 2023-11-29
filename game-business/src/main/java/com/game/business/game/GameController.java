@@ -19,6 +19,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("game")
@@ -83,5 +84,12 @@ public class GameController {
     @GetMapping("getGamePrizePool")
     public ProResult<BigDecimal> getGamePrizePool() {
         return ProResult.success(gameService.queryGamePrizePool());
+    }
+
+    @PassToken
+    @ApiOperation(value = "新-获取首页热门游戏分类及其游戏列表", notes = "新-获取首页热门游戏分类及其游戏列表")
+    @GetMapping("queryHomeHotGameList")
+    public ProResult<Map<Integer, List<GameOrBrandDtoOut>>> queryHomeHotGameList() {
+        return ProResult.success(gameService.queryHomeHotGameList());
     }
 }

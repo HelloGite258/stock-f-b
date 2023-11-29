@@ -8,6 +8,7 @@ import com.game.business.game.dto.GetGameLinkInDto;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 public interface GameService {
 
@@ -26,4 +27,10 @@ public interface GameService {
      * @return
      */
     BigDecimal queryGamePrizePool();
+
+    /**
+     * 首页-热门游戏、热门分类游戏列表
+     * @return
+     */
+    Map<Integer,List<GameOrBrandDtoOut>> queryHomeHotGameList();
 }

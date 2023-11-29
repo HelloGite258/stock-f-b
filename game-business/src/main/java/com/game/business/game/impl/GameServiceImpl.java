@@ -434,4 +434,38 @@ public class GameServiceImpl implements GameService {
         }
         return poolAmount;
     }
+
+    @Override
+    public Map<Integer, List<GameOrBrandDtoOut>> queryHomeHotGameList() {
+        //获取品牌列表
+        List<GameBrandOutDto> brand = gameBrandService.getBrandList();
+        Map<Integer, List<GameOrBrandDtoOut>> map=new HashMap<>();
+        Long agentId=ThreadLocalUserData.getAgent().getId();
+        if(brand!=null && brand.size()>0){
+            //代理游戏列表
+            List<AgentGameEntity> agentGameList = gameListService.agentGameList(agentId);
+            for (GameBrandOutDto gameBrandOutDto : brand) {
+                //只获取热门的分类
+                Integer brandId=gameBrandOutDto.getId();
+                if(gameBrandOutDto.getIsHot()){
+                    List<GameInfoEntity> gameList = gameListService.gameList(brandId);
+                    List<GameOrBrandDtoOut> dtos=new ArrayList<>();
+                    for (GameInfoEntity gameInfoEntity : gameList) {
+                        for (AgentGameEntity agentGameEntity : agentGameList) {
+                            if(agentGameEntity.getGameRealId().equals(gameInfoEntity.getId())&&agentGameEntity.getIsHot()){
+                                GameOrBrandDtoOut dto=new GameOrBrandDtoOut(gameInfoEntity);
+                                dto.setIsHot(agentGameEntity.getIsHot());
+                                dtos.add(dto);
+                            }
+
+                        }
+                    }
+                    map.put(brandId,dtos);
+                }
+            }
+        }
+        //添加热门游戏
+        map.put(0,getHotGameList(agentId));
+        return map;
+    }
 }

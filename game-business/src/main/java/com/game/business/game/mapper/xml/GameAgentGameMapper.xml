@@ -7,7 +7,8 @@
                gogb.brand_name AS `name`,
                gogb.brand_img  AS `image`,
                gogb.game_category  AS `gameCategory`,
-               1               AS `type`
+               1               AS `type`,
+               ifnull(is_hot,false) as isHot
         FROM  game_oc_game_brand gogb
         WHERE
            gogb.available = TRUE

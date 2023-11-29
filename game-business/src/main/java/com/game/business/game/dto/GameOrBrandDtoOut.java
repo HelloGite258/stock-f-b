@@ -43,6 +43,9 @@ public class GameOrBrandDtoOut {
     @ApiModelProperty(value = "游戏排序")
     private Long gameOrder = 0L;
 
+    @ApiModelProperty(value = "是否热门")
+    private Boolean isHot;
+
     public GameOrBrandDtoOut(GameInfoEntity data) {
         this.setName(data.getGameName());
         this.setGameCode(data.getGameCode());

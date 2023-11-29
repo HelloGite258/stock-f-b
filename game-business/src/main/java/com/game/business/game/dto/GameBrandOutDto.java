@@ -21,4 +21,7 @@ public class GameBrandOutDto {
 
     @ApiModelProperty(value = "游戏类型")
     private String gameCategory;
+
+    @ApiModelProperty(value = "是否热门")
+    private Boolean isHot;
 }
