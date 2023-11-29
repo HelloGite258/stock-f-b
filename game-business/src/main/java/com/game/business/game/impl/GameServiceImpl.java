@@ -419,6 +419,7 @@ public class GameServiceImpl implements GameService {
             GameBrandSelectListOutDto dto = new GameBrandSelectListOutDto();
             dto.setBrandId(gameBrandOutDto.getId());
             dto.setBrandName(gameBrandOutDto.getName());
+            dto.setImage(gameBrandOutDto.getImage());
             outDtos.add(dto);
         }
         return outDtos;

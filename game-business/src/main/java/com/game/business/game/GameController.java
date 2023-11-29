@@ -74,6 +74,7 @@ public class GameController {
     }
 
     @GetMapping("queryBrandSelectList")
+    @PassToken
     @ApiOperation(value = "获取游戏品牌下拉列表", notes = "获取游戏品牌下拉列表")
     public ProResult<List<GameBrandSelectListOutDto>> queryBrandSelectList() {
         return ProResult.success(gameService.queryBrandSelectList());
