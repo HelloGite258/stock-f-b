@@ -10,9 +10,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
@@ -93,4 +91,18 @@ public class GameController {
     public ProResult<Map<Integer, List<GameOrBrandDtoOut>>> queryHomeHotGameList() {
         return ProResult.success(gameService.queryHomeHotGameList());
     }
+
+    @ApiOperation(value = "游戏收藏添加", notes = "游戏收藏添加")
+    @PostMapping("collectGame")
+    public ProResult<?> collectGame(@RequestBody Integer gameId) {
+        gameService.collectGame(gameId);
+        return ProResult.success();
+    }
+    @ApiOperation(value = "游戏收藏取消", notes = "游戏收藏取消")
+    @PostMapping("delCollectGame")
+    public ProResult<?> delCollectGame(@RequestBody Integer gameId) {
+        gameService.delCollectGame(gameId);
+        return ProResult.success();
+    }
+
 }

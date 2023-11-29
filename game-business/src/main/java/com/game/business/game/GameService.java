@@ -33,4 +33,8 @@ public interface GameService {
      * @return
      */
     Map<Integer,List<GameOrBrandDtoOut>> queryHomeHotGameList();
+
+    void collectGame(Integer gameId);
+
+    void delCollectGame(Integer gameId);
 }

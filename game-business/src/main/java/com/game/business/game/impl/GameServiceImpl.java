@@ -5,6 +5,7 @@ import com.YLZ.game.constants.CacheConstant;
 import com.YLZ.game.constants.GameConstants;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.base.job.GamePrizeJob;
 import com.game.business.game.GameListService;
 import com.game.business.game.GameService;
@@ -22,11 +23,14 @@ import com.game.util.RestUtil;
 import com.game.utils.RedisUtil;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.*;
+import org.apache.commons.lang3.StringUtils;
 import org.jeecg.modules.brazil.base.utils.RandomUtils;
 import org.jeecg.modules.system.entity.brazil.AgentGameEntity;
+import org.jeecg.modules.system.entity.brazil.BrazilGamePlayerCollectInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.entity.brazil.GameInfoEntity;
 import org.jeecg.modules.system.mapper.brazil.AgentGameMapper;
+import org.jeecg.modules.system.mapper.brazil.BrazilGamePlayerCollectInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
@@ -61,6 +65,9 @@ public class GameServiceImpl implements GameService {
 
     @Resource
     AgentGameMapper agentGameMapper;
+
+    @Resource
+    BrazilGamePlayerCollectInfoMapper brazilGamePlayerCollectInfoMapper;
 
     @Resource
     RedisUtil redisUtil;
@@ -469,4 +476,58 @@ public class GameServiceImpl implements GameService {
         map.put(0,getHotGameList(agentId));
         return map;
     }
+
+    @Override
+    public void collectGame(Integer gameId) {
+        BrazilGamePlayerCollectInfo data=brazilGamePlayerCollectInfoMapper.selectOne(
+                new LambdaQueryWrapper<BrazilGamePlayerCollectInfo>()
+                        .eq(BrazilGamePlayerCollectInfo::getPlayerId,ThreadLocalUserData.getUser().getPlayerId())
+        );
+        if(data==null){
+            data=new BrazilGamePlayerCollectInfo();
+        }
+        JSONArray array;
+        if(StringUtils.isNotBlank(data.getCollectGames())){
+            array=JSONArray.parseArray(data.getCollectGames());
+        }else{
+            array=new JSONArray();
+        }
+        if(array.contains(gameId)){
+            return;
+        }
+        array.add(gameId);
+        data.setCollectGames(array.toJSONString());
+        if(data.getId()==null){
+            data.setPlayerId(ThreadLocalUserData.getUser().getPlayerId());
+            brazilGamePlayerCollectInfoMapper.insert(data);
+        }else{
+            brazilGamePlayerCollectInfoMapper.updateById(data);
+        }
+
+    }
+
+    @Override
+    public void delCollectGame(Integer gameId) {
+        BrazilGamePlayerCollectInfo data=brazilGamePlayerCollectInfoMapper.selectOne(
+                new LambdaQueryWrapper<BrazilGamePlayerCollectInfo>()
+                        .eq(BrazilGamePlayerCollectInfo::getPlayerId,ThreadLocalUserData.getUser().getPlayerId())
+        );
+        if(data==null){
+            return;
+        }
+        JSONArray array;
+        if(StringUtils.isNotBlank(data.getCollectGames())){
+            array=JSONArray.parseArray(data.getCollectGames());
+        }else{
+            array=new JSONArray();
+        }
+        if(!array.contains(gameId)){
+            return;
+        }
+        array.remove(gameId);
+        data.setCollectGames(array.toJSONString());
+        brazilGamePlayerCollectInfoMapper.updateById(data);
+    }
+
+
 }
