@@ -16,6 +16,7 @@ spring:
     password:
 
 server:
+  timezone: America/Sao_Paulo
   port: 801
 
 #nginx跳转

@@ -1,0 +1,41 @@
+spring:
+  datasource:
+    username: root
+    password: pkN6CMGP1ABw6WRJYhfo
+    url: jdbc:mysql://172.22.0.9:3306/ida_office?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=Asia/Jakarta
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  redis:
+    database: 2
+    host: 172.22.0.3
+    password: ''
+    port: 6379
+  mail:
+    host: smtp.google.com
+    port: 587
+    username:
+    password:
+
+server:
+  timezone: Asia/Jakarta
+  port: 801
+
+#nginx跳转
+game:
+  pgBaseUrl: http://172.22.0.8:8001/pg
+  t1GameBaseUrl: http://172.22.0.8:8001/t1game
+  ppGameBaseUrl: http://172.22.0.8:8001/pp
+  lotteryGameBaseUrl: http://172.22.0.8:8001/lottery
+  fcGameBaseUrl: http://172.22.0.8:8001/fc
+  tadaGameBaseUrl: http://172.22.0.8:8001/tada
+  pixPayBaseUrl: http://172.22.0.8:8001/pixPay
+prod-game:
+  pgBaseUrl: http://172.22.0.8:8002/pg
+  t1GameBaseUrl: http://172.22.0.8:8002/t1game
+  ppGameBaseUrl: http://172.22.0.8:8002/pp
+  tadaGameBaseUrl: http://172.22.0.8:8002/tada
+  fcGameBaseUrl: http://172.22.0.8:8002/fc
+
+mybatis-plus:
+  configuration:
+    # 这个配置会将执行的sql打印出来，在开发或测试的时候可以用
+    log-impl: org.apache.ibatis.logging.log4j2.Log4j2Impl
