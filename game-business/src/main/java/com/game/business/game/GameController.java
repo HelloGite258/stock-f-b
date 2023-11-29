@@ -92,17 +92,5 @@ public class GameController {
         return ProResult.success(gameService.queryHomeHotGameList());
     }
 
-    @ApiOperation(value = "游戏收藏添加", notes = "游戏收藏添加")
-    @PostMapping("collectGame")
-    public ProResult<?> collectGame(@RequestBody Integer gameId) {
-        gameService.collectGame(gameId);
-        return ProResult.success();
-    }
-    @ApiOperation(value = "游戏收藏取消", notes = "游戏收藏取消")
-    @PostMapping("delCollectGame")
-    public ProResult<?> delCollectGame(@RequestBody Integer gameId) {
-        gameService.delCollectGame(gameId);
-        return ProResult.success();
-    }
 
 }

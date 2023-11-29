@@ -477,57 +477,5 @@ public class GameServiceImpl implements GameService {
         return map;
     }
 
-    @Override
-    public void collectGame(Integer gameId) {
-        BrazilGamePlayerCollectInfo data=brazilGamePlayerCollectInfoMapper.selectOne(
-                new LambdaQueryWrapper<BrazilGamePlayerCollectInfo>()
-                        .eq(BrazilGamePlayerCollectInfo::getPlayerId,ThreadLocalUserData.getUser().getPlayerId())
-        );
-        if(data==null){
-            data=new BrazilGamePlayerCollectInfo();
-        }
-        JSONArray array;
-        if(StringUtils.isNotBlank(data.getCollectGames())){
-            array=JSONArray.parseArray(data.getCollectGames());
-        }else{
-            array=new JSONArray();
-        }
-        if(array.contains(gameId)){
-            return;
-        }
-        array.add(gameId);
-        data.setCollectGames(array.toJSONString());
-        if(data.getId()==null){
-            data.setPlayerId(ThreadLocalUserData.getUser().getPlayerId());
-            brazilGamePlayerCollectInfoMapper.insert(data);
-        }else{
-            brazilGamePlayerCollectInfoMapper.updateById(data);
-        }
-
-    }
-
-    @Override
-    public void delCollectGame(Integer gameId) {
-        BrazilGamePlayerCollectInfo data=brazilGamePlayerCollectInfoMapper.selectOne(
-                new LambdaQueryWrapper<BrazilGamePlayerCollectInfo>()
-                        .eq(BrazilGamePlayerCollectInfo::getPlayerId,ThreadLocalUserData.getUser().getPlayerId())
-        );
-        if(data==null){
-            return;
-        }
-        JSONArray array;
-        if(StringUtils.isNotBlank(data.getCollectGames())){
-            array=JSONArray.parseArray(data.getCollectGames());
-        }else{
-            array=new JSONArray();
-        }
-        if(!array.contains(gameId)){
-            return;
-        }
-        array.remove(gameId);
-        data.setCollectGames(array.toJSONString());
-        brazilGamePlayerCollectInfoMapper.updateById(data);
-    }
-
 
 }
