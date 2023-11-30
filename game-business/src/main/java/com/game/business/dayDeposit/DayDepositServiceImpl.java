@@ -32,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -70,12 +71,12 @@ public class DayDepositServiceImpl implements DayDepositService {
     public List<DayDepositOutDto> dayDepositQuery(Long agentId) {
         List<DayDepositOutDto> bindRewardsOutDtoList = new ArrayList<>();
         BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CHECK_IN_DAYDEPOSIT, agentId);
-        Map<String, String> mapTime = TimeQueryUtil.timeQuery(1);
+        TimeQueryUtil.TimeQuery timeQuery = TimeQueryUtil.timeQuery(1);
         try {
             PlayerRedisEntity player = ThreadLocalUserData.getUser();
-            dayDepositOutJson(brazilGameCarouseInfo, player, mapTime, bindRewardsOutDtoList);
+            dayDepositOutJson(brazilGameCarouseInfo, player, timeQuery, bindRewardsOutDtoList);
         } catch (Exception e) {
-            dayDepositOutJson(brazilGameCarouseInfo, null, mapTime, bindRewardsOutDtoList);
+            dayDepositOutJson(brazilGameCarouseInfo, null, timeQuery, bindRewardsOutDtoList);
         }
         return bindRewardsOutDtoList;
     }
@@ -93,21 +94,21 @@ public class DayDepositServiceImpl implements DayDepositService {
                 });
                 BigDecimal depositAmountLimit = new BigDecimal(map.get("depositAmountLimit").toString()).setScale(3, BigDecimal.ROUND_HALF_UP);
                 if (dayDepositInDto.getDepositAmountLimit().compareTo(depositAmountLimit) == 0) {
-                    Map<String, String> mapTime = TimeQueryUtil.timeQuery(1);
+                    TimeQueryUtil.TimeQuery timeQuery = TimeQueryUtil.timeQuery(1);
                     List<String> list = null;
                     //判断是否已经领取
-                    List<BrazilWelfareDeliveryLogsEntity> brazilWelfareDeliveryLogsEntity = getWelfareDeliveryLogs(player.getId(), player.getAgentId(), brazilGameCarouseInfo.getActivityType(), mapTime.get("startTime"));
+                    List<BrazilWelfareDeliveryLogsEntity> brazilWelfareDeliveryLogsEntity = getWelfareDeliveryLogs(player.getId(), player.getAgentId(), brazilGameCarouseInfo.getActivityType(), timeQuery.getStartTime());
                     if (brazilWelfareDeliveryLogsEntity != null) {
                         list = brazilWelfareDeliveryLogsEntity.stream().map(BrazilWelfareDeliveryLogsEntity::getTxid).collect(Collectors.toList());
-                        Map<BigDecimal, Integer> receivedNumMap = getReceivedNumMap(player.getId(), player.getAgentId(), list, mapTime);
+                        Map<BigDecimal, Integer> receivedNumMap = getReceivedNumMap(player.getId(), player.getAgentId(), list, timeQuery);
                         if (receivedNumMap.containsKey(depositAmountLimit) && receivedNumMap.get(depositAmountLimit) >= Integer.parseInt(map.get("dayNum").toString())) {
                             throw new ServiceBaseException(ServiceErrorCode.ERROR1004);
                         }
                     }
                     //获取当天的充值订单
                     List<BrazilTranscationLogInfo> transCationLogInfoList = getTransCationLogInfo(player.getId(), player.getAgentId(), depositAmountLimit,
-                            list, mapTime.get("startTime"), mapTime.get("endTime"));
-                    if (transCationLogInfoList != null && transCationLogInfoList.size() > 0) {
+                            list, timeQuery.getStartTime(), timeQuery.getEndTime());
+                    if (transCationLogInfoList != null && !transCationLogInfoList.isEmpty()) {
                         OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
                         BigDecimal rewardAmount = new BigDecimal(map.get("rewardMoney").toString());
                         opPlayerBalanceInDto.setAgentId(player.getAgentId());
@@ -125,7 +126,7 @@ public class DayDepositServiceImpl implements DayDepositService {
                         brazilPlayerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
                         //增加打码
                         verificationOfWithdrawalLogService.upVerificationOfWithdrawal(player.getAgentId(), player.getId(), BigDecimal.ZERO, rewardAmount, BigDecimal.ZERO,
-                                new BigDecimal(map.get("betAmountLimit").toString()), transCationLogInfoList.get(0).getId(),false);
+                                new BigDecimal(map.get("betAmountLimit").toString()), transCationLogInfoList.get(0).getId(), false);
                     } else {
                         throw new ServiceBaseException(ServiceErrorCode.ERROR1072);
                     }
@@ -208,14 +209,14 @@ public class DayDepositServiceImpl implements DayDepositService {
      * @param mapTime  当前日期集合
      * @return 已领取订单Map
      */
-    private Map<BigDecimal, Integer> getReceivedNumMap(Long playerId, Long agentId, List<String> list, Map<String, String> mapTime) {
-        List<BrazilTranscationLogInfo> brazilTransCationLogInfoList = list != null && list.size() > 0 ? getReceivedNumQuery(playerId, agentId,
-                list, mapTime.get("startTime"), mapTime.get("endTime")) : null;
+    private Map<BigDecimal, Integer> getReceivedNumMap(Long playerId, Long agentId, List<String> list, TimeQueryUtil.TimeQuery timeQuery) {
+        List<BrazilTranscationLogInfo> brazilTransCationLogInfoList = list != null && !list.isEmpty() ? getReceivedNumQuery(playerId, agentId,
+                list, timeQuery.getStartTime(), timeQuery.getEndTime()) : null;
         Map<BigDecimal, Integer> receivedNumMap = new HashMap<>(0);
-        if (brazilTransCationLogInfoList != null && brazilTransCationLogInfoList.size() > 0) {
+        if (brazilTransCationLogInfoList != null && !brazilTransCationLogInfoList.isEmpty()) {
             for (BrazilTranscationLogInfo brazilTranscationLogInfo : brazilTransCationLogInfoList) {
                 if (receivedNumMap.containsKey(brazilTranscationLogInfo.getOperateAmount())) {
-                    receivedNumMap.put(brazilTranscationLogInfo.getOperateAmount().setScale(3, BigDecimal.ROUND_HALF_UP), receivedNumMap.get(brazilTranscationLogInfo.getOperateAmount()) + 1);
+                    receivedNumMap.put(brazilTranscationLogInfo.getOperateAmount().setScale(3, RoundingMode.HALF_UP), receivedNumMap.get(brazilTranscationLogInfo.getOperateAmount()) + 1);
                 } else {
                     receivedNumMap.put(brazilTranscationLogInfo.getOperateAmount(), 1);
                 }
@@ -229,10 +230,10 @@ public class DayDepositServiceImpl implements DayDepositService {
      *
      * @param brazilGameCarouseInfo 活动
      * @param player                玩家信息
-     * @param mapTime               时间区间
+     * @param timeQuery             时间区间
      * @param bindRewardsOutDtoList 返回的活动
      */
-    private void dayDepositOutJson(BrazilGameCarouseInfo brazilGameCarouseInfo, PlayerRedisEntity player, Map<String, String> mapTime, List<DayDepositOutDto> bindRewardsOutDtoList) {
+    private void dayDepositOutJson(BrazilGameCarouseInfo brazilGameCarouseInfo, PlayerRedisEntity player, TimeQueryUtil.TimeQuery timeQuery, List<DayDepositOutDto> bindRewardsOutDtoList) {
         if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
             Integer level = 0;
             JSONArray jsonArray = JSONArray.parseArray(brazilGameCarouseInfo.getParams());
@@ -245,7 +246,7 @@ public class DayDepositServiceImpl implements DayDepositService {
                 Integer dayNum = Integer.parseInt(map.get("dayNum").toString());
                 if (player != null) {
                     //今日日期
-                    String startTime = mapTime.get("startTime");
+                    String startTime = timeQuery.getStartTime();
                     //判断玩家领取次数
                     Integer clickNum = brazilWelfareDeliveryLogsMapper.queryClickNumByCarouse(brazilGameCarouseInfo.getActivityType(), level, player.getPlayerId(), startTime);
                     //判断同IP领取次数
@@ -257,7 +258,7 @@ public class DayDepositServiceImpl implements DayDepositService {
                     }
                 }
                 DayDepositOutDto dayDepositOutDto = new DayDepositOutDto();
-                BigDecimal bigDecimal = new BigDecimal(map.get("depositAmountLimit").toString()).setScale(3, BigDecimal.ROUND_HALF_UP);
+                BigDecimal bigDecimal = new BigDecimal(map.get("depositAmountLimit").toString()).setScale(3, RoundingMode.HALF_UP);
                 dayDepositOutDto.setReceivedNum(receivedNum);
                 dayDepositOutDto.setDayNum(dayNum);
                 dayDepositOutDto.setDepositAmountLimit(bigDecimal);

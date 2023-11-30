@@ -1,6 +1,7 @@
 package com.game.business.announcement;
 
-import com.game.business.announcement.dto.PlayerNoticeOutDto;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.game.business.announcement.dto.PlayerNotice;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -22,10 +23,19 @@ public class AnnouncementSendController {
 
     @ApiOperation(value = "获取邮件列表", notes = "获取邮件列表")
     @GetMapping("getPlayEmailList")
-    public ProResult<PlayerNoticeOutDto> getPlayEmailList(@ApiParam("页") Integer pageNo, @ApiParam("数量") Integer pageSize,
-                                                           @ApiParam("类型 ")  Integer type,
-                                                           @ApiParam("数量")  Integer readFlag) {
-        return ProResult.success(announcementSendService.getPlayEmailList(pageNo, pageSize, type, readFlag));
+    public ProResult<IPage<PlayerNotice>> getPlayEmailList(@ApiParam("页") Integer pageNo, @ApiParam("数量") Integer pageSize,
+                                                           @ApiParam("查询类型 1.当天 2.昨天 3.近7天 4.近30天") Integer searchDay,
+                                                           @ApiParam("消息类型 3 普通邮件 4 奖励邮件") Integer type,
+                                                           @ApiParam("是否已读 0 未读 1 已读") Integer readFlag) {
+        return ProResult.success(announcementSendService.getPlayEmailList(pageNo, pageSize, searchDay, type, readFlag));
+    }
+
+    @ApiOperation(value = "获取未读邮件数量", notes = "获取未读邮件数量")
+    @GetMapping("getPlayNotReadEmailNum")
+    public ProResult<Integer> getPlayNotReadEmailNum(@ApiParam("查询类型 1.当天 2.昨天 3.近7天 4.近30天") Integer searchDay,
+                                                     @ApiParam("消息类型 3 普通邮件 4 奖励邮件") Integer type,
+                                                     @ApiParam("是否已读 0 未读 1 已读") Integer readFlag) {
+        return ProResult.success(announcementSendService.getPlayNotReadEmailNum(searchDay, type, readFlag));
     }
 
     @ApiOperation(value = "奖励领取 邮件", notes = "奖励领取 邮件")

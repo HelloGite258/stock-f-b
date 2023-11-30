@@ -1,5 +1,7 @@
 package com.game.utils;
 
+import lombok.Getter;
+
 import java.text.SimpleDateFormat;
 import java.util.*;
 
@@ -9,6 +11,17 @@ import java.util.*;
  * @since 2023-11-05
  */
 public class TimeQueryUtil {
+    @Getter
+    public static class TimeQuery {
+        public TimeQuery(String startTime, String endTime) {
+            this.startTime = startTime;
+            this.endTime = endTime;
+        }
+
+        String startTime;
+        String endTime;
+    }
+
     private static Integer YESTERDAY_TYPE = 2;
     private static Integer DAYS_TYPE = 3;
     private static Integer THIRTY_DAYS_TYPE = 4;
@@ -19,50 +32,36 @@ public class TimeQueryUtil {
      * @param searchDay
      * @return
      */
-    public static Map<String, String> timeQuery(Integer searchDay) {
+    public static TimeQuery timeQuery(Integer searchDay) {
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-        Map<String, String> map = new HashMap<>(0);
         Calendar calendarStartTime = Calendar.getInstance();
         Calendar calendarEndTime = Calendar.getInstance();
         String startTime;
         String endTime;
-        Boolean result = true;
-        if (null == searchDay) {
-            result = false;
-        }
-        if (result && searchDay.equals(YESTERDAY_TYPE)) {
+        if (YESTERDAY_TYPE.equals(searchDay)) {
             //获取昨天时间
             calendarStartTime.add(Calendar.DATE, -1);
             startTime = sdf.format(calendarStartTime.getTime());
-
             calendarEndTime.add(Calendar.DATE, -1);
             endTime = sdf.format(calendarEndTime.getTime());
-            map.put("startTime", startTime);
-            map.put("endTime", endTime);
-
-        } else if (result && searchDay.equals(DAYS_TYPE)) {
+            return new TimeQuery(startTime, endTime);
+        } else if (DAYS_TYPE.equals(searchDay)) {
             //获取7天时间
             calendarStartTime.add(Calendar.DATE, -6);
             startTime = sdf.format(calendarStartTime.getTime());
-            map.put("startTime", startTime);
-
             endTime = sdf.format(calendarEndTime.getTime());
-            map.put("endTime", endTime);
-        } else if (result && searchDay.equals(THIRTY_DAYS_TYPE)) {
+            return new TimeQuery(startTime, endTime);
+        } else if (THIRTY_DAYS_TYPE.equals(searchDay)) {
             //获取30时间
             calendarStartTime.add(Calendar.DATE, -29);
             startTime = sdf.format(calendarStartTime.getTime());
-            map.put("startTime", startTime);
-
             endTime = sdf.format(calendarEndTime.getTime());
-            map.put("endTime", endTime);
+            return new TimeQuery(startTime, endTime);
         } else {
             //获取当天时间
             startTime = sdf.format(calendarStartTime.getTime());
             endTime = sdf.format(calendarEndTime.getTime());
-            map.put("startTime", startTime);
-            map.put("endTime", endTime);
+            return new TimeQuery(startTime, endTime);
         }
-        return map;
     }
 }

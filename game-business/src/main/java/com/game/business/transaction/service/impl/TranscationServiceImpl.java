@@ -76,10 +76,10 @@ public class TranscationServiceImpl implements TranscationService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
         }
         dto.setPlayerId(player.getPlayerId());
+        TimeQueryUtil.TimeQuery timeQuery = TimeQueryUtil.timeQuery(dto.getSearchDay());
         dto.setAgentId(player.getAgentId());
-        Map<String, String> map = TimeQueryUtil.timeQuery(dto.getSearchDay());
-        dto.setStartDate(map.get("startTime"));
-        dto.setEndDate(map.get("endTime"));
+        dto.setStartDate(timeQuery.getStartTime());
+        dto.setEndDate(timeQuery.getEndTime());
         IPage<QueryTranscationDwLogOutDto> pageList;
         if(dto.getOrderType().equals(StaticConstant.TRANSCATION_SELECT_TYPE_DEPOSIT)
                 ||dto.getOrderType().equals(StaticConstant.TRANSCATION_SELECT_TYPE_WITHDRAW)
@@ -152,9 +152,9 @@ public class TranscationServiceImpl implements TranscationService {
             //为空默认查询当日数据
             dto.setSearchDate(TimeUtils.getNowTime());
         }else{
-            Map<String, String> map = TimeQueryUtil.timeQuery(dto.getSearchDay());
-            dto.setStartDate(map.get("startTime"));
-            dto.setEndDate(map.get("endTime"));
+            TimeQueryUtil.TimeQuery timeQuery = TimeQueryUtil.timeQuery(dto.getSearchDay());
+            dto.setStartDate(timeQuery.getStartTime());
+            dto.setEndDate(timeQuery.getEndTime());
         }
         //获取品牌信息
         GameBrandEntity brandEntity=gameBrandMapper.selectById(dto.getGameBrandId());
@@ -196,9 +196,9 @@ public class TranscationServiceImpl implements TranscationService {
         dto.setPlayerId(player.getPlayerId());
         dto.setAgentId(player.getAgentId());
         //时间条件
-        Map<String, String> map = TimeQueryUtil.timeQuery(dto.getSearchDay());
-        dto.setStartDate(map.get("startTime"));
-        dto.setEndDate(map.get("endTime"));
+        TimeQueryUtil.TimeQuery timeQuery = TimeQueryUtil.timeQuery(dto.getSearchDay());
+        dto.setStartDate(timeQuery.getStartTime());
+        dto.setEndDate(timeQuery.getEndTime());
         switch (dto.getGameBrandId()){
             case 2://PG
                 dto.setViewName("game_log_2");

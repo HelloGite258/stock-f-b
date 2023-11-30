@@ -52,9 +52,9 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
 
     @Override
     public IPage<WelfareDeliveryLogsOutDto> getMyWelfareReceive(WelfareDeliveryLogsInDto welfareDeliveryLogsInDto) {
-        Map<String, String> mapTime = TimeQueryUtil.timeQuery(welfareDeliveryLogsInDto.getSearchDay());
+        TimeQueryUtil.TimeQuery timeQuery = TimeQueryUtil.timeQuery(welfareDeliveryLogsInDto.getSearchDay());
         return welfareDeliveryLogsMapper.getMyWelfareReceive(new Page<>(welfareDeliveryLogsInDto.getPageNo(),
-                welfareDeliveryLogsInDto.getPageSize()), welfareDeliveryLogsInDto, ThreadLocalUserData.getUser().getPlayerId(), mapTime.get("startTime"), mapTime.get("endTime"));
+                welfareDeliveryLogsInDto.getPageSize()), welfareDeliveryLogsInDto, ThreadLocalUserData.getUser().getPlayerId(), timeQuery.getStartTime(), timeQuery.getEndTime());
     }
 
     @Override

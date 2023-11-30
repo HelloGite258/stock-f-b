@@ -4,17 +4,16 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.game.business.announcement.dto.PlayerNotice;
-import com.game.business.announcement.dto.PlayerNoticeOutDto;
 import com.game.business.announcement.mapper.MessageMapper;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
 import com.game.utils.StringUtils;
+import com.game.utils.TimeQueryUtil;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerWalletInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerWalletInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.constants.BrazilConstants;
-import org.jeecg.modules.system.mapper.brazil.area.dto.SysAnnouncementOutDto;
 import org.jeecg.modules.system.mapper.brazil.area.dto.SysUserInDto;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jeecg.modules.system.mapper.brazil.area.entity.SysAnnouncementSend;
@@ -106,15 +105,13 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
     }
 
     @Override
-    public PlayerNoticeOutDto getPlayEmailList(Integer pageNo, Integer pageSize, Integer esType, Integer readFlag) {
-        PlayerNoticeOutDto playerNoticeOutDto = new PlayerNoticeOutDto();
-        Page<SysAnnouncementOutDto> page = new Page<>(pageNo, pageSize);
-        IPage<PlayerNotice> playerMessage = messageMapper.getPlayerMessage(page, esType, readFlag,
-                ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId());
-        playerNoticeOutDto.setNoticeList(playerMessage);
-        playerNoticeOutDto.setUnreadNum(messageMapper.getPlayerMessageUnReadNum(esType,
-                ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId()));
-        return playerNoticeOutDto;
+    public IPage<PlayerNotice> getPlayEmailList(Integer pageNo, Integer pageSize, Integer searchDay, Integer type, Integer readFlag) {
+        return messageMapper.getPlayerMessage(new Page<>(pageNo, pageSize), type, TimeQueryUtil.timeQuery(searchDay), readFlag, ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId());
+    }
+
+    @Override
+    public Integer getPlayNotReadEmailNum(Integer searchDay, Integer type, Integer readFlag) {
+        return messageMapper.getPlayerMessageUnReadNum(type, TimeQueryUtil.timeQuery(searchDay), ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId());
     }
 
     @Override

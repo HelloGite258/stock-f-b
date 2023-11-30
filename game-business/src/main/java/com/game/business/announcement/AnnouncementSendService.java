@@ -1,15 +1,16 @@
 package com.game.business.announcement;
 
 
-import com.game.business.announcement.dto.PlayerNoticeOutDto;
-
-import java.text.ParseException;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.game.business.announcement.dto.PlayerNotice;
 
 public interface AnnouncementSendService {
 
     void giftPackCollection(String id);
 
-    PlayerNoticeOutDto getPlayEmailList(Integer pageNo, Integer pageSize, Integer type, Integer readFlag);
+    IPage<PlayerNotice> getPlayEmailList(Integer pageNo, Integer pageSize, Integer searchDay, Integer type, Integer readFlag);
+
+    Integer getPlayNotReadEmailNum(Integer searchDay, Integer type, Integer readFlag);
 
     void editById(String id);
 }

@@ -7,7 +7,6 @@
         SELECT *
         FROM (SELECT sm.id,
                      es_title,
-                     es_type,
                      es_content,
                      es_send_time,
                      es_category,
@@ -24,10 +23,13 @@
                 AND transmission_type = 1
                 AND es_receiver_type = 2
                 AND sm.agentPkid = #{agentId}
-
         <if test="type != null">
             AND es_category = #{type}
         </if>
+        <if test="searchDay != null">
+            AND es_send_time BETWEEN #{searchDay.startTime} AND #{searchDay.endTime}
+        </if>
+              ORDER BY es_send_time DESC
               ) temp
         <where>
             <if test="readFlag != null">
@@ -50,6 +52,9 @@
           AND sm.agentPkid = #{agentId}
         <if test="type != null">
             AND es_category = #{type}
+        </if>
+        <if test="searchDay != null">
+            AND es_send_time BETWEEN #{searchDay.startTime} AND #{searchDay.endTime}
         </if>
     </select>
 </mapper>
