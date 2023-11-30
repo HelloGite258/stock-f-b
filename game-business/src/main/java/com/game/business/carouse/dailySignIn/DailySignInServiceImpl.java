@@ -102,8 +102,10 @@ public class DailySignInServiceImpl implements DailySignInService {
                 .eq(BrazilWelfareDeliveryLogsEntity::getStatisticalDate, LocalDate.now())
                 .eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, WelfareConstants.WELFARE_TYPE_CHECK_IN_REWARDS)
                 .eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, user.getPlayerId()));
-        WelfareDeliveryLogsOutDto welfareDeliveryLogsOutDto;
-        welfareDeliveryLogsOutDto = new WelfareDeliveryLogsOutDto();
+        WelfareDeliveryLogsOutDto welfareDeliveryLogsOutDto = new WelfareDeliveryLogsOutDto();
+        if (brazilWelfareDeliveryLogsEntity == null) {
+            return welfareDeliveryLogsOutDto;
+        }
         welfareDeliveryLogsOutDto.setId(brazilWelfareDeliveryLogsEntity.getId());
         welfareDeliveryLogsOutDto.setOperateAmount(brazilWelfareDeliveryLogsEntity.getOperateAmount());
         welfareDeliveryLogsOutDto.setStatus(brazilWelfareDeliveryLogsEntity.getStatus());
