@@ -27,7 +27,7 @@
             AND es_category = #{type}
         </if>
         <if test="searchDay != null">
-            AND es_send_time BETWEEN #{searchDay.startTime} AND #{searchDay.endTime}
+            AND es_send_time BETWEEN CONCAT(#{searchDay.startTime}, " 00:00:00") AND CONCAT(#{searchDay.endTime}, " 23:59:59")
         </if>
               ORDER BY es_send_time DESC
               ) temp
@@ -54,7 +54,7 @@
             AND es_category = #{type}
         </if>
         <if test="searchDay != null">
-            AND es_send_time BETWEEN #{searchDay.startTime} AND #{searchDay.endTime}
+            AND es_send_time BETWEEN CONCAT(#{searchDay.startTime}, " 00:00:00") AND CONCAT(#{searchDay.endTime}, " 23:59:59")
         </if>
     </select>
 </mapper>
