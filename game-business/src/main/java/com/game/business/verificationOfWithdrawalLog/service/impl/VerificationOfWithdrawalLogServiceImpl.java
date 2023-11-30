@@ -3,7 +3,6 @@ package com.game.business.verificationOfWithdrawalLog.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.verificationOfWithdrawalLog.service.VerificationOfWithdrawalLogService;
 import org.jeecg.modules.brazil.base.utils.RandomUtils;
-import org.jeecg.modules.brazil.base.utils.TimeUtils;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilVerificationOfWithdrawalLog;
 import org.jeecg.modules.system.mapper.brazil.BrazilVerificationOfWithdrawalLogMapper;
@@ -50,7 +49,6 @@ public class VerificationOfWithdrawalLogServiceImpl implements VerificationOfWit
             return;
         }
         brazilVerificationOfWithdrawalLog.setVerificationValue(verificationValue);
-        brazilVerificationOfWithdrawalLog.setUnFinishVerificationValue(verificationValue);
         brazilVerificationOfWithdrawalLog.setIsWithdrawDisabledStatus(isWithdrawDisabled);
         brazilVerificationOfWithdrawalLogMapper.insert(brazilVerificationOfWithdrawalLog);
     }
@@ -59,7 +57,7 @@ public class VerificationOfWithdrawalLogServiceImpl implements VerificationOfWit
     public BrazilVerificationOfWithdrawalLog queryLastWithdrawDisabledLog(Long playerId, Long agentId) {
         Date endDate=new Date();
         Date startDate= new Date(endDate.getTime()-(3600*24*3*1000));
-        BrazilVerificationOfWithdrawalLog log=brazilVerificationOfWithdrawalLogMapper.selectOne(
+        return brazilVerificationOfWithdrawalLogMapper.selectOne(
                 new LambdaQueryWrapper<BrazilVerificationOfWithdrawalLog>()
                         .eq(BrazilVerificationOfWithdrawalLog::getPlayerId,playerId)
                         .eq(BrazilVerificationOfWithdrawalLog::getAgentId,agentId)
@@ -68,7 +66,6 @@ public class VerificationOfWithdrawalLogServiceImpl implements VerificationOfWit
                         .orderByDesc(BrazilVerificationOfWithdrawalLog::getOperateTime)
                         .last(" limit 1 ")
         );
-        return log;
     }
 
     @Override
@@ -96,7 +93,7 @@ public class VerificationOfWithdrawalLogServiceImpl implements VerificationOfWit
                 randomNum,
                 BigDecimal.ZERO,
                 BigDecimal.ONE,
-                0l,true);
+                0L,true);
         return randomNum;
     }
 

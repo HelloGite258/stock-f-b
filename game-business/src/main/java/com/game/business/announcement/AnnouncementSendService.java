@@ -1,19 +1,15 @@
 package com.game.business.announcement;
 
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import org.jeecg.modules.system.mapper.brazil.area.dto.SysAnnouncementOutDto;
+import com.game.business.announcement.dto.PlayerNoticeOutDto;
 
 import java.text.ParseException;
-import java.util.Map;
 
 public interface AnnouncementSendService {
 
     void giftPackCollection(String id);
 
-    Map getPlayEmailUnreadList(Integer pageNo, Integer pageSize, String esType, String startTime, String endTime) throws ParseException;
-
-    IPage<SysAnnouncementOutDto> getPlayEmailReadList(Integer pageNo, Integer pageSize, String esType, String startTime, String endTime) throws ParseException;
+    PlayerNoticeOutDto getPlayEmailList(Integer pageNo, Integer pageSize, Integer type, Integer readFlag);
 
     void editById(String id);
 }

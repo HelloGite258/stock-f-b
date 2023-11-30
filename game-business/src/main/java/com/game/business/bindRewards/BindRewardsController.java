@@ -30,9 +30,6 @@ public class BindRewardsController {
     @ApiOperation(value = "获取绑定活动信息", notes = "获取绑定活动信息")
     public ProResult<List<BindRewardsOutDto>> bindRewardsQuery() {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
-        if (agentInfo == null) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
-        }
         return ProResult.success(bindRewardsService.bindRewardsQuery(agentInfo.getId()));
     }
 
@@ -40,9 +37,6 @@ public class BindRewardsController {
     @ApiOperation(value = "绑定奖励领取", notes = "绑定奖励领取")
     public ProResult<?> bindRewardsCollection(@RequestParam("activityType") @ApiParam("活动类型") String activityType) {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
-        if (agentInfo == null) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
-        }
         BindRewardsInDto bindRewardsInDto = new BindRewardsInDto();
         bindRewardsInDto.setActivityType(activityType);
         bindRewardsInDto.setAgentId(agentInfo.getId());

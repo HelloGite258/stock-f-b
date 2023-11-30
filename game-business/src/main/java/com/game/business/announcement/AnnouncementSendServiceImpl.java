@@ -3,16 +3,17 @@ package com.game.business.announcement;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.game.utils.login.dto.PlayerRedisEntity;
+import com.game.business.announcement.dto.PlayerNotice;
+import com.game.business.announcement.dto.PlayerNoticeOutDto;
+import com.game.business.announcement.mapper.MessageMapper;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
 import com.game.utils.StringUtils;
-import com.game.utils.ToolTimeutil;
+import com.game.utils.login.dto.PlayerRedisEntity;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerWalletInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerWalletInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.constants.BrazilConstants;
-import org.jeecg.modules.system.mapper.brazil.area.dto.SysAnnouncementInDto;
 import org.jeecg.modules.system.mapper.brazil.area.dto.SysAnnouncementOutDto;
 import org.jeecg.modules.system.mapper.brazil.area.dto.SysUserInDto;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
@@ -28,14 +29,16 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
-import java.text.ParseException;
-import java.util.*;
+import java.util.Date;
 
 @Service
 public class AnnouncementSendServiceImpl implements AnnouncementSendService {
 
     @Resource
-    private BrazilMessageMapper brazilMessageMapper;
+    MessageMapper messageMapper;
+
+    @Resource
+    BrazilMessageMapper brazilMessageMapper;
 
     @Resource
     private BraziSysSmsCollectionRecordMapper braziSysSmsCollectionRecordMapper;
@@ -103,26 +106,15 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
     }
 
     @Override
-    public Map getPlayEmailUnreadList(Integer pageNo, Integer pageSize, String esType, String startTime, String endTime) throws ParseException {
-        Map map = new HashMap(0);
-        SysAnnouncementInDto sysAnnouncementInDto = setSysAnnouncementInDto(esType, BrazilConstants.READ_FLAG_UNREAD, startTime, endTime);
+    public PlayerNoticeOutDto getPlayEmailList(Integer pageNo, Integer pageSize, Integer esType, Integer readFlag) {
+        PlayerNoticeOutDto playerNoticeOutDto = new PlayerNoticeOutDto();
         Page<SysAnnouncementOutDto> page = new Page<>(pageNo, pageSize);
-        //未读
-        IPage<SysAnnouncementOutDto> sysMessageList = brazilMessageMapper.getPlayAnnouncementSendList(page, sysAnnouncementInDto);
-        //未读数量
-        map.put("unreadNum", sysMessageList.getTotal());
-        map.put("unreadEmail", sysMessageList);
-        return map;
-    }
-
-    @Override
-    public IPage<SysAnnouncementOutDto> getPlayEmailReadList(Integer pageNo, Integer pageSize, String esType, String startTime, String endTime) throws ParseException {
-        SysAnnouncementInDto sysAnnouncementInDto = setSysAnnouncementInDto(esType, BrazilConstants.READ_FLAG_READ, startTime, endTime);
-        Page<SysAnnouncementOutDto> page = new Page<>(pageNo, pageSize);
-        //已读
-        sysAnnouncementInDto.setReadFlag(BrazilConstants.READ_FLAG_READ);
-        IPage<SysAnnouncementOutDto> sysMessageIPage = brazilMessageMapper.getPlayAnnouncementSendList(page, sysAnnouncementInDto);
-        return sysMessageIPage;
+        IPage<PlayerNotice> playerMessage = messageMapper.getPlayerMessage(page, esType, readFlag,
+                ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId());
+        playerNoticeOutDto.setNoticeList(playerMessage);
+        playerNoticeOutDto.setUnreadNum(messageMapper.getPlayerMessageUnReadNum(esType,
+                ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId()));
+        return playerNoticeOutDto;
     }
 
     @Override
@@ -139,40 +131,6 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
                 brazilAnnouncementSendMapper.editById(sysAnnouncementSend);
             }
         }
-    }
-
-    /**
-     * 设置基础查询参数
-     *
-     * @param esType
-     * @return
-     */
-    private SysAnnouncementInDto setSysAnnouncementInDto(String esType, String readFlag, String startTime, String endTime) throws ParseException {
-        PlayerRedisEntity player = ThreadLocalUserData.getUser();
-        endTime = ToolTimeutil.getEndTime(endTime);
-        startTime = ToolTimeutil.getStartTime(startTime);
-        List<String> esTypeList = new ArrayList<>();
-        esTypeList.add(esType);
-        SysAnnouncementInDto sysAnnouncementInDto = new SysAnnouncementInDto();
-        //发送类型:为玩家
-        sysAnnouncementInDto.setTransmissionType(BrazilConstants.TRANSMISSION_TYPE_PLAYER);
-        //发送类型:为全部用户的
-        sysAnnouncementInDto.setEsReceiverType(BrazilConstants.RECEIVER_TYPE_WHOLE);
-        //发送状态为发送的
-        sysAnnouncementInDto.setEsSendStatus(BrazilConstants.ES_SEND_STATUS_SENDING);
-        //接收人为当前玩家的
-        sysAnnouncementInDto.setEsAccountId(String.valueOf(player.getPlayerId()));
-        //推送方式为邮件
-        sysAnnouncementInDto.setEsTypeList(esTypeList);
-        //发送时间开始时间
-        sysAnnouncementInDto.setStartTime(startTime);
-        //发送时间结束时间
-        sysAnnouncementInDto.setEndTime(endTime);
-        //读取状态
-        sysAnnouncementInDto.setReadFlag(readFlag);
-        //代理ID
-        sysAnnouncementInDto.setAgentPkid(player.getAgentId());
-        return sysAnnouncementInDto;
     }
 
     /**
