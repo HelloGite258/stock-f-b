@@ -110,7 +110,7 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
     }
 
     @Override
-    public Integer getPlayNotReadEmailNum(Integer searchDay, Integer type, Integer readFlag) {
+    public Integer getPlayNotReadEmailNum(Integer searchDay, Integer type) {
         return messageMapper.getPlayerMessageUnReadNum(type, TimeQueryUtil.timeQuery(searchDay), ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId());
     }
 
