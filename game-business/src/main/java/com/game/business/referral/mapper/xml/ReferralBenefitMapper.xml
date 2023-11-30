@@ -149,4 +149,8 @@
         group by sum_date,gopi.cust_id order by sum_date desc
         ) as alltb
     </select>
+    <select id="getGameBrandTree" resultType="com.game.business.referral.dto.GameBrandTree"
+            parameterType="java.lang.String">
+            select brand_name as 'key',id as value from game_oc_game_brand
+    </select>
 </mapper>

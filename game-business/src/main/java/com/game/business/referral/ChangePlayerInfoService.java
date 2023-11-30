@@ -38,4 +38,6 @@ public interface ChangePlayerInfoService {
     IPage<RechargeStatisticsOutDto> getRechargeStatistics(PlayerInDto playerInDto);
 
     IPage<BettingStatisticsOutDto> getBettingStatistics(PlayerInDto playerInDto);
+
+    List<GameBrandTree> getGameBrandTree();
 }

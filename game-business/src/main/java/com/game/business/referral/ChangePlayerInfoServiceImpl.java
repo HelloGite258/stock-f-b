@@ -345,4 +345,9 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         return referralBenefitMapper.getBettingStatistics(page,playerInDto,player.getPlayerId());
     }
 
+    @Override
+    public List<GameBrandTree> getGameBrandTree() {
+        return referralBenefitMapper.getGameBrandTree();
+    }
+
 }

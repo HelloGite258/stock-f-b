@@ -6,6 +6,8 @@ import com.game.business.referral.dto.*;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.List;
+
 
 /**
  * @author 13676
@@ -33,4 +35,6 @@ public interface ReferralBenefitMapper {
     IPage<RechargeStatisticsOutDto> getRechargeStatistics(Page<RechargeStatisticsOutDto> page, @Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId);
 
     IPage<BettingStatisticsOutDto> getBettingStatistics(Page<BettingStatisticsOutDto> page, @Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId);
+
+    List<GameBrandTree> getGameBrandTree();
 }

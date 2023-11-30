@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.util.List;
 
 @RestController
 @Api(tags = "玩家邀请")
@@ -51,6 +52,12 @@ public class ChangePlayerInfoController {
     @ApiOperation(value = "获取收益总数居", notes = "获取收益总数居")
     public ProResult<MyInvitationDataOutDto> getMySubordinates() {
         return ProResult.success(changePlayerInfoService.getMySubordinates());
+    }
+
+    @GetMapping("getGameBrandTree")
+    @ApiOperation(value = "游戏品牌下拉框", notes = "游戏品牌下拉框")
+    public ProResult<List<GameBrandTree>> getGameBrandTree() {
+        return ProResult.success(changePlayerInfoService.getGameBrandTree());
     }
 
     @GetMapping("getContributingUsers")
