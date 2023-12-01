@@ -16,4 +16,6 @@ public class GameBrandSelectListOutDto {
     String brandName;
     @ApiModelProperty(value = "图片")
     private String image;
+    @ApiModelProperty(value = "图标")
+    private String icon;
 }

@@ -434,6 +434,7 @@ public class GameServiceImpl implements GameService {
             dto.setBrandId(gameBrandOutDto.getId());
             dto.setBrandName(gameBrandOutDto.getName());
             dto.setImage(gameBrandOutDto.getImage());
+            dto.setIcon(gameBrandOutDto.getIcon());
             outDtos.add(dto);
         }
         return outDtos;

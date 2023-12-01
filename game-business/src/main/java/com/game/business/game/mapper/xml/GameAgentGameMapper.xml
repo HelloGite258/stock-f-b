@@ -6,6 +6,7 @@
         SELECT gogb.id as id,
                gogb.brand_name AS `name`,
                gogb.brand_img  AS `image`,
+               gogb.brand_icon  AS `icon`,
                gogb.game_category  AS `gameCategory`,
                1               AS `type`,
                ifnull(is_hot,false) as isHot
