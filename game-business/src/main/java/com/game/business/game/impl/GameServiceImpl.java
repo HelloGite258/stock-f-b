@@ -82,6 +82,8 @@ public class GameServiceImpl implements GameService {
     String fcGameBaseUrl;
     @Value("${game.tadaGameBaseUrl}")
     String tadaGameBaseUrl;
+    @Value("${game.jiliGameBaseUrl}")
+    String jiliGameBaseUrl;
 
     @Value("${game.lotteryGameBaseUrl}")
     String lotteryGameBaseUrl;
@@ -97,6 +99,8 @@ public class GameServiceImpl implements GameService {
     String fcProdGameBaseUrl;
     @Value("${prod-game.tadaGameBaseUrl}")
     String tadaProdGameBaseUrl;
+    @Value("${prod-game.jiliGameBaseUrl}")
+    String jiliProdGameBaseUrl;
 
 /*    @Autowired(required = false) // 这个可以解决idea报错
     @Qualifier("restTemplateOfServe") // 表示根据名称来找bean
@@ -232,28 +236,30 @@ public class GameServiceImpl implements GameService {
                     break;
                 case 2://获取pg游戏链接
                     String pgUrl = (isTest?pgBaeUrl:pgProdBaeUrl) + "/url/getPgUrl";
-                    log.info("PG-URL:"+pgUrl);
                     url = getPgGameUrl(pgUrl, player, dto);
                     break;
                 case 3:
                     String ppUrl = (isTest?ppGameBaseUrl:ppProdGameBaseUrl) + "/getPpUrl";
-                    log.info("PP-URL:"+ppUrl);
                     url = getPpGameUrl(ppUrl, player, dto);
                     break;
                 case 4:
                     String t1Url = (isTest?t1GameBaseUrl:t1ProdGameBaseUrl) + "/gameLogin";
-                    log.info("T1-URL:"+t1Url);
                     url = getT1GameUrl(t1Url, player, dto);
                     break;
                 case 5:
                     String fcUrl = (isTest?fcGameBaseUrl:fcProdGameBaseUrl) + "/gameLogin";
-                    log.info("FC-URL:"+fcUrl);
                     url = getFcGameUrl(fcUrl, player, dto);
                     break;
                 case 6:
                     String tadaUrl = (isTest?tadaGameBaseUrl:tadaProdGameBaseUrl) + "/gameLogin";
-                    log.info("TADA-URL:"+tadaUrl);
                     url = getTadaGameUrl(tadaUrl, player, dto);
+                    break;
+                case 7:
+                    if(!isTest){
+                        throw new ServiceBaseException(ServiceErrorCode.ERROR1051);
+                    }
+                    String jiliUrl = (isTest?jiliGameBaseUrl:jiliProdGameBaseUrl) + "/gameLogin";
+                    url = getTadaGameUrl(jiliUrl, player, dto);
                     break;
                 default:
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1051);
@@ -416,6 +422,7 @@ public class GameServiceImpl implements GameService {
         }
         return result.getString("result");
     }
+
 
 
     @Override
