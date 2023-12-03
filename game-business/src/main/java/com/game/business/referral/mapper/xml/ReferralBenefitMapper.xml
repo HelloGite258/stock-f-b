@@ -89,8 +89,8 @@
             <if test="gameType!=null">
                 and gogi.game_brand = #{gameType}
             </if>
-            and gorb.operate_date between concat(#{playerInDto.startTime},' 00:00:00') and
-            concat(#{playerInDto.endTime},' 23:59:59')
+            and gorb.operate_date between concat(#{startTime},' 00:00:00') and
+            concat(#{endTime},' 23:59:59')
         </where>
         group by gogb.brand_name,gogi.game_name,gopr.parent_player_account
     </select>
