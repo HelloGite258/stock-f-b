@@ -1,18 +1,24 @@
 package com.game.business.carouse.dailySignIn.dto;
 
-import com.game.business.welfareDeliveryLogs.dto.WelfareDeliveryLogsOutDto;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import org.jeecg.modules.brazil.carouse.dto.rewardParam.signIn.SignInParamDto;
 
-import java.math.BigDecimal;
+import java.util.List;
 
 @Data
 public class DailySignInOutDto {
 
-    boolean isSign;
+    @ApiModelProperty(value = "连续签到天数")
+    private Integer signInDay;
 
-    BigDecimal betAmountLimit = BigDecimal.ZERO;
+    @ApiModelProperty(value = "今日是否签到")
+    boolean isSignIn;
 
-    BigDecimal rewardMoney = BigDecimal.ZERO;
+    @ApiModelProperty(value = "今日是否领取过奖励")
+    boolean claimRewards;
 
-    WelfareDeliveryLogsOutDto rewardEntity;
+    @ApiModelProperty(value = "活动奖励列表")
+    List<SignInParamDto> signInParam;
+
 }

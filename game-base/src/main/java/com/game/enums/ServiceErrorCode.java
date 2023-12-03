@@ -373,6 +373,10 @@ public enum ServiceErrorCode {
      */
     ERROR1092("1092","CPF format is incorrect!"),
     /**
+     * 已经签到了
+     */
+    ERROR1093("1093","Already checked in!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),
