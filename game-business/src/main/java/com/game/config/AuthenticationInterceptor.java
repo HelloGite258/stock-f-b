@@ -72,6 +72,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         response.setHeader("Access-Control-Allow-Credentials", "true");
         log.info("origin:{} ----> url:{} -- ip:{}", origin, request.getRequestURI(), ip);
         if ("OPTIONS".equals(request.getMethod())) {
+            response.setStatus(HttpServletResponse.SC_OK);
             return true;
         }
         if (releaseUrl.containsKey(request.getRequestURI())) {

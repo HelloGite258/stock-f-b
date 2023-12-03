@@ -3,9 +3,11 @@ package com.game.business.referral.mapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.game.business.referral.dto.*;
+import com.game.utils.TimeQueryUtil;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 
@@ -37,4 +39,14 @@ public interface ReferralBenefitMapper {
     IPage<BettingStatisticsOutDto> getBettingStatistics(Page<BettingStatisticsOutDto> page, @Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId);
 
     List<GameBrandTree> getGameBrandTree();
+
+    IPage<PlayerRegistrationInformationOutDto> getPlayerRegistrationInformation(Page<PlayerRegistrationInformationOutDto> page, @Param("playerRegistrationInDto") PlayerRegistrationInDto playerRegistrationInDto, @Param("playerId") Long playerId);
+
+    BigDecimal getTodayCommission(@Param("agentId") Long agentId, @Param("playerId") Long playerId);
+
+    IPage<CommissionRecordsOutDto> getCommissionRecords(Page<CommissionRecordsOutDto> page,@Param("timeQuery") TimeQueryUtil.TimeQuery timeQuery,@Param("playerId") Long playerId,@Param("agentId") Long agentId);
+
+    BigDecimal getCommissionRecordsAssemble(@Param("timeQuery") TimeQueryUtil.TimeQuery timeQuery,@Param("playerId") Long playerId,@Param("agentId") Long agentId);
+
+    IPage<SubordinateEventsOutDto> getSubordinateEvents(Page<SubordinateEventsOutDto> page,@Param("playerInDto") PlayerInDto playerInDto,@Param("playerId") Long playerId,@Param("agentId") Long agentId);
 }
