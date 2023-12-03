@@ -6,6 +6,7 @@ import com.game.business.referral.dto.*;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 
@@ -37,4 +38,8 @@ public interface ReferralBenefitMapper {
     IPage<BettingStatisticsOutDto> getBettingStatistics(Page<BettingStatisticsOutDto> page, @Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId);
 
     List<GameBrandTree> getGameBrandTree();
+
+    IPage<PlayerRegistrationInformationOutDto> getPlayerRegistrationInformation(Page<PlayerRegistrationInformationOutDto> page, @Param("playerRegistrationInDto") PlayerRegistrationInDto playerRegistrationInDto, @Param("playerId") Long playerId);
+
+    BigDecimal getTodayCommission(@Param("agentId") Long agentId, @Param("playerId") Long playerId);
 }

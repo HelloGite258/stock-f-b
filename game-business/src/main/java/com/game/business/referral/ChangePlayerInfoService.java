@@ -40,4 +40,8 @@ public interface ChangePlayerInfoService {
     IPage<BettingStatisticsOutDto> getBettingStatistics(PlayerInDto playerInDto);
 
     List<GameBrandTree> getGameBrandTree();
+
+    IPage<PlayerRegistrationInformationOutDto> getPlayerRegistrationInformation(PlayerRegistrationInDto playerRegistrationInDto);
+
+    TodayCommissionOutDto getTodayCommission();
 }
