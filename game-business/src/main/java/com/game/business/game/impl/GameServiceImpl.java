@@ -454,6 +454,7 @@ public class GameServiceImpl implements GameService {
             list.add(gameList.get(i).getGameImg());
         }
         dto.setGameImgs(list);
+        dto.setPrizePool(poolAmount);
         return dto;
     }
 
