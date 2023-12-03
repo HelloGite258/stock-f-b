@@ -1,10 +1,7 @@
 package com.game.business.game;
 
 
-import com.game.business.game.dto.GameBrandSelectListOutDto;
-import com.game.business.game.dto.GameCategoryOutDto;
-import com.game.business.game.dto.GameOrBrandDtoOut;
-import com.game.business.game.dto.GetGameLinkInDto;
+import com.game.business.game.dto.*;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -26,7 +23,7 @@ public interface GameService {
      * 查询游戏奖池
      * @return
      */
-    BigDecimal queryGamePrizePool();
+    QueryGamePrizePoolOutDto queryGamePrizePool();
 
     /**
      * 首页-热门游戏、热门分类游戏列表

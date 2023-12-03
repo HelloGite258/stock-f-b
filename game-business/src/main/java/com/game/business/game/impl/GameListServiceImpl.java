@@ -5,6 +5,9 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.game.business.game.GameListService;
 import com.game.utils.RedisUtil;
+import org.apache.ibatis.annotations.Param;
+import org.jeecg.modules.system.dto.AgentGameQueryInDto;
+import org.jeecg.modules.system.dto.GameInfoInDto;
 import org.jeecg.modules.system.entity.brazil.AgentGameEntity;
 import org.jeecg.modules.system.entity.brazil.GameInfoEntity;
 import org.jeecg.modules.system.mapper.brazil.AgentGameMapper;
@@ -70,5 +73,12 @@ public class GameListServiceImpl implements GameListService {
             }
         }
         return list;
+    }
+
+    @Override
+    public List<GameInfoEntity> queryGameListForAll(Long agentId) {
+        /*List<AgentGameEntity> list=agentGameMapper.getAgentGameList(agentGameQueryInDto);
+        return list;*/
+        return  null;
     }
 }

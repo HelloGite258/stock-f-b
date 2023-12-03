@@ -81,7 +81,7 @@ public class GameController {
     @PassToken
     @ApiOperation(value = "获取游戏奖池金额", notes = "获取游戏奖池金额")
     @GetMapping("getGamePrizePool")
-    public ProResult<BigDecimal> getGamePrizePool() {
+    public ProResult<QueryGamePrizePoolOutDto> getGamePrizePool() {
         return ProResult.success(gameService.queryGamePrizePool());
     }
 

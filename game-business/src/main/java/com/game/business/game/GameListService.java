@@ -7,9 +7,26 @@ import java.util.List;
 
 public interface GameListService {
 
+    /**
+     * 根据品牌获取游戏列表
+     * @param brandId
+     * @return
+     */
     List<GameInfoEntity> gameList(Integer brandId);
 
+    /**
+     * 获取代理游戏列表
+     * @param agentId
+     * @return
+     */
     List<AgentGameEntity> agentGameList(Long agentId);
+
+    /**
+     * 根据代理id查询所有游戏
+     * @param agentId
+     * @return
+     */
+    List<GameInfoEntity> queryGameListForAll(Long agentId);
 
 
 }

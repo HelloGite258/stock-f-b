@@ -441,14 +441,23 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
-    public BigDecimal queryGamePrizePool() {
+    public QueryGamePrizePoolOutDto queryGamePrizePool() {
         AgentInfo agentInfo=ThreadLocalUserData.getAgent();
         String currency=agentInfo.getCurrencyCode();
+        QueryGamePrizePoolOutDto dto=new QueryGamePrizePoolOutDto();
+        //返回类型
         BigDecimal poolAmount= GamePrizeJob.gamePrizePoolAmount;
         if(currency.equals("IDR")){
             poolAmount=poolAmount.multiply(new BigDecimal(3000));
         }
-        return poolAmount;
+        //设置热门游戏图标
+        List<GameInfoEntity> gameList = gameListService.gameList(GameConstants.GAME_TYPE_PG);
+        List<String> list=new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            list.add(gameList.get(i).getGameImg());
+        }
+        dto.setGameImgs(list);
+        return dto;
     }
 
     @Override
