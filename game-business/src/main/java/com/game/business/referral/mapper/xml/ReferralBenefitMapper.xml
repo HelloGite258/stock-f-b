@@ -225,9 +225,9 @@
     </select>
 
     <select id="getSubordinateEvents" resultType="com.game.business.referral.dto.SubordinateEventsOutDto">
-        select ifnull(referral_amount, 0) as agentCommission,ifnull(amount, 0) as operateMoney,
-        gorbi.referral_odds as referralOdds,gopi.status as referralLevel,gogb.brand_name as gameName,
-        gopi.cust_id as playerId,gorbi.operate_date as operateTime,gogi.game_name as operateType
+        select ifnull(sum(referral_amount), 0) as agentCommission,ifnull(sum(amount), 0) as operateMoney,
+        gorbi.referral_odds as referralOdds,gopi.status as referralLevel,gogb.brand_name as gameName,gogi.game_name as operateType,
+        gopi.cust_id as playerId,#{playerInDto.startTime} as startTime,#{playerInDto.endTime} as endTime
         from game_oc_referral_benefit_info gorbi
         left join game_oc_game_info gogi on gorbi.game_id = gogi.game_id and gorbi.game_type = gogi.game_brand
         left join game_oc_game_brand gogb on gogb.id = gogi.game_brand
@@ -239,6 +239,6 @@
         </if>
         and gorbi.referral_status = 1
         and gorbi.operate_date between concat(#{playerInDto.startTime}, ' 00:00:00') and concat(#{playerInDto.endTime},' 23:59:59')
-        order by gorbi.operate_date desc
+        group by gopi.cust_id,gorbi.referral_odds,gopi.status,gogb.brand_name,gogi.game_name
     </select>
 </mapper>
