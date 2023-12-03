@@ -32,7 +32,7 @@ public class DailySignInController {
     }
 
     @GetMapping("getMySignInReward")
-    @ApiOperation(value = "领取我当天的签到奖励", notes = "领取我当天的签到奖励-返回为空说明签到成功没有奖励")
+    @ApiOperation(value = "领取我当天的签到奖励", notes = "领取我当天的签到奖励")
     public ProResult<?> getMySignInReward() {
         return ProResult.success(dailySignInService.getMySignInReward());
     }
