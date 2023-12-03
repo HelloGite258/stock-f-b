@@ -1,15 +1,16 @@
 package com.game.business.carouse.dailySignIn;
 
-import com.game.business.welfareDeliveryLogs.dto.WelfareDeliveryLogsOutDto;
+import com.game.business.carouse.dailySignIn.dto.DailySignInOutDto;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-import org.jeecg.modules.brazil.carouse.dto.rewardParam.signIn.SignInParamConfigDto;
+import org.jeecg.modules.brazil.carouse.dto.rewardParam.signIn.SignInParamDto;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 @RestController
 @RequestMapping("dailySignIn")
@@ -21,13 +22,13 @@ public class DailySignInController {
 
     @GetMapping("getMySignInToday")
     @ApiOperation(value = "获取我当天的签到奖励领取情况", notes = "获取我当天的签到奖励领取情况")
-    public ProResult<WelfareDeliveryLogsOutDto> getMySignInToday() {
+    public ProResult<DailySignInOutDto> getMySignInToday() {
         return ProResult.success(dailySignInService.getMySignInToday());
     }
 
     @GetMapping("getSignInCarouseInfo")
     @ApiOperation(value = "获取签到活动列表", notes = "获取签到活动列表")
-    public ProResult<SignInParamConfigDto> getSignInReward() {
+    public ProResult<List<SignInParamDto>> getSignInReward() {
         return ProResult.success(dailySignInService.getSignInReward());
     }
 

@@ -6,6 +6,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.game.business.carouse.GameCarouseInfoService;
+import com.game.business.carouse.dailySignIn.dto.DailySignInOutDto;
 import com.game.business.carouse.dto.out.GameCarouseInfoOutDto;
 import com.game.business.coinLog.dto.CoinPlayerComputeDto;
 import com.game.business.player.PlayerService;
@@ -16,7 +17,6 @@ import com.game.config.ThreadLocalUserData;
 import com.game.err.ServiceBaseException;
 import com.game.utils.RedisUtil;
 import com.game.utils.login.dto.PlayerRedisEntity;
-import org.jeecg.modules.brazil.carouse.dto.rewardParam.signIn.SignInParamConfigDto;
 import org.jeecg.modules.brazil.carouse.dto.rewardParam.signIn.SignInParamDto;
 import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
@@ -31,6 +31,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
@@ -61,8 +62,11 @@ public class DailySignInServiceImpl implements DailySignInService {
     DateTimeFormatter fmt_day_time = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     @Override
-    public WelfareDeliveryLogsOutDto getMySignInToday() {
+    public DailySignInOutDto getMySignInToday() {
+        DailySignInOutDto dto = new DailySignInOutDto();
         PlayerRedisEntity user = ThreadLocalUserData.getUser();
+        // 获取奖励项目
+        List<SignInParamDto> paramList = getSignInReward();
         // 代码方法可以放到登录判断
         // 判断今日签是否到过，进行判断昨日签到状态，验证是否重置签到天数
         if (user.getPlayerInfo().getSignInDate() == null || !user.getPlayerInfo().getSignInDate().isAfter(LocalDate.now().atStartOfDay())) {
@@ -75,27 +79,34 @@ public class DailySignInServiceImpl implements DailySignInService {
                             .eq(BrazilPlayerInfo::getId, user.getPlayerId()).set(BrazilPlayerInfo::getSignInDay, 0));
                 }
             } else {
-                // 获取奖励项目
-                SignInParamConfigDto signInRewardParamDto = getSignInReward();
-                if (signInRewardParamDto != null) {
-                    List<SignInParamDto> paramList = signInRewardParamDto.getParamDtoList();
-                    paramList.sort(Comparator.comparing(SignInParamDto::getSignInDay));
-                    if (!paramList.isEmpty()) {
-                        // 获取配置的最高天数
-                        SignInParamDto signInParamDto = paramList.get(paramList.size() - 1);
-                        // 如果当前天数大于等于最高天数则重置为零
-                        if (user.getPlayerInfo().getSignInDay() >= signInParamDto.getSignInDay()) {
-                            if (user.getPlayerInfo().getSignInDay() != 0) {
-                                user.getPlayerInfo().setSignInDay(0);
-                                // 更新玩家天数为零
-                                brazilPlayerInfoMapper.update(null, new LambdaUpdateWrapper<BrazilPlayerInfo>()
-                                        .eq(BrazilPlayerInfo::getId, user.getPlayerId()).set(BrazilPlayerInfo::getSignInDay, 0));
-                            }
+                paramList.sort(Comparator.comparing(SignInParamDto::getSignInDay));
+                if (!paramList.isEmpty()) {
+                    // 获取配置的最高天数
+                    SignInParamDto signInParamDto = paramList.get(paramList.size() - 1);
+                    // 如果当前天数大于等于最高天数则重置为零
+                    if (user.getPlayerInfo().getSignInDay() >= signInParamDto.getSignInDay()) {
+                        if (user.getPlayerInfo().getSignInDay() != 0) {
+                            user.getPlayerInfo().setSignInDay(0);
+                            // 更新玩家天数为零
+                            brazilPlayerInfoMapper.update(null, new LambdaUpdateWrapper<BrazilPlayerInfo>()
+                                    .eq(BrazilPlayerInfo::getId, user.getPlayerId()).set(BrazilPlayerInfo::getSignInDay, 0));
                         }
                     }
                 }
             }
-            return null;
+            int signInDay = user.getPlayerInfo().getSignInDay() + 1;
+            paramList.sort(Comparator.comparing(SignInParamDto::getSignInDay));
+            SignInParamDto signInReward;
+            // 获取当前奖励
+            for (SignInParamDto inReward : paramList) {
+                if (signInDay == inReward.getSignInDay()) {
+                    signInReward = inReward;
+                    dto.setBetAmountLimit(signInReward.getBetAmountLimit());
+                    dto.setRewardMoney(signInReward.getRewardMoney());
+                    return dto;
+                }
+            }
+            return dto;
         }
         // 判断今天的奖励是否领取
         BrazilWelfareDeliveryLogsEntity brazilWelfareDeliveryLogsEntity = welfareDeliveryLogsMapper.selectOne(new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
@@ -104,27 +115,26 @@ public class DailySignInServiceImpl implements DailySignInService {
                 .eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, user.getPlayerId()));
         WelfareDeliveryLogsOutDto welfareDeliveryLogsOutDto = new WelfareDeliveryLogsOutDto();
         if (brazilWelfareDeliveryLogsEntity == null) {
-            return welfareDeliveryLogsOutDto;
+            return dto;
         }
         welfareDeliveryLogsOutDto.setId(brazilWelfareDeliveryLogsEntity.getId());
         welfareDeliveryLogsOutDto.setOperateAmount(brazilWelfareDeliveryLogsEntity.getOperateAmount());
         welfareDeliveryLogsOutDto.setStatus(brazilWelfareDeliveryLogsEntity.getStatus());
         welfareDeliveryLogsOutDto.setTxid(brazilWelfareDeliveryLogsEntity.getTxid());
         welfareDeliveryLogsOutDto.setClickTime(brazilWelfareDeliveryLogsEntity.getClickTime());
-        return welfareDeliveryLogsOutDto;
+        dto.setRewardEntity(welfareDeliveryLogsOutDto);
+        return dto;
     }
 
     @Override
-    public SignInParamConfigDto getSignInReward() {
+    public List<SignInParamDto> getSignInReward() {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         for (GameCarouseInfoOutDto carouseInfoOutDto : gameCarouseInfoService.gameCarouseInfoList(agentInfo.getId())) {
             if (carouseInfoOutDto.getActivityType().equals(BaseConstants.CAROUSE_TYPE_SIGN)) {
-                SignInParamConfigDto signInParamConfigDto = new SignInParamConfigDto();
-                signInParamConfigDto.setParamDtoList(JSONObject.parseArray(carouseInfoOutDto.getParams(), SignInParamDto.class));
-                return signInParamConfigDto;
+                return JSONObject.parseArray(carouseInfoOutDto.getParams(), SignInParamDto.class);
             }
         }
-        return null;
+        return new ArrayList<>();
     }
 
     @Override
@@ -133,8 +143,8 @@ public class DailySignInServiceImpl implements DailySignInService {
         PlayerRedisEntity user = ThreadLocalUserData.getUser();
         QueryPlayerPageListOutDto playerInfo = user.getPlayerInfo();
         AgentInfo agent = ThreadLocalUserData.getAgent();
-        WelfareDeliveryLogsOutDto welfareDeliveryLogsOutDto = getMySignInToday();
-        if (welfareDeliveryLogsOutDto != null) {
+        DailySignInOutDto mySignInToday = getMySignInToday();
+        if (mySignInToday.isSign()) {
             throw new ServiceBaseException(ERROR1031);
         }
         String SIGN_IN_IP_KEY = PLAYER_SIGN_IN_IP_KEY + ThreadLocalUserData.getUserIp();
@@ -142,23 +152,20 @@ public class DailySignInServiceImpl implements DailySignInService {
         if (redisUtil.hasKey(SIGN_IN_IP_KEY)) {
             throw new ServiceBaseException(ERROR1078);
         }
-        SignInParamConfigDto signInRewardParamDto = getSignInReward();
-        if (signInRewardParamDto == null) {
-            throw new ServiceBaseException(ERROR1076);
-        }
+        // 获取奖励项目
+        List<SignInParamDto> paramList = getSignInReward();
         // 当前天
         int signInDay = playerInfo.getSignInDay() + 1;
-        // 获取奖励项目
-        List<SignInParamDto> paramList = signInRewardParamDto.getParamDtoList();
         paramList.sort(Comparator.comparing(SignInParamDto::getSignInDay));
         SignInParamDto signInReward = null;
-        // 获取当前区间
+        // 获取当前奖励
         for (SignInParamDto inReward : paramList) {
             if (signInDay == inReward.getSignInDay()) {
                 signInReward = inReward;
                 break;
             }
         }
+        WelfareDeliveryLogsOutDto welfareDeliveryLogsOutDto = null;
         // 正好等于的时候 下发奖励
         if (signInReward != null && signInReward.getSignInDay().equals(signInDay)) {
             // 判断条件  获取活动进行判断 金额

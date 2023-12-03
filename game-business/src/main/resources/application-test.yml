@@ -29,10 +29,12 @@ game:
   fcGameBaseUrl: http://172.22.16.14:8001/fc
   tadaGameBaseUrl: http://172.22.16.14:8001/tada
   pixPayBaseUrl: http://172.22.16.14:8001/pixPay
+  jiliGameBaseUrl: http://172.22.16.14:8001/jili
 prod-game:
   pgBaseUrl: http://172.22.16.14:8001/pg
   t1GameBaseUrl: http://172.22.16.14:8001/t1game
   ppGameBaseUrl: http://172.22.16.14:8001/pp
   tadaGameBaseUrl: http://172.22.16.14:8001/tada
   fcGameBaseUrl: http://172.22.16.14:8001/fc
+  jiliGameBaseUrl: http://172.22.16.14:8001/jili
 

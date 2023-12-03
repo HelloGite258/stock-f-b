@@ -1,8 +1,8 @@
 spring:
   datasource:
     username: root
-    password: guijing
-    url: jdbc:mysql://121.36.49.212:3306/game_brazil?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=America/Sao_Paulo
+    password: postmysqlget
+    url: jdbc:mysql://43.153.223.26:3306/brazil_office?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=America/Sao_Paulo
     driver-class-name: com.mysql.cj.jdbc.Driver
   redis:
     database: 1
@@ -27,9 +27,11 @@ game:
   fcGameBaseUrl: http://127.0.0.1:8106/fc
   tadaGameBaseUrl: http://127.0.0.1:8107/tada
   pixPayBaseUrl: http://127.0.0.1:8188/pixPay
+  jiliGameBaseUrl: http://127.0.0.1:8001/jili
 prod-game:
   pgBaseUrl: http://172.22.0.8:8000/pg
   t1GameBaseUrl: http://172.22.0.8:8000/t1game
   ppGameBaseUrl: http://172.22.0.8:8000/pp
   tadaGameBaseUrl: http://172.22.0.8:8000/tada
   fcGameBaseUrl: http://172.22.0.8:8000/fc
+  jiliGameBaseUrl: http://127.0.0.1:8001/jili
