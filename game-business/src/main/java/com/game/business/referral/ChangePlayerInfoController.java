@@ -91,4 +91,34 @@ public class ChangePlayerInfoController {
     public ProResult<IPage<BettingStatisticsOutDto>> getBettingStatistics(PlayerInDto playerInDto) {
         return ProResult.success(changePlayerInfoService.getBettingStatistics(playerInDto));
     }
+
+    @GetMapping("getPlayerRegistrationInformation")
+    @ApiOperation(value = "下级玩家注册信息", notes = "下级玩家注册信息")
+    public ProResult<IPage<PlayerRegistrationInformationOutDto>> getPlayerRegistrationInformation(PlayerRegistrationInDto playerRegistrationInDto) {
+        return ProResult.success(changePlayerInfoService.getPlayerRegistrationInformation(playerRegistrationInDto));
+    }
+
+    @GetMapping("getTodayCommission")
+    @ApiOperation(value = "今日佣金", notes = "今日佣金")
+    public ProResult<TodayCommissionOutDto> getTodayCommission() {
+        return ProResult.success(changePlayerInfoService.getTodayCommission());
+    }
+
+    @GetMapping("getCommissionRecords")
+    @ApiOperation(value = "佣金记录", notes = "佣金记录")
+    public ProResult<IPage<CommissionRecordsOutDto>> getCommissionRecords(@ApiParam("查询类型 1.当天 2.昨天 3.近7天 4.近30天 不传默认当天") Integer searchDay, @ApiParam("页标") Integer pageNo, @ApiParam("页码") Integer pageSize) {
+        return ProResult.success(changePlayerInfoService.getCommissionRecords(searchDay, pageNo, pageSize));
+    }
+
+    @GetMapping("getCommissionRecordsAssemble")
+    @ApiOperation(value = "佣金记录总值", notes = "佣金记录总值")
+    public ProResult<?> getCommissionRecordsAssemble(@ApiParam("查询类型 1.当天 2.昨天 3.近7天 4.近30天 不传默认当天") Integer searchDay, @ApiParam("页标") Integer pageNo, @ApiParam("页码") Integer pageSize) {
+        return ProResult.success(changePlayerInfoService.getCommissionRecordsAssemble(searchDay, pageNo, pageSize));
+    }
+
+    @GetMapping("getSubordinateEvents")
+    @ApiOperation(value = "下级佣金事件", notes = "下级佣金事件")
+    public ProResult<IPage<SubordinateEventsOutDto>> getSubordinateEvents(PlayerInDto playerInDto) {
+        return ProResult.success(changePlayerInfoService.getSubordinateEvents(playerInDto));
+    }
 }

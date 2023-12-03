@@ -12,6 +12,7 @@ import com.game.business.referral.mapper.ChangePlayerInfoMapper;
 import com.game.business.referral.mapper.ReferralBenefitMapper;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.business.welfareDeliveryLogs.mapper.WelfareDeliveryLogsMapper;
+import com.game.utils.TimeQueryUtil;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
@@ -23,6 +24,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.dto.InvitationReportOutDto;
 import org.jeecg.modules.system.entity.brazil.BrazilGameCarouseInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerReferralInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
@@ -348,6 +350,45 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
     @Override
     public List<GameBrandTree> getGameBrandTree() {
         return referralBenefitMapper.getGameBrandTree();
+    }
+
+    @Override
+    public IPage<PlayerRegistrationInformationOutDto> getPlayerRegistrationInformation(PlayerRegistrationInDto playerRegistrationInDto) {
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        Page<PlayerRegistrationInformationOutDto> page = new Page<>(playerRegistrationInDto.getPageNo(), playerRegistrationInDto.getPageSize());
+        IPage<PlayerRegistrationInformationOutDto> playerRegistrationInformationOutDtoPage = referralBenefitMapper.getPlayerRegistrationInformation(page,playerRegistrationInDto,player.getPlayerId());
+        playerRegistrationInformationOutDtoPage.getRecords().forEach(record ->{
+            record.setLoginStatus(redisUtil.hasKey("auth:" + player.getAgentId()+"_"+record.getPlayerId()));
+        });
+        return playerRegistrationInformationOutDtoPage;
+    }
+
+    @Override
+    public TodayCommissionOutDto getTodayCommission() {
+        BrazilPlayerInfo player = ThreadLocalUserData.getUser().getPlayerInfo();
+        TodayCommissionOutDto todayCommissionOutDto=new TodayCommissionOutDto();
+        todayCommissionOutDto.setPlayerId(player.getCustId());
+        todayCommissionOutDto.setPlayerLevel(player.getStatus());
+        todayCommissionOutDto.setTodayCommission(referralBenefitMapper.getTodayCommission(player.getAgentId(), player.getId()));
+        return todayCommissionOutDto;
+    }
+
+    @Override
+    public IPage<CommissionRecordsOutDto> getCommissionRecords(Integer searchDay, Integer pageNo, Integer pageSize) {
+        Page<CommissionRecordsOutDto> page = new Page<>(pageNo,pageSize);
+        return referralBenefitMapper.getCommissionRecords(page,TimeQueryUtil.timeQuery(searchDay),ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId());
+    }
+
+    @Override
+    public BigDecimal getCommissionRecordsAssemble(Integer searchDay, Integer pageNo, Integer pageSize) {
+        return referralBenefitMapper.getCommissionRecordsAssemble(TimeQueryUtil.timeQuery(searchDay),ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId());
+    }
+
+    @Override
+    public IPage<SubordinateEventsOutDto> getSubordinateEvents(PlayerInDto playerInDto) {
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        Page<SubordinateEventsOutDto> page = new Page<>(playerInDto.getPageNo(),playerInDto.getPageSize());
+        return referralBenefitMapper.getSubordinateEvents(page,playerInDto, player.getPlayerId(), player.getAgentId());
     }
 
 }
