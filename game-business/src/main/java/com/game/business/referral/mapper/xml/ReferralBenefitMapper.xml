@@ -17,6 +17,7 @@
                   and parent_player_info_pkid = #{playerId}
                   and REFERRAL_STATUS = 0)                   as lastCommission
     </select>
+
     <select id="getLowerLevelTotalBettingData"
             resultType="com.game.business.referral.dto.LowerLevelTotalBettingDataOutDto">
         SELECT totalNumber,
@@ -42,6 +43,7 @@
         </where>
         ) as alltb
     </select>
+
     <select id="getLowerLevelTotalData" resultType="com.game.business.referral.dto.LowerLevelTotalDataOutDto">
         select changePlayerInfoCount,
                effectivePlayerCount,
@@ -71,6 +73,7 @@
                and gopri.parent_player_info_pkid = #{playerId}) as lowerLevelBenefits
                  )
     </select>
+
     <select id="getContributingUsers" resultType="com.game.business.referral.dto.SubordinateDataOutDto">
         select gogb.brand_name as gameName,gogi.game_name as gameType,gopr.parent_player_account as gameLevel,
         count(distinct gorb.player_info_pkid) as playerLine,sum(gorb.referral_amount) as playerIncome,sum(gorb.amount)
@@ -91,6 +94,7 @@
         </where>
         group by gogb.brand_name,gogi.game_name,gopr.parent_player_account
     </select>
+
     <select id="getPlayersSubordinate" resultType="com.game.business.referral.dto.ContributingUsersOutDto">
         select gopi.register_time as registrationTime,gopi.cust_id as playerId,sum(gorb.referral_amount) as
         playerIncome,sum(gorb.amount) as playerTotalBet,gopri.parent_player_account as playerAccount from
@@ -110,6 +114,7 @@
         group by gopi.register_time,gopi.cust_id,gopri.parent_player_account
         order by gopi.register_time desc
     </select>
+
     <select id="getPlayerSubordinate" resultType="com.game.business.referral.dto.PlayerSubordinateOutDto">
         select gopi.register_time as registrationTime,gopi.cust_id as playerId,ifnull(gopi.totalin,0) as totalRecharge,
         ifnull(gopi.bet_sum_value,0) as playerTotalBet,(ifnull(gopi.totalin,0) - ifnull(gopi.totalout,0)) as
@@ -123,10 +128,12 @@
             <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
                 and gopi.cust_id = #{playerInDto.playerId}
             </if>
-            and gopi.register_time between concat(#{playerInDto.startTime},' 00:00:00') and concat(#{playerInDto.endTime},' 23:59:59')
+            and gopi.register_time between concat(#{playerInDto.startTime},' 00:00:00') and
+            concat(#{playerInDto.endTime},' 23:59:59')
         </where>
         order by gopi.register_time desc
     </select>
+
     <select id="getRechargeStatistics" resultType="com.game.business.referral.dto.RechargeStatisticsOutDto">
         select gopi.last_login_time as statisticalTime,
         gopi.deposit_num as totalOutNumber,
@@ -144,10 +151,12 @@
             <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
                 and gopi.cust_id = #{playerInDto.playerId}
             </if>
-            and gopi.last_login_time between concat(#{playerInDto.startTime},' 00:00:00')  and concat(#{playerInDto.endTime},' 23:59:59')
+            and gopi.last_login_time between concat(#{playerInDto.startTime},' 00:00:00') and
+            concat(#{playerInDto.endTime},' 23:59:59')
         </where>
         order by gopi.last_login_time desc
     </select>
+
     <select id="getBettingStatistics" resultType="com.game.business.referral.dto.BettingStatisticsOutDto">
         select bettingNum,effectiveBetting,(betOutAmount - effectiveBetting) as winLose,statisticalTime,playerId from (
         select SUM(bet_in_count) AS bettingNum,
@@ -166,11 +175,13 @@
         group by sum_date,gopi.cust_id order by sum_date desc
         ) as alltb
     </select>
+
     <select id="getGameBrandTree" resultType="com.game.business.referral.dto.GameBrandTree"
             parameterType="java.lang.String">
         select brand_name as 'key', id as value
         from game_oc_game_brand
     </select>
+
     <select id="getPlayerRegistrationInformation"
             resultType="com.game.business.referral.dto.PlayerRegistrationInformationOutDto">
         select gopi.cust_id as playerId,gopi.register_time,gopi.last_login_time,gopi.player_role,gopri.avail_flag from
@@ -187,11 +198,30 @@
             </if>
         </where>
     </select>
+
     <select id="getTodayCommission" resultType="java.math.BigDecimal">
         select IFNULL(sum(REFERRAL_AMOUNT), 0)
         from game_oc_referral_benefit_info
         where AGENT_ID = #{agentId}
           and parent_player_info_pkid = #{playerId}
-          and operate_date between concat(curdate(),' 00:00:00') and concat(curdate(),' 23:59:59')
+          and operate_date between concat(curdate(), ' 00:00:00') and concat(curdate(), ' 23:59:59')
+    </select>
+
+    <select id="getCommissionRecords" resultType="com.game.business.referral.dto.CommissionRecordsOutDto">
+        select IFNULL(sum(REFERRAL_AMOUNT), 0), operate_date
+        from game_oc_referral_benefit_info
+        where AGENT_ID = #{agentId}
+          and parent_player_info_pkid = #{playerId}
+          and operate_date between concat(#{timeQuery.startTime}, ' 00:00:00') and concat(#{timeQuery.endTime}, ' 23:59:59')
+        group by operate_date
+        order by operate_date desc
+    </select>
+
+    <select id="getCommissionRecordsAssemble" resultType="java.math.BigDecimal">
+        select IFNULL(sum(REFERRAL_AMOUNT), 0)
+        from game_oc_referral_benefit_info
+        where AGENT_ID = #{agentId}
+          and parent_player_info_pkid = #{playerId}
+          and operate_date between concat(#{timeQuery.startTime}, ' 00:00:00') and concat(#{timeQuery.endTime}, ' 23:59:59')
     </select>
 </mapper>

@@ -12,6 +12,7 @@ import com.game.business.referral.mapper.ChangePlayerInfoMapper;
 import com.game.business.referral.mapper.ReferralBenefitMapper;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.business.welfareDeliveryLogs.mapper.WelfareDeliveryLogsMapper;
+import com.game.utils.TimeQueryUtil;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
@@ -369,6 +370,17 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         todayCommissionOutDto.setPlayerLevel(player.getStatus());
         todayCommissionOutDto.setTodayCommission(referralBenefitMapper.getTodayCommission(player.getAgentId(), player.getId()));
         return todayCommissionOutDto;
+    }
+
+    @Override
+    public IPage<CommissionRecordsOutDto> getCommissionRecords(Integer searchDay, Integer pageNo, Integer pageSize) {
+        Page<CommissionRecordsOutDto> page = new Page<>(pageNo,pageSize);
+        return referralBenefitMapper.getCommissionRecords(page,TimeQueryUtil.timeQuery(searchDay),ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId());
+    }
+
+    @Override
+    public BigDecimal getCommissionRecordsAssemble(Integer searchDay, Integer pageNo, Integer pageSize) {
+        return referralBenefitMapper.getCommissionRecordsAssemble(TimeQueryUtil.timeQuery(searchDay),ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId());
     }
 
 }

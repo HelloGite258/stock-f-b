@@ -7,6 +7,7 @@ import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import org.jeecg.common.system.vo.PageListVo;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -102,5 +103,17 @@ public class ChangePlayerInfoController {
     @ApiOperation(value = "今日佣金", notes = "今日佣金")
     public ProResult<TodayCommissionOutDto> getTodayCommission() {
         return ProResult.success(changePlayerInfoService.getTodayCommission());
+    }
+
+    @GetMapping("getCommissionRecords")
+    @ApiOperation(value = "佣金记录", notes = "佣金记录")
+    public ProResult<IPage<CommissionRecordsOutDto>> getCommissionRecords(@ApiParam("查询类型 1.当天 2.昨天 3.近7天 4.近30天 不传默认当天") Integer searchDay, @ApiParam("页标") Integer pageNo, @ApiParam("页码") Integer pageSize) {
+        return ProResult.success(changePlayerInfoService.getCommissionRecords(searchDay, pageNo, pageSize));
+    }
+
+    @GetMapping("getCommissionRecordsAssemble")
+    @ApiOperation(value = "佣金记录总值", notes = "佣金记录总值")
+    public ProResult<?> getCommissionRecordsAssemble(@ApiParam("查询类型 1.当天 2.昨天 3.近7天 4.近30天 不传默认当天") Integer searchDay, @ApiParam("页标") Integer pageNo, @ApiParam("页码") Integer pageSize) {
+        return ProResult.success(changePlayerInfoService.getCommissionRecordsAssemble(searchDay, pageNo, pageSize));
     }
 }

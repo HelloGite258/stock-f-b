@@ -2,8 +2,10 @@ package com.game.business.referral;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.game.business.referral.dto.*;
+import io.swagger.annotations.ApiParam;
 
 import javax.servlet.http.HttpServletRequest;
+import java.math.BigDecimal;
 import java.util.List;
 
 public interface ChangePlayerInfoService {
@@ -44,4 +46,8 @@ public interface ChangePlayerInfoService {
     IPage<PlayerRegistrationInformationOutDto> getPlayerRegistrationInformation(PlayerRegistrationInDto playerRegistrationInDto);
 
     TodayCommissionOutDto getTodayCommission();
+
+    IPage<CommissionRecordsOutDto> getCommissionRecords(Integer searchDay, Integer pageNo, Integer pageSize);
+
+    BigDecimal getCommissionRecordsAssemble(Integer searchDay, Integer pageNo, Integer pageSize);
 }
