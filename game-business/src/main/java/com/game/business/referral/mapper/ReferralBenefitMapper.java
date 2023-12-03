@@ -47,4 +47,6 @@ public interface ReferralBenefitMapper {
     IPage<CommissionRecordsOutDto> getCommissionRecords(Page<CommissionRecordsOutDto> page,@Param("timeQuery") TimeQueryUtil.TimeQuery timeQuery,@Param("playerId") Long playerId,@Param("agentId") Long agentId);
 
     BigDecimal getCommissionRecordsAssemble(@Param("timeQuery") TimeQueryUtil.TimeQuery timeQuery,@Param("playerId") Long playerId,@Param("agentId") Long agentId);
+
+    IPage<SubordinateEventsOutDto> getSubordinateEvents(Page<SubordinateEventsOutDto> page,@Param("playerInDto") PlayerInDto playerInDto,@Param("playerId") Long playerId,@Param("agentId") Long agentId);
 }

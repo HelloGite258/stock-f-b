@@ -50,4 +50,6 @@ public interface ChangePlayerInfoService {
     IPage<CommissionRecordsOutDto> getCommissionRecords(Integer searchDay, Integer pageNo, Integer pageSize);
 
     BigDecimal getCommissionRecordsAssemble(Integer searchDay, Integer pageNo, Integer pageSize);
+
+    IPage<SubordinateEventsOutDto> getSubordinateEvents(PlayerInDto playerInDto);
 }

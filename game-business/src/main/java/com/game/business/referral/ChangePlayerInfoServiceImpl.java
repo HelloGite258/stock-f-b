@@ -367,6 +367,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
     public TodayCommissionOutDto getTodayCommission() {
         BrazilPlayerInfo player = ThreadLocalUserData.getUser().getPlayerInfo();
         TodayCommissionOutDto todayCommissionOutDto=new TodayCommissionOutDto();
+        todayCommissionOutDto.setPlayerId(player.getCustId());
         todayCommissionOutDto.setPlayerLevel(player.getStatus());
         todayCommissionOutDto.setTodayCommission(referralBenefitMapper.getTodayCommission(player.getAgentId(), player.getId()));
         return todayCommissionOutDto;
@@ -381,6 +382,13 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
     @Override
     public BigDecimal getCommissionRecordsAssemble(Integer searchDay, Integer pageNo, Integer pageSize) {
         return referralBenefitMapper.getCommissionRecordsAssemble(TimeQueryUtil.timeQuery(searchDay),ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId());
+    }
+
+    @Override
+    public IPage<SubordinateEventsOutDto> getSubordinateEvents(PlayerInDto playerInDto) {
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        Page<SubordinateEventsOutDto> page = new Page<>(playerInDto.getPageNo(),playerInDto.getPageSize());
+        return referralBenefitMapper.getSubordinateEvents(page,playerInDto, player.getPlayerId(), player.getAgentId());
     }
 
 }

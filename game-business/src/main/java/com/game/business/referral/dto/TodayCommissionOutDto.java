@@ -12,6 +12,9 @@ import java.math.BigDecimal;
 @Data
 public class TodayCommissionOutDto {
 
+    @ApiModelProperty(value = "代理账号")
+    private String playerId;
+
     @ApiModelProperty(value = "代理等级")
     private Integer playerLevel;
 
