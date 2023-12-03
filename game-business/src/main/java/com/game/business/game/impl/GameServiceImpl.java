@@ -255,9 +255,6 @@ public class GameServiceImpl implements GameService {
                     url = getTadaGameUrl(tadaUrl, player, dto);
                     break;
                 case 7:
-                    if(!isTest){
-                        throw new ServiceBaseException(ServiceErrorCode.ERROR1051);
-                    }
                     String jiliUrl = (isTest?jiliGameBaseUrl:jiliProdGameBaseUrl) + "/gameLogin";
                     url = getTadaGameUrl(jiliUrl, player, dto);
                     break;
