@@ -270,6 +270,7 @@ public class PlayerServiceImpl implements PlayerService {
         String token = PlayerLoginUtils.attachPlayerInfo(dto, playerInfo, redisUtil, brazilPlayerInfoMapper);
         //返回对象
         PlayerLoginOutDto outDto = new PlayerLoginOutDto();
+        outDto.setPlayerId(playerInfo.getId());
         outDto.setRealBalance(playerInfo.getMoney());
         outDto.setToken(token);
         outDto.setAccountId(playerInfo.getCustId());
@@ -316,6 +317,7 @@ public class PlayerServiceImpl implements PlayerService {
         BrazilPlayerVipInfo playerVipInfo = playerVipService.queryNextLevelInfo(player);
         // 返回对象
         PlayerLoginOutDto outDto = new PlayerLoginOutDto();
+        outDto.setPlayerId(player.getId());
         outDto.setRealBalance(player.getMoney());
         outDto.setAccountId(player.getCustId());
         outDto.setPlayerVipLevel(player.getStatus());
