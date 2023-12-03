@@ -75,24 +75,23 @@
     </select>
 
     <select id="getContributingUsers" resultType="com.game.business.referral.dto.SubordinateDataOutDto">
-        select gogb.brand_name as gameName,gogi.game_name as gameType,gopr.parent_player_account as gameLevel,
-        count(distinct gorb.player_info_pkid) as playerLine,sum(gorb.referral_amount) as playerIncome,sum(gorb.amount)
-        as playerTotalBet
+        select
+        gorb.operate_date as gameTime,
+        gogb.brand_name as gameName,
+        count(distinct gorb.player_info_pkid) as playerLine,
+        sum(gorb.referral_amount) as playerIncome,
+        sum(gorb.amount) as playerTotalBet
         from game_oc_referral_benefit_info gorb
-        left join game_oc_game_info gogi on gorb.game_id = gogi.game_id and gorb.game_type = gogi.game_brand
-        left join game_oc_game_brand gogb on gogb.id = gogi.game_brand
-        left join game_oc_player_referral_info gopr on gopr.player_id = gorb.player_info_pkid
+        left join game_oc_game_brand gogb on gogb.id = gorb.game_type
         <where>
-            gopr.deduct_status = false
-            and gopr.avail_flag = true
             and gorb.parent_player_info_pkid = #{playerId}
             <if test="gameType!=null">
-                and gogi.game_brand = #{gameType}
+                and gorb.game_type = #{gameType}
             </if>
             and gorb.operate_date between concat(#{startTime},' 00:00:00') and
             concat(#{endTime},' 23:59:59')
         </where>
-        group by gogb.brand_name,gogi.game_name,gopr.parent_player_account
+        group by gogb.brand_name,gorb.operate_date
     </select>
 
     <select id="getPlayersSubordinate" resultType="com.game.business.referral.dto.ContributingUsersOutDto">
@@ -208,7 +207,7 @@
     </select>
 
     <select id="getCommissionRecords" resultType="com.game.business.referral.dto.CommissionRecordsOutDto">
-        select IFNULL(sum(REFERRAL_AMOUNT), 0), operate_date
+        select IFNULL(sum(REFERRAL_AMOUNT), 0), count(distinct player_info_pkid) as collaboratorsNumber,operate_date
         from game_oc_referral_benefit_info
         where AGENT_ID = #{agentId}
           and parent_player_info_pkid = #{playerId}
