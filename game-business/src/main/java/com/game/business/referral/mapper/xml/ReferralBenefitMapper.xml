@@ -197,7 +197,7 @@
         from game_oc_referral_benefit_info
         where AGENT_ID = #{agentId}
           and parent_player_info_pkid = #{playerId}
-          and operate_date between concat(curdate(), ' 00:00:00') and concat(curdate(), ' 23:59:59')
+          and referral_status = 0
     </select>
 
     <select id="getCommissionRecords" resultType="com.game.business.referral.dto.CommissionRecordsOutDto">
