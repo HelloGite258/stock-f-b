@@ -102,7 +102,7 @@ public class DailySignInServiceImpl implements DailySignInService {
     @Override
     public void clickSignIn() {
         PlayerRedisEntity user = ThreadLocalUserData.getUser();
-        if (user.getPlayerInfo().getSignInDate().isAfter(LocalDate.MAX.atStartOfDay())) {
+        if (user.getPlayerInfo().getSignInDate() != null && user.getPlayerInfo().getSignInDate().isAfter(LocalDate.MAX.atStartOfDay())) {
             throw new ServiceBaseException(ERROR1093);
         }
         // 更新玩家天数
