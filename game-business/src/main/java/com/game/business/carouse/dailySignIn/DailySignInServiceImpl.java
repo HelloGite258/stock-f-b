@@ -101,7 +101,7 @@ public class DailySignInServiceImpl implements DailySignInService {
         }
         // 更新玩家天数
         brazilPlayerInfoMapper.update(null, new LambdaUpdateWrapper<BrazilPlayerInfo>()
-                .eq(BrazilPlayerInfo::getId, user.getPlayerId()).set(BrazilPlayerInfo::getSignInDay, LocalDateTime.now())
+                .eq(BrazilPlayerInfo::getId, user.getPlayerId()).set(BrazilPlayerInfo::getSignInDate, LocalDateTime.now())
                 .set(BrazilPlayerInfo::getSignInDay, user.getPlayerInfo().getSignInDay() + 1));
     }
 
