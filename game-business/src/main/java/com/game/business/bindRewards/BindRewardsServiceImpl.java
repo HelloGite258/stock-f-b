@@ -81,7 +81,11 @@ public class BindRewardsServiceImpl implements BindRewardsService {
                 }
 
                 //判断Telegram绑定状态
-                //if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_TELEGRAM.equals(signInDay)) {}
+                if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_TELEGRAM.equals(signInDay)) {
+                    if (brazilPlayerInfo.getTelegram() != null) {
+                        bindRewardsOutDto.setBindingStatus(true);
+                    }
+                }
 
                 //判断银行卡绑定状态
                 if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_BANK_CARD.equals(signInDay)) {
