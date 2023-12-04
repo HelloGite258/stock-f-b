@@ -158,9 +158,9 @@
 
     <select id="getBettingStatistics" resultType="com.game.business.referral.dto.BettingStatisticsOutDto">
         select bettingNum,effectiveBetting,(betOutAmount - effectiveBetting) as winLose,statisticalTime,playerId from (
-        select SUM(bet_in_count) AS bettingNum,
-        ifnull(SUM(bet_in_amount),0) - ifnull(SUM(bet_in_amount_cancel),0) AS effectiveBetting,
-        ifnull(SUM(bet_out_amount),0) AS betOutAmount,sum_date as statisticalTime,gopi.cust_id as playerId
+        select sum(bet_in_count) AS bettingNum,
+        ifnull(sum(bet_in_amount),0) - ifnull(sum(bet_in_amount_cancel),0) AS effectiveBetting,
+        ifnull(sum(bet_out_amount),0) AS betOutAmount,sum_date as statisticalTime,gopi.cust_id as playerId
         from game_oc_statistical_bet_hour_log gosbhl
         left join game_oc_player_referral_info gopri on gosbhl.player_id = gopri.player_id
         left join game_oc_player_info gopi on gopi.id = gopri.player_id
@@ -225,9 +225,15 @@
     </select>
 
     <select id="getSubordinateEvents" resultType="com.game.business.referral.dto.SubordinateEventsOutDto">
-        select ifnull(referral_amount, 0) as agentCommission,ifnull(amount, 0) as operateMoney,
-        gorbi.referral_odds as referralOdds,gopi.status as referralLevel,gogb.brand_name as gameName,
-        gopi.cust_id as playerId,gorbi.operate_date as operateTime,gogi.game_name as operateType
+        select ifnull(sum(referral_amount), 0) as agentCommission,
+        ifnull(sum(amount), 0) as operateMoney,
+        gorbi.referral_odds as referralOdds,
+        gopi.status as referralLevel,
+        gogb.brand_name as gameName,
+        gogi.game_name as operateType,
+        gopi.cust_id as playerId,
+        #{playerInDto.startTime} as startTime,
+        #{playerInDto.endTime} as endTime
         from game_oc_referral_benefit_info gorbi
         left join game_oc_game_info gogi on gorbi.game_id = gogi.game_id and gorbi.game_type = gogi.game_brand
         left join game_oc_game_brand gogb on gogb.id = gogi.game_brand
@@ -238,7 +244,8 @@
             and gopi.cust_id = #{playerInDto.playerId}
         </if>
         and gorbi.referral_status = 1
-        and gorbi.operate_date between concat(#{playerInDto.startTime}, ' 00:00:00') and concat(#{playerInDto.endTime},' 23:59:59')
-        order by gorbi.operate_date desc
+        and gorbi.operate_date between concat(#{playerInDto.startTime}, ' 00:00:00') and concat(#{playerInDto.endTime},'
+        23:59:59')
+        group by gopi.cust_id,gorbi.referral_odds,gopi.status,gogb.brand_name,gogi.game_name
     </select>
 </mapper>

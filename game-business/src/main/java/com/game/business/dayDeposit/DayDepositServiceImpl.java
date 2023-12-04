@@ -256,6 +256,9 @@ public class DayDepositServiceImpl implements DayDepositService {
                     } else {
                         receivedNum = clickNum;
                     }
+                    if (receivedNum >= dayNum) {
+                        continue;
+                    }
                 }
                 DayDepositOutDto dayDepositOutDto = new DayDepositOutDto();
                 BigDecimal bigDecimal = new BigDecimal(map.get("depositAmountLimit").toString()).setScale(3, RoundingMode.HALF_UP);

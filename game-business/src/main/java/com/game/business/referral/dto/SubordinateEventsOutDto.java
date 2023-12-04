@@ -13,8 +13,11 @@ public class SubordinateEventsOutDto {
     @ApiModelProperty(value = "玩家账号")
     private String playerId;
 
-    @ApiModelProperty(value = "操作日期")
-    private String operateTime;
+    @ApiModelProperty(value = "统计开始日期")
+    private String startTime;
+
+    @ApiModelProperty(value = "统计结束日期")
+    private String endTime;
 
     @ApiModelProperty(value = "游戏品牌")
     private String gameName;
