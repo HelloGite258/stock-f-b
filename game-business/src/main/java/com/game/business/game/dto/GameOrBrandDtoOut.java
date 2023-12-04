@@ -5,6 +5,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.jeecg.modules.system.entity.brazil.AgentGameEntity;
 import org.jeecg.modules.system.entity.brazil.GameInfoEntity;
 
 @Data
@@ -55,5 +56,17 @@ public class GameOrBrandDtoOut {
         this.setGameRealId(data.getId());
         this.setGameId(data.getGameId());
         this.setGameBrand(data.getGameBrand());
+        this.setIsHot(data.getIsHot());
+    }
+    public GameOrBrandDtoOut(AgentGameEntity data) {
+        this.setName(data.getGameName());
+        this.setGameCode(data.getGameCode());
+        this.setImage(data.getGameImg());
+        this.setType(2);
+        this.setGameCategory(data.getGameCategory());
+        this.setGameRealId(data.getId());
+        this.setGameId(data.getGameId());
+        this.setGameBrand(data.getGameBrand());
+        this.setIsHot(data.getIsHot());
     }
 }

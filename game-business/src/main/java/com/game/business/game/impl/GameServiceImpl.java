@@ -128,10 +128,14 @@ public class GameServiceImpl implements GameService {
                     for (AgentGameEntity agentGameEntity : agentGameList) {
                         if (agentGameEntity.getGameRealId().equals(gameInfoEntity.getId())) {
                             out.setGameOrder(agentGameEntity.getGameOrder());
+                            out.setIsHot(agentGameEntity.getIsHot());
                             isClose = agentGameEntity.getGameStatus();
                         }
                     }
                     if (!isClose) {
+                        if(out.getIsHot()==null){
+                            out.setIsHot(false);
+                        }
                         list.add(out);
                     }
                 }
@@ -142,6 +146,7 @@ public class GameServiceImpl implements GameService {
         }
         //排序
         list.sort(Comparator.comparing(GameOrBrandDtoOut::getGameOrder));
+        list.sort(Comparator.comparing(GameOrBrandDtoOut::getIsHot).reversed());
         return list;
     }
 
@@ -215,6 +220,24 @@ public class GameServiceImpl implements GameService {
             list.add(data);
         }
         return list;
+    }
+
+    @Override
+    public List<GameOrBrandDtoOut> searchGameList(String gameName) {
+        if(StringUtils.isBlank(gameName)){
+            return new ArrayList<>();
+        }
+        Long agentId=ThreadLocalUserData.getAgent().getId();
+        List<GameOrBrandDtoOut> list=gameListService.queryGameListForAll(agentId);
+        List<GameOrBrandDtoOut> outs=new ArrayList<>();
+        gameName=gameName.replaceAll(" ","").toLowerCase(Locale.ROOT);
+        for (GameOrBrandDtoOut game : list) {
+            String name=game.getName().replaceAll(" ","").toLowerCase(Locale.ROOT);
+            if(name.indexOf(gameName)!=-1){
+                outs.add(game);
+            }
+        }
+        return outs;
     }
 
     @Override

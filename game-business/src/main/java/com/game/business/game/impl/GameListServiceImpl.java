@@ -4,6 +4,7 @@ import com.YLZ.game.constants.CacheConstant;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.game.business.game.GameListService;
+import com.game.business.game.dto.GameOrBrandDtoOut;
 import com.game.utils.RedisUtil;
 import org.apache.ibatis.annotations.Param;
 import org.jeecg.modules.system.dto.AgentGameQueryInDto;
@@ -76,9 +77,24 @@ public class GameListServiceImpl implements GameListService {
     }
 
     @Override
-    public List<GameInfoEntity> queryGameListForAll(Long agentId) {
-        /*List<AgentGameEntity> list=agentGameMapper.getAgentGameList(agentGameQueryInDto);
-        return list;*/
-        return  null;
+    public List<GameOrBrandDtoOut> queryGameListForAll(Long agentId) {
+        List<GameInfoEntity> gameList=gameList(0);
+        List<AgentGameEntity> agentGameList=agentGameList(agentId);
+        List<GameOrBrandDtoOut> list=new ArrayList<>();
+        for (GameInfoEntity gameInfoEntity : gameList) {
+            GameOrBrandDtoOut out = new GameOrBrandDtoOut(gameInfoEntity);
+            Boolean isClose = false;
+            for (AgentGameEntity agentGameEntity : agentGameList) {
+                if (agentGameEntity.getGameRealId().equals(gameInfoEntity.getId())) {
+                    out.setGameOrder(agentGameEntity.getGameOrder());
+                    out.setIsHot(agentGameEntity.getIsHot());
+                    isClose = agentGameEntity.getGameStatus();
+                }
+            }
+            if (!isClose) {
+                list.add(out);
+            }
+        }
+        return list;
     }
 }

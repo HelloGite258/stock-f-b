@@ -92,5 +92,12 @@ public class GameController {
         return ProResult.success(gameService.queryHomeHotGameList());
     }
 
+    @PassToken
+    @ApiOperation(value = "新-游戏列表搜索", notes = "新-游戏列表搜索")
+    @GetMapping("searchGameList")
+    public ProResult<List<GameOrBrandDtoOut>> searchGameList(String gameName) {
+        return ProResult.success(gameService.searchGameList(gameName));
+    }
+
 
 }

@@ -15,6 +15,13 @@ public interface GameService {
 
     List<GameOrBrandDtoOut> getHotGameList(Long agentId);
 
+    /**
+     * 游戏搜索
+     * @param gameName
+     * @return
+     */
+    List<GameOrBrandDtoOut> searchGameList(String gameName);
+
     String getGameLink(GetGameLinkInDto dto);
 
     List<GameBrandSelectListOutDto> queryBrandSelectList();

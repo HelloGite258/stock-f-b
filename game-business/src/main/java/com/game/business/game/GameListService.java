@@ -1,5 +1,6 @@
 package com.game.business.game;
 
+import com.game.business.game.dto.GameOrBrandDtoOut;
 import org.jeecg.modules.system.entity.brazil.AgentGameEntity;
 import org.jeecg.modules.system.entity.brazil.GameInfoEntity;
 
@@ -26,7 +27,7 @@ public interface GameListService {
      * @param agentId
      * @return
      */
-    List<GameInfoEntity> queryGameListForAll(Long agentId);
+    List<GameOrBrandDtoOut> queryGameListForAll(Long agentId);
 
 
 }
