@@ -377,6 +377,10 @@ public enum ServiceErrorCode {
      */
     ERROR1093("1093","Already checked in!"),
     /**
+     * 绑定信息错误
+     */
+    ERROR1094("1094","Binding information error!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),

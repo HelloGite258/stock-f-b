@@ -72,5 +72,12 @@ public class PlayerLoginOutDto {
     @ApiModelProperty(value = "充值次数")
     private Integer depositNum;
 
+    @ApiModelProperty(value = "手机号")
+    private String iphone;
 
+    @ApiModelProperty(value = "邮箱")
+    private String email;
+
+    @ApiModelProperty(value = "Telegram")
+    private String telegram;
 }

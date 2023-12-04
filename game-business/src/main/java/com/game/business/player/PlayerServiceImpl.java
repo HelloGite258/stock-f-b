@@ -329,6 +329,9 @@ public class PlayerServiceImpl implements PlayerService {
         outDto.setIcon(player.getCurrencyIcon());
         outDto.setDepositNum(player.getDepositNum());
         outDto.setRealName(player.getRealName());
+        outDto.setIphone(player.getMobile());
+        outDto.setEmail(player.getMailAddress());
+        outDto.setTelegram(player.getTelegram());
         if (playerVipInfo != null) {
             outDto.setLevelUpGrowthValue(playerVipInfo.getLevelUpDepositAmount());
             BigDecimal playerGrowPercentage = outDto.getPlayerGrowthValue().divide(outDto.getLevelUpGrowthValue(), 4, RoundingMode.HALF_UP);
@@ -652,6 +655,26 @@ public class PlayerServiceImpl implements PlayerService {
     @Override
     public CoinPlayerComputeDto getPlayerValidBetDataToDay() {
         return coinLogMapper.getPlayerValidCountSum(ThreadLocalUserData.getUser().getPlayerId(), LocalDate.now());
+    }
+
+    @Override
+    public PlayerLoginOutDto getPlayerInfoBinding(String iphone, String email, String telegram) {
+        if(StringUtils.isBlank(iphone) && StringUtils.isBlank(email) && StringUtils.isBlank(telegram)){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1094);
+        }
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        BrazilPlayerInfo playerInfo = player.getPlayerInfo();
+        if(StringUtils.isNotBlank(iphone)){
+            playerInfo.setMobile(iphone);
+        }
+        if(StringUtils.isNotBlank(email)){
+            playerInfo.setMailAddress(email);
+        }
+        if(StringUtils.isNotBlank(telegram)){
+            playerInfo.setTelegram(telegram);
+        }
+        brazilPlayerInfoMapper.updateById(playerInfo);
+        return this.queryPlayerBaseInfo();
     }
 
 }
