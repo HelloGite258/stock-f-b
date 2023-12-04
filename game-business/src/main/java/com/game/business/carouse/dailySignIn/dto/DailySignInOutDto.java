@@ -4,6 +4,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import org.jeecg.modules.brazil.carouse.dto.rewardParam.signIn.SignInParamDto;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Data
@@ -17,6 +18,9 @@ public class DailySignInOutDto {
 
     @ApiModelProperty(value = "今日是否领取过奖励")
     boolean claimRewards;
+
+    @ApiModelProperty(value = "今日投注")
+    BigDecimal betToday;
 
     @ApiModelProperty(value = "活动奖励列表")
     List<SignInParamDto> signInParam;

@@ -87,6 +87,8 @@ public class DailySignInServiceImpl implements DailySignInService {
             dto.setSignIn(false);
         }
         dto.setSignInDay(user.getPlayerInfo().getSignInDay());
+        CoinPlayerComputeDto playerValidBetDataToDay = playerService.getPlayerValidBetDataToDay();
+        dto.setBetToday(playerValidBetDataToDay.getSum());
         dto.setClaimRewards(welfareDeliveryLogsMapper.selectCount(new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
                 .eq(BrazilWelfareDeliveryLogsEntity::getAgentId, ThreadLocalUserData.getAgent().getId())
                 .eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, user.getPlayerId())) > 0);
