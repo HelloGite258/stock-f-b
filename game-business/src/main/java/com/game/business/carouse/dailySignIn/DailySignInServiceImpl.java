@@ -63,7 +63,7 @@ public class DailySignInServiceImpl implements DailySignInService {
             dto.setSignIn(true);
         } else {
             // 判断玩家的上次签到时间是否超过一天
-            if (user.getPlayerInfo().getSignInDate().isAfter(LocalDate.now().minusDays(1).atStartOfDay())) {
+            if (user.getPlayerInfo().getSignInDate().isBefore(LocalDate.now().minusDays(1).atStartOfDay())) {
                 // 更新玩家天数 0
                 brazilPlayerInfoMapper.update(null, new LambdaUpdateWrapper<BrazilPlayerInfo>()
                         .eq(BrazilPlayerInfo::getId, user.getPlayerId()).set(BrazilPlayerInfo::getSignInDate, LocalDateTime.now())
