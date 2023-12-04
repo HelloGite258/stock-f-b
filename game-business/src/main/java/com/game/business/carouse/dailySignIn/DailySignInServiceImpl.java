@@ -53,6 +53,8 @@ public class DailySignInServiceImpl implements DailySignInService {
         PlayerRedisEntity user = ThreadLocalUserData.getUser();
         DailySignInOutDto dto = new DailySignInOutDto();
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
+        CoinPlayerComputeDto playerValidBetDataToDay = playerService.getPlayerValidBetDataToDay();
+        dto.setBetToday(playerValidBetDataToDay.getSum());
         for (GameCarouseInfoOutDto carouseInfoOutDto : gameCarouseInfoService.gameCarouseInfoList(agentInfo.getId())) {
             if (carouseInfoOutDto.getActivityType().equals(BaseConstants.CAROUSE_TYPE_SIGN)) {
                 dto.setSignInParam(JSONObject.parseArray(carouseInfoOutDto.getParams(), SignInParamDto.class));
@@ -61,6 +63,7 @@ public class DailySignInServiceImpl implements DailySignInService {
         dto.getSignInParam().sort(Comparator.comparing(SignInParamDto::getSignInDay));
         if (user.getPlayerInfo().getSignInDate() == null) {
             dto.setSignIn(false);
+            return dto;
         } else if (user.getPlayerInfo().getSignInDate().isAfter(LocalDate.now().atStartOfDay())) {
             dto.setSignIn(true);
         } else {
@@ -89,8 +92,6 @@ public class DailySignInServiceImpl implements DailySignInService {
             dto.setSignIn(false);
         }
         dto.setSignInDay(user.getPlayerInfo().getSignInDay());
-        CoinPlayerComputeDto playerValidBetDataToDay = playerService.getPlayerValidBetDataToDay();
-        dto.setBetToday(playerValidBetDataToDay.getSum());
         dto.setClaimRewards(welfareDeliveryLogsMapper.selectCount(new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
                 .eq(BrazilWelfareDeliveryLogsEntity::getAgentId, ThreadLocalUserData.getAgent().getId())
                 .eq(BrazilWelfareDeliveryLogsEntity::getStatisticalDate, user.getPlayerInfo().getSignInDate().toLocalDate())
