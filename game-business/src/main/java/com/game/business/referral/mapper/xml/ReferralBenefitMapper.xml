@@ -2,16 +2,16 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
 <mapper namespace="com.game.business.referral.mapper.ReferralBenefitMapper">
     <select id="getInvitationCommission" resultType="com.game.business.referral.dto.InvitationCommissionOutDto">
-        select (select IFNULL(sum(REFERRAL_AMOUNT), 0)
+        select (select ifnull(sum(REFERRAL_AMOUNT), 0)
                 from game_oc_referral_benefit_info
                 where AGENT_ID = #{agentId}
                   and parent_player_info_pkid = #{playerId}) as totalCommissionAmount,
-               (select IFNULL(sum(REFERRAL_AMOUNT), 0)
+               (select ifnull(sum(REFERRAL_AMOUNT), 0)
                 from game_oc_referral_benefit_info
                 where AGENT_ID = #{agentId}
                   and parent_player_info_pkid = #{playerId}
                   and REFERRAL_STATUS = 1)                   as receiveCommission,
-               (select IFNULL(sum(REFERRAL_AMOUNT), 0)
+               (select ifnull(sum(REFERRAL_AMOUNT), 0)
                 from game_oc_referral_benefit_info
                 where AGENT_ID = #{agentId}
                   and parent_player_info_pkid = #{playerId}
@@ -24,10 +24,10 @@
         (betInAmount - betInAmountCancel) AS totalBetting,
         (betInAmount - betInAmountCancel - betOutAmount) AS totalBettingDifference
         from (SELECT
-        IFNULL(SUM(bet_in_count),0) AS totalNumber,
-        IFNULL(SUM(bet_in_amount),0) AS betInAmount,
-        IFNULL(SUM(bet_in_amount_cancel),0) AS betInAmountCancel,
-        IFNULL(SUM(bet_out_amount),0) AS betOutAmount
+        ifnull(SUM(bet_in_count),0) AS totalNumber,
+        ifnull(SUM(bet_in_amount),0) AS betInAmount,
+        ifnull(SUM(bet_in_amount_cancel),0) AS betInAmountCancel,
+        ifnull(SUM(bet_out_amount),0) AS betOutAmount
         from game_oc_statistical_bet_hour_log gosbhl
         left join game_oc_player_referral_info gopri
         on gopri.player_id = gosbhl.player_id
@@ -53,14 +53,15 @@
                (totalRevenue - lowerLevelBenefits)            as otherIncome
         from ((SELECT count(1) as changePlayerInfoCount
                FROM game_oc_player_referral_info
-               where path -> '$[${path}]' = ${playerId}) as changePlayerInfoCount,
+               where path -> '$[${path}]' = ${playerId}
+                 and player_id != ${playerId}) as changePlayerInfoCount,
             (SELECT count(1) as effectivePlayerCount
              FROM game_oc_player_referral_info
              where parent_player_id = #{playerId}) as effectivePlayerCount,
-            (select IFNULL(sum(REFERRAL_AMOUNT), 0) as totalRevenue
+            (select ifnull(sum(REFERRAL_AMOUNT), 0) as totalRevenue
              from game_oc_referral_benefit_info gopri
              where gopri.parent_player_info_pkid = ${playerId}) as totalRevenue,
-            (select IFNULL(sum(REFERRAL_AMOUNT), 0) as lowerLevelBenefits
+            (select ifnull(sum(REFERRAL_AMOUNT), 0) as lowerLevelBenefits
              from game_oc_referral_benefit_info gopri
                       left join game_oc_player_referral_info gosbhl
                                 on gopri.player_info_pkid = gosbhl.player_id
@@ -89,28 +90,28 @@
     </select>
 
     <select id="getPlayersSubordinate" resultType="com.game.business.referral.dto.ContributingUsersOutDto">
-        select gopi.register_time as registrationTime,gopi.cust_id as playerId,sum(gorb.referral_amount) as
-        playerIncome,sum(gorb.amount) as playerTotalBet,gopri.parent_player_account as playerAccount from
-        game_oc_referral_benefit_info gorb
-        left join game_oc_player_referral_info gopri on gopri.player_id = gorb.player_info_pkid
+        select gopi.register_time as registrationTime,gopi.cust_id as playerId,ifnull(sum(gorb.referral_amount),0) as
+        playerIncome,ifnull(sum(gorb.amount),0) as playerTotalBet,ifnull((select count(1) from
+        game_oc_player_referral_info where
+        parent_player_id = gopi.id),0) as playerAccount from
+        game_oc_player_referral_info gopri
+        left join game_oc_referral_benefit_info gorb on gopri.player_id = gorb.player_info_pkid
         left join game_oc_player_info gopi on gopi.id = gopri.player_id
         <where>
-            gopri.deduct_status = false
-            and gopri.avail_flag = true
-            and gopri.path -> '$[${path}]' = ${playerId}
+            gopri.parent_player_id = ${playerId}
             <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
-                and gopri.parent_player_account = #{playerInDto.playerId}
+                and gopi.cust_id = #{playerInDto.playerId}
             </if>
             and gopi.register_time between concat(#{playerInDto.startTime},' 00:00:00') and
             concat(#{playerInDto.endTime},' 23:59:59')
         </where>
-        group by gopi.register_time,gopi.cust_id,gopri.parent_player_account
+        group by gopi.register_time,gopi.cust_id
         order by gopi.register_time desc
     </select>
 
     <select id="getPlayerSubordinate" resultType="com.game.business.referral.dto.PlayerSubordinateOutDto">
         select gopi.register_time as registrationTime,gopi.cust_id as playerId,ifnull(gopi.totalin,0) as totalRecharge,
-        ifnull(gopi.bet_sum_value,0) as playerTotalBet,(ifnull(gopi.totalin,0) - ifnull(gopi.totalout,0)) as
+        ifnull(gopi.bet_sum_value,0) as playerTotalBet,(ifnull(gopi.totalout,0) - ifnull(gopi.totalin,0)) as
         playerWinOrLose
         from game_oc_player_referral_info gopri
         left join game_oc_player_info gopi on gopi.id = gopri.player_id
@@ -118,6 +119,7 @@
             gopri.deduct_status = false
             and gopri.avail_flag = true
             and gopri.path -> '$[${path}]' = ${playerId}
+            and player_id != ${playerId}
             <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
                 and gopi.cust_id = #{playerInDto.playerId}
             </if>
@@ -152,7 +154,7 @@
 
     <select id="getBettingStatistics" resultType="com.game.business.referral.dto.BettingStatisticsOutDto">
         select bettingNum,effectiveBetting,(betOutAmount - effectiveBetting) as winLose,statisticalTime,playerId from (
-        select sum(bet_in_count) AS bettingNum,
+        select ifnull(sum(bet_in_count),0) AS bettingNum,
         ifnull(sum(bet_in_amount),0) - ifnull(sum(bet_in_amount_cancel),0) AS effectiveBetting,
         ifnull(sum(bet_out_amount),0) AS betOutAmount,sum_date as statisticalTime,gopi.cust_id as playerId
         from game_oc_statistical_bet_hour_log gosbhl
@@ -178,8 +180,8 @@
     <select id="getPlayerRegistrationInformation"
             resultType="com.game.business.referral.dto.PlayerRegistrationInformationOutDto">
         select gopi.cust_id as playerId,gopi.register_time,gopi.last_login_time,gopi.player_role,gopri.avail_flag from
-        game_oc_player_info gopi
-        left join game_oc_player_referral_info gopri on gopi.id = gopri.player_id
+        game_oc_player_referral_info gopri
+        left join game_oc_player_info gopi on gopi.id = gopri.player_id
         <where>
             gopri.deduct_status = false
             and gopri.parent_player_id = #{playerId}
@@ -193,7 +195,7 @@
     </select>
 
     <select id="getTodayCommission" resultType="java.math.BigDecimal">
-        select IFNULL(sum(REFERRAL_AMOUNT), 0)
+        select ifnull(sum(REFERRAL_AMOUNT), 0)
         from game_oc_referral_benefit_info
         where AGENT_ID = #{agentId}
           and parent_player_info_pkid = #{playerId}
@@ -201,7 +203,7 @@
     </select>
 
     <select id="getCommissionRecords" resultType="com.game.business.referral.dto.CommissionRecordsOutDto">
-        select IFNULL(sum(REFERRAL_AMOUNT), 0), count(distinct player_info_pkid) as collaboratorsNumber,operate_date
+        select ifnull(sum(REFERRAL_AMOUNT), 0), count(distinct player_info_pkid) as collaboratorsNumber, operate_date
         from game_oc_referral_benefit_info
         where AGENT_ID = #{agentId}
           and parent_player_info_pkid = #{playerId}
@@ -211,7 +213,7 @@
     </select>
 
     <select id="getCommissionRecordsAssemble" resultType="java.math.BigDecimal">
-        select IFNULL(sum(REFERRAL_AMOUNT), 0)
+        select ifnull(sum(REFERRAL_AMOUNT), 0)
         from game_oc_referral_benefit_info
         where AGENT_ID = #{agentId}
           and parent_player_info_pkid = #{playerId}
@@ -236,10 +238,13 @@
             and gopi.cust_id = #{playerInDto.playerId}
         </if>
         and gorbi.referral_status = 1
-        and gorbi.operate_date between concat(#{playerInDto.startTime}, ' 00:00:00') and concat(#{playerInDto.endTime},' 23:59:59')
+        and gorbi.operate_date between concat(#{playerInDto.startTime}, ' 00:00:00') and concat(#{playerInDto.endTime},'
+        23:59:59')
         group by gopi.cust_id,gorbi.referral_odds,gopi.status
     </select>
     <select id="getPlayerReferralInfo" resultType="java.lang.Integer" parameterType="java.lang.Long">
-        select JSON_LENGTH(path),0 from  game_oc_player_referral_info where player_id = #{playerId}
+        select JSON_LENGTH(path), 0
+        from game_oc_player_referral_info
+        where player_id = #{playerId}
     </select>
 </mapper>

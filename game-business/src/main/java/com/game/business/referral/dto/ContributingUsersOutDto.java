@@ -18,10 +18,10 @@ public class ContributingUsersOutDto {
     private Date registrationTime;
 
     @ApiModelProperty(value = "玩家账号")
-    private String playerAccount;
+    private String playerId;
 
     @ApiModelProperty(value = "下级玩家")
-    private String playerId;
+    private Integer playerAccount;
 
     @ApiModelProperty(value = "玩家总下注")
     private BigDecimal playerTotalBet;
