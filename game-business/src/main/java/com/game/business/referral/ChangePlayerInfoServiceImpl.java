@@ -124,9 +124,9 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         if (parmList == null || parmList.isEmpty()) {
             return null;
         }
-        JSONObject param=parmList.get(0);
+        JSONObject param = parmList.get(0);
         JSONArray paramList = parmList.get(0).getJSONArray("paramList");
-        InviteConfigDto outDto=new InviteConfigDto();
+        InviteConfigDto outDto = new InviteConfigDto();
         outDto.setBetWater(param.getBigDecimal("betWater"));
         outDto.setDepositCount(param.getInteger("depositCount"));
         outDto.setDepositSum(param.getBigDecimal("depositSum"));
@@ -149,15 +149,15 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
             String cacheKey = "FB:INVITE:queryInviteCarouseConfigList:" + player.getPlayerId();
             if (redisUtil.hasKey(cacheKey)) {
                 JSONArray array = JSONObject.parseArray((String) redisUtil.get(cacheKey));
-                List<InviteParamConfigDto> cacheList= array.toJavaList(InviteParamConfigDto.class);
-                dataList.forEach(item->{
+                List<InviteParamConfigDto> cacheList = array.toJavaList(InviteParamConfigDto.class);
+                dataList.forEach(item -> {
                     for (InviteParamConfigDto inviteParamConfigDto : cacheList) {
-                        if(item.getInviteNum().equals(inviteParamConfigDto.getInviteNum())){
+                        if (item.getInviteNum().equals(inviteParamConfigDto.getInviteNum())) {
                             item.setRewardStatus(inviteParamConfigDto.getRewardStatus());
                         }
                     }
                 });
-            }else{
+            } else {
                 //获取该玩家的领取记录
                 welfareList = welfareDeliveryLogsMapper.queryInviteWelfareList(player.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE);
                 //总计邀请玩家-达成该活动目标的玩家数
@@ -182,15 +182,15 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
                     dto.setRewardStatus(rewardStatus);
                 });
                 //缓存一个小时
-                if(dataList!=null&&dataList.size()>0){
+                if (dataList != null && dataList.size() > 0) {
                     redisUtil.set(cacheKey, JSONObject.toJSONString(dataList), 3600);
                 }
             }
         } catch (ServiceBaseException e) {
-            if(e.getErrorId().equals(ServiceErrorCode.ERROR4013.errorCode)){
+            if (e.getErrorId().equals(ServiceErrorCode.ERROR4013.errorCode)) {
 
             }
-        }catch (Exception e) {
+        } catch (Exception e) {
             //
         }
         outDto.setRewardList(dataList);
@@ -227,10 +227,10 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
             //奖励金额
             BigDecimal rewardMoney = jsonObject.getBigDecimal("rewardMoney");
             //需要达标的充值金额
-            BigDecimal depositSum=jsonObject.getBigDecimal("depositSum");
+            BigDecimal depositSum = jsonObject.getBigDecimal("depositSum");
             if (Objects.equals(inviteNum, inviteLevel)) {
                 //判断充值金额 是否达标
-                if(player.getPlayerInfo().getTotalin().compareTo(depositSum)==-1){
+                if (player.getPlayerInfo().getTotalin().compareTo(depositSum) == -1) {
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1074);
                 }
                 //判断是否已领取
@@ -238,16 +238,16 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1031);
                 }
                 //判断同ip是否领取
-                String ip=IpUtils.getIpAddr(request);
-                if(StringUtils.isBlank(ip)){
+                String ip = IpUtils.getIpAddr(request);
+                if (StringUtils.isBlank(ip)) {
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1058);
                 }
-                Integer clickIPNum=changePlayerInfoMapper.isClickFroIp(BaseConstants.CAROUSE_TYPE_INVITE, inviteNum,ip);
+                Integer clickIPNum = changePlayerInfoMapper.isClickFroIp(BaseConstants.CAROUSE_TYPE_INVITE, inviteNum, ip);
                 //设置订单id
                 String txid = MD5Util.MD5Encode(player.getPlayerId() + ":" + new Date().getTime(), "utf8");
                 //领取状态
                 Integer status;
-                if(clickIPNum==0){
+                if (clickIPNum == 0) {
                     //发送对应奖励
                     OpPlayerBalanceInDto dto = new OpPlayerBalanceInDto();
                     dto.setTransactionId(txid);
@@ -262,8 +262,8 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
                     dto.setClickIp(ip);
                     brazilPlayerWalletInfoService.opPlayerBalance(dto);
                     status = 1;
-                }else{
-                    BrazilWelfareDeliveryLogsEntity deliveryLog=new BrazilWelfareDeliveryLogsEntity();
+                } else {
+                    BrazilWelfareDeliveryLogsEntity deliveryLog = new BrazilWelfareDeliveryLogsEntity();
                     deliveryLog.setPlayerId(player.getPlayerId());
                     deliveryLog.setAgentId(player.getAgentId());
                     deliveryLog.setWelfareType(BaseConstants.CAROUSE_TYPE_INVITE);
@@ -276,17 +276,17 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
                     deliveryLog.setClickIp(ip);
                     deliveryLog.setRewardLevel(inviteNum);
                     welfareDeliveryLogsMapper.insert(deliveryLog);
-                    status=2;
+                    status = 2;
                 }
 
                 //查询缓存中是否存在
                 String cacheKey = "FB:INVITE:queryInviteCarouseConfigList:" + player.getPlayerId();
                 if (redisUtil.hasKey(cacheKey)) {
                     JSONArray array = JSONObject.parseArray((String) redisUtil.get(cacheKey));
-                    List<InviteParamConfigDto> list=array.toJavaList(InviteParamConfigDto.class);
-                    list.forEach(item->{
-                        Integer level=item.getInviteNum();
-                        if(level==inviteLevel){
+                    List<InviteParamConfigDto> list = array.toJavaList(InviteParamConfigDto.class);
+                    list.forEach(item -> {
+                        Integer level = item.getInviteNum();
+                        if (level == inviteLevel) {
                             item.setRewardStatus(status);
                         }
                     });
@@ -306,7 +306,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         //佣金数据
         myInvitationDataDto.setInvitationCommissionOutDto(referralBenefitMapper.getInvitationCommission(player.getAgentId(), player.getPlayerId()));
         //下级总投注数据
-        myInvitationDataDto.setLowerLevelTotalDataOutDto(referralBenefitMapper.getLowerLevelTotalData(player.getAgentId(), player.getPlayerId()));
+        myInvitationDataDto.setLowerLevelTotalDataOutDto(referralBenefitMapper.getLowerLevelTotalData(player.getAgentId(), player.getPlayerId(), getPlayerReferralInfo(player.getPlayerId())));
         //下级总数据
         myInvitationDataDto.setLowerLevelTotalBettingDataOutDto(referralBenefitMapper.getLowerLevelTotalBettingData(player.getAgentId(), player.getPlayerId()));
         return myInvitationDataDto;
@@ -316,35 +316,35 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
     public IPage<SubordinateDataOutDto> getContributingUsers(Integer pageNo, Integer pageSize, String startTime, String endTime, Integer gameType) {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         Page<SubordinateDataOutDto> page = new Page<>(pageNo, pageSize);
-        return referralBenefitMapper.getContributingUsers(page,startTime,endTime,gameType,player.getPlayerId());
+        return referralBenefitMapper.getContributingUsers(page, startTime, endTime, gameType, player.getPlayerId());
     }
 
     @Override
     public IPage<ContributingUsersOutDto> getPlayersSubordinate(PlayerInDto playerInDto) {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         Page<ContributingUsersOutDto> page = new Page<>(playerInDto.getPageNo(), playerInDto.getPageSize());
-        return referralBenefitMapper.getPlayersSubordinate(page,playerInDto,player.getPlayerId());
+        return referralBenefitMapper.getPlayersSubordinate(page, playerInDto, player.getPlayerId(), getPlayerReferralInfo(player.getPlayerId()));
     }
 
     @Override
     public IPage<PlayerSubordinateOutDto> getPlayerSubordinate(PlayerInDto playerInDto) {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         Page<PlayerSubordinateOutDto> page = new Page<>(playerInDto.getPageNo(), playerInDto.getPageSize());
-        return referralBenefitMapper.getPlayerSubordinate(page,playerInDto,player.getPlayerId());
+        return referralBenefitMapper.getPlayerSubordinate(page, playerInDto, player.getPlayerId(), getPlayerReferralInfo(player.getPlayerId()));
     }
 
     @Override
     public IPage<RechargeStatisticsOutDto> getRechargeStatistics(PlayerInDto playerInDto) {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         Page<RechargeStatisticsOutDto> page = new Page<>(playerInDto.getPageNo(), playerInDto.getPageSize());
-        return referralBenefitMapper.getRechargeStatistics(page,playerInDto,player.getPlayerId());
+        return referralBenefitMapper.getRechargeStatistics(page, playerInDto, player.getPlayerId());
     }
 
     @Override
     public IPage<BettingStatisticsOutDto> getBettingStatistics(PlayerInDto playerInDto) {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         Page<BettingStatisticsOutDto> page = new Page<>(playerInDto.getPageNo(), playerInDto.getPageSize());
-        return referralBenefitMapper.getBettingStatistics(page,playerInDto,player.getPlayerId());
+        return referralBenefitMapper.getBettingStatistics(page, playerInDto, player.getPlayerId());
     }
 
     @Override
@@ -356,9 +356,9 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
     public IPage<PlayerRegistrationInformationOutDto> getPlayerRegistrationInformation(PlayerRegistrationInDto playerRegistrationInDto) {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         Page<PlayerRegistrationInformationOutDto> page = new Page<>(playerRegistrationInDto.getPageNo(), playerRegistrationInDto.getPageSize());
-        IPage<PlayerRegistrationInformationOutDto> playerRegistrationInformationOutDtoPage = referralBenefitMapper.getPlayerRegistrationInformation(page,playerRegistrationInDto,player.getPlayerId());
-        playerRegistrationInformationOutDtoPage.getRecords().forEach(record ->{
-            record.setLoginStatus(redisUtil.hasKey("auth:" + player.getAgentId()+"_"+record.getPlayerId()));
+        IPage<PlayerRegistrationInformationOutDto> playerRegistrationInformationOutDtoPage = referralBenefitMapper.getPlayerRegistrationInformation(page, playerRegistrationInDto, player.getPlayerId());
+        playerRegistrationInformationOutDtoPage.getRecords().forEach(record -> {
+            record.setLoginStatus(redisUtil.hasKey("auth:" + player.getAgentId() + "_" + record.getPlayerId()));
         });
         return playerRegistrationInformationOutDtoPage;
     }
@@ -366,7 +366,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
     @Override
     public TodayCommissionOutDto getTodayCommission() {
         BrazilPlayerInfo player = ThreadLocalUserData.getUser().getPlayerInfo();
-        TodayCommissionOutDto todayCommissionOutDto=new TodayCommissionOutDto();
+        TodayCommissionOutDto todayCommissionOutDto = new TodayCommissionOutDto();
         todayCommissionOutDto.setPlayerId(player.getCustId());
         todayCommissionOutDto.setPlayerLevel(player.getStatus());
         todayCommissionOutDto.setTodayCommission(referralBenefitMapper.getTodayCommission(player.getAgentId(), player.getId()));
@@ -375,20 +375,29 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
 
     @Override
     public IPage<CommissionRecordsOutDto> getCommissionRecords(Integer searchDay, Integer pageNo, Integer pageSize) {
-        Page<CommissionRecordsOutDto> page = new Page<>(pageNo,pageSize);
-        return referralBenefitMapper.getCommissionRecords(page,TimeQueryUtil.timeQuery(searchDay),ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId());
+        Page<CommissionRecordsOutDto> page = new Page<>(pageNo, pageSize);
+        return referralBenefitMapper.getCommissionRecords(page, TimeQueryUtil.timeQuery(searchDay), ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId());
     }
 
     @Override
     public BigDecimal getCommissionRecordsAssemble(Integer searchDay, Integer pageNo, Integer pageSize) {
-        return referralBenefitMapper.getCommissionRecordsAssemble(TimeQueryUtil.timeQuery(searchDay),ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId());
+        return referralBenefitMapper.getCommissionRecordsAssemble(TimeQueryUtil.timeQuery(searchDay), ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId());
     }
 
     @Override
     public IPage<SubordinateEventsOutDto> getSubordinateEvents(PlayerInDto playerInDto) {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
-        Page<SubordinateEventsOutDto> page = new Page<>(playerInDto.getPageNo(),playerInDto.getPageSize());
-        return referralBenefitMapper.getSubordinateEvents(page,playerInDto, player.getPlayerId(), player.getAgentId());
+        Page<SubordinateEventsOutDto> page = new Page<>(playerInDto.getPageNo(), playerInDto.getPageSize());
+        return referralBenefitMapper.getSubordinateEvents(page, playerInDto, player.getPlayerId(), player.getAgentId());
     }
 
+    private Integer getPlayerReferralInfo(Long playerId) {
+        Integer path = referralBenefitMapper.getPlayerReferralInfo(playerId);
+        if (path != null) {
+            path--;
+        } else {
+            path = 0;
+        }
+        return path;
+    }
 }

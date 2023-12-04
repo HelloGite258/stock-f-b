@@ -3,8 +3,6 @@ package com.game.business.bindRewards;
 import com.game.business.bindRewards.dto.BindRewardsInDto;
 import com.game.business.bindRewards.dto.BindRewardsOutDto;
 import com.game.config.ThreadLocalUserData;
-import com.game.enums.ServiceErrorCode;
-import com.game.err.ServiceBaseException;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;

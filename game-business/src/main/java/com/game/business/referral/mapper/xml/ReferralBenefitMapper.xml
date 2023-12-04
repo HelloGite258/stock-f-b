@@ -53,7 +53,7 @@
                (totalRevenue - lowerLevelBenefits)            as otherIncome
         from ((SELECT count(1) as changePlayerInfoCount
                FROM game_oc_player_referral_info
-               where path -> '$[0]' = ${playerId}) as changePlayerInfoCount,
+               where path -> '$[${path}]' = ${playerId}) as changePlayerInfoCount,
             (SELECT count(1) as effectivePlayerCount
              FROM game_oc_player_referral_info
              where parent_player_id = #{playerId}) as effectivePlayerCount,
@@ -97,7 +97,7 @@
         <where>
             gopri.deduct_status = false
             and gopri.avail_flag = true
-            and gopri.path -> '$[0]' = ${playerId}
+            and gopri.path -> '$[${path}]' = ${playerId}
             <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
                 and gopri.parent_player_account = #{playerInDto.playerId}
             </if>
@@ -117,7 +117,7 @@
         <where>
             gopri.deduct_status = false
             and gopri.avail_flag = true
-            and gopri.path -> '$[0]' = ${playerId}
+            and gopri.path -> '$[${path}]' = ${playerId}
             <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
                 and gopi.cust_id = #{playerInDto.playerId}
             </if>
@@ -241,5 +241,8 @@
         and gorbi.operate_date between concat(#{playerInDto.startTime}, ' 00:00:00') and concat(#{playerInDto.endTime},'
         23:59:59')
         group by gopi.cust_id,gorbi.referral_odds,gopi.status,gogb.brand_name,gogi.game_name
+    </select>
+    <select id="getPlayerReferralInfo" resultType="java.lang.Integer" parameterType="java.lang.Long">
+        select JSON_LENGTH(path),0 from  game_oc_player_referral_info where player_id = #{playerId}
     </select>
 </mapper>

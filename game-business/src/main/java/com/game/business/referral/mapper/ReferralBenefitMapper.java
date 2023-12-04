@@ -26,13 +26,13 @@ public interface ReferralBenefitMapper {
 
     LowerLevelTotalBettingDataOutDto getLowerLevelTotalBettingData(@Param("agentId") Long agentId, @Param("playerId") Long playerId);
 
-    LowerLevelTotalDataOutDto getLowerLevelTotalData(@Param("agentId") Long agentId, @Param("playerId") Long playerId);
+    LowerLevelTotalDataOutDto getLowerLevelTotalData(@Param("agentId") Long agentId, @Param("playerId") Long playerId, @Param("path") Integer path);
 
     IPage<SubordinateDataOutDto> getContributingUsers(Page<SubordinateDataOutDto> page, @Param("startTime") String startTime, @Param("endTime") String endTime, @Param("gameType") Integer gameType, @Param("playerId") Long playerId);
 
-    IPage<ContributingUsersOutDto> getPlayersSubordinate(Page<ContributingUsersOutDto> page, @Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId);
+    IPage<ContributingUsersOutDto> getPlayersSubordinate(Page<ContributingUsersOutDto> page, @Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId, @Param("path") Integer path);
 
-    IPage<PlayerSubordinateOutDto> getPlayerSubordinate(Page<PlayerSubordinateOutDto> page, @Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId);
+    IPage<PlayerSubordinateOutDto> getPlayerSubordinate(Page<PlayerSubordinateOutDto> page, @Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId, @Param("path") Integer path);
 
     IPage<RechargeStatisticsOutDto> getRechargeStatistics(Page<RechargeStatisticsOutDto> page, @Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId);
 
@@ -44,9 +44,11 @@ public interface ReferralBenefitMapper {
 
     BigDecimal getTodayCommission(@Param("agentId") Long agentId, @Param("playerId") Long playerId);
 
-    IPage<CommissionRecordsOutDto> getCommissionRecords(Page<CommissionRecordsOutDto> page,@Param("timeQuery") TimeQueryUtil.TimeQuery timeQuery,@Param("playerId") Long playerId,@Param("agentId") Long agentId);
+    IPage<CommissionRecordsOutDto> getCommissionRecords(Page<CommissionRecordsOutDto> page, @Param("timeQuery") TimeQueryUtil.TimeQuery timeQuery, @Param("playerId") Long playerId, @Param("agentId") Long agentId);
 
-    BigDecimal getCommissionRecordsAssemble(@Param("timeQuery") TimeQueryUtil.TimeQuery timeQuery,@Param("playerId") Long playerId,@Param("agentId") Long agentId);
+    BigDecimal getCommissionRecordsAssemble(@Param("timeQuery") TimeQueryUtil.TimeQuery timeQuery, @Param("playerId") Long playerId, @Param("agentId") Long agentId);
 
-    IPage<SubordinateEventsOutDto> getSubordinateEvents(Page<SubordinateEventsOutDto> page,@Param("playerInDto") PlayerInDto playerInDto,@Param("playerId") Long playerId,@Param("agentId") Long agentId);
+    IPage<SubordinateEventsOutDto> getSubordinateEvents(Page<SubordinateEventsOutDto> page, @Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId, @Param("agentId") Long agentId);
+
+    Integer getPlayerReferralInfo(@Param("playerId") Long playerId);
 }
