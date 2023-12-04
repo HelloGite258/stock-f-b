@@ -59,7 +59,9 @@ public class DailySignInServiceImpl implements DailySignInService {
             }
         }
         dto.getSignInParam().sort(Comparator.comparing(SignInParamDto::getSignInDay));
-        if (user.getPlayerInfo().getSignInDate().isAfter(LocalDate.now().atStartOfDay())) {
+        if (user.getPlayerInfo().getSignInDate() == null) {
+            dto.setSignIn(false);
+        } else if (user.getPlayerInfo().getSignInDate().isAfter(LocalDate.now().atStartOfDay())) {
             dto.setSignIn(true);
         } else {
             // 判断玩家的上次签到时间是否超过一天
@@ -91,6 +93,7 @@ public class DailySignInServiceImpl implements DailySignInService {
         dto.setBetToday(playerValidBetDataToDay.getSum());
         dto.setClaimRewards(welfareDeliveryLogsMapper.selectCount(new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
                 .eq(BrazilWelfareDeliveryLogsEntity::getAgentId, ThreadLocalUserData.getAgent().getId())
+                .eq(BrazilWelfareDeliveryLogsEntity::getStatisticalDate, user.getPlayerInfo().getSignInDate().toLocalDate())
                 .eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, user.getPlayerId())) > 0);
         return dto;
     }
