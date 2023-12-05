@@ -20,7 +20,7 @@ public interface GameService {
      * @param gameName
      * @return
      */
-    List<GameOrBrandDtoOut> searchGameList(String gameName);
+    //List<GameOrBrandDtoOut> searchGameList(String gameName);
 
     String getGameLink(GetGameLinkInDto dto);
 

@@ -1,5 +1,6 @@
 package com.game.business.game;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.game.business.game.brand.GameBrandService;
 import com.game.business.game.dto.*;
 import com.game.common.annotation.token.PassToken;
@@ -95,18 +96,11 @@ public class GameController {
     }
 
     @PassToken
-    @ApiOperation(value = "新-游戏列表搜索", notes = "新-游戏列表搜索")
+    @ApiOperation(value = "新-游戏列表搜索、所有游戏列表", notes = "新-游戏列表搜索、所有游戏列表")
     @GetMapping("searchGameList")
-    public ProResult<List<GameOrBrandDtoOut>> searchGameList(String gameName) {
-        return ProResult.success(gameService.searchGameList(gameName));
+    public ProResult<IPage<GameOrBrandDtoOut>> searchGameList(QueryAllGameInDto dto) {
+        return ProResult.success(gameListService.queryGameListForAll(dto));
     }
 
-    @PassToken
-    @ApiOperation(value = "所有游戏列表", notes = "所有游戏列表")
-    @GetMapping("queryGameListForAll")
-    public ProResult<List<GameOrBrandDtoOut>> queryGameListForAll() {
-        Long agentId=ThreadLocalUserData.getAgent().getId();
-        return ProResult.success(gameListService.queryGameListForAll(agentId));
-    }
 
 }

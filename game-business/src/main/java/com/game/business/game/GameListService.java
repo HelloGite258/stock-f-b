@@ -1,6 +1,8 @@
 package com.game.business.game;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.game.business.game.dto.GameOrBrandDtoOut;
+import com.game.business.game.dto.QueryAllGameInDto;
 import org.jeecg.modules.system.entity.brazil.AgentGameEntity;
 import org.jeecg.modules.system.entity.brazil.GameInfoEntity;
 
@@ -27,7 +29,7 @@ public interface GameListService {
      * @param agentId
      * @return
      */
-    List<GameOrBrandDtoOut> queryGameListForAll(Long agentId);
+    IPage<GameOrBrandDtoOut> queryGameListForAll(QueryAllGameInDto dto);
 
 
 }

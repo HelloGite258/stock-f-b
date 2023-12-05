@@ -3,8 +3,12 @@ package com.game.business.game.impl;
 import com.YLZ.game.constants.CacheConstant;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.game.business.game.GameListService;
 import com.game.business.game.dto.GameOrBrandDtoOut;
+import com.game.business.game.dto.QueryAllGameInDto;
+import com.game.config.ThreadLocalUserData;
 import com.game.utils.RedisUtil;
 import org.apache.ibatis.annotations.Param;
 import org.jeecg.modules.system.dto.AgentGameQueryInDto;
@@ -13,6 +17,7 @@ import org.jeecg.modules.system.entity.brazil.AgentGameEntity;
 import org.jeecg.modules.system.entity.brazil.GameInfoEntity;
 import org.jeecg.modules.system.mapper.brazil.AgentGameMapper;
 import org.jeecg.modules.system.mapper.brazil.GameInfoMapper;
+import org.springframework.beans.BeanUtils;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
@@ -20,6 +25,7 @@ import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * @author Yu
@@ -78,6 +84,23 @@ public class GameListServiceImpl implements GameListService {
     }
 
     @Override
+    public IPage<GameOrBrandDtoOut> queryGameListForAll(QueryAllGameInDto dto) {
+        AgentGameQueryInDto agentGameQueryInDto=new AgentGameQueryInDto();
+        agentGameQueryInDto.setAgentId(ThreadLocalUserData.getAgent().getId());
+        agentGameQueryInDto.setGameName(dto.getGameName().replaceAll(" ","").toLowerCase(Locale.ROOT));
+        IPage<AgentGameEntity> pagelist=agentGameMapper.getAgentGamePageList(new Page<AgentGameEntity>(dto.getPageNo(),dto.getPageSize()),agentGameQueryInDto);
+        IPage<GameOrBrandDtoOut> outList=new Page<>();
+        BeanUtils.copyProperties(pagelist,outList);
+        List<GameOrBrandDtoOut> list=new ArrayList<>();
+        for (AgentGameEntity record : pagelist.getRecords()) {
+            GameOrBrandDtoOut out=new GameOrBrandDtoOut(record);
+            list.add(out);
+        }
+        outList.setRecords(list);
+        return outList;
+    }
+
+/*    @Override
     public List<GameOrBrandDtoOut> queryGameListForAll(Long agentId) {
         List<GameInfoEntity> gameList=gameList(0);
         List<AgentGameEntity> agentGameList=agentGameList(agentId);
@@ -99,5 +122,5 @@ public class GameListServiceImpl implements GameListService {
         list.sort(Comparator.comparing(GameOrBrandDtoOut::getGameOrder));
         list.sort(Comparator.comparing(GameOrBrandDtoOut::getIsHot).reversed());
         return list;
-    }
+    }*/
 }

@@ -226,7 +226,7 @@ public class GameServiceImpl implements GameService {
         return list;
     }
 
-    @Override
+/*    @Override
     public List<GameOrBrandDtoOut> searchGameList(String gameName) {
         if(StringUtils.isBlank(gameName)){
             return new ArrayList<>();
@@ -242,7 +242,7 @@ public class GameServiceImpl implements GameService {
             }
         }
         return outs;
-    }
+    }*/
 
     @Override
     public String getGameLink(GetGameLinkInDto dto) {
