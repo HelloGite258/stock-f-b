@@ -53,20 +53,25 @@ public class DailySignInServiceImpl implements DailySignInService {
         PlayerRedisEntity user = ThreadLocalUserData.getUser();
         DailySignInOutDto dto = new DailySignInOutDto();
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
+        CoinPlayerComputeDto playerValidBetDataToDay = playerService.getPlayerValidBetDataToDay();
+        dto.setBetToday(playerValidBetDataToDay.getSum());
         for (GameCarouseInfoOutDto carouseInfoOutDto : gameCarouseInfoService.gameCarouseInfoList(agentInfo.getId())) {
             if (carouseInfoOutDto.getActivityType().equals(BaseConstants.CAROUSE_TYPE_SIGN)) {
                 dto.setSignInParam(JSONObject.parseArray(carouseInfoOutDto.getParams(), SignInParamDto.class));
             }
         }
         dto.getSignInParam().sort(Comparator.comparing(SignInParamDto::getSignInDay));
-        if (user.getPlayerInfo().getSignInDate().isAfter(LocalDate.now().atStartOfDay())) {
+        if (user.getPlayerInfo().getSignInDate() == null) {
+            dto.setSignIn(false);
+            return dto;
+        } else if (user.getPlayerInfo().getSignInDate().isAfter(LocalDate.now().atStartOfDay())) {
             dto.setSignIn(true);
         } else {
             // 判断玩家的上次签到时间是否超过一天
-            if (user.getPlayerInfo().getSignInDate().isAfter(LocalDate.now().minusDays(1).atStartOfDay())) {
+            if (user.getPlayerInfo().getSignInDate().isBefore(LocalDate.now().minusDays(1).atStartOfDay())) {
                 // 更新玩家天数 0
                 brazilPlayerInfoMapper.update(null, new LambdaUpdateWrapper<BrazilPlayerInfo>()
-                        .eq(BrazilPlayerInfo::getId, user.getPlayerId()).set(BrazilPlayerInfo::getSignInDay, LocalDateTime.now())
+                        .eq(BrazilPlayerInfo::getId, user.getPlayerId()).set(BrazilPlayerInfo::getSignInDate, LocalDateTime.now())
                         .set(BrazilPlayerInfo::getSignInDay, 0));
                 user.getPlayerInfo().setSignInDay(0);
             } else {
@@ -87,10 +92,9 @@ public class DailySignInServiceImpl implements DailySignInService {
             dto.setSignIn(false);
         }
         dto.setSignInDay(user.getPlayerInfo().getSignInDay());
-        CoinPlayerComputeDto playerValidBetDataToDay = playerService.getPlayerValidBetDataToDay();
-        dto.setBetToday(playerValidBetDataToDay.getSum());
         dto.setClaimRewards(welfareDeliveryLogsMapper.selectCount(new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
                 .eq(BrazilWelfareDeliveryLogsEntity::getAgentId, ThreadLocalUserData.getAgent().getId())
+                .eq(BrazilWelfareDeliveryLogsEntity::getStatisticalDate, user.getPlayerInfo().getSignInDate().toLocalDate())
                 .eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, user.getPlayerId())) > 0);
         return dto;
     }
@@ -98,7 +102,7 @@ public class DailySignInServiceImpl implements DailySignInService {
     @Override
     public void clickSignIn() {
         PlayerRedisEntity user = ThreadLocalUserData.getUser();
-        if (user.getPlayerInfo().getSignInDate().isAfter(LocalDate.MAX.atStartOfDay())) {
+        if (user.getPlayerInfo().getSignInDate() != null && user.getPlayerInfo().getSignInDate().isAfter(LocalDate.MAX.atStartOfDay())) {
             throw new ServiceBaseException(ERROR1093);
         }
         // 更新玩家天数

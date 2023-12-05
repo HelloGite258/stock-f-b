@@ -206,7 +206,7 @@ public class DayDepositServiceImpl implements DayDepositService {
      * @param playerId 玩家ID
      * @param agentId  代理ID
      * @param list     查询的订单集合
-     * @param mapTime  当前日期集合
+     * @param timeQuery  当前日期集合
      * @return 已领取订单Map
      */
     private Map<BigDecimal, Integer> getReceivedNumMap(Long playerId, Long agentId, List<String> list, TimeQueryUtil.TimeQuery timeQuery) {
@@ -238,6 +238,7 @@ public class DayDepositServiceImpl implements DayDepositService {
             Integer level = 0;
             JSONArray jsonArray = JSONArray.parseArray(brazilGameCarouseInfo.getParams());
             for (Object object : jsonArray) {
+                level++;
                 Map<String, Object> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, Object>>() {
                 });
                 //已领取次数

@@ -78,6 +78,12 @@ public class PlayerController {
         return ProResult.success(playerService.queryPlayerBaseInfo());
     }
 
+    @GetMapping("getPlayerInfoBinding")
+    @ApiOperation(value = "玩家个人信息绑定", notes = "玩家个人信息绑定")
+    public ProResult<PlayerLoginOutDto> getPlayerInfoBinding(@ApiParam("手机号")String iphone,@ApiParam("邮箱")String email,@ApiParam("Telegram")String telegram) {
+        return ProResult.success(playerService.getPlayerInfoBinding(iphone,email,telegram));
+    }
+
     @GetMapping("getPlayerValidBetDataToDay")
     @ApiOperation(value = "获取玩家当天有效投注信息", notes = "获取玩家当天有效投注信息")
     public ProResult<CoinPlayerComputeDto> getPlayerValidBetDataToDay() {

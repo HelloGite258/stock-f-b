@@ -19,12 +19,6 @@ public class SubordinateEventsOutDto {
     @ApiModelProperty(value = "统计结束日期")
     private String endTime;
 
-    @ApiModelProperty(value = "游戏品牌")
-    private String gameName;
-
-    @ApiModelProperty(value = "具体游戏")
-    private String operateType;
-
     @ApiModelProperty(value = "操作金额")
     private String operateMoney;
 

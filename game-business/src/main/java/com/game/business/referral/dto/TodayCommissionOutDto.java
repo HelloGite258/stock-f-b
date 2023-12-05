@@ -18,6 +18,6 @@ public class TodayCommissionOutDto {
     @ApiModelProperty(value = "代理等级")
     private Integer playerLevel;
 
-    @ApiModelProperty(value = "今日佣金")
+    @ApiModelProperty(value = "未领取佣金")
     private BigDecimal todayCommission;
 }
