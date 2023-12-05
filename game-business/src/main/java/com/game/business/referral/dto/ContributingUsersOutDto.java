@@ -4,7 +4,6 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.math.BigDecimal;
-import java.util.Date;
 
 
 /**
@@ -15,7 +14,7 @@ import java.util.Date;
 public class ContributingUsersOutDto {
 
     @ApiModelProperty(value = "注册时间")
-    private Date registrationTime;
+    private String registrationTime;
 
     @ApiModelProperty(value = "玩家账号")
     private String playerId;

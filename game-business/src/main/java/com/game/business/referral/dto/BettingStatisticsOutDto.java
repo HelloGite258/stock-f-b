@@ -4,7 +4,6 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.math.BigDecimal;
-import java.util.Date;
 
 /**
  * @author 13676
@@ -17,7 +16,8 @@ public class BettingStatisticsOutDto {
     private String playerId;
 
     @ApiModelProperty(value = "统计日期")
-    private Date statisticalTime;
+    private String statisticalTime;
+
     @ApiModelProperty(value = "有效投注")
     private BigDecimal effectiveBetting;
 

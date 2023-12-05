@@ -203,7 +203,9 @@
     </select>
 
     <select id="getCommissionRecords" resultType="com.game.business.referral.dto.CommissionRecordsOutDto">
-        select ifnull(sum(REFERRAL_AMOUNT), 0), count(distinct player_info_pkid) as collaboratorsNumber, operate_date
+        select ifnull(sum(REFERRAL_AMOUNT), 0)  as commission,
+               count(distinct player_info_pkid) as collaboratorsNumber,
+               operate_date                     as collectionTime
         from game_oc_referral_benefit_info
         where AGENT_ID = #{agentId}
           and parent_player_info_pkid = #{playerId}

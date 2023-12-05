@@ -4,7 +4,6 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.math.BigDecimal;
-import java.util.Date;
 
 /**
  * @author lw
@@ -17,7 +16,7 @@ public class PlayerSubordinateOutDto {
     private String playerId;
 
     @ApiModelProperty(value = "注册时间")
-    private Date registrationTime;
+    private String registrationTime;
 
     @ApiModelProperty(value = "玩家总充值")
     private BigDecimal totalRecharge;

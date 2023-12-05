@@ -3,8 +3,6 @@ package com.game.business.referral.dto;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
-import java.util.Date;
-
 /**
  * @author 13676
  * @date 2023/12/2
@@ -15,10 +13,10 @@ public class PlayerRegistrationInformationOutDto {
     private String playerId;
 
     @ApiModelProperty(value = "注册时间")
-    private Date registerTime;
+    private String registerTime;
 
     @ApiModelProperty(value = "上次登录时间")
-    private Date lastLoginTime;
+    private String lastLoginTime;
 
     @ApiModelProperty(value = "角色 0.普通 1.代理 2.客服")
     private Integer playerRole;
