@@ -79,7 +79,7 @@
         from game_oc_referral_benefit_info gorb
         left join game_oc_game_brand gogb on gogb.id = gorb.game_type
         <where>
-            and gorb.parent_player_info_pkid = #{playerId}
+            gorb.parent_player_info_pkid = #{playerId}
             <if test="gameType!=null">
                 and gorb.game_type = #{gameType}
             </if>
@@ -237,7 +237,6 @@
         <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
             and gopi.cust_id = #{playerInDto.playerId}
         </if>
-        and gorbi.referral_status = 1
         and gorbi.operate_date between concat(#{playerInDto.startTime}, ' 00:00:00') and concat(#{playerInDto.endTime},'
         23:59:59')
         group by gopi.cust_id,gorbi.referral_odds,gopi.status

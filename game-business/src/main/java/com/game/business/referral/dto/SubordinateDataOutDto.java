@@ -16,7 +16,7 @@ public class SubordinateDataOutDto {
     private String gameTime;
 
     @ApiModelProperty(value = "游戏类型")
-    private Integer gameName;
+    private String gameName;
 
     @ApiModelProperty(value = "玩家总投注")
     private BigDecimal playerTotalBet;

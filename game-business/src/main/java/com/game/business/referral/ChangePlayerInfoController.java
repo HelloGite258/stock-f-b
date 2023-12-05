@@ -99,7 +99,7 @@ public class ChangePlayerInfoController {
     }
 
     @GetMapping("getTodayCommission")
-    @ApiOperation(value = "今日佣金", notes = "今日佣金")
+    @ApiOperation(value = "未领取佣金", notes = "未领取佣金")
     public ProResult<TodayCommissionOutDto> getTodayCommission() {
         return ProResult.success(changePlayerInfoService.getTodayCommission());
     }
