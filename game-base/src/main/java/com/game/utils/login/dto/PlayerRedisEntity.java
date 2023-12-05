@@ -16,6 +16,7 @@ public class PlayerRedisEntity {
     private String ip;
     private String agent;
     private Long agentId;
+    private String agentAccount;//代理账号
     private String token;
     private Integer playerGroup;//玩家分组
     private String currency;//货币符号
