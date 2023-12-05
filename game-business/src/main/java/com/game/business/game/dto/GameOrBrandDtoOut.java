@@ -56,7 +56,7 @@ public class GameOrBrandDtoOut {
         this.setGameRealId(data.getId());
         this.setGameId(data.getGameId());
         this.setGameBrand(data.getGameBrand());
-        this.setIsHot(data.getIsHot());
+        this.setIsHot(data.getIsHot()==null?false:data.getIsHot());
     }
     public GameOrBrandDtoOut(AgentGameEntity data) {
         this.setName(data.getGameName());
@@ -67,6 +67,6 @@ public class GameOrBrandDtoOut {
         this.setGameRealId(data.getId());
         this.setGameId(data.getGameId());
         this.setGameBrand(data.getGameBrand());
-        this.setIsHot(data.getIsHot());
+        this.setIsHot(data.getIsHot()==null?false:data.getIsHot());
     }
 }
