@@ -28,6 +28,8 @@ public class GameController {
     GameService gameService;
 
     @Resource
+    GameListService gameListService;
+    @Resource
     GameBrandService gameBrandService;
 
     @PassToken
@@ -99,5 +101,12 @@ public class GameController {
         return ProResult.success(gameService.searchGameList(gameName));
     }
 
+    @PassToken
+    @ApiOperation(value = "所有游戏列表", notes = "所有游戏列表")
+    @GetMapping("queryGameListForAll")
+    public ProResult<List<GameOrBrandDtoOut>> queryGameListForAll() {
+        Long agentId=ThreadLocalUserData.getAgent().getId();
+        return ProResult.success(gameListService.queryGameListForAll(agentId));
+    }
 
 }

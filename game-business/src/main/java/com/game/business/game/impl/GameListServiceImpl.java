@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -95,6 +96,8 @@ public class GameListServiceImpl implements GameListService {
                 list.add(out);
             }
         }
+        list.sort(Comparator.comparing(GameOrBrandDtoOut::getGameOrder));
+        list.sort(Comparator.comparing(GameOrBrandDtoOut::getIsHot).reversed());
         return list;
     }
 }
