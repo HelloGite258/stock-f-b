@@ -52,4 +52,6 @@ public interface ChangePlayerInfoService {
     BigDecimal getCommissionRecordsAssemble(Integer searchDay, Integer pageNo, Integer pageSize);
 
     IPage<SubordinateEventsOutDto> getSubordinateEvents(PlayerInDto playerInDto);
+
+    void getCommissionCollection();
 }

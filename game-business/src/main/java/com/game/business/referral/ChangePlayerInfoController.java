@@ -121,4 +121,11 @@ public class ChangePlayerInfoController {
     public ProResult<IPage<SubordinateEventsOutDto>> getSubordinateEvents(PlayerInDto playerInDto) {
         return ProResult.success(changePlayerInfoService.getSubordinateEvents(playerInDto));
     }
+
+    @GetMapping("getCommissionCollection")
+    @ApiOperation(value = "佣金领取", notes = "佣金领取")
+    public ProResult<?> getCommissionCollection() {
+        changePlayerInfoService.getCommissionCollection();
+        return ProResult.success();
+    }
 }

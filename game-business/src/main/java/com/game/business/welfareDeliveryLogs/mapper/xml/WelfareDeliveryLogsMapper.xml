@@ -30,4 +30,10 @@
         FROM game_oc_welfare_distribution_log wdl
         WHERE player_id = ${playerId} and welfare_type=${welfareType}
     </select>
+
+    <select id="queryInviteWelfareStatusList" resultType="java.lang.Long">
+        select id
+        from game_oc_welfare_distribution_log
+        where player_id = ${playerId} and welfare_type=${welfareType} and `status` = #{status}
+    </select>
 </mapper>

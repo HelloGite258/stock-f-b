@@ -1,6 +1,7 @@
 package com.game.business.referral;
 
 import com.YLZ.game.constants.BaseConstants;
+import com.YLZ.game.constants.WelfareConstants;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -11,6 +12,8 @@ import com.game.business.referral.dto.*;
 import com.game.business.referral.mapper.ChangePlayerInfoMapper;
 import com.game.business.referral.mapper.ReferralBenefitMapper;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
+import com.game.business.webConfig.WebConfigService;
+import com.game.business.welfareDeliveryLogs.WelfareDeliveryLogsService;
 import com.game.business.welfareDeliveryLogs.mapper.WelfareDeliveryLogsMapper;
 import com.game.utils.TimeQueryUtil;
 import com.game.utils.login.dto.PlayerRedisEntity;
@@ -66,6 +69,9 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
 
     @Resource
     private ReferralBenefitMapper referralBenefitMapper;
+
+    @Resource
+    private WelfareDeliveryLogsService welfareDeliveryLogsService;
 
     @Override
     public ChangePlayerOutDto changePlayerInfoCount() {
@@ -389,6 +395,16 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         Page<SubordinateEventsOutDto> page = new Page<>(playerInDto.getPageNo(), playerInDto.getPageSize());
         return referralBenefitMapper.getSubordinateEvents(page, playerInDto, player.getPlayerId(), player.getAgentId());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void getCommissionCollection() {
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        List<Long> brazilWelfareDeliveryId = welfareDeliveryLogsMapper.queryInviteWelfareStatusList(player.getPlayerId(), WelfareConstants.WELFARE_TYPE_REFERRAL_TYPE, 0);
+        for (Long id : brazilWelfareDeliveryId) {
+            welfareDeliveryLogsService.clickWelfareReceive(id);
+        }
     }
 
     private Integer getPlayerReferralInfo(Long playerId) {
