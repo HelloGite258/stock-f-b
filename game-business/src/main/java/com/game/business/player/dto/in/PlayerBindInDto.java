@@ -1,0 +1,18 @@
+package com.game.business.player.dto.in;
+
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+@Data
+public class PlayerBindInDto {
+
+    @ApiModelProperty(value = "手机号")
+    private String phone;
+
+    @ApiModelProperty(value = "邮箱")
+    private String email;
+
+    @ApiModelProperty(value = "Telegram")
+    private String telegram;
+
+}

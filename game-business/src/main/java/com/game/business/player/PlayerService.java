@@ -133,5 +133,5 @@ public interface PlayerService {
 
     CoinPlayerComputeDto getPlayerValidBetDataToDay();
 
-    PlayerLoginOutDto getPlayerInfoBinding(String iphone, String email, String telegram);
+    void bindingPlayerInfo(PlayerBindInDto playerBindInDto);
 }

@@ -658,23 +658,22 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     @Override
-    public PlayerLoginOutDto getPlayerInfoBinding(String iphone, String email, String telegram) {
-        if(StringUtils.isBlank(iphone) && StringUtils.isBlank(email) && StringUtils.isBlank(telegram)){
+    public void bindingPlayerInfo(PlayerBindInDto playerBindInDto) {
+        if (StringUtils.isBlank(playerBindInDto.getPhone()) && StringUtils.isBlank(playerBindInDto.getEmail()) && StringUtils.isBlank(playerBindInDto.getTelegram())) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1094);
         }
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         BrazilPlayerInfo playerInfo = player.getPlayerInfo();
-        if(StringUtils.isNotBlank(iphone)){
-            playerInfo.setMobile(iphone);
+        if (StringUtils.isNotBlank(playerBindInDto.getPhone())) {
+            playerInfo.setMobile(playerBindInDto.getPhone());
         }
-        if(StringUtils.isNotBlank(email)){
-            playerInfo.setMailAddress(email);
+        if (StringUtils.isNotBlank(playerBindInDto.getEmail())) {
+            playerInfo.setMailAddress(playerBindInDto.getEmail());
         }
-        if(StringUtils.isNotBlank(telegram)){
-            playerInfo.setTelegram(telegram);
+        if (StringUtils.isNotBlank(playerBindInDto.getTelegram())) {
+            playerInfo.setTelegram(playerBindInDto.getTelegram());
         }
         brazilPlayerInfoMapper.updateById(playerInfo);
-        return this.queryPlayerBaseInfo();
     }
 
 }
