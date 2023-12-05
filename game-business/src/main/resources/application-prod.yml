@@ -29,6 +29,7 @@ game:
   tadaGameBaseUrl: http://172.22.0.8:8001/tada
   pixPayBaseUrl: http://172.22.0.8:8001/pixPay
   jiliGameBaseUrl: http://172.22.0.8:8001/jili
+  sboGameBaseUrl: http://172.22.0.8:8001/sbo
 prod-game:
   pgBaseUrl: http://172.22.0.8:8000/pg
   t1GameBaseUrl: http://172.22.0.8:8000/t1game
@@ -36,6 +37,7 @@ prod-game:
   tadaGameBaseUrl: http://172.22.0.8:8000/tada
   fcGameBaseUrl: http://172.22.0.8:8000/fc
   jiliGameBaseUrl: http://172.22.0.8:8000/jili
+  sboGameBaseUrl: http://172.22.0.8:8000/sbo
 
 mybatis-plus:
   configuration:

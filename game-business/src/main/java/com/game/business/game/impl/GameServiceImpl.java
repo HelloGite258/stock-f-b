@@ -84,6 +84,8 @@ public class GameServiceImpl implements GameService {
     String tadaGameBaseUrl;
     @Value("${game.jiliGameBaseUrl}")
     String jiliGameBaseUrl;
+    @Value("${game.sboGameBaseUrl}")
+    String sboGameBaseUrl;
 
     @Value("${game.lotteryGameBaseUrl}")
     String lotteryGameBaseUrl;
@@ -101,6 +103,8 @@ public class GameServiceImpl implements GameService {
     String tadaProdGameBaseUrl;
     @Value("${prod-game.jiliGameBaseUrl}")
     String jiliProdGameBaseUrl;
+    @Value("${prod-game.sboGameBaseUrl}")
+    String sboProdGameBaseUrl;
 
 /*    @Autowired(required = false) // 这个可以解决idea报错
     @Qualifier("restTemplateOfServe") // 表示根据名称来找bean
@@ -281,6 +285,10 @@ public class GameServiceImpl implements GameService {
                     String jiliUrl = (isTest?jiliGameBaseUrl:jiliProdGameBaseUrl) + "/gameLogin";
                     url = getTadaGameUrl(jiliUrl, player, dto);
                     break;
+                case 8:
+                    String sboUrl = (isTest?sboGameBaseUrl:sboProdGameBaseUrl) + "/api/sbo/getSboGameUrl";
+                    url = getSboGameUrl(sboUrl, player, dto);
+                    break;
                 default:
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1051);
             }
@@ -442,7 +450,34 @@ public class GameServiceImpl implements GameService {
         }
         return result.getString("result");
     }
-
+    private String getSboGameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto) {
+        OkHttpClient.Builder builder =
+                new OkHttpClient.Builder()
+                        .callTimeout(300, TimeUnit.SECONDS);
+        JSONObject reqDto = new JSONObject();
+        reqDto.put("portfolio", dto.getGameCode());
+        reqDto.put("lang", dto.getLanguage());
+        RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), JSONObject.toJSONString(reqDto));
+        Request request = new Request.Builder()
+                .url(reqUrl)
+                .addHeader(StaticConstant.X_ACCESS_TOKEN, player.getToken())
+                .post(body)
+                .build();
+        OkHttpClient client = builder.build();
+        JSONObject result;
+        try (Response response = client.newCall(request).execute()) {
+            String str = Objects.requireNonNull(response.body()).string();
+            log.info(str);
+            result = JSONObject.parseObject(str);
+        } catch (IOException e) {
+            log.error(e.getMessage(), e);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR500);
+        }
+        if (!result.getBoolean("success")) {
+            throw new ServiceException(result.getString("message"));
+        }
+        return result.getString("result");
+    }
 
 
     @Override
