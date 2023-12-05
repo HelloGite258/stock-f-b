@@ -73,7 +73,7 @@ public class PlayerLoginOutDto {
     private Integer depositNum;
 
     @ApiModelProperty(value = "手机号")
-    private String iphone;
+    private String mobile;
 
     @ApiModelProperty(value = "邮箱")
     private String email;
