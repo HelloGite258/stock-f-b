@@ -26,4 +26,8 @@ public class RegisterPlayerInDto extends org.jeecg.modules.system.dto.RegisterPl
      */
     @ApiModelProperty(value = "注册设备信息")
     BrazilPlayerRegisterInfo deviceInfo;
+
+    public Integer getVerificationType() {
+        return verificationType==null?0:verificationType;
+    }
 }
