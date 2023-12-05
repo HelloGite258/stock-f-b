@@ -28,12 +28,16 @@ game:
   fcGameBaseUrl: http://172.22.0.8:8001/fc
   tadaGameBaseUrl: http://172.22.0.8:8001/tada
   pixPayBaseUrl: http://172.22.0.8:8001/pixPay
+  jiliGameBaseUrl: http://172.22.0.8:8001/jili
+  sboGameBaseUrl: http://172.22.0.8:8001/sbo
 prod-game:
   pgBaseUrl: http://172.22.0.8:8002/pg
   t1GameBaseUrl: http://172.22.0.8:8002/t1game
   ppGameBaseUrl: http://172.22.0.8:8002/pp
   tadaGameBaseUrl: http://172.22.0.8:8002/tada
   fcGameBaseUrl: http://172.22.0.8:8002/fc
+  jiliGameBaseUrl: http://172.22.0.8:8002/jili
+  sboGameBaseUrl: http://172.22.0.8:8002/sbo
 
 mybatis-plus:
   configuration:
