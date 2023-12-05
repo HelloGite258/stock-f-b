@@ -20,4 +20,7 @@ public class BindRewardsOutDto {
 
     @ApiModelProperty(value = "绑定状态")
     private Boolean bindingStatus = false;
+
+    @ApiModelProperty(value = "领取状态")
+    private Boolean claimStatus = false;
 }
