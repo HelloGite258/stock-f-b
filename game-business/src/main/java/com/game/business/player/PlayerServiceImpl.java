@@ -329,7 +329,7 @@ public class PlayerServiceImpl implements PlayerService {
         outDto.setIcon(player.getCurrencyIcon());
         outDto.setDepositNum(player.getDepositNum());
         outDto.setRealName(player.getRealName());
-        outDto.setIphone(player.getMobile());
+        outDto.setMobile(player.getMobile());
         outDto.setEmail(player.getMailAddress());
         outDto.setTelegram(player.getTelegram());
         if (playerVipInfo != null) {
@@ -659,13 +659,13 @@ public class PlayerServiceImpl implements PlayerService {
 
     @Override
     public void bindingPlayerInfo(PlayerBindInDto playerBindInDto) {
-        if (StringUtils.isBlank(playerBindInDto.getPhone()) && StringUtils.isBlank(playerBindInDto.getEmail()) && StringUtils.isBlank(playerBindInDto.getTelegram())) {
+        if (StringUtils.isBlank(playerBindInDto.getMobile()) && StringUtils.isBlank(playerBindInDto.getEmail()) && StringUtils.isBlank(playerBindInDto.getTelegram())) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1094);
         }
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         BrazilPlayerInfo playerInfo = player.getPlayerInfo();
-        if (StringUtils.isNotBlank(playerBindInDto.getPhone())) {
-            playerInfo.setMobile(playerBindInDto.getPhone());
+        if (StringUtils.isNotBlank(playerBindInDto.getMobile())) {
+            playerInfo.setMobile(playerBindInDto.getMobile());
         }
         if (StringUtils.isNotBlank(playerBindInDto.getEmail())) {
             playerInfo.setMailAddress(playerBindInDto.getEmail());

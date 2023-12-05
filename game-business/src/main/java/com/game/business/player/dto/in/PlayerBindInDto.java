@@ -7,7 +7,7 @@ import lombok.Data;
 public class PlayerBindInDto {
 
     @ApiModelProperty(value = "手机号")
-    private String phone;
+    private String Mobile;
 
     @ApiModelProperty(value = "邮箱")
     private String email;
