@@ -88,6 +88,9 @@ public class GameListServiceImpl implements GameListService {
         AgentGameQueryInDto agentGameQueryInDto=new AgentGameQueryInDto();
         agentGameQueryInDto.setAgentId(ThreadLocalUserData.getAgent().getId());
         agentGameQueryInDto.setGameName(dto.getGameName().replaceAll(" ","").toLowerCase(Locale.ROOT));
+        agentGameQueryInDto.setIsHot(dto.getIsHot());
+        agentGameQueryInDto.setGameBrand(dto.getGameBrand());
+        agentGameQueryInDto.setGameCategory(dto.getGameCategory());
         IPage<AgentGameEntity> pagelist=agentGameMapper.getAgentGamePageList(new Page<AgentGameEntity>(dto.getPageNo(),dto.getPageSize()),agentGameQueryInDto);
         IPage<GameOrBrandDtoOut> outList=new Page<>();
         BeanUtils.copyProperties(pagelist,outList);

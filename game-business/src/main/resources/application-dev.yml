@@ -28,6 +28,7 @@ game:
   tadaGameBaseUrl: http://127.0.0.1:8107/tada
   pixPayBaseUrl: http://127.0.0.1:8188/pixPay
   jiliGameBaseUrl: http://127.0.0.1:8001/jili
+  sboGameBaseUrl: http://172.22.0.8:8001/sbo
 prod-game:
   pgBaseUrl: http://172.22.0.8:8000/pg
   t1GameBaseUrl: http://172.22.0.8:8000/t1game
@@ -35,3 +36,4 @@ prod-game:
   tadaGameBaseUrl: http://172.22.0.8:8000/tada
   fcGameBaseUrl: http://172.22.0.8:8000/fc
   jiliGameBaseUrl: http://127.0.0.1:8001/jili
+  sboGameBaseUrl: http://172.22.0.8:8000/sbo
