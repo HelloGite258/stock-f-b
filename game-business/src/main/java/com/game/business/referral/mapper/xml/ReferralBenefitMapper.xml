@@ -226,7 +226,7 @@
         gorbi.referral_odds as referralOdds,
         gopi.status as referralLevel,
         gopi.cust_id as playerId,
-        gorbi.operate_date as operateTime,
+        gorbi.operate_date as operateTime
         from game_oc_referral_benefit_info gorbi
         left join game_oc_game_info gogi on gorbi.game_id = gogi.game_id and gorbi.game_type = gogi.game_brand
         left join game_oc_game_brand gogb on gogb.id = gogi.game_brand
