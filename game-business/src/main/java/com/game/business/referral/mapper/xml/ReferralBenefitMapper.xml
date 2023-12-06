@@ -228,7 +228,8 @@
         gorbi.referral_odds as referralOdds,
         gopi.status as referralLevel,
         gopi.cust_id as playerId,
-        gorbi.operate_date as operateTime
+        max(gorbi.operate_date)as endTime,
+        min(gorbi.operate_date) as startTime
         from game_oc_referral_benefit_info gorbi
         left join game_oc_game_info gogi on gorbi.game_id = gogi.game_id and gorbi.game_type = gogi.game_brand
         left join game_oc_game_brand gogb on gogb.id = gogi.game_brand
@@ -240,8 +241,7 @@
         </if>
         and gorbi.operate_date between concat(#{playerInDto.startTime}, ' 00:00:00') and concat(#{playerInDto.endTime},'
         23:59:59')
-        group by gopi.cust_id,gorbi.referral_odds,gopi.status,gorbi.operate_date
-        order by gorbi.operate_date desc
+        group by gopi.cust_id,gorbi.referral_odds,gopi.status
     </select>
     <select id="getPlayerReferralInfo" resultType="java.lang.Integer" parameterType="java.lang.Long">
         select JSON_LENGTH(path), 0
