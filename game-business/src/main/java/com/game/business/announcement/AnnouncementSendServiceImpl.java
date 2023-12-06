@@ -130,6 +130,11 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
         }
     }
 
+    @Override
+    public Integer getPlayNotReadNum() {
+        return messageMapper.getPlayerMessageUnReadNum(null, null, ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId());
+    }
+
     /**
      * 更新邮件发送人账户余额
      *

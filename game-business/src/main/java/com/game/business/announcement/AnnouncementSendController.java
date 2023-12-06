@@ -37,6 +37,12 @@ public class AnnouncementSendController {
         return ProResult.success(announcementSendService.getPlayNotReadEmailNum(searchDay, type));
     }
 
+    @ApiOperation(value = "获取全部未读消息数量", notes = "获取全部未读消息数量")
+    @GetMapping("getPlayNotReadNum")
+    public ProResult<Integer> getPlayNotReadNum() {
+        return ProResult.success(announcementSendService.getPlayNotReadNum());
+    }
+
     @ApiOperation(value = "奖励领取 邮件", notes = "奖励领取 邮件")
     @GetMapping("giftPackCollection")
     public ProResult<String> giftPackCollection(@ApiParam("邮件Id") String id) {

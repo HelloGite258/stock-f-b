@@ -11,6 +11,10 @@ public interface AnnouncementSendService {
     IPage<PlayerNotice> getPlayEmailList(Integer pageNo, Integer pageSize, Integer searchDay, Integer type, Integer readFlag);
 
     Integer getPlayNotReadEmailNum(Integer searchDay, Integer type);
+    
+    
 
     void editById(String id);
+
+    Integer getPlayNotReadNum();
 }
