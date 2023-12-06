@@ -177,9 +177,10 @@
 
     <select id="getPlayerRegistrationInformation"
             resultType="com.game.business.referral.dto.PlayerRegistrationInformationOutDto">
-        select gopi.cust_id as playerId,gopi.register_time,gopi.last_login_time,gopi.player_role,gopri.avail_flag from
+        select gopi.cust_id as playerId,gopi.register_time,gopll.login_time as last_login_time,gopi.player_role,gopri.avail_flag from
         game_oc_player_referral_info gopri
         left join game_oc_player_info gopi on gopi.id = gopri.player_id
+        left join game_oc_player_login_log gopll on gopi.id = gopll.player_id
         <where>
             gopri.deduct_status = false
             and gopri.parent_player_id = #{playerId}
@@ -190,6 +191,7 @@
                 and gopri.avail_flag = #{playerRegistrationInDto.type}
             </if>
         </where>
+        order by gopi.register_time desc
     </select>
 
     <select id="getTodayCommission" resultType="java.math.BigDecimal">
