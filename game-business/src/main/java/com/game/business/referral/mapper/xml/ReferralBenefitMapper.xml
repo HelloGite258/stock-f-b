@@ -116,9 +116,7 @@
         from game_oc_player_referral_info gopri
         left join game_oc_player_info gopi on gopi.id = gopri.player_id
         <where>
-            gopri.deduct_status = false
-            and gopri.avail_flag = true
-            and gopri.path -> '$[${path}]' = ${playerId}
+            gopri.path -> '$[${path}]' = ${playerId}
             and player_id != ${playerId}
             <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
                 and gopi.cust_id = #{playerInDto.playerId}
@@ -130,7 +128,7 @@
     </select>
 
     <select id="getRechargeStatistics" resultType="com.game.business.referral.dto.RechargeStatisticsOutDto">
-        select gopi.last_login_time as statisticalTime,
+        select gopi.register_time as statisticalTime,
         gopi.deposit_num as totalOutNumber,
         gopi.withdraw_num as totalInNumber,
         gopi.totalin as totalRecharge,
@@ -146,10 +144,10 @@
             <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
                 and gopi.cust_id = #{playerInDto.playerId}
             </if>
-            and gopi.last_login_time between concat(#{playerInDto.startTime},' 00:00:00') and
+            and gopi.register_time between concat(#{playerInDto.startTime},' 00:00:00') and
             concat(#{playerInDto.endTime},' 23:59:59')
         </where>
-        order by gopi.last_login_time desc
+        order by gopi.register_time desc
     </select>
 
     <select id="getBettingStatistics" resultType="com.game.business.referral.dto.BettingStatisticsOutDto">
@@ -228,8 +226,7 @@
         gorbi.referral_odds as referralOdds,
         gopi.status as referralLevel,
         gopi.cust_id as playerId,
-        #{playerInDto.startTime} as startTime,
-        #{playerInDto.endTime} as endTime
+        gorbi.operate_date as operateTime,
         from game_oc_referral_benefit_info gorbi
         left join game_oc_game_info gogi on gorbi.game_id = gogi.game_id and gorbi.game_type = gogi.game_brand
         left join game_oc_game_brand gogb on gogb.id = gogi.game_brand
@@ -241,7 +238,8 @@
         </if>
         and gorbi.operate_date between concat(#{playerInDto.startTime}, ' 00:00:00') and concat(#{playerInDto.endTime},'
         23:59:59')
-        group by gopi.cust_id,gorbi.referral_odds,gopi.status
+        group by gopi.cust_id,gorbi.referral_odds,gopi.status,gorbi.operate_date
+        order by gorbi.operate_date desc
     </select>
     <select id="getPlayerReferralInfo" resultType="java.lang.Integer" parameterType="java.lang.Long">
         select JSON_LENGTH(path), 0
