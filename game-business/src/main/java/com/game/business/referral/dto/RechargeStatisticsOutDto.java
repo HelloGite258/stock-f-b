@@ -15,7 +15,7 @@ public class RechargeStatisticsOutDto {
     @ApiModelProperty(value = "玩家账号")
     private String playerId;
 
-    @ApiModelProperty(value = "统计日期")
+    @ApiModelProperty(value = "注册时间")
     private String statisticalTime;
 
     @ApiModelProperty(value = "总存款")
