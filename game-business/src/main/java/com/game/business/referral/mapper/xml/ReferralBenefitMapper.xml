@@ -54,10 +54,12 @@
         from ((SELECT count(1) as changePlayerInfoCount
                FROM game_oc_player_referral_info
                where path -> '$[${path}]' = ${playerId}
-                 and player_id != ${playerId}) as changePlayerInfoCount,
+                 and player_id != ${playerId}
+                 and deduct_status = false) as changePlayerInfoCount,
             (SELECT count(1) as effectivePlayerCount
              FROM game_oc_player_referral_info
-             where parent_player_id = #{playerId}) as effectivePlayerCount,
+             where parent_player_id = #{playerId}
+               and deduct_status = false) as effectivePlayerCount,
             (select ifnull(sum(REFERRAL_AMOUNT), 0) as totalRevenue
              from game_oc_referral_benefit_info gopri
              where gopri.parent_player_info_pkid = ${playerId}) as totalRevenue,
@@ -93,12 +95,13 @@
         select gopi.register_time as registrationTime,gopi.cust_id as playerId,ifnull(sum(gorb.referral_amount),0) as
         playerIncome,ifnull(sum(gorb.amount),0) as playerTotalBet,ifnull((select count(1) from
         game_oc_player_referral_info where
-        parent_player_id = gopi.id),0) as playerAccount from
+        parent_player_id = gopi.id and deduct_status = false),0) as playerAccount from
         game_oc_player_referral_info gopri
         left join game_oc_referral_benefit_info gorb on gopri.player_id = gorb.player_info_pkid
         left join game_oc_player_info gopi on gopi.id = gopri.player_id
         <where>
-            gopri.parent_player_id = ${playerId}
+            gopri.deduct_status = false
+            and gopri.parent_player_id = ${playerId}
             <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
                 and gopi.cust_id = #{playerInDto.playerId}
             </if>
@@ -116,7 +119,8 @@
         from game_oc_player_referral_info gopri
         left join game_oc_player_info gopi on gopi.id = gopri.player_id
         <where>
-            gopri.path -> '$[${path}]' = ${playerId}
+            gopri.deduct_status = false
+            and gopri.path -> '$[${path}]' = ${playerId}
             and player_id != ${playerId}
             <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
                 and gopi.cust_id = #{playerInDto.playerId}
@@ -140,7 +144,8 @@
         left join game_oc_player_referral_info gopri on gopi.id = gopri.player_id
         left join GAME_OC_PLAYER_WALLET as pw on gopi.id = pw.player_id
         <where>
-            gopri.parent_player_id = #{playerId}
+            gopri.deduct_status = false
+            and gopri.parent_player_id = #{playerId}
             <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
                 and gopi.cust_id = #{playerInDto.playerId}
             </if>
@@ -159,7 +164,8 @@
         left join game_oc_player_referral_info gopri on gosbhl.player_id = gopri.player_id
         left join game_oc_player_info gopi on gopi.id = gopri.player_id
         <where>
-            gopri.parent_player_id = #{playerId}
+            gopri.deduct_status = false
+            and gopri.parent_player_id = #{playerId}
             <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
                 and gopi.cust_id = #{playerInDto.playerId}
             </if>

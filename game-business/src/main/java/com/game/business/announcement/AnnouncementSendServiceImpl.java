@@ -9,7 +9,6 @@ import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
 import com.game.utils.StringUtils;
-import com.game.utils.TimeQueryUtil;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerWalletInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerWalletInfoMapper;
@@ -105,13 +104,13 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
     }
 
     @Override
-    public IPage<PlayerNotice> getPlayEmailList(Integer pageNo, Integer pageSize, Integer searchDay, Integer type, Integer readFlag) {
-        return messageMapper.getPlayerMessage(new Page<>(pageNo, pageSize), type, TimeQueryUtil.timeQuery(searchDay), readFlag, ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId());
+    public IPage<PlayerNotice> getPlayEmailList(Integer pageNo, Integer pageSize, Integer type, Integer readFlag) {
+        return messageMapper.getPlayerMessage(new Page<>(pageNo, pageSize), type, readFlag, ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId());
     }
 
     @Override
-    public Integer getPlayNotReadEmailNum(Integer searchDay, Integer type) {
-        return messageMapper.getPlayerMessageUnReadNum(type, TimeQueryUtil.timeQuery(searchDay), ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId());
+    public Integer getPlayNotReadEmailNum(Integer type) {
+        return messageMapper.getPlayerMessageUnReadNum(type, ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId());
     }
 
     @Override
@@ -128,11 +127,6 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
                 brazilAnnouncementSendMapper.editById(sysAnnouncementSend);
             }
         }
-    }
-
-    @Override
-    public Integer getPlayNotReadNum() {
-        return messageMapper.getPlayerMessageUnReadNum(null, null, ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId());
     }
 
     /**

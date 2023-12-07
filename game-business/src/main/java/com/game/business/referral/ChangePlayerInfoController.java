@@ -69,13 +69,13 @@ public class ChangePlayerInfoController {
     }
 
     @GetMapping("getPlayersSubordinate")
-    @ApiOperation(value = "获取下级玩家", notes = "获取下级玩家")
+    @ApiOperation(value = "获取直接下级玩家", notes = "获取直接下级玩家")
     public ProResult<IPage<ContributingUsersOutDto>> getPlayersSubordinate(PlayerInDto playerInDto) {
         return ProResult.success(changePlayerInfoService.getPlayersSubordinate(playerInDto));
     }
 
     @GetMapping("getPlayerSubordinate")
-    @ApiOperation(value = "获取所有有效玩家", notes = "获取所有有效玩家")
+    @ApiOperation(value = "获取所有下级玩家", notes = "获取所有下级玩家")
     public ProResult<IPage<PlayerSubordinateOutDto>> getPlayerSubordinate(PlayerInDto playerInDto) {
         return ProResult.success(changePlayerInfoService.getPlayerSubordinate(playerInDto));
     }

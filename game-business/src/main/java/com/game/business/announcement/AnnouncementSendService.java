@@ -8,11 +8,10 @@ public interface AnnouncementSendService {
 
     void giftPackCollection(String id);
 
-    IPage<PlayerNotice> getPlayEmailList(Integer pageNo, Integer pageSize, Integer searchDay, Integer type, Integer readFlag);
+    IPage<PlayerNotice> getPlayEmailList(Integer pageNo, Integer pageSize, Integer type, Integer readFlag);
 
-    Integer getPlayNotReadEmailNum(Integer searchDay, Integer type);
+    Integer getPlayNotReadEmailNum(Integer type);
 
     void editById(String id);
 
-    Integer getPlayNotReadNum();
 }
