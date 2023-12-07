@@ -22,7 +22,7 @@
         AND (es_account_id = #{playerId}
         OR (es_receiver_type = 2
         AND transmission_type = 1))
-        AND agent_id = #{agentId}
+        AND sm.agent_id = #{agentId}
         <if test="type != null">
             AND es_category = #{type}
         </if>
