@@ -407,6 +407,11 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         }
     }
 
+    @Override
+    public List<ContactInformationOutDto> getContactInformation() {
+        return referralBenefitMapper.getContactInformation();
+    }
+
     private Integer getPlayerReferralInfo(Long playerId) {
         Integer path = referralBenefitMapper.getPlayerReferralInfo(playerId);
         if (path != null) {

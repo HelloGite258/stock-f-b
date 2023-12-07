@@ -51,4 +51,6 @@ public interface ReferralBenefitMapper {
     IPage<SubordinateEventsOutDto> getSubordinateEvents(Page<SubordinateEventsOutDto> page, @Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId, @Param("agentId") Long agentId);
 
     Integer getPlayerReferralInfo(@Param("playerId") Long playerId);
+
+    List<ContactInformationOutDto> getContactInformation();
 }

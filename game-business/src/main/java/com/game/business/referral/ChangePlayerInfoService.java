@@ -54,4 +54,6 @@ public interface ChangePlayerInfoService {
     IPage<SubordinateEventsOutDto> getSubordinateEvents(PlayerInDto playerInDto);
 
     void getCommissionCollection();
+
+    List<ContactInformationOutDto> getContactInformation();
 }

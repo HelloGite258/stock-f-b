@@ -128,4 +128,10 @@ public class ChangePlayerInfoController {
         changePlayerInfoService.getCommissionCollection();
         return ProResult.success();
     }
+
+    @GetMapping("getContactInformation")
+    @ApiOperation(value = "邀请支持工具", notes = "邀请支持工具")
+    public ProResult<List<ContactInformationOutDto>> getContactInformation(){
+        return ProResult.success(changePlayerInfoService.getContactInformation());
+    }
 }
