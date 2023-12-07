@@ -27,7 +27,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
+import java.util.Map;
 
 @Service
 public class AnnouncementSendServiceImpl implements AnnouncementSendService {
@@ -127,6 +130,11 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
                 brazilAnnouncementSendMapper.editById(sysAnnouncementSend);
             }
         }
+    }
+
+    @Override
+    public Map<Integer, Long> getPlayNotReadNum() {
+        return  messageMapper.getPlayerMessageTotalUnReadNum(ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId());
     }
 
     /**

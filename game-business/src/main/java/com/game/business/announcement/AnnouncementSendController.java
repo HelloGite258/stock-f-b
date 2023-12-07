@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import java.util.List;
+import java.util.Map;
 
 
 @RestController
@@ -33,6 +35,12 @@ public class AnnouncementSendController {
     @GetMapping("getPlayNotReadEmailNum")
     public ProResult<Integer> getPlayNotReadEmailNum(@ApiParam("消息类型 1:通知公告2:系统消息3:普通邮件4:奖励邮件 不传获取所有") Integer type) {
         return ProResult.success(announcementSendService.getPlayNotReadEmailNum(type));
+    }
+
+    @ApiOperation(value = "获取全部未读消息数量", notes = "获取全部未读消息数量 - 返回一个list 下标就是类型 0:所有 1:通知公告2:系统消息3:普通邮件4:奖励邮件")
+    @GetMapping("getPlayNotReadNum")
+    public ProResult<Map<Integer, Long>> getPlayNotReadNum() {
+        return ProResult.success(announcementSendService.getPlayNotReadNum());
     }
 
     @ApiOperation(value = "奖励领取 邮件", notes = "奖励领取 邮件")

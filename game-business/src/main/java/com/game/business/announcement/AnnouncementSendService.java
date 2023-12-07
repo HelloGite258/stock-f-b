@@ -4,6 +4,9 @@ package com.game.business.announcement;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.game.business.announcement.dto.PlayerNotice;
 
+import java.util.List;
+import java.util.Map;
+
 public interface AnnouncementSendService {
 
     void giftPackCollection(String id);
@@ -14,4 +17,5 @@ public interface AnnouncementSendService {
 
     void editById(String id);
 
+    Map<Integer, Long> getPlayNotReadNum();
 }

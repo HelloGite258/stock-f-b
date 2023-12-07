@@ -6,6 +6,8 @@ import com.game.business.announcement.dto.PlayerNotice;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.Map;
+
 @Mapper
 public interface MessageMapper {
 
@@ -15,6 +17,10 @@ public interface MessageMapper {
                                          @Param("agentId") Long agentId);
 
     Integer getPlayerMessageUnReadNum(@Param("type") Integer type,
-                                                              @Param("playerId") Long playerId,
-                                                              @Param("agentId") Long agentId);
+                                      @Param("playerId") Long playerId,
+                                      @Param("agentId") Long agentId);
+
+    Map<Integer, Long> getPlayerMessageTotalUnReadNum(@Param("playerId") Long playerId,
+                                                      @Param("agentId") Long agentId);
+
 }

@@ -26,8 +26,8 @@
         <if test="type != null">
             AND es_category = #{type}
         </if>
-        ORDER BY es_send_time DESC
-        ) temp
+              ORDER BY es_send_time DESC
+              ) temp
         <where>
             <if test="readFlag != null">
                 AND temp.readFlag = #{readFlag}
@@ -49,5 +49,23 @@
         <if test="type != null">
             AND es_category = #{type}
         </if>
+    </select>
+
+    <select id="getPlayerMessageTotalUnReadNum" resultType="java.util.Map">
+        SELECT SUM(IF(IFNULL(sas.read_flag, 0) = 0, 1, 0))                         AS '0',
+               SUM(IF(es_category = 1, IF(IFNULL(sas.read_flag, 0) = 0, 1, 0), 0)) AS '1',
+               SUM(IF(es_category = 2, IF(IFNULL(sas.read_flag, 0) = 0, 1, 0), 0)) AS '2',
+               SUM(IF(es_category = 3, IF(IFNULL(sas.read_flag, 0) = 0, 1, 0), 0)) AS '3',
+               SUM(IF(es_category = 4, IF(IFNULL(sas.read_flag, 0) = 0, 1, 0), 0)) AS '4'
+        FROM sys_sms sm
+                 LEFT JOIN sys_announcement_send sas
+                           ON sm.id = sas.annt_id AND sas.user_id = #{playerId}
+                 LEFT JOIN sys_sms_collection_record scr ON scr.sms_id = sm.id
+            AND scr.target_agent_info_id = #{playerId}
+        WHERE es_send_status = 2
+          AND (es_account_id = #{playerId}
+            OR (es_receiver_type = 2
+                AND transmission_type = 1))
+          AND sm.agentPkid = #{agentId}
     </select>
 </mapper>
