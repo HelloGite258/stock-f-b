@@ -99,7 +99,7 @@ public class RegistrationConfigurationServiceImpl implements RegistrationConfigu
         //推荐人
         if(configMap.containsKey(WebConfigConstants.REGISTER_CONFIG_REFERRAL_ID)){
             RegistrationConfigurationOutDto config=configMap.get(WebConfigConstants.REGISTER_CONFIG_REFERRAL_ID);
-            if(config.getDisplayOrNot()&&config.getIsItMandatory()&& StringUtils.isEmpty(dto.getReferralCode())){
+            if(config.getDisplayOrNot()&&config.getIsItMandatory()&& dto.getReferralCode()==null){
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1057);
             }
         }
