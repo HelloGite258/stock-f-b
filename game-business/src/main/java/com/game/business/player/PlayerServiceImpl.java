@@ -189,17 +189,17 @@ public class PlayerServiceImpl implements PlayerService {
             brazilPlayerAttachBankInfoMapper.insert(bankInfo);
         }
         // 生成转介信息
-        if (StringUtils.isNotBlank(dto.getReferralCode())) {
+        if (dto.getReferralCode() != null) {
             // 判断转介账号是否是自己
-            String referralCode = dto.getReferralCode().replaceAll(" ", "").toLowerCase(Locale.ROOT);
-            if (referralCode.equals(playerAccount)) {
-                throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
-            }
+            Long referralCode = dto.getReferralCode();
             //获取推荐人信息
             BrazilPlayerInfo parentPlayer = brazilPlayerInfoMapper.selectOne(
                     new LambdaQueryWrapper<BrazilPlayerInfo>()
-                            .eq(BrazilPlayerInfo::getVCustId, dto.getAgentId() + "_" + referralCode)
+                            .eq(BrazilPlayerInfo::getId, referralCode)
             );
+            if (parentPlayer.getCustId().equals(playerAccount)) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
+            }
             if (parentPlayer == null) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
             }
@@ -275,7 +275,7 @@ public class PlayerServiceImpl implements PlayerService {
         outDto.setToken(token);
         outDto.setAccountId(playerInfo.getCustId());
         outDto.setPlayerVipLevel(playerInfo.getStatus());
-        outDto.setReferralCode(playerInfo.getReferralId());
+        outDto.setReferralCode(playerInfo.getId().toString());
         outDto.setPlayerGrowthValue(playerInfo.getGrowthValue());
         outDto.setRegisterTime(playerInfo.getRegisterTime());
         outDto.setIcon(playerInfo.getCurrencyIcon());
@@ -321,7 +321,7 @@ public class PlayerServiceImpl implements PlayerService {
         outDto.setRealBalance(player.getMoney());
         outDto.setAccountId(player.getCustId());
         outDto.setPlayerVipLevel(player.getStatus());
-        outDto.setReferralCode(player.getReferralId());
+        outDto.setReferralCode(player.getId().toString());
         outDto.setToken(ThreadLocalUserData.getUser().getToken());
         outDto.setPlayerGrowthValue(player.getGrowthValue());
         outDto.setRegisterTime(player.getRegisterTime());
