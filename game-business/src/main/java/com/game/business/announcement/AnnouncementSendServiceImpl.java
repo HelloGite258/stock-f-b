@@ -27,11 +27,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.Date;
-import java.util.List;
 import java.util.Map;
 
+/**
+ * @author 13676
+ */
 @Service
 public class AnnouncementSendServiceImpl implements AnnouncementSendService {
 
@@ -121,7 +122,7 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
     public void editById(String id) {
         if (StringUtils.isNotEmpty(id)) {
             PlayerRedisEntity playerRedisEntity = ThreadLocalUserData.getUser();
-            Boolean readFlagReturn = this.sysAnnouncementSendDetermine(id, String.valueOf(playerRedisEntity.getPlayerId()), BrazilConstants.READ_FLAG_READ);
+            Boolean readFlagReturn = this.sysAnnouncementSendDetermine(id, String.valueOf(playerRedisEntity.getPlayerId()));
             if (readFlagReturn) {
                 SysAnnouncementSend sysAnnouncementSend = new SysAnnouncementSend();
                 sysAnnouncementSend.setUserId(String.valueOf(playerRedisEntity.getPlayerId()));
@@ -140,23 +141,23 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
     /**
      * 更新邮件发送人账户余额
      *
-     * @param esPublisherId
-     * @param rewardBonus
-     * @param sysSmsCollectionRecord
+     * @param esPublisherId 发邮人
+     * @param rewardBonus 操作金额
+     * @param sysSmsCollectionRecord 领取记录
      */
     private void updateAgentInfoFor(String esPublisherId, BigDecimal rewardBonus, SysSmsCollectionRecord sysSmsCollectionRecord) {
         //代理账户
         AgentInfo targetInfo = brazilAgentInfoMapper.getAgentInfoFor(esPublisherId);
-        if (rewardBonus.compareTo(targetInfo.getBalance()) == 1) {
+        if (rewardBonus.compareTo(targetInfo.getBalance()) > 0) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1002);
         }
         //领取前余额
-        BigDecimal operaterBeforeBalance = targetInfo.getBalance();
+        BigDecimal operatorBeforeBalance = targetInfo.getBalance();
         //领取后余额
-        BigDecimal operaterBalance = operaterBeforeBalance.subtract(rewardBonus);
-        sysSmsCollectionRecord.setOperaterBeforeBalance(operaterBeforeBalance);
-        sysSmsCollectionRecord.setOperateAmount(operaterBalance);
-        targetInfo.setBalance(operaterBalance);
+        BigDecimal operatorBalance = operatorBeforeBalance.subtract(rewardBonus);
+        sysSmsCollectionRecord.setOperaterBeforeBalance(operatorBeforeBalance);
+        sysSmsCollectionRecord.setOperateAmount(operatorBalance);
+        targetInfo.setBalance(operatorBalance);
         //更新目标账户
         brazilAgentInfoMapper.updateById(targetInfo);
     }
@@ -164,12 +165,12 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
     /**
      * 更新目标账户余额
      *
-     * @param playerId
-     * @param rewardBonus
-     * @param sysSmsCollectionRecord
+     * @param playerId 领取人
+     * @param rewardBonus 操作金额
+     * @param sysSmsCollectionRecord 领取记录
      */
     private void updateAgentInfo(Long playerId, BigDecimal rewardBonus, SysSmsCollectionRecord sysSmsCollectionRecord) {
-        //当前登入代理余额
+        //当前登入用户余额
         BrazilPlayerWalletInfo brazilPlayerWalletInfo = brazilPlayerWalletInfoMapper.selectOne(new LambdaQueryWrapper<BrazilPlayerWalletInfo>()
                 .eq(BrazilPlayerWalletInfo::getPlayerId, playerId));
         //领取前余额
@@ -187,13 +188,13 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
     /**
      * 判断消息在用户通告阅读标记表中是否存在
      */
-    private Boolean sysAnnouncementSendDetermine(String id, String userId, String readFlag) {
+    private Boolean sysAnnouncementSendDetermine(String id, String userId) {
         LambdaQueryWrapper<SysAnnouncementSend> query = new LambdaQueryWrapper<>();
         query.eq(SysAnnouncementSend::getAnntId, id);
         query.eq(SysAnnouncementSend::getUserId, userId);
         SysAnnouncementSend announcementSend = brazilAnnouncementSendMapper.selectOne(query);
         if (null == announcementSend) {
-            this.sysAnnouncementSendAdd(id, userId, readFlag);
+            this.sysAnnouncementSendAdd(id, userId);
             return false;
         }
         return true;
@@ -202,15 +203,14 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
     /**
      * 将消息添加到阅读标记表中
      *
-     * @param id
-     * @param userId
-     * @param readFlag
+     * @param id 邮件Id
+     * @param userId 用户Id
      */
-    private void sysAnnouncementSendAdd(String id, String userId, String readFlag) {
+    private void sysAnnouncementSendAdd(String id, String userId) {
         SysAnnouncementSend announcementSend = new SysAnnouncementSend();
         announcementSend.setAnntId(id);
         announcementSend.setUserId(userId);
-        announcementSend.setReadFlag(readFlag);
+        announcementSend.setReadFlag(BrazilConstants.READ_FLAG_READ);
         brazilAnnouncementSendMapper.insert(announcementSend);
     }
 }
