@@ -10,6 +10,6 @@ import java.util.List;
 @Mapper
 public interface GameCategoryGameMapper extends BaseMapper<GameCategoryEntity> {
 
-    List<GameCategoryOutDto> getGameCategoryList(Long agentId);
+    List<GameCategoryOutDto> getGameCategoryList(Long agentId,Boolean isOld);
 
 }

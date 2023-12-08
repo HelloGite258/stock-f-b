@@ -5,7 +5,15 @@
     <select id="getGameCategoryList" resultType="com.game.business.game.dto.GameCategoryOutDto">
         SELECT id ,
                category_name as `name`,
-               category_img as image
+               <choose>
+                   <when test="isOld!=null and isOld==true">
+                       category_img_old as image
+                   </when>
+                    <otherwise>
+                        category_img as image
+                    </otherwise>
+               </choose>
+
         FROM game_oc_game_category
         where available=true
         ORDER BY category_order
