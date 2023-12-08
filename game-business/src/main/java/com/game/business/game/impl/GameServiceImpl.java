@@ -111,7 +111,7 @@ public class GameServiceImpl implements GameService {
     private RestTemplate restTemplateOfServe;*/
 
     @Override
-    @Cacheable(value = CacheConstant.API_GAME_CATEGORY_LIST_CACHE, key = "1", unless = "#result == null or #result.size()==0 ")
+    //@Cacheable(value = CacheConstant.API_GAME_CATEGORY_LIST_CACHE, key = "1", unless = "#result == null or #result.size()==0 ")
     public List<GameCategoryOutDto> getGameCategoryList() {
         AgentInfo agent = ThreadLocalUserData.getAgent();
         return gameCategoryGameMapper.getGameCategoryList(agent.getId(),agent.getId()==25?true:false);
