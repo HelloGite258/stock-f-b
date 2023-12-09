@@ -100,6 +100,7 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
             //目标账户
             this.updateAgentInfo(playerRedisEntity.getPlayerId(), rewardBonus, sysSmsCollectionRecord);
         }
+        //添加邮件领取日志
         if (sysSmsCollectionRecord.getId() != null) {
             braziSysSmsCollectionRecordMapper.updateById(sysSmsCollectionRecord);
         } else {
