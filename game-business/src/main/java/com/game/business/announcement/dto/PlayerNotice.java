@@ -4,15 +4,17 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.math.BigDecimal;
-import java.util.Date;
 
+/**
+ * @author 13676
+ */
 @Data
 public class PlayerNotice {
     private String id;
     @ApiModelProperty("通告类型 1:通知公告2:系统消息3:普通邮件4:奖励邮件")
     private String esCategory;
     @ApiModelProperty("发送时间")
-    private Date esSendTime;
+    private String esSendTime;
     @ApiModelProperty("消息标题")
     private String esTitle;
     @ApiModelProperty("消息内容")

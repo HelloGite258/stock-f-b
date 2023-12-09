@@ -63,6 +63,14 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
         if (sysMessage == null || !BrazilConstants.ES_CATEGORY_REWARD_EMAIL.equals(sysMessage.getEsCategory())) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1003);
         }
+        //是否为当前代理下奖励邮件
+        if (!sysMessage.getAgentId().equals(playerRedisEntity.getAgentId())) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1030);
+        }
+        //是否为指定用户奖励邮件
+        if (BrazilConstants.RECEIVER_TYPE_APPOINT.equals(sysMessage.getEsReceiverType()) && !sysMessage.getEsAccountId().equals(playerRedisEntity.getPlayerId().toString())) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1030);
+        }
         //判断是否已经领取
         SysSmsCollectionRecord sysSmsCollectionRecord = braziSysSmsCollectionRecordMapper.selectOne(new LambdaQueryWrapper<SysSmsCollectionRecord>()
                 .eq(SysSmsCollectionRecord::getSmsId, id)
@@ -136,14 +144,14 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
 
     @Override
     public Map<Integer, Long> getPlayNotReadNum() {
-        return  messageMapper.getPlayerMessageTotalUnReadNum(ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId());
+        return messageMapper.getPlayerMessageTotalUnReadNum(ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId());
     }
 
     /**
      * 更新邮件发送人账户余额
      *
-     * @param esPublisherId 发邮人
-     * @param rewardBonus 操作金额
+     * @param esPublisherId          发邮人
+     * @param rewardBonus            操作金额
      * @param sysSmsCollectionRecord 领取记录
      */
     private void updateAgentInfoFor(String esPublisherId, BigDecimal rewardBonus, SysSmsCollectionRecord sysSmsCollectionRecord) {
@@ -166,8 +174,8 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
     /**
      * 更新目标账户余额
      *
-     * @param playerId 领取人
-     * @param rewardBonus 操作金额
+     * @param playerId               领取人
+     * @param rewardBonus            操作金额
      * @param sysSmsCollectionRecord 领取记录
      */
     private void updateAgentInfo(Long playerId, BigDecimal rewardBonus, SysSmsCollectionRecord sysSmsCollectionRecord) {
@@ -204,7 +212,7 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
     /**
      * 将消息添加到阅读标记表中
      *
-     * @param id 邮件Id
+     * @param id     邮件Id
      * @param userId 用户Id
      */
     private void sysAnnouncementSendAdd(String id, String userId) {
