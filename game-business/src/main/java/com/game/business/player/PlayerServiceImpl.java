@@ -332,6 +332,8 @@ public class PlayerServiceImpl implements PlayerService {
         outDto.setMobile(player.getMobile());
         outDto.setEmail(player.getMailAddress());
         outDto.setTelegram(player.getTelegram());
+        outDto.setFacebook(player.getFacebook());
+        outDto.setWhatsApp(player.getWhatsApp());
         if (playerVipInfo != null) {
             outDto.setLevelUpGrowthValue(playerVipInfo.getLevelUpDepositAmount());
             BigDecimal playerGrowPercentage = outDto.getPlayerGrowthValue().divide(outDto.getLevelUpGrowthValue(), 4, RoundingMode.HALF_UP);
@@ -672,6 +674,12 @@ public class PlayerServiceImpl implements PlayerService {
         }
         if (StringUtils.isNotBlank(playerBindInDto.getTelegram())) {
             playerInfo.setTelegram(playerBindInDto.getTelegram());
+        }
+        if (StringUtils.isNotBlank(playerBindInDto.getFacebook())) {
+            playerInfo.setFacebook(playerBindInDto.getFacebook());
+        }
+        if (StringUtils.isNotBlank(playerBindInDto.getWhatsApp())) {
+            playerInfo.setWhatsApp(playerBindInDto.getWhatsApp());
         }
         brazilPlayerInfoMapper.updateById(playerInfo);
     }

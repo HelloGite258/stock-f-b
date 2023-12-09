@@ -15,4 +15,10 @@ public class PlayerBindInDto {
     @ApiModelProperty(value = "Telegram")
     private String telegram;
 
+    @ApiModelProperty(value = "Facebook")
+    private String facebook;
+
+    @ApiModelProperty(value = "WhatsApp")
+    private String whatsApp;
+
 }
