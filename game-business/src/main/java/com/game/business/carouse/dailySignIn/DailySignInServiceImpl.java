@@ -94,6 +94,7 @@ public class DailySignInServiceImpl implements DailySignInService {
         dto.setSignInDay(user.getPlayerInfo().getSignInDay());
         dto.setClaimRewards(welfareDeliveryLogsMapper.selectCount(new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
                 .eq(BrazilWelfareDeliveryLogsEntity::getAgentId, ThreadLocalUserData.getAgent().getId())
+                .eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, WelfareConstants.WELFARE_TYPE_CHECK_IN_DAYDEPOSIT)
                 .eq(BrazilWelfareDeliveryLogsEntity::getStatisticalDate, user.getPlayerInfo().getSignInDate().toLocalDate())
                 .eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, user.getPlayerId())) > 0);
         return dto;
@@ -107,7 +108,8 @@ public class DailySignInServiceImpl implements DailySignInService {
         }
         // 更新玩家天数
         brazilPlayerInfoMapper.update(null, new LambdaUpdateWrapper<BrazilPlayerInfo>()
-                .eq(BrazilPlayerInfo::getId, user.getPlayerId()).set(BrazilPlayerInfo::getSignInDate, LocalDateTime.now())
+                .eq(BrazilPlayerInfo::getId, user.getPlayerId())
+                .set(BrazilPlayerInfo::getSignInDate, LocalDateTime.now())
                 .set(BrazilPlayerInfo::getSignInDay, user.getPlayerInfo().getSignInDay() + 1));
     }
 
