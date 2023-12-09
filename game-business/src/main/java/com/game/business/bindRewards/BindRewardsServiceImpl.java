@@ -77,21 +77,21 @@ public class BindRewardsServiceImpl implements BindRewardsService {
                 }
                 //判断手机绑定状态
                 if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_PHONE.equals(signInDay)) {
-                    if (brazilPlayerInfo.getMobile() != null) {
+                    if (StringUtils.isNotBlank(brazilPlayerInfo.getMobile())) {
                         bindRewardsOutDto.setBindingStatus(true);
                     }
                 }
 
                 //判断邮箱绑定状态
                 if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_EMAIL.equals(signInDay)) {
-                    if (brazilPlayerInfo.getMailAddress() != null) {
+                    if (StringUtils.isNotBlank(brazilPlayerInfo.getMailAddress())) {
                         bindRewardsOutDto.setBindingStatus(true);
                     }
                 }
 
                 //判断Telegram绑定状态
                 if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_TELEGRAM.equals(signInDay)) {
-                    if (brazilPlayerInfo.getTelegram() != null) {
+                    if (StringUtils.isNotBlank(brazilPlayerInfo.getTelegram())) {
                         bindRewardsOutDto.setBindingStatus(true);
                     }
                 }
