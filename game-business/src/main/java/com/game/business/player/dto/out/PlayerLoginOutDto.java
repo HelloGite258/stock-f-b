@@ -86,4 +86,7 @@ public class PlayerLoginOutDto {
 
     @ApiModelProperty(value = "WhatsApp")
     private String whatsApp;
+
+    @ApiModelProperty(value = "Instagram")
+    private String instagram;
 }

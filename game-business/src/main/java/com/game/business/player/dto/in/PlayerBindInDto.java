@@ -21,4 +21,6 @@ public class PlayerBindInDto {
     @ApiModelProperty(value = "WhatsApp")
     private String whatsApp;
 
+    @ApiModelProperty(value = "Instagram")
+    private String instagram;
 }
