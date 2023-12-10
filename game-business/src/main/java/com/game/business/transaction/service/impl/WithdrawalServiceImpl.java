@@ -173,17 +173,20 @@ public class WithdrawalServiceImpl implements WithdrawalService {
                 new LambdaQueryWrapper<BrazilVerificationOfWithdrawalConfig>()
                         .eq(BrazilVerificationOfWithdrawalConfig::getAgentId,playerInfo.getAgentId())
         );
-
+        if(withdrawalConfig!=null&&withdrawalConfig.getWithdrawDisabledStatus()){
+            //随机生成一个打码任务单
+            BigDecimal num=verificationOfWithdrawalLogService.buildWithdrawVerifyLog(playerInfo);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1029.toString(),num.toString());
+        }
+        //个人打码限制
         BrazilPlayerAffiliateInfo playerAffiliateInfo=brazilPlayerAffiliateInfoMapper.selectOne(
                 new LambdaQueryWrapper<BrazilPlayerAffiliateInfo>()
                         .eq(BrazilPlayerAffiliateInfo::getPlayerId,playerInfo.getId())
         );
-        if((withdrawalConfig!=null&&withdrawalConfig.getWithdrawDisabledStatus())||(playerAffiliateInfo==null||playerAffiliateInfo.getWithdrawDisabledStatus())){
-            if(playerAffiliateInfo==null||playerAffiliateInfo.getWithdrawDisabledStatus()){
+        if(playerAffiliateInfo!=null&&playerAffiliateInfo.getWithdrawDisabledStatus()){
                 //随机生成一个打码任务单
                 BigDecimal num=verificationOfWithdrawalLogService.buildWithdrawVerifyLog(playerInfo);
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1029.toString(),num.toString());
-            }
         }
 
         // 设置订单id
