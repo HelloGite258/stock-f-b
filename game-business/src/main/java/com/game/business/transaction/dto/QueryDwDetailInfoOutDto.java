@@ -66,6 +66,8 @@ public class QueryDwDetailInfoOutDto {
 
     @ApiModelProperty(value = "付款二维码地址")
     String codeUrl;
+    @ApiModelProperty(value = "二维码")
+    String qrCode;
 
     @ApiModelProperty(value = "玩家账号")
     String playerAccount;

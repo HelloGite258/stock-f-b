@@ -263,6 +263,7 @@ public class DepositServiceImpl implements DepositService {
             QueryDwDetailInfoOutDto outDto = new QueryDwDetailInfoOutDto();
             outDto.setOpAmount(dto.getDepositAmount());
             outDto.setCodeUrl(result.getString("payUrl"));
+            outDto.setQrCode(result.getString("qrCode"));
             outDto.setChannelType(dto.getChannelType());
             outDto.setOrderType(BaseConstants.DW_COMMON_DEPOSIT);
             outDto.setOrderStatus(BaseConstants.COMMON_ORDER_STATUS_WAIT);
