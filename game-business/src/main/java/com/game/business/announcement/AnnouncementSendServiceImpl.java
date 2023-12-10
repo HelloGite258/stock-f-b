@@ -82,7 +82,10 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
         }
         //发件人
         sysSmsCollectionRecord.setAccountName(sysMessage.getEsPublisher());
-        sysSmsCollectionRecord.setAgentId(sysMessage.getEsPublisherId());
+        sysSmsCollectionRecord.setAccountId(sysMessage.getEsPublisherId());
+        //代理信息
+        sysSmsCollectionRecord.setAgentId(playerRedisEntity.getAgentId());
+        sysSmsCollectionRecord.setAgentName(playerRedisEntity.getAgentAccount());
         //领取人
         sysSmsCollectionRecord.setTargetAccount(playerRedisEntity.getCustId());
         sysSmsCollectionRecord.setTargetAgentInfoId(String.valueOf(playerRedisEntity.getPlayerId()));
