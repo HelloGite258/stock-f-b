@@ -70,7 +70,9 @@ public class PlayerLoginUtils {
         playerRedisEntity.setAgentId(player.getAgentId());
         playerRedisEntity.setPlayerGroup(player.getPlayerGroup());
         playerRedisEntity.setCurrency(player.getCurrencyCode());
-        playerRedisEntity.setAgentAccount(ThreadLocalUserData.getAgent().getAgentId());
+        AgentInfo agentInfo=ThreadLocalUserData.getAgent();
+        playerRedisEntity.setAgentAccount(agentInfo.getAgentId());
+        playerRedisEntity.setAgentName(agentInfo.getAgentName());
         playerRedisEntity.setToken(token);
         // 判断ip用户校验集合是否大于三个
         String ipKey = StaticConstant.ONLINE_PLAYER_IP_RESTRICTIONS + ThreadLocalUserData.getAgent().getId() + ":" + ThreadLocalUserData.getUserIp();
