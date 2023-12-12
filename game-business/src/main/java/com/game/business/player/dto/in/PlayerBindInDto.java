@@ -12,6 +12,9 @@ public class PlayerBindInDto {
     @ApiModelProperty(value = "邮箱")
     private String email;
 
+    @ApiModelProperty(value = "头像")
+    private String portraitIndex;
+
     @ApiModelProperty(value = "Telegram")
     private String telegram;
 
