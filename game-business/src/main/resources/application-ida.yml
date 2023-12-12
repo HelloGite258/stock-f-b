@@ -27,7 +27,7 @@ game:
   lotteryGameBaseUrl: http://172.22.0.8:8001/lottery
   fcGameBaseUrl: http://172.22.0.8:8001/fc
   tadaGameBaseUrl: http://172.22.0.8:8001/tada
-  pixPayBaseUrl: http://172.22.0.8:8001/pixPay
+  pixPayBaseUrl: http://172.22.0.8:8002/pixPay
   jiliGameBaseUrl: http://172.22.0.8:8001/jili
   sboGameBaseUrl: http://172.22.0.8:8001/sbo
 prod-game:
