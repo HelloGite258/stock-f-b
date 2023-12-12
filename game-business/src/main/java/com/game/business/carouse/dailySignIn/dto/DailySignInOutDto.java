@@ -5,6 +5,7 @@ import lombok.Data;
 import org.jeecg.modules.brazil.carouse.dto.rewardParam.signIn.SignInParamDto;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 @Data
@@ -12,17 +13,23 @@ public class DailySignInOutDto {
 
     @ApiModelProperty(value = "连续签到天数")
     private Integer signInDay = 0;
-
+    @ApiModelProperty(value = "上次签到时间")
+    private String signInDate;
     @ApiModelProperty(value = "今日是否签到")
-    boolean isSignIn;
-
+    private boolean isSignIn;
     @ApiModelProperty(value = "今日是否领取过奖励")
-    boolean claimRewards=false;
-
+    private boolean claimRewards=false;
     @ApiModelProperty(value = "今日投注")
-    BigDecimal betToday;
-
+    private BigDecimal betToday = BigDecimal.ZERO;
+    @ApiModelProperty(value = "今日充值")
+    private BigDecimal depositToday = BigDecimal.ZERO;
+    @ApiModelProperty(value = "签到需求投注")
+    private BigDecimal betAmount = BigDecimal.ZERO;
+    @ApiModelProperty(value = "签到需求充值")
+    private BigDecimal depositAmount = BigDecimal.ZERO;
+    @ApiModelProperty(value = "说明-html文本")
+    private String description;
     @ApiModelProperty(value = "活动奖励列表")
-    List<SignInParamDto> signInParam;
+    private List<SignInParamDto> signInParam = new ArrayList<>();
 
 }

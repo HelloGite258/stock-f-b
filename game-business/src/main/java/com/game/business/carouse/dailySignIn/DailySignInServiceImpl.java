@@ -17,6 +17,7 @@ import com.game.config.ThreadLocalUserData;
 import com.game.err.ServiceBaseException;
 import com.game.utils.RedisUtil;
 import com.game.utils.login.dto.PlayerRedisEntity;
+import org.jeecg.modules.brazil.carouse.dto.rewardParam.signIn.SignInParamConfigDto;
 import org.jeecg.modules.brazil.carouse.dto.rewardParam.signIn.SignInParamDto;
 import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
@@ -39,14 +40,14 @@ import static com.game.enums.ServiceErrorCode.*;
 @Service
 public class DailySignInServiceImpl implements DailySignInService {
 
+    private final static String PLAYER_SIGN_IN_IP_KEY = "PLAYER_SIGN_IN_IP_KEY:";
+    DateTimeFormatter fmt_day_time = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     private @Resource WelfareDeliveryLogsMapper welfareDeliveryLogsMapper;
     private @Resource GameCarouseInfoService gameCarouseInfoService;
     private @Resource BrazilPlayerInfoMapper brazilPlayerInfoMapper;
     private @Resource WelfareDeliveryLogsService welfareDeliveryLogsService;
     private @Resource PlayerService playerService;
     private @Resource RedisUtil redisUtil;
-    private final static String PLAYER_SIGN_IN_IP_KEY = "PLAYER_SIGN_IN_IP_KEY:";
-    DateTimeFormatter fmt_day_time = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     @Override
     public DailySignInOutDto getSignInReward() {
@@ -55,9 +56,17 @@ public class DailySignInServiceImpl implements DailySignInService {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         CoinPlayerComputeDto playerValidBetDataToDay = playerService.getPlayerValidBetDataToDay();
         dto.setBetToday(playerValidBetDataToDay.getSum());
+        dto.setDepositAmount(playerValidBetDataToDay.getDepositAmount());
         for (GameCarouseInfoOutDto carouseInfoOutDto : gameCarouseInfoService.gameCarouseInfoList(agentInfo.getId())) {
             if (carouseInfoOutDto.getActivityType().equals(BaseConstants.CAROUSE_TYPE_SIGN)) {
-                dto.setSignInParam(JSONObject.parseArray(carouseInfoOutDto.getParams(), SignInParamDto.class));
+                dto.setDescription(carouseInfoOutDto.getDescription());
+                try {
+                    SignInParamConfigDto signInParamConfigDto = JSONObject.parseObject(carouseInfoOutDto.getParams(), SignInParamConfigDto.class);
+                    dto.setBetAmount(signInParamConfigDto.getBetAmount());
+                    dto.setDepositAmount(signInParamConfigDto.getDepositAmount());
+                    dto.setSignInParam(signInParamConfigDto.getParamDtoList());
+                } catch (Exception ignored) {
+                }
             }
         }
         dto.getSignInParam().sort(Comparator.comparing(SignInParamDto::getSignInDay));
@@ -103,8 +112,14 @@ public class DailySignInServiceImpl implements DailySignInService {
     @Override
     public void clickSignIn() {
         PlayerRedisEntity user = ThreadLocalUserData.getUser();
-        if (user.getPlayerInfo().getSignInDate() != null && user.getPlayerInfo().getSignInDate().isAfter(LocalDate.MAX.atStartOfDay())) {
+        if (user.getPlayerInfo().getSignInDate() != null && user.getPlayerInfo().getSignInDate().isAfter(LocalDateTime.now().toLocalDate().atStartOfDay())) {
             throw new ServiceBaseException(ERROR1093);
+        }
+        DailySignInOutDto signInReward = getSignInReward();
+        // 判断是否达标
+        if (signInReward.getBetAmount().compareTo(signInReward.getBetToday()) > 0
+                || signInReward.getDepositAmount().compareTo(signInReward.getDepositToday()) > 0) {
+            throw new ServiceBaseException(ERROR1072);
         }
         // 更新玩家天数
         brazilPlayerInfoMapper.update(null, new LambdaUpdateWrapper<BrazilPlayerInfo>()
@@ -134,11 +149,6 @@ public class DailySignInServiceImpl implements DailySignInService {
         // 获取当前奖励
         for (SignInParamDto inReward : signInReward.getSignInParam()) {
             if (Objects.equals(playerInfo.getSignInDay(), inReward.getSignInDay())) {
-                // 判断条件  获取活动进行判断 金额
-                CoinPlayerComputeDto playerValidBetDataToDay = playerService.getPlayerValidBetDataToDay();
-                if (playerValidBetDataToDay.getSum().compareTo(inReward.getBetAmountLimit()) <= 0) {
-                    throw new ServiceBaseException(ERROR1072);
-                }
                 BrazilWelfareDeliveryLogsEntity welfareDeliveryLogsEntity = new BrazilWelfareDeliveryLogsEntity();
                 welfareDeliveryLogsEntity.setPlayerId(user.getPlayerId());
                 welfareDeliveryLogsEntity.setAgentId(agent.getId());
