@@ -15,7 +15,7 @@ public interface BindRewardsService {
      * @param agentId 代理ID
      * @return BindRewardsOutDto 返回绑定奖励集合
      */
-    List<BindRewardsOutDto> bindRewardsQuery(Long agentId);
+    BindRewardsOutDto bindRewardsQuery(Long agentId);
 
     /**
      * 领取绑定奖励
