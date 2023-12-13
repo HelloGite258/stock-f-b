@@ -197,10 +197,10 @@ public class PlayerServiceImpl implements PlayerService {
                     new LambdaQueryWrapper<BrazilPlayerInfo>()
                             .eq(BrazilPlayerInfo::getId, referralCode)
             );
-            if (parentPlayer.getCustId().equals(playerAccount)) {
+            if (parentPlayer == null) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
             }
-            if (parentPlayer == null) {
+            if (parentPlayer.getCustId().equals(playerAccount)) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
             }
             //获取推介人的邀请信息

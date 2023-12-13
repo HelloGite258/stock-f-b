@@ -36,8 +36,8 @@ public class PlayerController {
     @PassToken
     @GetMapping("sendSmsCode")
     @ApiOperation(value = "发送手机短信验证码", notes = "发送手机短信验证码")
-    public ProResult<Integer> sendCode(@ApiParam("发送类型") Integer type,
-                                       @ApiParam("手机号码") String phone) {
+    public ProResult<Integer> sendCode(@ApiParam("sendType") @RequestParam Integer type,
+                                       @ApiParam("phone") @RequestParam String phone) {
         return ProResult.success(playerService.sendCode(type, phone));
     }
 
