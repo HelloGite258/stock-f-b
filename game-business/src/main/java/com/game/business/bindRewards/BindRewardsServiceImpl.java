@@ -58,6 +58,7 @@ public class BindRewardsServiceImpl implements BindRewardsService {
         BindRewardsOutDto bindRewardsOutDto = new BindRewardsOutDto();
         BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CHECK_IN_BINDING, agentId);
         if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
+            bindRewardsOutDto.setDescription(brazilGameCarouseInfo.getDescription());
             JSONArray jsonArray = JSONArray.parseArray(brazilGameCarouseInfo.getParams());
             for (Object object : jsonArray) {
                 BindRewardsOutDto.BindReward bindReward = new BindRewardsOutDto.BindReward();
