@@ -17,6 +17,7 @@ import com.game.config.ThreadLocalUserData;
 import com.game.err.ServiceBaseException;
 import com.game.utils.RedisUtil;
 import com.game.utils.login.dto.PlayerRedisEntity;
+import lombok.extern.log4j.Log4j2;
 import org.jeecg.modules.brazil.carouse.dto.rewardParam.signIn.SignInParamConfigDto;
 import org.jeecg.modules.brazil.carouse.dto.rewardParam.signIn.SignInParamDto;
 import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
@@ -38,6 +39,7 @@ import java.util.Objects;
 import static com.game.enums.ServiceErrorCode.*;
 
 @Service
+@Log4j2
 public class DailySignInServiceImpl implements DailySignInService {
 
     private final static String PLAYER_SIGN_IN_IP_KEY = "PLAYER_SIGN_IN_IP_KEY:";
@@ -61,11 +63,12 @@ public class DailySignInServiceImpl implements DailySignInService {
             if (carouseInfoOutDto.getActivityType().equals(BaseConstants.CAROUSE_TYPE_SIGN)) {
                 dto.setDescription(carouseInfoOutDto.getDescription());
                 try {
-                    SignInParamConfigDto signInParamConfigDto = JSONObject.parseObject(carouseInfoOutDto.getParams(), SignInParamConfigDto.class);
+                    SignInParamConfigDto signInParamConfigDto = JSONObject.parseArray(carouseInfoOutDto.getParams(), SignInParamConfigDto.class).get(0);
                     dto.setBetAmount(signInParamConfigDto.getBetAmount());
                     dto.setDepositAmount(signInParamConfigDto.getDepositAmount());
                     dto.setSignInParam(signInParamConfigDto.getParamDtoList());
-                } catch (Exception ignored) {
+                } catch (Exception e) {
+                    log.error(e.getMessage(), e);
                 }
             }
         }
@@ -101,6 +104,7 @@ public class DailySignInServiceImpl implements DailySignInService {
             dto.setSignIn(false);
         }
         dto.setSignInDay(user.getPlayerInfo().getSignInDay());
+        dto.setSignInDate(user.getPlayerInfo().getSignInDate());
         dto.setClaimRewards(welfareDeliveryLogsMapper.selectCount(new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
                 .eq(BrazilWelfareDeliveryLogsEntity::getAgentId, ThreadLocalUserData.getAgent().getId())
                 .eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, WelfareConstants.WELFARE_TYPE_CHECK_IN_DAYDEPOSIT)

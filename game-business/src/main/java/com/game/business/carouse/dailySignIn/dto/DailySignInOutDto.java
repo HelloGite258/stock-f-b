@@ -1,10 +1,12 @@
 package com.game.business.carouse.dailySignIn.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import org.jeecg.modules.brazil.carouse.dto.rewardParam.signIn.SignInParamDto;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,7 +16,8 @@ public class DailySignInOutDto {
     @ApiModelProperty(value = "连续签到天数")
     private Integer signInDay = 0;
     @ApiModelProperty(value = "上次签到时间")
-    private String signInDate;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime signInDate;
     @ApiModelProperty(value = "今日是否签到")
     private boolean isSignIn;
     @ApiModelProperty(value = "今日是否领取过奖励")
