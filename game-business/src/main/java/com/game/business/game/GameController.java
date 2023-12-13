@@ -45,6 +45,9 @@ public class GameController {
     @GetMapping("getBrandList")
     public ProResult<List<GameBrandOutDto>> getBrandList(@ApiParam("游戏分类id") Integer categoryId) {
         List<GameBrandOutDto> list = gameBrandService.getBrandList();
+        if(categoryId==null){
+            return ProResult.success(list);
+        }
         List<GameBrandOutDto> outDtos = new ArrayList<>();
         for (GameBrandOutDto gameBrandOutDto : list) {
             String category = gameBrandOutDto.getGameCategory().replaceAll(" ", "");
