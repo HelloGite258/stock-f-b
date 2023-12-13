@@ -28,9 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.Date;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -55,14 +53,14 @@ public class BindRewardsServiceImpl implements BindRewardsService {
     private GetActivitiesService getActivitiesService;
 
     @Override
-    public List<BindRewardsOutDto> bindRewardsQuery(Long agentId) {
+    public BindRewardsOutDto bindRewardsQuery(Long agentId) {
         BrazilPlayerInfo brazilPlayerInfo = ThreadLocalUserData.getUser().getPlayerInfo();
-        List<BindRewardsOutDto> bindRewardsOutDtoList = new ArrayList<>();
+        BindRewardsOutDto bindRewardsOutDto = new BindRewardsOutDto();
         BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CHECK_IN_BINDING, agentId);
         if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
             JSONArray jsonArray = JSONArray.parseArray(brazilGameCarouseInfo.getParams());
             for (Object object : jsonArray) {
-                BindRewardsOutDto bindRewardsOutDto = new BindRewardsOutDto();
+                BindRewardsOutDto.BindReward bindReward = new BindRewardsOutDto.BindReward();
                 Map<String, Object> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, Object>>() {
                 });
                 String signInDay = map.get("signInDay").toString();
@@ -73,26 +71,26 @@ public class BindRewardsServiceImpl implements BindRewardsService {
                         .eq(BrazilWelfareDeliveryLogsEntity::getAgentId, brazilPlayerInfo.getAgentId())
                         .eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, brazilGameCarouseInfo.getActivityType()));
                 if (claimStatus > 0) {
-                    bindRewardsOutDto.setClaimStatus(true);
+                    bindReward.setClaimStatus(true);
                 }
                 //判断手机绑定状态
                 if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_PHONE.equals(signInDay)) {
                     if (StringUtils.isNotBlank(brazilPlayerInfo.getMobile())) {
-                        bindRewardsOutDto.setBindingStatus(true);
+                        bindReward.setBindingStatus(true);
                     }
                 }
 
                 //判断邮箱绑定状态
                 if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_EMAIL.equals(signInDay)) {
                     if (StringUtils.isNotBlank(brazilPlayerInfo.getMailAddress())) {
-                        bindRewardsOutDto.setBindingStatus(true);
+                        bindReward.setBindingStatus(true);
                     }
                 }
 
                 //判断Telegram绑定状态
                 if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_TELEGRAM.equals(signInDay)) {
                     if (StringUtils.isNotBlank(brazilPlayerInfo.getTelegram())) {
-                        bindRewardsOutDto.setBindingStatus(true);
+                        bindReward.setBindingStatus(true);
                     }
                 }
 
@@ -102,15 +100,15 @@ public class BindRewardsServiceImpl implements BindRewardsService {
                             .eq(BrazilPlayerAttachBankInfo::getAgentId, agentId)
                             .eq(BrazilPlayerAttachBankInfo::getPlayerId, brazilPlayerInfo.getId()));
                     if (integer > 0L) {
-                        bindRewardsOutDto.setBindingStatus(true);
+                        bindReward.setBindingStatus(true);
                     }
                 }
-                bindRewardsOutDto.setActivityType(signInDay);
-                bindRewardsOutDto.setRewardAmount(new BigDecimal(map.get("rewardMoney").toString()));
-                bindRewardsOutDtoList.add(bindRewardsOutDto);
+                bindReward.setActivityType(signInDay);
+                bindReward.setRewardAmount(new BigDecimal(map.get("rewardMoney").toString()));
+                bindRewardsOutDto.getBindRewards().add(bindReward);
             }
         }
-        return bindRewardsOutDtoList;
+        return bindRewardsOutDto;
     }
 
     @Override
