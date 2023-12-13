@@ -50,3 +50,4 @@ logging:
     io.netty.util.internal: error
     com.zaxxer.hikari: error
     springfox: warn
+    web: debug
