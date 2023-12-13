@@ -22,6 +22,9 @@ public class PlayerLoginOutDto {
     @ApiModelProperty(value = "玩家账号")
     private String accountId;
 
+    @ApiModelProperty(value = "头像")
+    private String portraitIndex;
+
     @ApiModelProperty(value = "有效token")
     private String token;
     /**
