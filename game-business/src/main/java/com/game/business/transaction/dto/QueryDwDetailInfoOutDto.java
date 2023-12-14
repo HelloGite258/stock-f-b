@@ -23,8 +23,10 @@ public class QueryDwDetailInfoOutDto {
     @ApiModelProperty(value = "交易id")
     String txid;
     @ApiModelProperty(value = "订单时间")
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    //@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     Date orderTime;
+    @ApiModelProperty(value = "订单时间-yyyy-MM-dd HH:mm:ss字符格式")
+    String orderTimeStr;
     @ApiModelProperty(value = "交易渠道")
     String channelType;
     @ApiModelProperty(value = "交易类型 1存款、2提现")

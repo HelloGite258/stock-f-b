@@ -18,6 +18,7 @@ import com.game.utils.MD5Util;
 import com.game.utils.RedisUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.jeecg.modules.brazil.base.utils.TimeUtils;
 import org.jeecg.modules.brazil.exchangeRate.dto.GetExchangeRateDto;
 import org.jeecg.modules.system.dto.QueryDepositBankInfoInDto;
 import org.jeecg.modules.system.entity.brazil.*;
@@ -113,6 +114,7 @@ public class DepositServiceImpl implements DepositService {
             } else {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1041);
             }
+            outDto.setOrderTimeStr(TimeUtils.dateToStr(outDto.getOrderTime()));
             //订单推送到后台
             commonService.pushOrder(outDto);
             return outDto;
