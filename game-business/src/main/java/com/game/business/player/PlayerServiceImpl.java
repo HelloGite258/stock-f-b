@@ -137,6 +137,20 @@ public class PlayerServiceImpl implements PlayerService {
             //暂不支持邮箱验证
             throw new ServiceBaseException(ServiceErrorCode.ERROR1008);
         }
+        //判断上级账号是否存在
+        BrazilPlayerInfo parentPlayer=null;
+        if (dto.getReferralCode() != null) {
+            // 判断转介账号是否是自己
+            Long referralCode = dto.getReferralCode();
+            //获取推荐人信息
+            parentPlayer = brazilPlayerInfoMapper.selectOne(
+                    new LambdaQueryWrapper<BrazilPlayerInfo>()
+                            .eq(BrazilPlayerInfo::getId, referralCode)
+            );
+            if (parentPlayer == null) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
+            }
+        }
         // 生成玩家账号
         BrazilPlayerInfo playerInfoData = new BrazilPlayerInfo();
         playerInfoData.setAccountId((agentInfo.getAreaCode() + UUID.randomUUID().toString().replaceAll("-", "")).substring(0, 10).toLowerCase(Locale.ROOT));
@@ -189,20 +203,7 @@ public class PlayerServiceImpl implements PlayerService {
             brazilPlayerAttachBankInfoMapper.insert(bankInfo);
         }
         // 生成转介信息
-        if (dto.getReferralCode() != null) {
-            // 判断转介账号是否是自己
-            Long referralCode = dto.getReferralCode();
-            //获取推荐人信息
-            BrazilPlayerInfo parentPlayer = brazilPlayerInfoMapper.selectOne(
-                    new LambdaQueryWrapper<BrazilPlayerInfo>()
-                            .eq(BrazilPlayerInfo::getId, referralCode)
-            );
-            if (parentPlayer == null) {
-                throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
-            }
-            if (parentPlayer.getCustId().equals(playerAccount)) {
-                throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
-            }
+        if (parentPlayer != null) {
             //获取推介人的邀请信息
             BrazilPlayerReferralInfo parentReferralInfo = brazilPlayerReferralInfoMapper.selectOne(
                     new LambdaQueryWrapper<BrazilPlayerReferralInfo>()
