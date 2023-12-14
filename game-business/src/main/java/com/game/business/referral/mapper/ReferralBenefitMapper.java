@@ -53,4 +53,6 @@ public interface ReferralBenefitMapper {
     Integer getPlayerReferralInfo(@Param("playerId") Long playerId);
 
     List<ContactInformationOutDto> getContactInformation();
+
+    BettingStatisticsSummaryOutDto getBettingStatisticsSummary(@Param("playerInDto") PlayerInDto playerInDto,@Param("playerId") Long playerId, @Param("path") Integer path);
 }

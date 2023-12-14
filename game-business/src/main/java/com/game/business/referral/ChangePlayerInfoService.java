@@ -56,4 +56,6 @@ public interface ChangePlayerInfoService {
     void getCommissionCollection();
 
     List<ContactInformationOutDto> getContactInformation();
+
+    BettingStatisticsSummaryOutDto getBettingStatisticsSummary(PlayerInDto playerInDto);
 }
