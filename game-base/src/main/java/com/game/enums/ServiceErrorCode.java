@@ -381,6 +381,10 @@ public enum ServiceErrorCode {
      */
     ERROR1094("1094","Binding information error!"),
     /**
+     * 还未签到
+     */
+    ERROR1095("1095","You haven't signed in yet!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),
