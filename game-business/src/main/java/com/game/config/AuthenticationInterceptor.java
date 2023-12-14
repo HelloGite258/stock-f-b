@@ -113,22 +113,39 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         HandlerMethod handlerMethod = (HandlerMethod) handler;
         Method method = handlerMethod.getMethod();
         //检查是否有passToken注释，有则跳过认证
-        if (method.isAnnotationPresent(PassToken.class) && StringUtils.isBlank(token)) {
+        if (method.isAnnotationPresent(PassToken.class) ) {
             PassToken passToken = method.getAnnotation(PassToken.class);
             if (passToken.required()) {
+                //如果token不为空则进行相应的处理
+                try {
+                    if(StringUtils.isNotBlank(token)){
+                        //校验token时，登录用户相关的操作
+                        this.userOperate(token);
+                    }
+                }catch (Exception e){
+                    log.error(e.getMessage(),e);
+                }
                 return true;
             }
         }
+        //校验token时，登录用户相关的操作
+        this.userOperate(token);
+        return true;
+    }
+
+    /**
+     * 校验token时，登录用户相关的操作
+     */
+    private void userOperate(String token){
         //检查token是否为空
         if (StringUtils.isEmpty(token)) {
             throw new NoLoginException("Not Login!");
         }
-        String s = (String) redisUtil.get(StaticConstant.PREFIX_USER_TOKEN + token);
-        if (StringUtils.isBlank(s)) {
+        String userStr = (String) redisUtil.get(StaticConstant.PREFIX_USER_TOKEN + token);
+        if (StringUtils.isBlank(userStr)) {
             throw new NoLoginException("Login invalid!");
         }
-
-        PlayerRedisEntity playerRedisEntity = JSONObject.parseObject(s, PlayerRedisEntity.class);
+        PlayerRedisEntity playerRedisEntity = JSONObject.parseObject(userStr, PlayerRedisEntity.class);
         // 校验操作时间
         if (LocalDateTime.now().isAfter(playerRedisEntity.getLapseTime())) {
             // 将token失效 从redis删除
@@ -151,7 +168,6 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         // 刷新token
         PlayerLoginUtils.flushedLapseTime(token, playerRedisEntity, redisUtil);
         ThreadLocalUserData.setUser(playerRedisEntity);
-        return true;
     }
 
     @Override
