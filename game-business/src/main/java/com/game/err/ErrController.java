@@ -91,6 +91,7 @@ public class ErrController {
      */
     @ExceptionHandler(ServiceBaseException.class)
     public ProResult<?> arithmeticExceptionHandle(ServiceBaseException e) {
+        logger.error(e.getMessage(),e);
         return ProResult.error(e.getErrorId(), e.getMessage());
     }
 
