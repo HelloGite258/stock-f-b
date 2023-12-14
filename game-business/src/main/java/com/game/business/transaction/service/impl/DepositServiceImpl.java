@@ -180,6 +180,7 @@ public class DepositServiceImpl implements DepositService {
         log.setProcessGroupIdx(player.getPlayerGroup());
         log.setJoinDepositCarouse(dto.getJoinCarouse());
         log.setPlayerIp(ThreadLocalUserData.getUserIp());
+        log.setDeviceId(ThreadLocalUserData.getUser().getDeviceInfo().getDeviceId());
         brazilTranscationLogInfoMapper.insert(log);
         //返回dto
         return new QueryDwDetailInfoOutDto(log);
@@ -245,6 +246,7 @@ public class DepositServiceImpl implements DepositService {
         brazilVirtualExchangeLogInfo.setTransactionId(txid);
         brazilVirtualExchangeLogInfo.setJoinDepositCarouse(dto.getJoinCarouse());
         brazilVirtualExchangeLogInfo.setPlayerIp(ThreadLocalUserData.getUserIp());
+        brazilVirtualExchangeLogInfo.setDeviceId(ThreadLocalUserData.getUser().getDeviceInfo().getDeviceId());
         brazilVirtualExchangeLogInfoMapper.insert(brazilVirtualExchangeLogInfo);
         // 返回dto
         return new QueryDwDetailInfoOutDto(brazilVirtualExchangeLogInfo);

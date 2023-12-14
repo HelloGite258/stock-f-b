@@ -313,6 +313,8 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         log.setOperateRealAmount(dto.getWithdrawalAmount().subtract(withdrawFree));
         // 实际金额 - 提现手续费
         log.setOperateAmount(dto.getWithdrawalAmount());
+        log.setPlayerIp(ThreadLocalUserData.getUserIp());
+        log.setDeviceId(ThreadLocalUserData.getUser().getDeviceInfo().getDeviceId());
         //如果类型为PIX 则请求第三方接口
         //this.reqPixChannelRequest(log,ThreadLocalUserData.getUser().getToken());
         brazilTranscationLogInfoMapper.insert(log);
@@ -401,6 +403,8 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         brazilVirtualExchangeLogInfo.setOperateRealAmount(multiply.setScale(6, RoundingMode.CEILING));
         brazilVirtualExchangeLogInfo.setTransactionId(txid);
         brazilVirtualExchangeLogInfo.setProcessGroupIdx(player.getPlayerGroup());
+        brazilVirtualExchangeLogInfo.setPlayerIp(ThreadLocalUserData.getUserIp());
+        brazilVirtualExchangeLogInfo.setDeviceId(ThreadLocalUserData.getUser().getDeviceInfo().getDeviceId());
         brazilVirtualExchangeLogInfoMapper.insert(brazilVirtualExchangeLogInfo);
 
         return new QueryDwDetailInfoOutDto(brazilVirtualExchangeLogInfo);
