@@ -140,6 +140,11 @@ public class DailySignInServiceImpl implements DailySignInService {
         AgentInfo agent = ThreadLocalUserData.getAgent();
         // 获取奖励项目
         DailySignInOutDto signInReward = getSignInReward();
+        // 判断是否已经签到
+        if (!signInReward.isSignIn()) {
+            throw new ServiceBaseException(ERROR1095);
+        }
+        // 判断是否已经签到
         if (signInReward.isClaimRewards()) {
             throw new ServiceBaseException(ERROR1031);
         }
