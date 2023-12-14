@@ -22,7 +22,12 @@ public class PopupAnnouncementServiceImpl implements PopupAnnouncementService{
     @Override
     public List<Announcement> popupAnnouncementConfig(Long agentId) {
         return brazilAnnouncementConfigMapper.selectList(new LambdaQueryWrapper<Announcement>()
-                .select(Announcement::getActivityImg,Announcement::getActivityName,Announcement::getActivitySort,Announcement::getActivityType)
+                .select(Announcement::getActivityImg,
+                        Announcement::getActivityName,
+                        Announcement::getActivitySort,
+                        Announcement::getActivityType,
+                        Announcement::getAnnouncementContent,
+                        Announcement::getAttrType)
                 .eq(Announcement::getAgentId,agentId));
     }
 }
