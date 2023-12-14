@@ -1,5 +1,6 @@
 package com.game.business.transaction.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -22,6 +23,7 @@ public class QueryDwDetailInfoOutDto {
     @ApiModelProperty(value = "交易id")
     String txid;
     @ApiModelProperty(value = "订单时间")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     Date orderTime;
     @ApiModelProperty(value = "交易渠道")
     String channelType;

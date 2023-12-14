@@ -4,6 +4,7 @@ import com.YLZ.game.constants.BaseConstants;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.bankInfo.BankInfoService;
+import com.game.business.base.job.common.CommonService;
 import com.game.business.transaction.dto.DepositInDto;
 import com.game.business.transaction.dto.QueryDwDetailInfoOutDto;
 import com.game.business.transaction.service.DepositService;
@@ -64,6 +65,8 @@ public class DepositServiceImpl implements DepositService {
     private BrazilVirtualPayConfigInfoMapper brazilVirtualPayConfigInfoMapper;
     @Resource
     private RestTemplate restTemplate;
+    @Resource
+    CommonService commonService;
     @Value("${game.pixPayBaseUrl}")
     String pixPayBaseUrl;
 
@@ -111,7 +114,7 @@ public class DepositServiceImpl implements DepositService {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1041);
             }
             //订单推送到后台
-            this.pushOrder(outDto);
+            commonService.pushOrder(outDto);
             return outDto;
         } finally {
             //解锁
@@ -279,16 +282,5 @@ public class DepositServiceImpl implements DepositService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1083);
         }
     }
-    public void pushOrder(QueryDwDetailInfoOutDto dto){
-        String url="http://172.22.0.8:8000/gameoc/transaction/api/pushOrder";
-        //String url="http://127.0.0.1:8090/gameoc/transaction/api/pushOrder";
-        try {
-            HttpHeaders headers = new HttpHeaders();
-            HttpEntity<QueryDwDetailInfoOutDto> httpEntity = new HttpEntity<QueryDwDetailInfoOutDto>(dto, headers);
-            restTemplate.exchange(url, HttpMethod.POST, httpEntity, JSONObject.class);
-        }catch (Exception e){
-            log.error(e.getMessage(),e);
-        }
 
-    }
 }

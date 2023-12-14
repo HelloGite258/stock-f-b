@@ -4,6 +4,7 @@ import com.YLZ.game.constants.BaseConstants;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.bankInfo.BankInfoService;
+import com.game.business.base.job.common.CommonService;
 import com.game.business.transaction.dto.QueryDwDetailInfoOutDto;
 import com.game.business.transaction.dto.WithdrawalInDto;
 import com.game.business.transaction.dto.WithdrawalRequiredOutDto;
@@ -94,7 +95,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
     String pixPayBaseUrl;
 
     @Resource
-    private DepositService depositService;
+    CommonService commonService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -214,7 +215,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1016);
         }
         //订单推送
-        depositService.pushOrder(bankWithdrawalOrder);
+        commonService.pushOrder(bankWithdrawalOrder);
         return bankWithdrawalOrder;
     }
 
