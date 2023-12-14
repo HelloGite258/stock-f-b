@@ -92,6 +92,12 @@ public class ChangePlayerInfoController {
         return ProResult.success(changePlayerInfoService.getBettingStatistics(playerInDto));
     }
 
+    @GetMapping("getBettingStatisticsSummary")
+    @ApiOperation(value = "下级玩家投注汇总", notes = "下级玩家充提统计")
+    public ProResult<BettingStatisticsSummaryOutDto> getBettingStatisticsSummary(PlayerInDto playerInDto) {
+        return ProResult.success(changePlayerInfoService.getBettingStatisticsSummary(playerInDto));
+    }
+
     @GetMapping("getPlayerRegistrationInformation")
     @ApiOperation(value = "下级玩家注册信息", notes = "下级玩家注册信息")
     public ProResult<IPage<PlayerRegistrationInformationOutDto>> getPlayerRegistrationInformation(PlayerRegistrationInDto playerRegistrationInDto) {

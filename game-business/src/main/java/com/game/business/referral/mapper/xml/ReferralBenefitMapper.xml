@@ -263,4 +263,44 @@
         where sd.dict_code = 'contact_information'
           and sdi.status = true
     </select>
+    <select id="getBettingStatisticsSummary" resultType="com.game.business.referral.dto.BettingStatisticsSummaryOutDto"
+            parameterType="com.game.business.referral.dto.PlayerInDto">
+        select
+        totalBetting,
+        totalWinLose,
+        directBetting,
+        directWinLose,
+        (totalBetting - directBetting) as otherBetting,
+        (totalWinLose - directWinLose) as otherWinLose
+        from(select
+        totalWinLose,
+        totalBetting,
+        substring_index(tableb.combined_column, ',', 1) AS directBetting,
+        substring_index(substring_index(tableb.combined_column, ',', 2), ',', -1) AS directWinLose from
+        (select (select
+        concat(ifnull(sum(bet_in_amount),0) - ifnull(sum(bet_in_amount_cancel),0),',',
+        ifnull(sum(bet_out_amount),0) - ifnull(sum(bet_in_amount),0) - ifnull(sum(bet_in_amount_cancel),0))
+        from game_oc_statistical_bet_hour_log gosbhl
+        left join game_oc_player_referral_info gopri on gosbhl.player_id = gopri.player_id
+        left join game_oc_player_info gopi on gopi.id = gopri.player_id
+        where gopri.deduct_status = false
+        and gopri.parent_player_id = ${playerId}
+        <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
+            and gopi.cust_id = #{playerInDto.playerId}
+        </if>
+        and sum_date between #{playerInDto.startTime} and #{playerInDto.endTime}) as combined_column,
+        ifnull(sum(bet_in_amount),0) - ifnull(sum(bet_in_amount_cancel),0) AS totalBetting,
+        ifnull(sum(bet_out_amount),0) - ifnull(sum(bet_in_amount),0) - ifnull(sum(bet_in_amount_cancel),0) AS
+        totalWinLose
+        from game_oc_statistical_bet_hour_log gosbhl
+        left join game_oc_player_referral_info gopri on gosbhl.player_id = gopri.player_id
+        left join game_oc_player_info gopi on gopi.id = gopri.player_id
+        where gopri.deduct_status = false
+        and path -> '$[${path}]' = ${playerId}
+        <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
+            and gopi.cust_id = #{playerInDto.playerId}
+        </if>
+        and sum_date between #{playerInDto.startTime} and #{playerInDto.endTime}
+        )tableb)tablec
+    </select>
 </mapper>

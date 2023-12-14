@@ -400,8 +400,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void getCommissionCollection() {
-        PlayerRedisEntity player = ThreadLocalUserData.getUser();
-        List<Long> brazilWelfareDeliveryId = welfareDeliveryLogsMapper.queryInviteWelfareStatusList(player.getPlayerId(), WelfareConstants.WELFARE_TYPE_REFERRAL_TYPE, 0);
+        List<Long> brazilWelfareDeliveryId = welfareDeliveryLogsMapper.queryInviteWelfareStatusList(ThreadLocalUserData.getUser().getPlayerId(), WelfareConstants.WELFARE_TYPE_REFERRAL_TYPE, 0);
         for (Long id : brazilWelfareDeliveryId) {
             welfareDeliveryLogsService.clickWelfareReceive(id);
         }
@@ -410,6 +409,12 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
     @Override
     public List<ContactInformationOutDto> getContactInformation() {
         return referralBenefitMapper.getContactInformation();
+    }
+
+    @Override
+    public BettingStatisticsSummaryOutDto getBettingStatisticsSummary(PlayerInDto playerInDto) {
+        Long playerId = ThreadLocalUserData.getUser().getPlayerId();
+        return referralBenefitMapper.getBettingStatisticsSummary(playerInDto, playerId, getPlayerReferralInfo(playerId));
     }
 
     private Integer getPlayerReferralInfo(Long playerId) {
