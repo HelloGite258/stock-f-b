@@ -98,7 +98,7 @@
         gopi.cust_id as playerId,
         gopi.id,
         ifnull(sum(gorb.referral_amount),0) as playerIncome,
-        ifnull(sum(gorb.amount),0) as playerTotalBet,
+        ifnull(sum(gopi.bet_sum_value),0) as playerTotalBet,
         ifnull((select count(1) from
         game_oc_player_referral_info where
         parent_player_id = gopi.id and deduct_status = false),0) as playerAccount from
@@ -385,7 +385,7 @@
         from(select
         gorb.parent_player_info_pkid,
         gorb.player_info_pkid,
-        ifnull(sum(gorb.amount),0) as amount,
+        ifnull(sum(gopi.bet_sum_value),0) as amount,
         ifnull(sum(gorb.referral_amount),0) as referral_amount
         from
         game_oc_referral_benefit_info gorb
