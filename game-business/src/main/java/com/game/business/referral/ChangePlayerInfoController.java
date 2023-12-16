@@ -7,14 +7,18 @@ import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
 import java.util.List;
 
 @RestController
 @Api(tags = "玩家邀请")
+@Validated
 @RequestMapping("change")
 public class ChangePlayerInfoController {
 
@@ -49,83 +53,126 @@ public class ChangePlayerInfoController {
     }
 
     @GetMapping("getMySubordinates")
-    @ApiOperation(value = "获取收益总数居", notes = "获取收益总数居")
+    @ApiOperation(value = "我的指示", notes = "我的指示")
     public ProResult<MyInvitationDataOutDto> getMySubordinates() {
         return ProResult.success(changePlayerInfoService.getMySubordinates());
     }
 
-    @GetMapping("getGameBrandTree")
-    @ApiOperation(value = "游戏品牌下拉框", notes = "游戏品牌下拉框")
-    public ProResult<List<GameBrandTree>> getGameBrandTree() {
-        return ProResult.success(changePlayerInfoService.getGameBrandTree());
-    }
-
     @GetMapping("getContributingUsers")
-    @ApiOperation(value = "获取游戏收益", notes = "获取游戏收益")
+    @ApiOperation(value = "我的佣金", notes = "我的佣金")
     public ProResult<IPage<SubordinateDataOutDto>> getContributingUsers(@ApiParam("页") Integer pageNo, @ApiParam("数量") Integer pageSize,
-                                                                        @ApiParam("开始日期") String startTime, @ApiParam("结束日期") String endTime,
-                                                                        @ApiParam("游戏品牌类型") Integer gameType) {
+                                                                        @ApiParam("开始日期") @NotEmpty(message = "Cannot be empty") String startTime,
+                                                                        @ApiParam("结束日期") @NotEmpty(message = "Cannot be empty") String endTime,
+                                                                        @ApiParam("游戏类型") Integer gameType) {
         return ProResult.success(changePlayerInfoService.getContributingUsers(pageNo, pageSize, startTime, endTime, gameType));
     }
 
+    @GetMapping("getContributingUsersDetails")
+    @ApiOperation(value = "我的佣金详情", notes = "我的佣金详情")
+    public ProResult<IPage<SubordinateDataDetailsOutDto>> getContributingUsersDetails(@ApiParam("页") Integer pageNo,
+                                                                                      @ApiParam("数量") Integer pageSize,
+                                                                                      @ApiParam("玩家账号") String playerId,
+                                                                                      @ApiParam("日期 yyyy-HH-mm") @NotEmpty(message = "Cannot be empty") String startTime,
+                                                                                      @ApiParam("游戏类型") @NotNull(message = "Cannot be empty") Integer gameType) {
+        return ProResult.success(changePlayerInfoService.getContributingUsersDetails(pageNo, pageSize, startTime, gameType, playerId));
+    }
+
+    @GetMapping("getContributingUsersSummaryDetails")
+    @ApiOperation(value = "我的佣金详情汇总", notes = "我的佣金详情汇总")
+    public ProResult<SubordinateDetailsSummaryOutDto> getContributingUsersSummaryDetails(@ApiParam("玩家账号") String playerId,
+                                                                                         @ApiParam("日期 yyyy-HH-mm") @NotEmpty(message = "Cannot be empty") String startTime,
+                                                                                         @ApiParam("游戏类型") @NotNull(message = "Cannot be empty") Integer gameType) {
+        return ProResult.success(changePlayerInfoService.getContributingUsersSummaryDetails(startTime, gameType, playerId));
+    }
+
     @GetMapping("getPlayersSubordinate")
-    @ApiOperation(value = "获取直接下级玩家", notes = "获取直接下级玩家")
-    public ProResult<IPage<ContributingUsersOutDto>> getPlayersSubordinate(PlayerInDto playerInDto) {
+    @ApiOperation(value = "我的表现", notes = "我的表现")
+    public ProResult<IPage<ContributingUsersOutDto>> getPlayersSubordinate(@Validated PlayerInDto playerInDto) {
         return ProResult.success(changePlayerInfoService.getPlayersSubordinate(playerInDto));
     }
 
+    @GetMapping("getPlayersSubordinateSummary")
+    @ApiOperation(value = "我的表现汇总", notes = "我的表现汇总")
+    public ProResult<ContributingUsersOutDtoSummary> getPlayersSubordinateSummary(@Validated PlayerInDto playerInDto) {
+        return ProResult.success(changePlayerInfoService.getPlayersSubordinateSummary(playerInDto));
+    }
+
     @GetMapping("getPlayerSubordinate")
-    @ApiOperation(value = "获取所有下级玩家", notes = "获取所有下级玩家")
-    public ProResult<IPage<PlayerSubordinateOutDto>> getPlayerSubordinate(PlayerInDto playerInDto) {
+    @ApiOperation(value = "所有数据", notes = "所有数据")
+    public ProResult<IPage<PlayerSubordinateOutDto>> getPlayerSubordinate(@Validated PlayerInDto playerInDto) {
         return ProResult.success(changePlayerInfoService.getPlayerSubordinate(playerInDto));
     }
 
+    @GetMapping("getPlayerSubordinateSummary")
+    @ApiOperation(value = "所有数据汇总", notes = "所有数据汇总")
+    public ProResult<PlayerSubordinateSummaryOutDto> getPlayerSubordinateSummary(@Validated PlayerInDto playerInDto) {
+        return ProResult.success(changePlayerInfoService.getPlayerSubordinateSummary(playerInDto));
+    }
+
     @GetMapping("getRechargeStatistics")
-    @ApiOperation(value = "下级玩家充提统计", notes = "下级玩家充提统计")
-    public ProResult<IPage<RechargeStatisticsOutDto>> getRechargeStatistics(PlayerInDto playerInDto) {
+    @ApiOperation(value = "直接融资", notes = "直接融资")
+    public ProResult<IPage<RechargeStatisticsOutDto>> getRechargeStatistics(@Validated PlayerInDto playerInDto) {
         return ProResult.success(changePlayerInfoService.getRechargeStatistics(playerInDto));
     }
 
+    @GetMapping("getRechargeStatisticsSummary")
+    @ApiOperation(value = "直接融资汇总", notes = "直接融资汇总")
+    public ProResult<RechargeStatisticsSummaryOutDto> getRechargeStatisticsSummary(@Validated PlayerInDto playerInDto) {
+        return ProResult.success(changePlayerInfoService.getRechargeStatisticsSummary(playerInDto));
+    }
+
     @GetMapping("getBettingStatistics")
-    @ApiOperation(value = "下级玩家投注统计", notes = "下级玩家充提统计")
-    public ProResult<IPage<BettingStatisticsOutDto>> getBettingStatistics(PlayerInDto playerInDto) {
+    @ApiOperation(value = "直接投注", notes = "直接投注")
+    public ProResult<IPage<BettingStatisticsOutDto>> getBettingStatistics(@Validated PlayerInDto playerInDto) {
         return ProResult.success(changePlayerInfoService.getBettingStatistics(playerInDto));
     }
 
     @GetMapping("getBettingStatisticsSummary")
-    @ApiOperation(value = "下级玩家投注汇总", notes = "下级玩家充提统计")
-    public ProResult<BettingStatisticsSummaryOutDto> getBettingStatisticsSummary(PlayerInDto playerInDto) {
+    @ApiOperation(value = "直接投注汇总", notes = "直接投注汇总")
+    public ProResult<BettingStatisticsSummaryOutDto> getBettingStatisticsSummary(@Validated PlayerInDto playerInDto) {
         return ProResult.success(changePlayerInfoService.getBettingStatisticsSummary(playerInDto));
     }
 
+    @GetMapping("getBettingStatisticsDetails")
+    @ApiOperation(value = "直接投注详情", notes = "直接投注详情")
+    public ProResult<BettingStatisticsDetailsSummaryOutDto> getBettingStatisticsDetails(@ApiParam("页") Integer pageNo, @ApiParam("数量") Integer pageSize,
+                                                                                        @ApiParam("开始日期") @NotEmpty(message = "Cannot be empty") String startTime,
+                                                                                        @ApiParam("结束日期") @NotEmpty(message = "Cannot be empty") String endTime,
+                                                                                        @ApiParam("游戏类型") @NotNull(message = "Cannot be empty") Integer gameType,
+                                                                                        @ApiParam("玩家ID") @NotNull(message = "Cannot be empty") Long playerId) {
+        return ProResult.success(changePlayerInfoService.getBettingStatisticsDetails(pageNo, pageSize, startTime, endTime, gameType, playerId));
+    }
+
     @GetMapping("getPlayerRegistrationInformation")
-    @ApiOperation(value = "下级玩家注册信息", notes = "下级玩家注册信息")
+    @ApiOperation(value = "直接数据", notes = "直接数据")
     public ProResult<IPage<PlayerRegistrationInformationOutDto>> getPlayerRegistrationInformation(PlayerRegistrationInDto playerRegistrationInDto) {
         return ProResult.success(changePlayerInfoService.getPlayerRegistrationInformation(playerRegistrationInDto));
+    }
+
+    @GetMapping("getSubordinateEvents")
+    @ApiOperation(value = "下属要求", notes = "下属要求")
+    public ProResult<IPage<SubordinateEventsOutDto>> getSubordinateEvents(@Validated PlayerInDto playerInDto) {
+        return ProResult.success(changePlayerInfoService.getSubordinateEvents(playerInDto));
+    }
+
+    @GetMapping("getCommissionRecords")
+    @ApiOperation(value = "订阅收藏", notes = "订阅收藏")
+    public ProResult<IPage<CommissionRecordsOutDto>> getCommissionRecords(@ApiParam("查询类型 1.当天 2.昨天 3.近7天 4.近30天 不传默认当天") Integer searchDay,
+                                                                          @ApiParam("页标") Integer pageNo, @ApiParam("页码") Integer pageSize) {
+        return ProResult.success(changePlayerInfoService.getCommissionRecords(searchDay, pageNo, pageSize));
+    }
+
+    @GetMapping("getCommissionRecordsAssemble")
+    @ApiOperation(value = "收藏品", notes = "收藏品")
+    public ProResult<?> getCommissionRecordsAssemble(@ApiParam("查询类型 1.当天 2.昨天 3.近7天 4.近30天 不传默认当天") Integer searchDay,
+                                                     @ApiParam("页标") Integer pageNo, @ApiParam("页码") Integer pageSize) {
+        return ProResult.success(changePlayerInfoService.getCommissionRecordsAssemble(searchDay, pageNo, pageSize));
     }
 
     @GetMapping("getTodayCommission")
     @ApiOperation(value = "未领取佣金", notes = "未领取佣金")
     public ProResult<TodayCommissionOutDto> getTodayCommission() {
         return ProResult.success(changePlayerInfoService.getTodayCommission());
-    }
-
-    @GetMapping("getCommissionRecords")
-    @ApiOperation(value = "佣金记录", notes = "佣金记录")
-    public ProResult<IPage<CommissionRecordsOutDto>> getCommissionRecords(@ApiParam("查询类型 1.当天 2.昨天 3.近7天 4.近30天 不传默认当天") Integer searchDay, @ApiParam("页标") Integer pageNo, @ApiParam("页码") Integer pageSize) {
-        return ProResult.success(changePlayerInfoService.getCommissionRecords(searchDay, pageNo, pageSize));
-    }
-
-    @GetMapping("getCommissionRecordsAssemble")
-    @ApiOperation(value = "佣金记录总值", notes = "佣金记录总值")
-    public ProResult<?> getCommissionRecordsAssemble(@ApiParam("查询类型 1.当天 2.昨天 3.近7天 4.近30天 不传默认当天") Integer searchDay, @ApiParam("页标") Integer pageNo, @ApiParam("页码") Integer pageSize) {
-        return ProResult.success(changePlayerInfoService.getCommissionRecordsAssemble(searchDay, pageNo, pageSize));
-    }
-
-    @GetMapping("getSubordinateEvents")
-    @ApiOperation(value = "下级佣金事件", notes = "下级佣金事件")
-    public ProResult<IPage<SubordinateEventsOutDto>> getSubordinateEvents(PlayerInDto playerInDto) {
-        return ProResult.success(changePlayerInfoService.getSubordinateEvents(playerInDto));
     }
 
     @GetMapping("getCommissionCollection")
@@ -137,7 +184,15 @@ public class ChangePlayerInfoController {
 
     @GetMapping("getContactInformation")
     @ApiOperation(value = "邀请支持工具", notes = "邀请支持工具")
-    public ProResult<List<ContactInformationOutDto>> getContactInformation(){
+    public ProResult<List<ContactInformationOutDto>> getContactInformation() {
         return ProResult.success(changePlayerInfoService.getContactInformation());
     }
+
+    @GetMapping("getGameBrandTree")
+    @ApiOperation(value = "游戏类型下拉框", notes = "游戏类型下拉框")
+    public ProResult<List<GameBrandTree>> getGameBrandTree() {
+        return ProResult.success(changePlayerInfoService.getGameBrandTree());
+    }
+
+
 }

@@ -4,6 +4,8 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import org.jeecg.common.system.vo.PageListVo;
 
+import javax.validation.constraints.NotEmpty;
+
 /**
  * @author lw
  * @date 2023-11-27
@@ -15,8 +17,10 @@ public class PlayerInDto extends PageListVo {
     private String playerId;
 
     @ApiModelProperty(value = "开始日期")
+    @NotEmpty(message = "Cannot be empty")
     private String startTime;
 
     @ApiModelProperty(value = "结束日期")
+    @NotEmpty(message = "Cannot be empty")
     private String endTime;
 }

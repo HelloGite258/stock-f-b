@@ -13,6 +13,9 @@ public class SubordinateEventsOutDto {
     @ApiModelProperty(value = "玩家账号")
     private String playerId;
 
+    @ApiModelProperty(value = "VIP等级")
+    private Integer level;
+
     @ApiModelProperty(value = "统计开始日期")
     private String startTime;
 

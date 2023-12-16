@@ -15,18 +15,21 @@ public interface ChangePlayerInfoService {
 
     /**
      * 获取邀请奖励信息
+     *
      * @return
      */
     InviteConfigDto queryInviteCarouseConfigList();
 
     /**
      * 领取对应邀请人数的奖励
+     *
      * @param inviteNum
      */
     void getInviteCarouseReward(Integer inviteNum, HttpServletRequest request);
 
     /**
      * 获取收益总数居
+     *
      * @return MyInvitationDataOutDto
      */
     MyInvitationDataOutDto getMySubordinates();
@@ -58,4 +61,16 @@ public interface ChangePlayerInfoService {
     List<ContactInformationOutDto> getContactInformation();
 
     BettingStatisticsSummaryOutDto getBettingStatisticsSummary(PlayerInDto playerInDto);
+
+    RechargeStatisticsSummaryOutDto getRechargeStatisticsSummary(PlayerInDto playerInDto);
+
+    PlayerSubordinateSummaryOutDto getPlayerSubordinateSummary(PlayerInDto playerInDto);
+
+    ContributingUsersOutDtoSummary getPlayersSubordinateSummary(PlayerInDto playerInDto);
+
+    IPage<SubordinateDataDetailsOutDto> getContributingUsersDetails(Integer pageNo, Integer pageSize, String startTime, Integer gameType, String playerId);
+
+    SubordinateDetailsSummaryOutDto getContributingUsersSummaryDetails(String startTime, Integer gameType, String playerId);
+
+    BettingStatisticsDetailsSummaryOutDto getBettingStatisticsDetails(Integer pageNo, Integer pageSize, String startTime, String endTime, Integer gameType, Long playerId);
 }

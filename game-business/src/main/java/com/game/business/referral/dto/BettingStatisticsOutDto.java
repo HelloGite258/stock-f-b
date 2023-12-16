@@ -12,11 +12,20 @@ import java.math.BigDecimal;
 @Data
 public class BettingStatisticsOutDto {
 
-    @ApiModelProperty(value = "玩家账号")
-    private String playerId;
+    @ApiModelProperty(value = "玩家ID")
+    private Long playerId;
 
-    @ApiModelProperty(value = "统计日期")
+    @ApiModelProperty(value = "玩家账号")
+    private String playerAccount;
+
+    @ApiModelProperty(value = "VIP等级")
+    private Integer level;
+
+    @ApiModelProperty(value = "统计开始日期")
     private String statisticalTime;
+
+    @ApiModelProperty(value = "统计结束日期")
+    private String statisticalEndTime;
 
     @ApiModelProperty(value = "有效投注")
     private BigDecimal effectiveBetting;

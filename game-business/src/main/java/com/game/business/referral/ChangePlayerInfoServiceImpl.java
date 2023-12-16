@@ -12,7 +12,6 @@ import com.game.business.referral.dto.*;
 import com.game.business.referral.mapper.ChangePlayerInfoMapper;
 import com.game.business.referral.mapper.ReferralBenefitMapper;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
-import com.game.business.webConfig.WebConfigService;
 import com.game.business.welfareDeliveryLogs.WelfareDeliveryLogsService;
 import com.game.business.welfareDeliveryLogs.mapper.WelfareDeliveryLogsMapper;
 import com.game.utils.TimeQueryUtil;
@@ -416,6 +415,55 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         Long playerId = ThreadLocalUserData.getUser().getPlayerId();
         return referralBenefitMapper.getBettingStatisticsSummary(playerInDto, playerId, getPlayerReferralInfo(playerId));
     }
+
+    @Override
+    public RechargeStatisticsSummaryOutDto getRechargeStatisticsSummary(PlayerInDto playerInDto) {
+        Long playerId = ThreadLocalUserData.getUser().getPlayerId();
+        return referralBenefitMapper.getRechargeStatisticsSummary(playerInDto, playerId, getPlayerReferralInfo(playerId));
+    }
+
+    @Override
+    public PlayerSubordinateSummaryOutDto getPlayerSubordinateSummary(PlayerInDto playerInDto) {
+        Long playerId = ThreadLocalUserData.getUser().getPlayerId();
+        return referralBenefitMapper.getPlayerSubordinateSummary(playerInDto, playerId, getPlayerReferralInfo(playerId));
+    }
+
+    @Override
+    public ContributingUsersOutDtoSummary getPlayersSubordinateSummary(PlayerInDto playerInDto) {
+        return referralBenefitMapper.getPlayersSubordinateSummary(playerInDto, ThreadLocalUserData.getUser().getPlayerId());
+    }
+
+    @Override
+    public IPage<SubordinateDataDetailsOutDto> getContributingUsersDetails(Integer pageNo, Integer pageSize, String startTime, Integer gameType, String playerId) {
+        Page<SubordinateDataDetailsOutDto> page = new Page<>(pageNo, pageSize);
+        return referralBenefitMapper.getContributingUsersDetails(page, startTime, gameType, ThreadLocalUserData.getUser().getPlayerId(), playerId);
+    }
+
+    @Override
+    public SubordinateDetailsSummaryOutDto getContributingUsersSummaryDetails(String startTime, Integer gameType, String playerId) {
+        return referralBenefitMapper.getContributingUsersSummaryDetails(startTime, gameType, ThreadLocalUserData.getUser().getPlayerId(), playerId);
+    }
+
+    @Override
+    public BettingStatisticsDetailsSummaryOutDto getBettingStatisticsDetails(Integer pageNo, Integer pageSize, String startTime, String endTime, Integer gameType, Long playerId) {
+        Page<BettingStatisticsDetailsOutDto> page = new Page<>(pageNo, pageSize);
+        IPage<BettingStatisticsDetailsOutDto> bettingStatisticsDetails = referralBenefitMapper.getBettingStatisticsDetails(page, startTime, endTime, gameType, playerId);
+        BettingStatisticsDetailsSummaryOutDto bettingStatisticsDetailsSummaryOutDto = new BettingStatisticsDetailsSummaryOutDto();
+        BigDecimal bettingAmount = new BigDecimal(0);
+        Integer betsNumber = 0;
+        BigDecimal winLose = new BigDecimal(0);
+        for (BettingStatisticsDetailsOutDto bettingStatisticsDetailsOutDto : bettingStatisticsDetails.getRecords()) {
+            bettingAmount = bettingAmount.add(bettingStatisticsDetailsOutDto.getBettingAmount());
+            betsNumber++;
+            winLose = winLose.add(bettingStatisticsDetailsOutDto.getWinLose());
+        }
+        bettingStatisticsDetailsSummaryOutDto.setBetsNumber(betsNumber);
+        bettingStatisticsDetailsSummaryOutDto.setBettingAmount(bettingAmount);
+        bettingStatisticsDetailsSummaryOutDto.setWinLose(winLose);
+        bettingStatisticsDetailsSummaryOutDto.setBettingStatisticsDetailsOutDtoIPage(bettingStatisticsDetails);
+        return bettingStatisticsDetailsSummaryOutDto;
+    }
+
 
     private Integer getPlayerReferralInfo(Long playerId) {
         Integer path = referralBenefitMapper.getPlayerReferralInfo(playerId);
