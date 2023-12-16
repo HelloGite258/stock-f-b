@@ -270,18 +270,8 @@ public class PlayerServiceImpl implements PlayerService {
         //生成玩家token
         String token = PlayerLoginUtils.attachPlayerInfo(dto, playerInfo, redisUtil, brazilPlayerInfoMapper);
         //返回对象
-        PlayerLoginOutDto outDto = new PlayerLoginOutDto();
-        outDto.setPlayerId(playerInfo.getId());
-        outDto.setRealBalance(playerInfo.getMoney());
+        PlayerLoginOutDto outDto = new PlayerLoginOutDto(playerInfo);
         outDto.setToken(token);
-        outDto.setAccountId(playerInfo.getCustId());
-        outDto.setPlayerVipLevel(playerInfo.getStatus());
-        outDto.setReferralCode(playerInfo.getId().toString());
-        outDto.setPlayerGrowthValue(playerInfo.getGrowthValue());
-        outDto.setRegisterTime(playerInfo.getRegisterTime());
-        outDto.setIcon(playerInfo.getCurrencyIcon());
-        outDto.setDepositNum(playerInfo.getDepositNum());
-        outDto.setRealName(playerInfo.getRealName());
         //获取下级vip配置
         BrazilPlayerVipInfo playerVipInfo = playerVipService.queryNextLevelInfo(playerInfo);
         if (playerVipInfo != null) {
@@ -292,7 +282,6 @@ public class PlayerServiceImpl implements PlayerService {
             outDto.setLevelUpGrowthValue(BigDecimal.ZERO);
             outDto.setPlayerGrowPercentage(new BigDecimal(100));
         }
-        outDto.setBindSecurityPassword(org.apache.commons.lang3.StringUtils.isNotBlank(playerInfo.getSecurityPassword()));
         loginLog.setLoginDomain(ThreadLocalUserData.getUserOrigin());
         BeanUtils.copyProperties(dto.getDeviceInfo(), loginLog);
         loginLog.setUserSystem(dto.getDeviceInfo().getSystem());
@@ -317,26 +306,8 @@ public class PlayerServiceImpl implements PlayerService {
         //获取下级vip配置
         BrazilPlayerVipInfo playerVipInfo = playerVipService.queryNextLevelInfo(player);
         // 返回对象
-        PlayerLoginOutDto outDto = new PlayerLoginOutDto();
-        outDto.setPlayerId(player.getId());
-        outDto.setRealBalance(player.getMoney());
-        outDto.setAccountId(player.getCustId());
-        outDto.setPlayerVipLevel(player.getStatus());
-        outDto.setReferralCode(player.getId().toString());
+        PlayerLoginOutDto outDto = new PlayerLoginOutDto(player);
         outDto.setToken(ThreadLocalUserData.getUser().getToken());
-        outDto.setPlayerGrowthValue(player.getGrowthValue());
-        outDto.setRegisterTime(player.getRegisterTime());
-        outDto.setCurrencyCode(player.getCurrencyCode());
-        outDto.setIcon(player.getCurrencyIcon());
-        outDto.setDepositNum(player.getDepositNum());
-        outDto.setRealName(player.getRealName());
-        outDto.setMobile(player.getMobile());
-        outDto.setEmail(player.getMailAddress());
-        outDto.setTelegram(player.getTelegram());
-        outDto.setFacebook(player.getFacebook());
-        outDto.setWhatsApp(player.getWhatsApp());
-        outDto.setInstagram(player.getInstagram());
-        outDto.setPortraitIndex(player.getPortraitIndex());
         if (playerVipInfo != null) {
             outDto.setLevelUpGrowthValue(playerVipInfo.getLevelUpDepositAmount());
             BigDecimal playerGrowPercentage = outDto.getPlayerGrowthValue().divide(outDto.getLevelUpGrowthValue(), 4, RoundingMode.HALF_UP);
@@ -345,7 +316,6 @@ public class PlayerServiceImpl implements PlayerService {
             outDto.setLevelUpGrowthValue(BigDecimal.ZERO);
             outDto.setPlayerGrowPercentage(new BigDecimal(100));
         }
-        outDto.setBindSecurityPassword(org.apache.commons.lang3.StringUtils.isNotBlank(player.getSecurityPassword()));
         //测试玩家-余额不足时自动加钱
         if (player.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST)) {
             if (player.getMoney().compareTo(new BigDecimal(100)) < 0) {

@@ -1,7 +1,10 @@
 package com.game.business.player.dto.out;
 
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 
 import java.math.BigDecimal;
 
@@ -11,6 +14,8 @@ import java.math.BigDecimal;
  * @since 2023-03-04 16:42
  */
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class PlayerLoginOutDto {
 
     @ApiModelProperty(value = "玩家ID")
@@ -92,4 +97,27 @@ public class PlayerLoginOutDto {
 
     @ApiModelProperty(value = "Instagram")
     private String instagram;
+
+
+    public PlayerLoginOutDto(BrazilPlayerInfo playerInfo){
+        this.setPlayerId(playerInfo.getId());
+        this.setRealBalance(playerInfo.getMoney());
+        this.setAccountId(playerInfo.getCustId());
+        this.setPlayerVipLevel(playerInfo.getStatus());
+        this.setReferralCode(playerInfo.getId().toString());
+        this.setPlayerGrowthValue(playerInfo.getGrowthValue());
+        this.setRegisterTime(playerInfo.getRegisterTime());
+        this.setCurrencyCode(playerInfo.getCurrencyCode());
+        this.setIcon(playerInfo.getCurrencyIcon());
+        this.setDepositNum(playerInfo.getDepositNum());
+        this.setRealName(playerInfo.getRealName());
+        this.setBindSecurityPassword(org.apache.commons.lang3.StringUtils.isNotBlank(playerInfo.getSecurityPassword()));
+        this.setMobile(playerInfo.getMobile());
+        this.setEmail(playerInfo.getMailAddress());
+        this.setTelegram(playerInfo.getTelegram());
+        this.setFacebook(playerInfo.getFacebook());
+        this.setWhatsApp(playerInfo.getWhatsApp());
+        this.setInstagram(playerInfo.getInstagram());
+        this.setPortraitIndex(playerInfo.getPortraitIndex());
+    }
 }
