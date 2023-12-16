@@ -501,7 +501,10 @@ public class GameServiceImpl implements GameService {
         String currency=agentInfo.getCurrencyCode();
         QueryGamePrizePoolOutDto dto=new QueryGamePrizePoolOutDto();
         //返回类型
-        BigDecimal poolAmount= GamePrizeJob.gamePrizePoolAmount;
+
+        Object obj=redisUtil.get(GamePrizeJob.gamePrizePoolKey);
+        BigDecimal gamePrizePoolAmount=obj==null?BigDecimal.ZERO:new BigDecimal(obj.toString());
+        BigDecimal poolAmount= gamePrizePoolAmount;
         if(currency.equals("IDR")){
             poolAmount=poolAmount.multiply(new BigDecimal(3000));
         }
