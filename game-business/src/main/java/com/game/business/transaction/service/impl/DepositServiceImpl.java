@@ -109,7 +109,7 @@ public class DepositServiceImpl implements DepositService {
                 outDto= createVirtualCurrencyOrder(dto, player);
             } else if (dto.getChannelType().equals("BANK") && dto.getPayId() != null) {
                 outDto=  createBankOrder(dto, player);
-            } else if (dto.getChannelType().equals("PIX")) {
+            } else if (dto.getChannelType().equals("PIX")||dto.getChannelType().equals("FAST-PAY")) {
                 outDto=  createPixDepositOrder(dto, player);
             } else {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1041);
