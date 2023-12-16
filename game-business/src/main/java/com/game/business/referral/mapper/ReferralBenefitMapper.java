@@ -54,5 +54,23 @@ public interface ReferralBenefitMapper {
 
     List<ContactInformationOutDto> getContactInformation();
 
-    BettingStatisticsSummaryOutDto getBettingStatisticsSummary(@Param("playerInDto") PlayerInDto playerInDto,@Param("playerId") Long playerId, @Param("path") Integer path);
+    BettingStatisticsSummaryOutDto getBettingStatisticsSummary(@Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId, @Param("path") Integer path);
+
+    RechargeStatisticsSummaryOutDto getRechargeStatisticsSummary(@Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId, @Param("path") Integer playerReferralInfo);
+
+    PlayerSubordinateSummaryOutDto getPlayerSubordinateSummary(@Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId, @Param("path") Integer playerReferralInfo);
+
+    ContributingUsersOutDtoSummary getPlayersSubordinateSummary(@Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId);
+
+    IPage<SubordinateDataDetailsOutDto> getContributingUsersDetails(Page<SubordinateDataDetailsOutDto> page, @Param("startTime") String startTime,
+                                                                    @Param("gameType") Integer gameType,
+                                                                    @Param("playerId") Long playerId, @Param("playerAccount") String playerAccount);
+
+    SubordinateDetailsSummaryOutDto getContributingUsersSummaryDetails(@Param("startTime") String startTime, @Param("gameType") Integer gameType, @Param("playerId") Long playerId, @Param("playerAccount") String playerAccount);
+
+    IPage<BettingStatisticsDetailsOutDto> getBettingStatisticsDetails(Page<BettingStatisticsDetailsOutDto> page,
+                                                                      @Param("startTime") String startTime,
+                                                                      @Param("endTime") String endTime,
+                                                                      @Param("gameType") Integer gameType,
+                                                                      @Param("playerId") Long playerId);
 }
