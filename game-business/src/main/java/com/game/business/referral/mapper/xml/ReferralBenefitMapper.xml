@@ -203,7 +203,7 @@
         gopi.cust_id as playerId,
         ifnull(gopi.totalin,0) as totalRecharge,
         ifnull(gopi.bet_sum_value,0) as playerTotalBet,
-        ( ifnull(gopi.totalin,0)- ifnull(gopi.totalout,0)) as playerWinOrLose
+        (ifnull(gopi.totalin,0) - ifnull(gopi.totalout,0)) as playerWinOrLose
         from game_oc_player_referral_info gopri
         left join game_oc_player_info gopi on gopi.id = gopri.player_id
         <where>
