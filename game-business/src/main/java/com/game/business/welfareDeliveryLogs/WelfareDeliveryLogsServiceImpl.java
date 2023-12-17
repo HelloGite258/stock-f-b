@@ -126,11 +126,9 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
         welfareDeliveryLogsOutDto.setStatus(1);
         welfareDeliveryLogsOutDto.setWelfareType(brazilWelfareDeliveryLogsEntity.getWelfareType());
         if (WelfareConstants.WELFARE_TYPE_REFERRAL_TYPE.equals(brazilWelfareDeliveryLogsEntity.getWelfareType())) {
+            opPlayerBalanceInDto.setOperator("Subordinate Betting Rebate");
             if (brazilWelfareDeliveryLogsEntity.getStatisticalDate() != null) {
-                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-                String dateStr = sdf.format(brazilWelfareDeliveryLogsEntity.getStatisticalDate());
-                opPlayerBalanceInDto.setOperator("Subordinate Betting Rebate");
-                opPlayerBalanceInDto.setOperateSource("Rebate Date " + dateStr);
+                opPlayerBalanceInDto.setOperateSource("Rebate Date " + new SimpleDateFormat("yyyy-MM-dd").format(brazilWelfareDeliveryLogsEntity.getStatisticalDate()));
             }
             brazilReferralBenefitMapper.updateCompleteReferral(brazilWelfareDeliveryLogsEntity.getPlayerId(), brazilWelfareDeliveryLogsEntity.getStatisticalDate().format(COMMON_YDM_FORMATTER));
         }

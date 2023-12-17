@@ -18,32 +18,6 @@
                   and REFERRAL_STATUS = 0)                   as lastCommission
     </select>
 
-    <select id="getLowerLevelTotalBettingData"
-            resultType="com.game.business.referral.dto.LowerLevelTotalBettingDataOutDto">
-        SELECT totalNumber,
-        (betInAmount - betInAmountCancel) AS totalBetting,
-        (betInAmount - betInAmountCancel - betOutAmount) AS totalBettingDifference
-        from (SELECT
-        ifnull(SUM(bet_in_count),0) AS totalNumber,
-        ifnull(SUM(bet_in_amount),0) AS betInAmount,
-        ifnull(SUM(bet_in_amount_cancel),0) AS betInAmountCancel,
-        ifnull(SUM(bet_out_amount),0) AS betOutAmount
-        from game_oc_statistical_bet_hour_log gosbhl
-        left join game_oc_player_referral_info gopri
-        on gopri.player_id = gosbhl.player_id
-        <where>
-            gopri.deduct_status = false
-            and gopri.avail_flag = true
-            <if test="playerId!=null">
-                and gopri.parent_player_id = #{playerId}
-            </if>
-            <if test="agentId!=null">
-                and gosbhl.agent_id = ${agentId}
-            </if>
-        </where>
-        ) as alltb
-    </select>
-
     <select id="getLowerLevelTotalData" resultType="com.game.business.referral.dto.LowerLevelTotalDataOutDto">
         select changePlayerInfoCount,
                effectivePlayerCount,
@@ -69,6 +43,32 @@
                                 on gopri.player_info_pkid = gosbhl.player_id
              where gosbhl.parent_player_id = #{playerId}) as lowerLevelBenefits
                  )
+    </select>
+
+    <select id="getLowerLevelTotalBettingData"
+            resultType="com.game.business.referral.dto.LowerLevelTotalBettingDataOutDto">
+        SELECT totalNumber,
+        (betInAmount - betInAmountCancel) AS totalBetting,
+        (betInAmount - betInAmountCancel - betOutAmount) AS totalBettingDifference
+        from (SELECT
+        ifnull(SUM(bet_in_count),0) AS totalNumber,
+        ifnull(SUM(bet_in_amount),0) AS betInAmount,
+        ifnull(SUM(bet_in_amount_cancel),0) AS betInAmountCancel,
+        ifnull(SUM(bet_out_amount),0) AS betOutAmount
+        from game_oc_statistical_bet_hour_log gosbhl
+        left join game_oc_player_referral_info gopri
+        on gopri.player_id = gosbhl.player_id
+        <where>
+            gopri.deduct_status = false
+            and gopri.avail_flag = true
+            <if test="playerId!=null">
+                and gopri.parent_player_id = #{playerId}
+            </if>
+            <if test="agentId!=null">
+                and gosbhl.agent_id = ${agentId}
+            </if>
+        </where>
+        ) as alltb
     </select>
 
     <select id="getContributingUsers" resultType="com.game.business.referral.dto.SubordinateDataOutDto">
@@ -218,6 +218,7 @@
         </where>
         order by gopi.register_time desc
     </select>
+
     <select id="getPlayerSubordinateSummary"
             resultType="com.game.business.referral.dto.PlayerSubordinateSummaryOutDto">
         select ifnull(sum(1),0) as totalRechargeTimes,
@@ -269,104 +270,6 @@
         </where>
         order by gopi.register_time desc
     </select>
-
-
-
-    <select id="getGameBrandTree" resultType="com.game.business.referral.dto.GameBrandTree"
-            parameterType="java.lang.String">
-        select category_name as 'key', id as value
-        from game_oc_game_category
-    </select>
-
-    <select id="getPlayerRegistrationInformation"
-            resultType="com.game.business.referral.dto.PlayerRegistrationInformationOutDto">
-        select gopi.cust_id as playerId,
-               gopi.status as level,
-               gopi.register_time,
-               max(gopll.login_time) as last_login_time,
-               gopi.player_role,
-               gopri.avail_flag
-        from game_oc_player_referral_info gopri
-        left join game_oc_player_info gopi on gopi.id = gopri.player_id
-        left join game_oc_player_login_log gopll on gopi.id = gopll.player_id
-        <where>
-            gopri.deduct_status = false
-            and gopri.parent_player_id = #{playerId}
-            <if test="playerRegistrationInDto.playerId != null and playerRegistrationInDto.playerId != ''">
-                and gopi.cust_id = #{playerRegistrationInDto.playerId}
-            </if>
-            <if test="playerRegistrationInDto.type != null ">
-                and gopri.avail_flag = #{playerRegistrationInDto.type}
-            </if>
-        </where>
-        group by gopi.cust_id,gopi.status,gopi.register_time,gopi.player_role,gopri.avail_flag
-        order by gopi.register_time desc
-    </select>
-
-    <select id="getTodayCommission" resultType="java.math.BigDecimal">
-        select ifnull(sum(REFERRAL_AMOUNT), 0)
-        from game_oc_referral_benefit_info
-        where AGENT_ID = #{agentId}
-          and parent_player_info_pkid = #{playerId}
-          and referral_status = 0
-    </select>
-
-    <select id="getCommissionRecords" resultType="com.game.business.referral.dto.CommissionRecordsOutDto">
-        select ifnull(sum(REFERRAL_AMOUNT), 0)  as commission,
-               count(distinct player_info_pkid) as collaboratorsNumber,
-               operate_date                     as collectionTime
-        from game_oc_referral_benefit_info
-        where AGENT_ID = #{agentId}
-          and parent_player_info_pkid = #{playerId}
-          and operate_date between concat(#{timeQuery.startTime}, ' 00:00:00') and concat(#{timeQuery.endTime}, ' 23:59:59')
-        group by operate_date
-        order by operate_date desc
-    </select>
-
-    <select id="getCommissionRecordsAssemble" resultType="java.math.BigDecimal">
-        select ifnull(sum(REFERRAL_AMOUNT), 0)
-        from game_oc_referral_benefit_info
-        where AGENT_ID = #{agentId}
-          and parent_player_info_pkid = #{playerId}
-          and operate_date between concat(#{timeQuery.startTime}, ' 00:00:00') and concat(#{timeQuery.endTime}, ' 23:59:59')
-    </select>
-
-    <select id="getSubordinateEvents" resultType="com.game.business.referral.dto.SubordinateEventsOutDto">
-        select ifnull(sum(referral_amount), 0) as agentCommission,
-        ifnull(sum(amount), 0) as operateMoney,
-        gorbi.referral_odds as referralOdds,
-        1 as referralLevel,
-        gopi.cust_id as playerId,
-        gopi.status as level,
-        max(gorbi.operate_date)as endTime,
-        min(gorbi.operate_date) as startTime
-        from game_oc_referral_benefit_info gorbi
-        left join game_oc_game_info gogi on gorbi.game_id = gogi.game_id and gorbi.game_type = gogi.game_brand
-        left join game_oc_game_brand gogb on gogb.id = gogi.game_brand
-        left join game_oc_player_info gopi on gopi.id = gorbi.player_info_pkid
-        where gorbi.agent_id = #{agentId}
-        and gorbi.parent_player_info_pkid = #{playerId}
-        <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
-            and gopi.cust_id = #{playerInDto.playerId}
-        </if>
-        and gorbi.operate_date between concat(#{playerInDto.startTime}, ' 00:00:00') and concat(#{playerInDto.endTime},'
-        23:59:59')
-        group by gopi.cust_id,gorbi.referral_odds,gopi.status
-    </select>
-    <select id="getPlayerReferralInfo" resultType="java.lang.Integer" parameterType="java.lang.Long">
-        select JSON_LENGTH(path), 0
-        from game_oc_player_referral_info
-        where player_id = #{playerId}
-    </select>
-    <select id="getContactInformation" resultType="com.game.business.referral.dto.ContactInformationOutDto">
-        select sdi.item_value as 'key', sdi.item_text as 'value'
-        from sys_dict_item sdi
-                 left join sys_dict sd on sdi.dict_id = sd.id
-        where sd.dict_code = 'contact_information'
-          and sdi.status = true
-    </select>
-
-
 
     <select id="getRechargeStatisticsSummary"
             resultType="com.game.business.referral.dto.RechargeStatisticsSummaryOutDto">
@@ -582,4 +485,101 @@
                   concat(#{endTime}, ' 23:59:59')) tablea
         order by statisticalTime desc
     </select>
+
+    <select id="getPlayerRegistrationInformation"
+            resultType="com.game.business.referral.dto.PlayerRegistrationInformationOutDto">
+        select gopi.cust_id as playerId,
+               gopi.status as level,
+               gopi.register_time,
+               max(gopll.login_time) as last_login_time,
+               gopi.player_role,
+               gopri.avail_flag
+        from game_oc_player_referral_info gopri
+        left join game_oc_player_info gopi on gopi.id = gopri.player_id
+        left join game_oc_player_login_log gopll on gopi.id = gopll.player_id
+        <where>
+            gopri.deduct_status = false
+            and gopri.parent_player_id = #{playerId}
+            <if test="playerRegistrationInDto.playerId != null and playerRegistrationInDto.playerId != ''">
+                and gopi.cust_id = #{playerRegistrationInDto.playerId}
+            </if>
+            <if test="playerRegistrationInDto.type != null ">
+                and gopri.avail_flag = #{playerRegistrationInDto.type}
+            </if>
+        </where>
+        group by gopi.cust_id,gopi.status,gopi.register_time,gopi.player_role,gopri.avail_flag
+        order by gopi.register_time desc
+    </select>
+
+    <select id="getSubordinateEvents" resultType="com.game.business.referral.dto.SubordinateEventsOutDto">
+        select ifnull(sum(referral_amount), 0) as agentCommission,
+        ifnull(sum(amount), 0) as operateMoney,
+        gorbi.referral_odds as referralOdds,
+        1 as referralLevel,
+        gopi.cust_id as playerId,
+        gopi.status as level,
+        max(gorbi.operate_date)as endTime,
+        min(gorbi.operate_date) as startTime
+        from game_oc_referral_benefit_info gorbi
+        left join game_oc_game_info gogi on gorbi.game_id = gogi.game_id and gorbi.game_type = gogi.game_brand
+        left join game_oc_game_brand gogb on gogb.id = gogi.game_brand
+        left join game_oc_player_info gopi on gopi.id = gorbi.player_info_pkid
+        where gorbi.agent_id = #{agentId}
+        and gorbi.parent_player_info_pkid = #{playerId}
+        <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
+            and gopi.cust_id = #{playerInDto.playerId}
+        </if>
+        and gorbi.operate_date between concat(#{playerInDto.startTime}, ' 00:00:00') and concat(#{playerInDto.endTime},'
+        23:59:59')
+        group by gopi.cust_id,gorbi.referral_odds,gopi.status
+    </select>
+
+    <select id="getCommissionRecords" resultType="com.game.business.referral.dto.CommissionRecordsOutDto">
+        select ifnull(sum(REFERRAL_AMOUNT), 0)  as commission,
+               count(distinct player_info_pkid) as collaboratorsNumber,
+               operate_date                     as collectionTime
+        from game_oc_referral_benefit_info
+        where AGENT_ID = #{agentId}
+          and parent_player_info_pkid = #{playerId}
+          and operate_date between concat(#{timeQuery.startTime}, ' 00:00:00') and concat(#{timeQuery.endTime}, ' 23:59:59')
+        group by operate_date
+        order by operate_date desc
+    </select>
+
+    <select id="getCommissionRecordsAssemble" resultType="java.math.BigDecimal">
+        select ifnull(sum(REFERRAL_AMOUNT), 0)
+        from game_oc_referral_benefit_info
+        where agent_id = #{agentId}
+          and parent_player_info_pkid = #{playerId}
+          and operate_date between concat(#{timeQuery.startTime}, ' 00:00:00') and concat(#{timeQuery.endTime}, ' 23:59:59')
+    </select>
+
+    <select id="getTodayCommission" resultType="java.math.BigDecimal">
+        select ifnull(sum(REFERRAL_AMOUNT), 0)
+        from game_oc_referral_benefit_info
+        where AGENT_ID = #{agentId}
+          and parent_player_info_pkid = #{playerId}
+          and referral_status = 0
+    </select>
+
+    <select id="getContactInformation" resultType="com.game.business.referral.dto.ContactInformationOutDto">
+        select sdi.item_value as 'key', sdi.item_text as 'value'
+        from sys_dict_item sdi
+                 left join sys_dict sd on sdi.dict_id = sd.id
+        where sd.dict_code = 'contact_information'
+          and sdi.status = true
+    </select>
+
+    <select id="getGameBrandTree" resultType="com.game.business.referral.dto.GameBrandTree"
+            parameterType="java.lang.String">
+        select category_name as 'key', id as value
+        from game_oc_game_category
+    </select>
+
+    <select id="getPlayerReferralInfo" resultType="java.lang.Integer" parameterType="java.lang.Long">
+        select JSON_LENGTH(path), 0
+        from game_oc_player_referral_info
+        where player_id = #{playerId}
+    </select>
+
 </mapper>
