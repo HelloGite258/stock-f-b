@@ -26,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -114,10 +115,9 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
         opPlayerBalanceInDto.setOpAmount(brazilWelfareDeliveryLogsEntity.getOperateAmount());
         opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_REWARD);
 
-
         verificationOfWithdrawalLogService.upVerificationOfWithdrawal(brazilWelfareDeliveryLogsEntity.getAgentId(),
                 brazilWelfareDeliveryLogsEntity.getPlayerId(), BigDecimal.ZERO, brazilWelfareDeliveryLogsEntity.getOperateAmount(),
-                BigDecimal.ZERO, rate, brazilWelfareDeliveryLogsEntity.getId(),false);
+                BigDecimal.ZERO, rate, brazilWelfareDeliveryLogsEntity.getId(), false);
 
         WelfareDeliveryLogsOutDto welfareDeliveryLogsOutDto = new WelfareDeliveryLogsOutDto();
         welfareDeliveryLogsOutDto.setId(brazilWelfareDeliveryLogsEntity.getId());
@@ -126,8 +126,12 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
         welfareDeliveryLogsOutDto.setStatus(1);
         welfareDeliveryLogsOutDto.setWelfareType(brazilWelfareDeliveryLogsEntity.getWelfareType());
         if (WelfareConstants.WELFARE_TYPE_REFERRAL_TYPE.equals(brazilWelfareDeliveryLogsEntity.getWelfareType())) {
-            opPlayerBalanceInDto.setOperator("Subordinate Betting Rebate");
-            opPlayerBalanceInDto.setOperateSource("Rebate Date " + brazilWelfareDeliveryLogsEntity.getStatisticalDate());
+            if (brazilWelfareDeliveryLogsEntity.getStatisticalDate() != null) {
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+                String dateStr = sdf.format(brazilWelfareDeliveryLogsEntity.getStatisticalDate());
+                opPlayerBalanceInDto.setOperator("Subordinate Betting Rebate");
+                opPlayerBalanceInDto.setOperateSource("Rebate Date " + dateStr);
+            }
             brazilReferralBenefitMapper.updateCompleteReferral(brazilWelfareDeliveryLogsEntity.getPlayerId(), brazilWelfareDeliveryLogsEntity.getStatisticalDate().format(COMMON_YDM_FORMATTER));
         }
         playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
