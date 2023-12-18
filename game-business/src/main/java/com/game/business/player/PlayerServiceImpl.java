@@ -634,9 +634,6 @@ public class PlayerServiceImpl implements PlayerService {
 
     @Override
     public void bindingPlayerInfo(PlayerBindInDto playerBindInDto) {
-        if (StringUtils.isBlank(playerBindInDto.getMobile()) && StringUtils.isBlank(playerBindInDto.getEmail()) && StringUtils.isBlank(playerBindInDto.getTelegram())) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1094);
-        }
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         BrazilPlayerInfo playerInfo = player.getPlayerInfo();
         if (StringUtils.isNotBlank(playerBindInDto.getMobile())) {
