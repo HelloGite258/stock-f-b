@@ -18,13 +18,19 @@ public class PlayerRegistrationInformationOutDto {
     @ApiModelProperty(value = "注册时间")
     private String registerTime;
 
+    @ApiModelProperty(value = "状态")
+    private Boolean playerStatus;
+
     @ApiModelProperty(value = "上次登录时间")
     private String lastLoginTime;
+
+    @ApiModelProperty(value = "登录次数")
+    private String lastLoginNumber;
 
     @ApiModelProperty(value = "角色 0.普通 1.代理 2.客服")
     private Integer playerRole;
 
-    @ApiModelProperty(value = "是否有效玩家")
+    @ApiModelProperty(value = "初始存款")
     private Boolean availFlag;
 
     @ApiModelProperty(value = "在线状态")
