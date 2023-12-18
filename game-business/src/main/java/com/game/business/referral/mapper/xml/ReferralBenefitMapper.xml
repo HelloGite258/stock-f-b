@@ -335,8 +335,8 @@
         from(select
         totalWinLose,
         totalBetting,
-        substring_index(tableb.combined_column, ',', 1) AS directBetting,
-        substring_index(substring_index(tableb.combined_column, ',', 2), ',', -1) AS directWinLose from
+        cast(ifnull(substring_index(tableb.combined_column, ',', 1),0) as decimal(10,3)) AS directBetting,
+        cast(ifnull(substring_index(substring_index(tableb.combined_column, ',', 2), ',', -1),0) as decimal(10,3)) AS directWinLose from
         (select (select
         concat(ifnull(sum(bet_in_amount),0) - ifnull(sum(bet_in_amount_cancel),0),',',
         ifnull(sum(bet_out_amount),0) - ifnull(sum(bet_in_amount),0) - ifnull(sum(bet_in_amount_cancel),0))
