@@ -495,7 +495,7 @@
                gopi.register_time,
                max(gopll.login_time) as last_login_time,
                sum(1) as lastLoginNumber,
-               gopi.lock_flag as playerStatus,
+               if(gopi.lock_flag = 0,1,0) as playerStatus,
                gopi.player_role,
                gopri.avail_flag
         from game_oc_player_referral_info gopri
