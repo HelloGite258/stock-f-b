@@ -149,8 +149,8 @@ public class GameServiceImpl implements GameService {
             list = processLottery(list);
         }
         //排序
-        list.sort(Comparator.comparing(GameOrBrandDtoOut::getGameOrder));
-        list.sort(Comparator.comparing(GameOrBrandDtoOut::getIsHot).reversed());
+        //list.sort(Comparator.comparing(GameOrBrandDtoOut::getGameOrder));
+        list.sort(Comparator.comparing(GameOrBrandDtoOut::getGameOrder).thenComparing(GameOrBrandDtoOut::getIsHot).reversed());
         return list;
     }
 
