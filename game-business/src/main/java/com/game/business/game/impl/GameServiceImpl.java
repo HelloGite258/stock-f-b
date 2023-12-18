@@ -509,10 +509,10 @@ public class GameServiceImpl implements GameService {
             poolAmount=poolAmount.multiply(new BigDecimal(3000));
         }
         //设置热门游戏图标
-        List<GameInfoEntity> gameList = gameListService.gameList(GameConstants.GAME_TYPE_PG);
+        List<GameOrBrandDtoOut> gameList = this.getGameList(agentInfo.getId(),0,0,null);
         List<String> list=new ArrayList<>();
         for (int i = 0; i < 4; i++) {
-            list.add(gameList.get(i).getGameImg());
+            list.add(gameList.get(i).getImage());
         }
         dto.setGameImgs(list);
         dto.setPrizePool(poolAmount);
