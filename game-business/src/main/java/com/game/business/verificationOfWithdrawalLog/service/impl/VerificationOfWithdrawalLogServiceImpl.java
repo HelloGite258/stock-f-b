@@ -31,8 +31,14 @@ public class VerificationOfWithdrawalLogServiceImpl implements VerificationOfWit
      * @param relevancyId   关联单号 充值记录表id
      */
     @Override
-    public void upVerificationOfWithdrawal(Long agentId, Long playerId, BigDecimal operateAmount, BigDecimal rewardMoney,
-                                           BigDecimal rewardMoneyRate, BigDecimal rate,  Long relevancyId,Boolean isWithdrawDisabled) {
+    public void upVerificationOfWithdrawal(Long agentId,
+                                           Long playerId,
+                                           BigDecimal operateAmount,
+                                           BigDecimal rewardMoney,
+                                           BigDecimal rewardMoneyRate,
+                                           BigDecimal rate,
+                                           Long relevancyId,
+                                           Boolean isWithdrawDisabled) {
         BrazilVerificationOfWithdrawalLog brazilVerificationOfWithdrawalLog = new BrazilVerificationOfWithdrawalLog();
         brazilVerificationOfWithdrawalLog.setAgentId(agentId);
         brazilVerificationOfWithdrawalLog.setPlayerId(playerId);

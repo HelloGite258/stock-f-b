@@ -22,6 +22,7 @@ import org.jeecg.modules.system.entity.brazil.BrazilPlayerVipInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerVipInfoMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
@@ -96,9 +97,7 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
                 .eq(BrazilWelfareDeliveryLogsEntity::getStatisticalDate, LocalDate.now())
                 .eq(BrazilWelfareDeliveryLogsEntity::getClickIp, ThreadLocalUserData.getUserIp()));
         if (ipClick > 0) {
-            // 如果同ip领取则将奖励直接过期
-            brazilWelfareDeliveryLogsEntity.setStatus(2);
-            welfareDeliveryLogsMapper.updateById(brazilWelfareDeliveryLogsEntity);
+            this.welfareDeliveryInvaild(brazilWelfareDeliveryLogsEntity);
             throw new ServiceBaseException(ServiceErrorCode.ERROR1031);
         }
         //设置订单id
@@ -114,10 +113,13 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
         opPlayerBalanceInDto.setAgentId(brazilWelfareDeliveryLogsEntity.getAgentId());
         opPlayerBalanceInDto.setOpAmount(brazilWelfareDeliveryLogsEntity.getOperateAmount());
         opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_REWARD);
+        //袭击返利福利类型 不增加打码
+        if (!WelfareConstants.WELFARE_TYPE_REFERRAL_TYPE.equals(brazilWelfareDeliveryLogsEntity.getWelfareType())) {
+            verificationOfWithdrawalLogService.upVerificationOfWithdrawal(brazilWelfareDeliveryLogsEntity.getAgentId(),
+                    brazilWelfareDeliveryLogsEntity.getPlayerId(), BigDecimal.ZERO, brazilWelfareDeliveryLogsEntity.getOperateAmount(),
+                    BigDecimal.ZERO, rate, brazilWelfareDeliveryLogsEntity.getId(), false);
+        }
 
-        verificationOfWithdrawalLogService.upVerificationOfWithdrawal(brazilWelfareDeliveryLogsEntity.getAgentId(),
-                brazilWelfareDeliveryLogsEntity.getPlayerId(), BigDecimal.ZERO, brazilWelfareDeliveryLogsEntity.getOperateAmount(),
-                BigDecimal.ZERO, rate, brazilWelfareDeliveryLogsEntity.getId(), false);
 
         WelfareDeliveryLogsOutDto welfareDeliveryLogsOutDto = new WelfareDeliveryLogsOutDto();
         welfareDeliveryLogsOutDto.setId(brazilWelfareDeliveryLogsEntity.getId());
@@ -134,6 +136,13 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
         }
         playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
         return welfareDeliveryLogsOutDto;
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void welfareDeliveryInvaild(BrazilWelfareDeliveryLogsEntity brazilWelfareDeliveryLogsEntity){
+        // 如果同ip领取则将奖励直接过期
+        brazilWelfareDeliveryLogsEntity.setStatus(2);
+        welfareDeliveryLogsMapper.updateById(brazilWelfareDeliveryLogsEntity);
     }
 
     @Override
