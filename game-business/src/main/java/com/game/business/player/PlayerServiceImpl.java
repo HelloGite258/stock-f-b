@@ -107,7 +107,7 @@ public class PlayerServiceImpl implements PlayerService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void registerPlayer(RegisterPlayerInDto dto) {
+    public void registerPlayer(RegisterPlayerInDto dto,String registrationType) {
         log.info("register,dto {}", JSONObject.toJSONString(dto));
         if (dto.getPassword().length() < 6 || dto.getPassword().length() > 20) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1087);
@@ -124,7 +124,9 @@ public class PlayerServiceImpl implements PlayerService {
         // 判断玩家账号是否重复
         checkPlayerAccount(dto.getPlayerAccount(), dto.getAgentId());
         //注册配置校验
-        registrationConfigurationService.playerRegisterVaildConfig(dto);
+        if(registrationType.equals("1")){
+            registrationConfigurationService.playerRegisterVaildConfig(dto);
+        }
         //手机验证码校验
         if (dto.getVerificationType() == 1 && StringUtils.isNotBlank(dto.getVerifyPhoneCode()) && StringUtils.isNotBlank(dto.getPhone())) {
             if (!smsVerifyService.verifyCode(dto.getPhone(), CacheConstant.PHONE_CODE_KEY_REGISTER_CACHE, dto.getVerifyPhoneCode())) {

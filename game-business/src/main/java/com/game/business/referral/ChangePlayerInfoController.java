@@ -210,7 +210,7 @@ public class ChangePlayerInfoController {
     @ApiOperation(value = "登记者提名", notes = "登记者提名")
     public ProResult<?> getNominatedJournalist(@RequestBody @Validated RegisterPlayerInDto dto) {
         dto.setReferralCode(ThreadLocalUserData.getUser().getPlayerId());
-        playerService.registerPlayer(dto);
+        playerService.registerPlayer(dto,"2");
         return ProResult.success();
     }
 }

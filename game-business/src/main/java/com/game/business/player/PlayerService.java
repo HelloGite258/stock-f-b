@@ -26,8 +26,9 @@ public interface PlayerService {
      * 玩家注册
      *
      * @param dto 注册信息
+     * @param registrationType 注册类型
      */
-    void registerPlayer(RegisterPlayerInDto dto);
+    void registerPlayer(RegisterPlayerInDto dto,String registrationType);
 
     /**
      * 玩家登录
