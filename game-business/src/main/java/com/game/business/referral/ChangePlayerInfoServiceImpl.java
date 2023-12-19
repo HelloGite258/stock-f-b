@@ -464,6 +464,10 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         return bettingStatisticsDetailsSummaryOutDto;
     }
 
+    @Override
+    public List<ProportionalCommitteeOutDto> getProportionalCommittee() {
+        return referralBenefitMapper.getProportionalCommittee(ThreadLocalUserData.getAgent().getId());
+    }
 
     private Integer getPlayerReferralInfo(Long playerId) {
         Integer path = referralBenefitMapper.getPlayerReferralInfo(playerId);

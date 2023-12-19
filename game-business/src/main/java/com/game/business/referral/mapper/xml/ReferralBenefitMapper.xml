@@ -586,4 +586,16 @@
         where player_id = #{playerId}
     </select>
 
+    <select id="getProportionalCommittee"
+            resultType="com.game.business.referral.dto.ProportionalCommitteeOutDto">
+        select ogb.id                                                as serialNumber,
+               ogb.brand_name,
+               sum(if(roi.referral_level = 1, roi.referral_odds, 0)) as firstLevelRebate,
+               sum(if(roi.referral_level = 2, roi.referral_odds, 0)) as secondLevelRebate,
+               sum(if(roi.referral_level = 3, roi.referral_odds, 0)) as thirdLevelRebate
+        from game_oc_game_brand ogb
+                 left join game_oc_referral_odds_info roi on roi.game_type = ogb.id and agent_id = #{agentId}
+        group by ogb.brand_name, ogb.id, agent_id
+        order by ogb.id
+    </select>
 </mapper>

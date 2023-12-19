@@ -2,7 +2,6 @@ package com.game.business.referral;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.game.business.referral.dto.*;
-import io.swagger.annotations.ApiParam;
 
 import javax.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
@@ -73,4 +72,7 @@ public interface ChangePlayerInfoService {
     SubordinateDetailsSummaryOutDto getContributingUsersSummaryDetails(String startTime, Integer gameType, String playerId);
 
     BettingStatisticsDetailsSummaryOutDto getBettingStatisticsDetails(Integer pageNo, Integer pageSize, String startTime, String endTime, Integer gameType, Long playerId);
+
+    List<ProportionalCommitteeOutDto> getProportionalCommittee();
+
 }
