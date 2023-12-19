@@ -4,7 +4,11 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.verificationOfWithdrawalLog.service.VerificationOfWithdrawalLogService;
 import org.jeecg.modules.brazil.base.utils.RandomUtils;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfoAdditional;
+import org.jeecg.modules.system.entity.brazil.BrazilVerificationOfWithdrawalConsumeLog;
 import org.jeecg.modules.system.entity.brazil.BrazilVerificationOfWithdrawalLog;
+import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoAdditionalMapper;
+import org.jeecg.modules.system.mapper.brazil.BrazilVerificationOfWithdrawalConsumeLogMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilVerificationOfWithdrawalLogMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -12,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Date;
 
 @Service
@@ -19,6 +24,10 @@ public class VerificationOfWithdrawalLogServiceImpl implements VerificationOfWit
 
     @Resource
     BrazilVerificationOfWithdrawalLogMapper brazilVerificationOfWithdrawalLogMapper;
+
+    private @Resource BrazilPlayerInfoAdditionalMapper playerInfoAdditionalMapper;
+
+    private @Resource BrazilVerificationOfWithdrawalConsumeLogMapper consumeLogMapper;
 
     /**
      * 增加玩家的提现要求打码标准
@@ -31,14 +40,9 @@ public class VerificationOfWithdrawalLogServiceImpl implements VerificationOfWit
      * @param relevancyId   关联单号 充值记录表id
      */
     @Override
-    public void upVerificationOfWithdrawal(Long agentId,
-                                           Long playerId,
-                                           BigDecimal operateAmount,
-                                           BigDecimal rewardMoney,
-                                           BigDecimal rewardMoneyRate,
-                                           BigDecimal rate,
-                                           Long relevancyId,
-                                           Boolean isWithdrawDisabled) {
+    public void upVerificationOfWithdrawal(Long agentId, Long playerId, BigDecimal operateAmount, BigDecimal rewardMoney,
+                                           BigDecimal rewardMoneyRate, BigDecimal rate,  Long relevancyId,Boolean isWithdrawDisabled) {
+        LocalDateTime now = LocalDateTime.now();
         BrazilVerificationOfWithdrawalLog brazilVerificationOfWithdrawalLog = new BrazilVerificationOfWithdrawalLog();
         brazilVerificationOfWithdrawalLog.setAgentId(agentId);
         brazilVerificationOfWithdrawalLog.setPlayerId(playerId);
@@ -50,14 +54,33 @@ public class VerificationOfWithdrawalLogServiceImpl implements VerificationOfWit
 //        brazilVerificationOfWithdrawalLog.setAssociateWelfare(welfareId);
         brazilVerificationOfWithdrawalLog.setRelevancyId(relevancyId);
         // 计算打码值
-        BigDecimal verificationValue = operateAmount.add(rewardMoney.multiply(rate));
-        if (verificationValue.compareTo(BigDecimal.ZERO) <= 0) {
-            return;
+        //BigDecimal verificationValue = operateAmount.add(rewardMoney.multiply(rate));
+        BigDecimal verificationValue = rewardMoney.multiply(rate);
+        if (verificationValue.compareTo(BigDecimal.ZERO) < 1) {
+            verificationValue = operateAmount;
         }
         brazilVerificationOfWithdrawalLog.setVerificationValue(verificationValue);
-        brazilVerificationOfWithdrawalLog.setUnFinishVerificationValue(verificationValue);
-        brazilVerificationOfWithdrawalLog.setIsWithdrawDisabledStatus(isWithdrawDisabled);
         brazilVerificationOfWithdrawalLogMapper.insert(brazilVerificationOfWithdrawalLog);
+        BrazilPlayerInfoAdditional brazilPlayerInfoAdditional;
+        if (playerInfoAdditionalMapper.selectCount(new LambdaQueryWrapper<BrazilPlayerInfoAdditional>().eq(BrazilPlayerInfoAdditional::getId, playerId)) == 0) {
+            brazilPlayerInfoAdditional = new BrazilPlayerInfoAdditional();
+            brazilPlayerInfoAdditional.setId(playerId);
+            brazilPlayerInfoAdditional.setUnfinishedVerificationValue(BigDecimal.ZERO);
+            playerInfoAdditionalMapper.insert(brazilPlayerInfoAdditional);
+        }
+        brazilPlayerInfoAdditional = playerInfoAdditionalMapper.selectOne(new LambdaQueryWrapper<BrazilPlayerInfoAdditional>().eq(BrazilPlayerInfoAdditional::getId, playerId).last(" FOR UPDATE"));
+        BrazilVerificationOfWithdrawalConsumeLog consumeLog = new BrazilVerificationOfWithdrawalConsumeLog();
+        consumeLog.setVerificationValueBefore(brazilPlayerInfoAdditional.getUnfinishedVerificationValue());
+        consumeLog.setVerificationValue(verificationValue);
+        consumeLog.setVerificationValueAfter(brazilPlayerInfoAdditional.getUnfinishedVerificationValue().add(verificationValue));
+        consumeLog.setOperateTime(now);
+        consumeLog.setAgentId(agentId);
+        consumeLog.setPlayerId(playerId);
+        consumeLog.setOperateType(3);
+        consumeLog.setRelevancyId(relevancyId);
+        consumeLogMapper.insert(consumeLog);
+        brazilPlayerInfoAdditional.setUnfinishedVerificationValue(brazilPlayerInfoAdditional.getUnfinishedVerificationValue().add(verificationValue));
+        playerInfoAdditionalMapper.updateById(brazilPlayerInfoAdditional);
     }
 
     @Override

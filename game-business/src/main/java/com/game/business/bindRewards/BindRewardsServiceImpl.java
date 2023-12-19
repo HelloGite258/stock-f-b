@@ -188,7 +188,7 @@ public class BindRewardsServiceImpl implements BindRewardsService {
                     //金币 福利日志 修改余额
                     brazilPlayerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
                     //增加打码
-                    verificationOfWithdrawalLogService.upVerificationOfWithdrawal(brazilPlayerInfo.getAgentId(), brazilPlayerInfo.getId(),
+                    verificationOfWithdrawalLogService. upVerificationOfWithdrawal(brazilPlayerInfo.getAgentId(), brazilPlayerInfo.getId(),
                             BigDecimal.ZERO, rewardAmount, BigDecimal.ZERO, new BigDecimal(map.get("betAmountLimit").toString()), null,false);
                 }
             }
