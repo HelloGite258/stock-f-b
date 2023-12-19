@@ -30,7 +30,7 @@ game:
   jiliGameBaseUrl: http://127.0.0.1:8001/jili
   sboGameBaseUrl: http://172.22.0.8:8001/sbo
 prod-game:
-  pgBaseUrl: http://172.22.0.8:8000/pg
+  pgBaseUrl: http://127.0.0.1:8101/pg
   t1GameBaseUrl: http://172.22.0.8:8000/t1game
   ppGameBaseUrl: http://172.22.0.8:8000/pp
   tadaGameBaseUrl: http://172.22.0.8:8000/tada

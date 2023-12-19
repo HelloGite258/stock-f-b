@@ -14,6 +14,7 @@ import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -73,8 +74,8 @@ public class GameController {
 
     @GetMapping("getGameLink")
     @ApiOperation(value = "获取游戏跳转链接", notes = "获取游戏跳转链接")
-    public ProResult<String> getGameLink(GetGameLinkInDto dto) {
-        return ProResult.success(gameService.getGameLink(dto));
+    public ProResult<String> getGameLink(GetGameLinkInDto dto, HttpServletRequest request) {
+        return ProResult.success(gameService.getGameLink(dto,request));
     }
 
     @GetMapping("queryBrandSelectList")

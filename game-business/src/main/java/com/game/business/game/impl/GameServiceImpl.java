@@ -37,6 +37,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -245,7 +246,7 @@ public class GameServiceImpl implements GameService {
     }*/
 
     @Override
-    public String getGameLink(GetGameLinkInDto dto) {
+    public String getGameLink(GetGameLinkInDto dto, HttpServletRequest request) {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         BrazilPlayerInfo outDto = player.getPlayerInfo();
 //        if (outDto.getDepositNum() == null || outDto.getDepositNum() <= 0) {
@@ -263,31 +264,31 @@ public class GameServiceImpl implements GameService {
                     break;
                 case 2://获取pg游戏链接
                     String pgUrl = (isTest?pgBaeUrl:pgProdBaeUrl) + "/url/getPgUrl";
-                    url = getPgGameUrl(pgUrl, player, dto);
+                    url = getPgGameUrl(pgUrl, player, dto,request);
                     break;
                 case 3:
                     String ppUrl = (isTest?ppGameBaseUrl:ppProdGameBaseUrl) + "/getPpUrl";
-                    url = getPpGameUrl(ppUrl, player, dto);
+                    url = getPpGameUrl(ppUrl, player, dto,request);
                     break;
                 case 4:
                     String t1Url = (isTest?t1GameBaseUrl:t1ProdGameBaseUrl) + "/gameLogin";
-                    url = getT1GameUrl(t1Url, player, dto);
+                    url = getT1GameUrl(t1Url, player, dto,request);
                     break;
                 case 5:
                     String fcUrl = (isTest?fcGameBaseUrl:fcProdGameBaseUrl) + "/gameLogin";
-                    url = getFcGameUrl(fcUrl, player, dto);
+                    url = getFcGameUrl(fcUrl, player, dto,request);
                     break;
                 case 6:
                     String tadaUrl = (isTest?tadaGameBaseUrl:tadaProdGameBaseUrl) + "/gameLogin";
-                    url = getTadaGameUrl(tadaUrl, player, dto);
+                    url = getTadaGameUrl(tadaUrl, player, dto,request);
                     break;
                 case 7:
                     String jiliUrl = (isTest?jiliGameBaseUrl:jiliProdGameBaseUrl) + "/gameLogin";
-                    url = getTadaGameUrl(jiliUrl, player, dto);
+                    url = getTadaGameUrl(jiliUrl, player, dto,request);
                     break;
                 case 8:
                     String sboUrl = (isTest?sboGameBaseUrl:sboProdGameBaseUrl) + "/api/sbo/getSboGameUrl";
-                    url = getSboGameUrl(sboUrl, player, dto);
+                    url = getSboGameUrl(sboUrl, player, dto,request);
                     break;
                 default:
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1051);
@@ -300,7 +301,7 @@ public class GameServiceImpl implements GameService {
     }
 
 
-    private String getPgGameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto) {
+    private String getPgGameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto, HttpServletRequest httpServletRequest) {
         OkHttpClient.Builder builder =
                 new OkHttpClient.Builder()
                         .callTimeout(300, TimeUnit.SECONDS);
@@ -313,6 +314,7 @@ public class GameServiceImpl implements GameService {
         Request request = new Request.Builder()
                 .url(reqUrl)
                 .addHeader(StaticConstant.X_ACCESS_TOKEN, player.getToken())
+                .addHeader("Origin", httpServletRequest.getHeader("Origin"))
                 .post(body)
                 .build();
         OkHttpClient client = builder.build();
@@ -330,7 +332,7 @@ public class GameServiceImpl implements GameService {
         return result.getJSONObject("result").getString("pgUrl");
     }
 
-    private String getPpGameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto) {
+    private String getPpGameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto, HttpServletRequest httpServletRequest) {
         OkHttpClient.Builder builder =
                 new OkHttpClient.Builder()
                         .callTimeout(300, TimeUnit.SECONDS);
@@ -343,6 +345,7 @@ public class GameServiceImpl implements GameService {
         Request request = new Request.Builder()
                 .url(reqUrl)
                 .addHeader(StaticConstant.X_ACCESS_TOKEN, player.getToken())
+                .addHeader("Origin", httpServletRequest.getHeader("Origin"))
                 .post(body)
                 .build();
         OkHttpClient client = builder.build();
@@ -361,7 +364,7 @@ public class GameServiceImpl implements GameService {
     }
 
 
-    private String getT1GameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto) {
+    private String getT1GameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto, HttpServletRequest httpServletRequest) {
         OkHttpClient.Builder builder =
                 new OkHttpClient.Builder()
                         .callTimeout(300, TimeUnit.SECONDS);
@@ -374,6 +377,7 @@ public class GameServiceImpl implements GameService {
         Request request = new Request.Builder()
                 .url(reqUrl)
                 .addHeader(StaticConstant.X_ACCESS_TOKEN, player.getToken())
+                .addHeader("Origin", httpServletRequest.getHeader("Origin"))
                 .post(body)
                 .build();
         OkHttpClient client = builder.build();
@@ -391,7 +395,7 @@ public class GameServiceImpl implements GameService {
         return result.getString("result");
     }
 
-    private String getFcGameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto) {
+    private String getFcGameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto, HttpServletRequest httpServletRequest) {
         OkHttpClient.Builder builder =
                 new OkHttpClient.Builder()
                         .callTimeout(300, TimeUnit.SECONDS);
@@ -403,6 +407,7 @@ public class GameServiceImpl implements GameService {
         Request request = new Request.Builder()
                 .url(reqUrl)
                 .addHeader(StaticConstant.X_ACCESS_TOKEN, player.getToken())
+                .addHeader("Origin", httpServletRequest.getHeader("Origin"))
                 .post(body)
                 .build();
         OkHttpClient client = builder.build();
@@ -421,7 +426,7 @@ public class GameServiceImpl implements GameService {
         return result.getString("result");
     }
 
-    private String getTadaGameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto) {
+    private String getTadaGameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto, HttpServletRequest httpServletRequest) {
         OkHttpClient.Builder builder =
                 new OkHttpClient.Builder()
                         .callTimeout(300, TimeUnit.SECONDS);
@@ -433,6 +438,7 @@ public class GameServiceImpl implements GameService {
         Request request = new Request.Builder()
                 .url(reqUrl)
                 .addHeader(StaticConstant.X_ACCESS_TOKEN, player.getToken())
+                .addHeader("Origin", httpServletRequest.getHeader("Origin"))
                 .post(body)
                 .build();
         OkHttpClient client = builder.build();
@@ -450,7 +456,7 @@ public class GameServiceImpl implements GameService {
         }
         return result.getString("result");
     }
-    private String getSboGameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto) {
+    private String getSboGameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto, HttpServletRequest httpServletRequest) {
         OkHttpClient.Builder builder =
                 new OkHttpClient.Builder()
                         .callTimeout(300, TimeUnit.SECONDS);
@@ -461,6 +467,7 @@ public class GameServiceImpl implements GameService {
         Request request = new Request.Builder()
                 .url(reqUrl)
                 .addHeader(StaticConstant.X_ACCESS_TOKEN, player.getToken())
+                .addHeader("Origin", httpServletRequest.getHeader("Origin"))
                 .post(body)
                 .build();
         OkHttpClient client = builder.build();

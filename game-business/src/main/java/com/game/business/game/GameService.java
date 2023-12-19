@@ -3,6 +3,7 @@ package com.game.business.game;
 
 import com.game.business.game.dto.*;
 
+import javax.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
@@ -22,7 +23,7 @@ public interface GameService {
      */
     //List<GameOrBrandDtoOut> searchGameList(String gameName);
 
-    String getGameLink(GetGameLinkInDto dto);
+    String getGameLink(GetGameLinkInDto dto, HttpServletRequest request);
 
     List<GameBrandSelectListOutDto> queryBrandSelectList();
 
