@@ -222,6 +222,7 @@ public class GameServiceImpl implements GameService {
         assert gamelist != null;
         for (GameInfoEntity gameInfoEntity : gamelist) {
             GameOrBrandDtoOut data = new GameOrBrandDtoOut(gameInfoEntity);
+            data.setIsHot(true);
             list.add(data);
         }
         return list;
