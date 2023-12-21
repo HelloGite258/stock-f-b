@@ -70,7 +70,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         response.setHeader("Access-Control-Max-Age", "3600");
         response.setHeader("Access-Control-Allow-Headers", "Origin,X-Requested-With,Content-Type,X-T,Authorization");
         response.setHeader("Access-Control-Allow-Credentials", "true");
-        log.info("origin:{} ----> url:{} -- ip:{}", origin, request.getRequestURI(), ip);
+        log.info("origin:{} ----> url:{} -- ip:{} -- getIP:{}", origin, request.getRequestURI(), ip,ThreadLocalUserData.getUserIp());
         if ("OPTIONS".equals(request.getMethod())) {
             response.setStatus(HttpServletResponse.SC_OK);
             return true;

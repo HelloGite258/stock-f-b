@@ -9,5 +9,5 @@ import java.util.List;
 public interface GameCarouseInfoService {
     List<GameCarouseInfoOutDto> gameCarouseInfoList(Long agentId);
 
-    void registerReward(Long agentId,BrazilPlayerWalletInfo brazilPlayerWalletInfo);
+    void registerReward(Long agentId,BrazilPlayerWalletInfo brazilPlayerWalletInfo,String ip);
 }

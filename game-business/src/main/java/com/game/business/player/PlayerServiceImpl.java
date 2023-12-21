@@ -238,7 +238,7 @@ public class PlayerServiceImpl implements PlayerService {
         brazilPlayerRegisterInfoMapper.insert(dto.getDeviceInfo());
         //注册奖金
         try {
-            gameCarouseInfoService.registerReward(playerInfoData.getAgentId(),data);
+            gameCarouseInfoService.registerReward(playerInfoData.getAgentId(),data,ThreadLocalUserData.getUserIp());
         }catch (Exception e){
             log.error(e.getMessage(),e);
         }
