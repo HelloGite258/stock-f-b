@@ -62,7 +62,7 @@ public class GameCarouseInfoServiceImpl implements GameCarouseInfoService {
             return;
         }
         if(StringUtils.isBlank(carouseInfo.getParams())){
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1096);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1097);
         }
         JSONObject configJson=JSONObject.parseObject(carouseInfo.getParams());
         BigDecimal rewardAmount=configJson.getBigDecimal("rewardAmount");//奖励金额

@@ -391,7 +391,7 @@ public enum ServiceErrorCode {
     /**
      * 活动奖励参数未配置
      */
-    ERROR1096("1096","Activity reward parameters are not configured!"),
+    ERROR1097("1097","Activity reward parameters are not configured!"),
     /**
      * 系统错误
      */
