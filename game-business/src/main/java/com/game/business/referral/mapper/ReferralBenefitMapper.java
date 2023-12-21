@@ -73,4 +73,7 @@ public interface ReferralBenefitMapper {
                                                                       @Param("endTime") String endTime,
                                                                       @Param("gameType") Integer gameType,
                                                                       @Param("playerId") Long playerId);
+
+
+    List<ProportionalCommitteeOutDto> getProportionalCommittee(@Param("agentId") Long agentId);
 }

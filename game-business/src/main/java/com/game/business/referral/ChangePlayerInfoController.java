@@ -1,8 +1,11 @@
 package com.game.business.referral;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.game.business.player.PlayerService;
+import com.game.business.player.dto.in.RegisterPlayerInDto;
 import com.game.business.referral.dto.*;
 import com.game.common.annotation.token.PassToken;
+import com.game.config.ThreadLocalUserData;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -24,6 +27,9 @@ public class ChangePlayerInfoController {
 
     @Resource
     private ChangePlayerInfoService changePlayerInfoService;
+
+    @Resource
+    PlayerService playerService;
 
     @PassToken
     @GetMapping("changePlayerInfoCount")
@@ -194,5 +200,17 @@ public class ChangePlayerInfoController {
         return ProResult.success(changePlayerInfoService.getGameBrandTree());
     }
 
+    @GetMapping("getProportionalCommittee")
+    @ApiOperation(value = "比例委员会", notes = "比例委员会")
+    public ProResult<List<ProportionalCommitteeOutDto>> getProportionalCommittee() {
+        return ProResult.success(changePlayerInfoService.getProportionalCommittee());
+    }
 
+    @PostMapping("getNominatedJournalist")
+    @ApiOperation(value = "登记者提名", notes = "登记者提名")
+    public ProResult<?> getNominatedJournalist(@RequestBody @Validated RegisterPlayerInDto dto) {
+        dto.setReferralCode(ThreadLocalUserData.getUser().getPlayerId());
+        playerService.registerPlayer(dto,"2");
+        return ProResult.success();
+    }
 }
