@@ -5,6 +5,7 @@ import com.YLZ.game.constants.CacheConstant;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.game.business.carouse.GameCarouseInfoService;
 import com.game.business.coinLog.dto.CoinPlayerComputeDto;
 import com.game.business.coinLog.mapper.CoinLogMapper;
 import com.game.business.player.dto.in.*;
@@ -86,6 +87,8 @@ public class PlayerServiceImpl implements PlayerService {
     RegistrationConfigurationService registrationConfigurationService;
     @Resource
     private PlayerVipService playerVipService;
+    @Resource
+    private GameCarouseInfoService gameCarouseInfoService;
 
     @Resource
     SmsVerifyService smsVerifyService;
@@ -233,6 +236,8 @@ public class PlayerServiceImpl implements PlayerService {
         dto.getDeviceInfo().setRegisterTime(LocalDateTime.now());
         dto.getDeviceInfo().setUserSystem(dto.getDeviceInfo().getSystem());
         brazilPlayerRegisterInfoMapper.insert(dto.getDeviceInfo());
+        //注册奖金
+        gameCarouseInfoService.registerReward(playerInfoData.getAgentId(),data);
     }
 
     @Override

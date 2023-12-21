@@ -389,6 +389,10 @@ public enum ServiceErrorCode {
      */
     ERROR1096("1096","The submission quantity has reached the limit!"),
     /**
+     * 活动奖励参数未配置
+     */
+    ERROR1096("1096","Activity reward parameters are not configured!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),
