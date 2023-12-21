@@ -192,10 +192,11 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
                 }
             }
         } catch (ServiceBaseException e) {
-            if (e.getErrorId().equals(ServiceErrorCode.ERROR4013.errorCode)) {
-
+            if (!e.getErrorId().equals(ServiceErrorCode.ERROR4013.errorCode)) {
+                throw new ServiceBaseException(e.errorId, e.message);
             }
         } catch (Exception e) {
+            throw new ServiceBaseException("1000","System error!");
             //
         }
         outDto.setRewardList(dataList);
@@ -266,7 +267,6 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
                     dto.setRewardLevel(inviteNum);
                     dto.setClickIp(ip);
                     brazilPlayerWalletInfoService.opPlayerBalance(dto);
-                    status = 1;
                 } else {
                     BrazilWelfareDeliveryLogsEntity deliveryLog = new BrazilWelfareDeliveryLogsEntity();
                     deliveryLog.setPlayerId(player.getPlayerId());
@@ -281,8 +281,8 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
                     deliveryLog.setClickIp(ip);
                     deliveryLog.setRewardLevel(inviteNum);
                     welfareDeliveryLogsMapper.insert(deliveryLog);
-                    status = 2;
                 }
+                status = 2;
 
                 //查询缓存中是否存在
                 String cacheKey = "FB:INVITE:queryInviteCarouseConfigList:" + player.getPlayerId();
