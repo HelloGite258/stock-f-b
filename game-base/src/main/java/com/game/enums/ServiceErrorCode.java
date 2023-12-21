@@ -385,6 +385,10 @@ public enum ServiceErrorCode {
      */
     ERROR1095("1095","You haven't signed in yet!"),
     /**
+     * 提交数量已达限制
+     */
+    ERROR1096("1096","The submission quantity has reached the limit!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),
