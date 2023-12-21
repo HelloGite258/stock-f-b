@@ -58,7 +58,7 @@ public class GameCarouseInfoServiceImpl implements GameCarouseInfoService {
                         .eq(BrazilGameCarouseInfo::getAgentId,agentId)
                         .eq(BrazilGameCarouseInfo::getActivityType, BaseConstants.CAROUSE_TYPE_REGISTER_REWARD)
         );
-        if(carouseInfo==null){
+        if(carouseInfo==null||!carouseInfo.getAvailable()){
             return;
         }
         if(StringUtils.isBlank(carouseInfo.getParams())){
