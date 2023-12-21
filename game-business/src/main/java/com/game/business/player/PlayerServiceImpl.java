@@ -230,15 +230,16 @@ public class PlayerServiceImpl implements PlayerService {
             referralInfo.setCreateTime(new Date());
             brazilPlayerReferralInfoMapper.insert(referralInfo);
         }
-        dto.getDeviceInfo().setAgentId(playerInfoData.getAgentId());
+        /*dto.getDeviceInfo().setAgentId(playerInfoData.getAgentId());
         dto.getDeviceInfo().setPlayerId(playerInfoData.getId());
         dto.getDeviceInfo().setIp(ThreadLocalUserData.getUserIp());
         dto.getDeviceInfo().setRegisterTime(LocalDateTime.now());
         dto.getDeviceInfo().setUserSystem(dto.getDeviceInfo().getSystem());
-        brazilPlayerRegisterInfoMapper.insert(dto.getDeviceInfo());
+        brazilPlayerRegisterInfoMapper.insert(dto.getDeviceInfo());*/
         //注册奖金
         try {
-            gameCarouseInfoService.registerReward(playerInfoData.getAgentId(),data,ThreadLocalUserData.getUserIp());
+            String ip=ThreadLocalUserData.getUserIp();
+            gameCarouseInfoService.registerReward(playerInfoData.getAgentId(),data,ip);
         }catch (Exception e){
             log.error(e.getMessage(),e);
         }
