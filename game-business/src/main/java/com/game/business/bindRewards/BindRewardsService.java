@@ -3,8 +3,6 @@ package com.game.business.bindRewards;
 import com.game.business.bindRewards.dto.BindRewardsInDto;
 import com.game.business.bindRewards.dto.BindRewardsOutDto;
 
-import java.util.List;
-
 /**
  * 查询、领取 绑定奖励
  * @author lw 2023-11-13
@@ -22,4 +20,6 @@ public interface BindRewardsService {
      * @param bindRewardsInDto 传参绑定奖励实体类
      */
     void bindRewardsCollection(BindRewardsInDto bindRewardsInDto);
+
+    void appDownloadReward();
 }
