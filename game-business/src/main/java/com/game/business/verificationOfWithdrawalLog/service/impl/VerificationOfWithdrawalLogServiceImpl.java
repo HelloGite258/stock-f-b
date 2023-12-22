@@ -57,6 +57,7 @@ public class VerificationOfWithdrawalLogServiceImpl implements VerificationOfWit
         brazilVerificationOfWithdrawalLog.setVerificationValue(verificationValue);
         brazilVerificationOfWithdrawalLog.setUnFinishVerificationValue(verificationValue);
         brazilVerificationOfWithdrawalLog.setIsWithdrawDisabledStatus(isWithdrawDisabled);
+        brazilVerificationOfWithdrawalLog.setCreateTime(new Date());
         brazilVerificationOfWithdrawalLogMapper.insert(brazilVerificationOfWithdrawalLog);
     }
 
