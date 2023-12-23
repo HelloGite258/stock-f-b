@@ -2,6 +2,7 @@ package com.game.business.dayDeposit;
 
 import com.game.business.dayDeposit.dto.DayDepositInDto;
 import com.game.business.dayDeposit.dto.DayDepositOutDto;
+import com.game.business.dayDeposit.dto.RechargeCommissionOutDto;
 
 import java.util.List;
 
@@ -22,4 +23,6 @@ public interface DayDepositService {
      * @param dayDepositInDto 充值奖励传参实体类
      */
     void dayDepositCollection(DayDepositInDto dayDepositInDto);
+
+    RechargeCommissionOutDto rechargeCommissionQuery(Long agentId);
 }
