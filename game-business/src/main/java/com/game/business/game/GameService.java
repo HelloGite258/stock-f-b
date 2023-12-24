@@ -2,6 +2,7 @@ package com.game.business.game;
 
 
 import com.game.business.game.dto.*;
+import org.jeecg.modules.system.dto.GameRtpGameInfoOutDto;
 
 import javax.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
@@ -39,5 +40,18 @@ public interface GameService {
      */
     Map<Integer,List<GameOrBrandDtoOut>> queryHomeHotGameList();
 
+    /**
+     * 查询网站rtp配置信息
+     * @param agentId
+     * @return
+     */
+    GameRtpConfigOutDto queryGameRtpConfig(Long agentId);
+
+    /**
+     * 查询rtp游戏列表信息
+     * @param agentId
+     * @return
+     */
+    List<GameRtpGameInfoOutDto> queryRtpGameList(Long agentId);
 
 }

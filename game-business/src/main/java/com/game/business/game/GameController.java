@@ -10,6 +10,7 @@ import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import org.jeecg.modules.system.dto.GameRtpGameInfoOutDto;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.springframework.web.bind.annotation.*;
 
@@ -106,5 +107,19 @@ public class GameController {
         return ProResult.success(gameListService.queryGameListForAll(dto));
     }
 
+
+    @PassToken
+    @ApiOperation(value = "RTP-查询配置信息", notes = "RTP-查询配置信息")
+    @GetMapping("queryGameRtpConfig")
+    public ProResult<GameRtpConfigOutDto> queryGameRtpConfig(Long agentId) {
+        return ProResult.success(gameService.queryGameRtpConfig(agentId));
+    }
+
+    @PassToken
+    @ApiOperation(value = "RTP-游戏列表查询", notes = "RTP-游戏列表查询")
+    @GetMapping("queryRtpGameList")
+    public ProResult<List<GameRtpGameInfoOutDto>> queryRtpGameList(Long agentId) {
+        return ProResult.success(gameService.queryRtpGameList(agentId));
+    }
 
 }

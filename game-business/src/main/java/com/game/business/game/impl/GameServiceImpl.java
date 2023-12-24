@@ -25,13 +25,14 @@ import lombok.extern.slf4j.Slf4j;
 import okhttp3.*;
 import org.apache.commons.lang3.StringUtils;
 import org.jeecg.modules.brazil.base.utils.RandomUtils;
-import org.jeecg.modules.system.entity.brazil.AgentGameEntity;
-import org.jeecg.modules.system.entity.brazil.BrazilGamePlayerCollectInfo;
-import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
-import org.jeecg.modules.system.entity.brazil.GameInfoEntity;
+import org.jeecg.modules.system.dto.GameRtpGameInfoOutDto;
+import org.jeecg.modules.system.entity.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.AgentGameMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilGamePlayerCollectInfoMapper;
+import org.jeecg.modules.system.mapper.brazil.GameRtpConfigInfoMapper;
+import org.jeecg.modules.system.mapper.brazil.GameRtpInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -69,6 +70,10 @@ public class GameServiceImpl implements GameService {
 
     @Resource
     BrazilGamePlayerCollectInfoMapper brazilGamePlayerCollectInfoMapper;
+    @Resource
+    GameRtpConfigInfoMapper gameRtpConfigInfoMapper;
+    @Resource
+    private GameRtpInfoMapper gameRtpInfoMapper;
 
     @Resource
     RedisUtil redisUtil;
@@ -559,6 +564,44 @@ public class GameServiceImpl implements GameService {
         //添加热门游戏
         map.put(0,getHotGameList(agentId));
         return map;
+    }
+
+    @Override
+    public GameRtpConfigOutDto queryGameRtpConfig(Long agentId) {
+        if(agentId==null){
+            return null;
+        }
+        GameRtpConfigInfo configInfo=gameRtpConfigInfoMapper.selectOne(
+                new LambdaQueryWrapper<GameRtpConfigInfo>()
+                        .eq(GameRtpConfigInfo::getAgentId,agentId)
+        );
+        if(configInfo==null){
+            return null;
+        }
+        GameRtpConfigOutDto outDto=new GameRtpConfigOutDto();
+        BeanUtils.copyProperties(configInfo,outDto);
+        if(StringUtils.isNotBlank(configInfo.getGameBrandImgs())){
+            JSONArray jsonArray=JSONObject.parseArray(configInfo.getGameBrandImgs());
+            outDto.setGameBrandImgs(jsonArray.toJavaList(String.class));
+        }
+        return outDto;
+    }
+
+    @Override
+    public List<GameRtpGameInfoOutDto> queryRtpGameList(Long agentId) {
+        if(agentId==null){
+            return null;
+        }
+
+        String cacheKey= CacheConstant.API_GAME_AGENT_LIST_RTP_CACHE+agentId;
+        Object obj=redisUtil.get(cacheKey);
+        List<GameRtpGameInfoOutDto> list;
+        if(obj!=null){
+            list=JSONArray.parseArray(obj.toString(),GameRtpGameInfoOutDto.class);
+        }else {
+            list=gameRtpInfoMapper.queryList(agentId);
+        }
+        return list;
     }
 
 
