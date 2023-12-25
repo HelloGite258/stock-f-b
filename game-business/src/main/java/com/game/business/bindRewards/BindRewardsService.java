@@ -21,5 +21,8 @@ public interface BindRewardsService {
      */
     void bindRewardsCollection(BindRewardsInDto bindRewardsInDto);
 
+    /**
+     * APP下载奖励领取
+     */
     void appDownloadReward();
 }

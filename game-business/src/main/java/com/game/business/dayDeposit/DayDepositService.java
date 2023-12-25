@@ -24,5 +24,10 @@ public interface DayDepositService {
      */
     void dayDepositCollection(DayDepositInDto dayDepositInDto);
 
+    /**
+     * 获取充值返佣活动信息
+     * @param agentId 代理ID
+     * @return RechargeCommissionOutDto 返回充值返佣活动配置信息
+     */
     RechargeCommissionOutDto rechargeCommissionQuery(Long agentId);
 }

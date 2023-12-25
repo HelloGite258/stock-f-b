@@ -1,10 +1,14 @@
 package com.game.business.getActivities;
 
+import com.game.enums.ServiceErrorCode;
+import com.game.err.ServiceBaseException;
 import org.jeecg.modules.system.entity.brazil.BrazilGameCarouseInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilGameCarouseInfoMapper;
+import org.jeecg.modules.system.mapper.brazil.area.constants.BrazilConstants;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Date;
 
 /**
  * 活动信息获取
@@ -19,7 +23,16 @@ public class GetActivitiesServiceImpl implements GetActivitiesService {
 
 
     @Override
-    public BrazilGameCarouseInfo getSignInReward(Integer activityType, Long agentId) {
-        return brazilGameCarouseInfoMapper.queryInviteNumCarouse(activityType, agentId);
+    public BrazilGameCarouseInfo getSignInReward(Integer activityType, Long agentId, Integer type) {
+        BrazilGameCarouseInfo brazilGameCarouseInfo = brazilGameCarouseInfoMapper.queryInviteNumCarouse(activityType, agentId);
+        //判断是否为限时活动并在有效时间内
+        if (BrazilConstants.ES_LIMITED_TIME_ACTIVITIES.equals(brazilGameCarouseInfo.getTimeLimitType()) && type == 1) {
+            Date date = new Date();
+            if (!(brazilGameCarouseInfo.getTimeLimitStartDate() != null && brazilGameCarouseInfo.getTimeLimitEndDate() != null &&
+                    date.compareTo(brazilGameCarouseInfo.getTimeLimitStartDate()) > 0 && date.compareTo(brazilGameCarouseInfo.getTimeLimitEndDate()) < 0)) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1081);
+            }
+        }
+        return brazilGameCarouseInfo;
     }
 }
