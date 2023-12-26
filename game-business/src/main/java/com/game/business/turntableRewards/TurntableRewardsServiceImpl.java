@@ -1,5 +1,6 @@
 package com.game.business.turntableRewards;
 
+import com.YLZ.game.constants.BaseConstants;
 import com.YLZ.game.constants.WelfareConstants;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
@@ -9,16 +10,21 @@ import com.game.business.turntableRewards.dto.RewardAmountOutDto;
 import com.game.business.turntableRewards.dto.TurntableRewardsOutDto;
 import com.game.business.turntableRewards.entity.TurntableRewards;
 import com.game.business.turntableRewards.mapper.TurntableRewardsMapper;
+import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
 import com.game.utils.StringUtils;
+import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.entity.brazil.BrazilGameCarouseInfo;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
@@ -33,6 +39,9 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
     private GetActivitiesService getActivitiesService;
     @Resource
     private TurntableRewardsMapper turntableRewardsMapper;
+
+    @Resource
+    private BrazilPlayerWalletInfoService playerWalletInfoService;
 
     @Override
     public List<RewardAmountOutDto> getTurntableActivityRewardAmount() {
@@ -62,6 +71,7 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public TurntableRewardsOutDto getShake() {
         TurntableRewardsOutDto turntableRewardsOutDto = new TurntableRewardsOutDto();
         TurntableRewards turntableRewards = turntableRewardsMapper.getTurntableRewards(ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId());
@@ -141,8 +151,11 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void getWithdrawal() {
-        TurntableRewards turntableRewards = turntableRewardsMapper.getTurntableRewards(ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId());
+        Long playerId = ThreadLocalUserData.getUser().getPlayerId();
+        Long agentId = ThreadLocalUserData.getAgent().getId();
+        TurntableRewards turntableRewards = turntableRewardsMapper.getTurntableRewards(playerId, agentId);
         if (turntableRewards == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1030);
         }
@@ -153,5 +166,15 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1031);
         }
         turntableRewardsMapper.updateById(turntableRewards.getId());
+        SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
+        opPlayerBalanceInDto.setTransactionId(turntableRewards.getId().toString());
+        opPlayerBalanceInDto.setPlayerId(playerId);
+        opPlayerBalanceInDto.setAgentId(agentId);
+        opPlayerBalanceInDto.setOpAmount(turntableRewards.getRewardAmount());
+        opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_TYPE_BONUS);
+        opPlayerBalanceInDto.setOperator("Lottery Activities");
+        opPlayerBalanceInDto.setOperateSource("Collection Time " + df.format(new Date()) + " " + turntableRewards.getId());
+        playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
     }
 }
