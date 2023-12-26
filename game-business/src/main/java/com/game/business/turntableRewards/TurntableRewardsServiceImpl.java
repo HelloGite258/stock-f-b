@@ -73,8 +73,10 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public TurntableRewardsOutDto getShake() {
+        Long playerId = ThreadLocalUserData.getUser().getPlayerId();
+        Long agentId = ThreadLocalUserData.getAgent().getId();
         TurntableRewardsOutDto turntableRewardsOutDto = new TurntableRewardsOutDto();
-        TurntableRewards turntableRewards = turntableRewardsMapper.getTurntableRewards(ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId());
+        TurntableRewards turntableRewards = turntableRewardsMapper.getTurntableRewards(playerId, agentId);
         if (turntableRewards != null) {
             if (turntableRewards.getOrderNumber() == null || !(turntableRewards.getOrderNumber() > 0)) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1098);
@@ -109,7 +111,7 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
             //提现目标金额
             turntableRewardsOutDto.setRewardAmount(turntableRewards.getRewardAmount());
         } else {
-            BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_TURNTABLE_REWARDS, ThreadLocalUserData.getAgent().getId(), 1);
+            BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_TURNTABLE_REWARDS, agentId, 1);
             if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
                 List<Integer> aList = new ArrayList<>();
                 Integer a = 0;
@@ -136,7 +138,7 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
                 //目标金额
                 BigDecimal rewardMoney = new BigDecimal(map.get("rewardMoney").toString());
                 //奖励数据记录添加
-                turntableRewardsMapper.getShake(ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId(), winningAmount, freeFrequency, rewardMoney, mumNumber);
+                turntableRewardsMapper.getShake(playerId, agentId, winningAmount, freeFrequency, rewardMoney, mumNumber);
                 //中奖金额
                 turntableRewardsOutDto.setRequiredAmount(winningAmount);
                 //摇奖次数
@@ -172,7 +174,7 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
         opPlayerBalanceInDto.setPlayerId(playerId);
         opPlayerBalanceInDto.setAgentId(agentId);
         opPlayerBalanceInDto.setOpAmount(turntableRewards.getRewardAmount());
-        opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_TYPE_BONUS);
+        opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_CAROUSE_TYPE_TURNTABLE_REWARDS);
         opPlayerBalanceInDto.setOperator("Lottery Activities");
         opPlayerBalanceInDto.setOperateSource("Collection Time " + df.format(new Date()) + " " + turntableRewards.getId());
         playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
