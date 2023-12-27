@@ -25,6 +25,9 @@ public class GetActivitiesServiceImpl implements GetActivitiesService {
     @Override
     public BrazilGameCarouseInfo getSignInReward(Integer activityType, Long agentId, Integer type) {
         BrazilGameCarouseInfo brazilGameCarouseInfo = brazilGameCarouseInfoMapper.queryInviteNumCarouse(activityType, agentId);
+        if(brazilGameCarouseInfo==null){
+            return null;
+        }
         //判断是否为限时活动并在有效时间内
         if (BrazilConstants.ES_LIMITED_TIME_ACTIVITIES.equals(brazilGameCarouseInfo.getTimeLimitType()) && type == 1) {
             Date date = new Date();
