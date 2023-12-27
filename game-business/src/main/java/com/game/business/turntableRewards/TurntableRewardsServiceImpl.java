@@ -49,12 +49,25 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
         BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_TURNTABLE_REWARDS, ThreadLocalUserData.getAgent().getId(), 0);
         if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
             JSONArray jsonArray = JSONArray.parseArray(brazilGameCarouseInfo.getParams());
+            Integer rewardType = 1;
+            RewardAmountOutDto rewardAmountOutDto = new RewardAmountOutDto();
+            rewardAmountOutDto.setRewardType(-1);
+            turntableActivityOutDtoList.add(rewardAmountOutDto);
+
+            rewardAmountOutDto = new RewardAmountOutDto();
+            rewardAmountOutDto.setRewardType(-2);
+            turntableActivityOutDtoList.add(rewardAmountOutDto);
             for (Object object : jsonArray) {
+                rewardAmountOutDto = new RewardAmountOutDto();
+                rewardAmountOutDto.setRewardType(0);
+                turntableActivityOutDtoList.add(rewardAmountOutDto);
                 Map<String, Object> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, Object>>() {
                 });
-                RewardAmountOutDto turntableActivityOutDto = new RewardAmountOutDto();
-                turntableActivityOutDto.setRewardAmount(new BigDecimal(map.get("rewardMoney").toString()));
-                turntableActivityOutDtoList.add(turntableActivityOutDto);
+                rewardAmountOutDto = new RewardAmountOutDto();
+                rewardAmountOutDto.setRewardAmount(new BigDecimal(map.get("rewardMoney").toString()));
+                rewardAmountOutDto.setRewardType(rewardType);
+                turntableActivityOutDtoList.add(rewardAmountOutDto);
+                rewardType++;
             }
         }
         return turntableActivityOutDtoList;
@@ -110,6 +123,8 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
             turntableRewardsOutDto.setOrderNumber(turntableRewards.getOrderNumber() - 1);
             //提现目标金额
             turntableRewardsOutDto.setRewardAmount(turntableRewards.getRewardAmount());
+            //奖励类型
+            turntableRewardsOutDto.setRewardType(0);
         } else {
             BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_TURNTABLE_REWARDS, agentId, 1);
             if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
@@ -147,6 +162,8 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
                 turntableRewardsOutDto.setWinningAmount(winningAmount);
                 //提现目标金额
                 turntableRewardsOutDto.setRewardAmount(rewardMoney);
+                //奖励类型
+                turntableRewardsOutDto.setRewardType(aList.get(randomNum) + 1);
             }
         }
         return turntableRewardsOutDto;

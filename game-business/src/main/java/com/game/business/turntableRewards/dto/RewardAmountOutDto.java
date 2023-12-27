@@ -14,4 +14,7 @@ public class RewardAmountOutDto {
     @ApiModelProperty(value = "奖励金额")
     private BigDecimal rewardAmount;
 
+    @ApiModelProperty(value = "奖励类型 -2:直接提现 -1:为未中奖 0:为福袋 其他数字对标奖励金额")
+    private Integer rewardType;
+
 }
