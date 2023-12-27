@@ -581,8 +581,7 @@ public class GameServiceImpl implements GameService {
         GameRtpConfigOutDto outDto=new GameRtpConfigOutDto();
         BeanUtils.copyProperties(configInfo,outDto);
         if(StringUtils.isNotBlank(configInfo.getGameBrandImgs())){
-            JSONArray jsonArray=JSONObject.parseArray(configInfo.getGameBrandImgs());
-            outDto.setGameBrandImgs(jsonArray.toJavaList(String.class));
+            outDto.setGameBrandImgs(Arrays.asList(configInfo.getGameBrandImgs().split(",")));
         }
         return outDto;
     }
