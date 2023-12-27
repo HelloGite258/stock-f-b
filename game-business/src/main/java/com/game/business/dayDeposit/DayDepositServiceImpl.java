@@ -72,7 +72,7 @@ public class DayDepositServiceImpl implements DayDepositService {
     @Override
     public List<DayDepositOutDto> dayDepositQuery(Long agentId) {
         List<DayDepositOutDto> bindRewardsOutDtoList = new ArrayList<>();
-        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CHECK_IN_DAYDEPOSIT, agentId);
+        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CHECK_IN_DAYDEPOSIT, agentId,0);
         TimeQueryUtil.TimeQuery timeQuery = TimeQueryUtil.timeQuery(1);
         try {
             PlayerRedisEntity player = ThreadLocalUserData.getUser();
