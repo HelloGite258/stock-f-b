@@ -6,6 +6,7 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.TypeReference;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.game.business.carouse.dto.out.DayDepositQueryOutDto;
 import com.game.business.dayDeposit.dto.DayDepositInDto;
 import com.game.business.dayDeposit.dto.DayDepositOutDto;
 import com.game.business.dayDeposit.dto.ParamConfigDtoListOutDto;
@@ -70,9 +71,15 @@ public class DayDepositServiceImpl implements DayDepositService {
     private BrazilWelfareDeliveryLogsMapper brazilWelfareDeliveryLogsMapper;
 
     @Override
-    public List<DayDepositOutDto> dayDepositQuery(Long agentId) {
+    public DayDepositQueryOutDto dayDepositQuery(Long agentId) {
+        DayDepositQueryOutDto dto=new DayDepositQueryOutDto();
         List<DayDepositOutDto> bindRewardsOutDtoList = new ArrayList<>();
         BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CHECK_IN_DAYDEPOSIT, agentId);
+        if(brazilGameCarouseInfo==null){
+            dto.setAvailable(false);
+            dto.setList(bindRewardsOutDtoList);
+            return dto;
+        }
         TimeQueryUtil.TimeQuery timeQuery = TimeQueryUtil.timeQuery(1);
         try {
             PlayerRedisEntity player = ThreadLocalUserData.getUser();
@@ -80,7 +87,9 @@ public class DayDepositServiceImpl implements DayDepositService {
         } catch (Exception e) {
             dayDepositOutJson(brazilGameCarouseInfo, null, timeQuery, bindRewardsOutDtoList);
         }
-        return bindRewardsOutDtoList;
+        dto.setAvailable(true);
+        dto.setList(bindRewardsOutDtoList);
+        return dto;
     }
 
     @Override

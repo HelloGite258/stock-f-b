@@ -1,5 +1,6 @@
 package com.game.business.dayDeposit;
 
+import com.game.business.carouse.dto.out.DayDepositQueryOutDto;
 import com.game.business.dayDeposit.dto.DayDepositInDto;
 import com.game.business.dayDeposit.dto.DayDepositOutDto;
 import com.game.business.dayDeposit.dto.RechargeCommissionOutDto;
@@ -16,7 +17,7 @@ public interface DayDepositService {
      * @param agentId 代理id
      * @return DayDepositOutDto 返回充值奖励集合
      */
-    List<DayDepositOutDto> dayDepositQuery(Long agentId);
+    DayDepositQueryOutDto dayDepositQuery(Long agentId);
 
     /**
      * 领取每日充值奖励
