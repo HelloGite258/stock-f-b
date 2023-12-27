@@ -1,6 +1,5 @@
 package com.game.business.dayDeposit;
 
-import com.game.business.carouse.dto.out.DayDepositQueryOutDto;
 import com.game.business.dayDeposit.dto.DayDepositOutDto;
 import com.game.business.dayDeposit.dto.RechargeCommissionOutDto;
 import com.game.common.annotation.token.PassToken;
@@ -32,7 +31,7 @@ public class DayDepositController {
     @PassToken
     @GetMapping("dayDepositQuery")
     @ApiOperation(value = "获取每日充值活动信息", notes = "获取每日充值活动信息")
-    public ProResult<DayDepositQueryOutDto> dayDepositQuery() {
+    public ProResult<List<DayDepositOutDto>> dayDepositQuery() {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         if (agentInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
