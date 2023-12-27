@@ -393,6 +393,14 @@ public enum ServiceErrorCode {
      */
     ERROR1097("1097","Activity reward parameters are not configured!"),
     /**
+     * 摇奖次数不足
+     */
+    ERROR1098("1098","Insufficient number of lottery draws!"),
+    /**
+     * 提现要求已达标无需在摇奖
+     */
+    ERROR1099("1099","Withdrawal requirements have been met and there is no need to participate in the lottery!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),

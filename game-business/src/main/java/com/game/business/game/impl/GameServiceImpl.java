@@ -269,7 +269,7 @@ public class GameServiceImpl implements GameService {
                     url = String.format("https://lottery.lmybet777.com/thirdLogin?memberUsername=%s&userToken=%s&redirectGameId=%s&lang=id-id&redirectUrl=%s", player.getVCustId(), player.getToken(), dto.getGameId(), dto.getReturnUrl());
                     break;
                 case 2://获取pg游戏链接
-                    String pgUrl = (isTest?pgBaeUrl:pgProdBaeUrl) + "/url/getPgUrl";
+                    String pgUrl = (isTest?pgBaeUrl:pgProdBaeUrl)+ "/url/getNewPgUrl" ;
                     url = getPgGameUrl(pgUrl, player, dto,request);
                     break;
                 case 3:
@@ -581,8 +581,7 @@ public class GameServiceImpl implements GameService {
         GameRtpConfigOutDto outDto=new GameRtpConfigOutDto();
         BeanUtils.copyProperties(configInfo,outDto);
         if(StringUtils.isNotBlank(configInfo.getGameBrandImgs())){
-            JSONArray jsonArray=JSONObject.parseArray(configInfo.getGameBrandImgs());
-            outDto.setGameBrandImgs(jsonArray.toJavaList(String.class));
+            outDto.setGameBrandImgs(Arrays.asList(configInfo.getGameBrandImgs().split(",")));
         }
         return outDto;
     }

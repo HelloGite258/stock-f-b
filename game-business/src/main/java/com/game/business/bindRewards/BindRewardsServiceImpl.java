@@ -29,7 +29,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
-import java.util.Date;
 import java.util.Map;
 
 /**
@@ -57,7 +56,7 @@ public class BindRewardsServiceImpl implements BindRewardsService {
     public BindRewardsOutDto bindRewardsQuery(Long agentId) {
         BrazilPlayerInfo brazilPlayerInfo = ThreadLocalUserData.getUser().getPlayerInfo();
         BindRewardsOutDto bindRewardsOutDto = new BindRewardsOutDto();
-        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CHECK_IN_BINDING, agentId);
+        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CHECK_IN_BINDING, agentId, 0);
         if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
             bindRewardsOutDto.setDescription(brazilGameCarouseInfo.getDescription());
             JSONArray jsonArray = JSONArray.parseArray(brazilGameCarouseInfo.getParams());
@@ -128,16 +127,8 @@ public class BindRewardsServiceImpl implements BindRewardsService {
     @Transactional(rollbackFor = Exception.class)
     public void bindRewardsCollection(BindRewardsInDto bindRewardsInDto) {
         BrazilPlayerInfo brazilPlayerInfo = ThreadLocalUserData.getUser().getPlayerInfo();
-        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CHECK_IN_BINDING, bindRewardsInDto.getAgentId());
+        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CHECK_IN_BINDING, bindRewardsInDto.getAgentId(), 1);
         if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
-            //判断是否为限时活动并在有效时间内
-            if (BrazilConstants.ES_LIMITED_TIME_ACTIVITIES.equals(brazilGameCarouseInfo.getTimeLimitType())) {
-                Date date = new Date();
-                if (!(brazilGameCarouseInfo.getTimeLimitStartDate() != null && brazilGameCarouseInfo.getTimeLimitEndDate() != null &&
-                        date.compareTo(brazilGameCarouseInfo.getTimeLimitStartDate()) > 0 && date.compareTo(brazilGameCarouseInfo.getTimeLimitEndDate()) < 0)) {
-                    throw new ServiceBaseException(ServiceErrorCode.ERROR1081);
-                }
-            }
             JSONArray jsonArray = JSONArray.parseArray(brazilGameCarouseInfo.getParams());
             for (Object object : jsonArray) {
                 Map<String, Object> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, Object>>() {
@@ -188,7 +179,7 @@ public class BindRewardsServiceImpl implements BindRewardsService {
     public void appDownloadReward() {
         PlayerRedisEntity playerRedisEntity = ThreadLocalUserData.getUser();
         Long agentId = ThreadLocalUserData.getAgent().getId();
-        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CHECK_IN_BINDING, agentId);
+        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CHECK_IN_BINDING, agentId, 1);
         if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
             JSONArray jsonArray = JSONArray.parseArray(brazilGameCarouseInfo.getParams());
             for (Object object : jsonArray) {
@@ -230,7 +221,7 @@ public class BindRewardsServiceImpl implements BindRewardsService {
                 .eq(BrazilWelfareDeliveryLogsEntity::getStatus, BrazilConstants.ES_CLAIM_STATUS_IS));
         if (ipCount > 0) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1004);
-        }else{
+        } else {
             //判断是否已经领取
             ipCount = welfareDeliveryLogsMapper.selectCount(new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
                     .eq(BrazilWelfareDeliveryLogsEntity::getRewardLevel, rewardLevel)

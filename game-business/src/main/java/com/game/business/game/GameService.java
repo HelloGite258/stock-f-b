@@ -24,6 +24,12 @@ public interface GameService {
      */
     //List<GameOrBrandDtoOut> searchGameList(String gameName);
 
+    /**
+     * 获取游戏游玩地址
+     * @param dto
+     * @param request
+     * @return
+     */
     String getGameLink(GetGameLinkInDto dto, HttpServletRequest request);
 
     List<GameBrandSelectListOutDto> queryBrandSelectList();

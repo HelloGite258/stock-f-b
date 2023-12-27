@@ -95,7 +95,7 @@ public class DayDepositServiceImpl implements DayDepositService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void dayDepositCollection(DayDepositInDto dayDepositInDto) {
-        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CHECK_IN_DAYDEPOSIT, dayDepositInDto.getAgentId());
+        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CHECK_IN_DAYDEPOSIT, dayDepositInDto.getAgentId(), 1);
         if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
             // 获取玩家信息
             BrazilPlayerInfo player = ThreadLocalUserData.getUser().getPlayerInfo();
@@ -149,7 +149,7 @@ public class DayDepositServiceImpl implements DayDepositService {
     @Override
     public RechargeCommissionOutDto rechargeCommissionQuery(Long agentId) {
         RechargeCommissionOutDto rechargeCommissionOutDto = new RechargeCommissionOutDto();
-        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_RECHARGE_REBATE, agentId);
+        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_RECHARGE_REBATE, agentId, 0);
         if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
             JSONArray jsonArray = JSONArray.parseArray(brazilGameCarouseInfo.getParams());
             for (Object object : jsonArray) {
