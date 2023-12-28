@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
-import java.util.List;
 
 /**
  * @author 13676
@@ -25,7 +24,7 @@ public class TurntableRewardsController {
 
     @ApiOperation(value = "转盘活动-奖励金额", notes = "转盘活动-奖励金额")
     @GetMapping("getTurntableActivityRewardAmount")
-    public ProResult<List<RewardAmountOutDto>> getTurntableActivityRewardAmount() {
+    public ProResult<RewardAmountOutDto> getTurntableActivityRewardAmount() {
         return ProResult.success(turntableRewardsService.getTurntableActivityRewardAmount());
     }
 
