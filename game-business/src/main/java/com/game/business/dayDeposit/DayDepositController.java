@@ -1,7 +1,7 @@
 package com.game.business.dayDeposit;
 
-import com.game.business.dayDeposit.dto.DayDepositInDto;
 import com.game.business.dayDeposit.dto.DayDepositOutDto;
+import com.game.business.dayDeposit.dto.RechargeCommissionOutDto;
 import com.game.common.annotation.token.PassToken;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
@@ -51,5 +51,16 @@ public class DayDepositController {
         dayDepositInDto.setAgentId(agentInfo.getId());
         dayDepositService.dayDepositCollection(dayDepositInDto);*/
         return ProResult.success();
+    }
+
+    @PassToken
+    @GetMapping("rechargeCommissionQuery")
+    @ApiOperation(value = "获取充值返佣活动信息", notes = "获取充值返佣活动信息")
+    public ProResult<RechargeCommissionOutDto> rechargeCommissionQuery() {
+        AgentInfo agentInfo = ThreadLocalUserData.getAgent();
+        if (agentInfo == null) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
+        }
+        return ProResult.success(dayDepositService.rechargeCommissionQuery(agentInfo.getId()));
     }
 }

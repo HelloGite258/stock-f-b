@@ -7,11 +7,9 @@ import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
-import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import java.util.List;
 
 /**
  * @author lw
@@ -27,19 +25,23 @@ public class BindRewardsController {
     @GetMapping("bindRewardsQuery")
     @ApiOperation(value = "获取绑定活动信息", notes = "获取绑定活动信息")
     public ProResult<BindRewardsOutDto> bindRewardsQuery() {
-        AgentInfo agentInfo = ThreadLocalUserData.getAgent();
-        return ProResult.success(bindRewardsService.bindRewardsQuery(agentInfo.getId()));
+        return ProResult.success(bindRewardsService.bindRewardsQuery(ThreadLocalUserData.getAgent().getId()));
     }
 
     @GetMapping("bindRewardsCollection")
     @ApiOperation(value = "绑定奖励领取", notes = "绑定奖励领取")
     public ProResult<?> bindRewardsCollection(@RequestParam("activityType") @ApiParam("活动类型") String activityType) {
-        AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         BindRewardsInDto bindRewardsInDto = new BindRewardsInDto();
         bindRewardsInDto.setActivityType(activityType);
-        bindRewardsInDto.setAgentId(agentInfo.getId());
+        bindRewardsInDto.setAgentId(ThreadLocalUserData.getAgent().getId());
         bindRewardsService.bindRewardsCollection(bindRewardsInDto);
         return ProResult.success();
     }
 
+    @GetMapping("appDownloadReward")
+    @ApiOperation(value = "APP下载奖励领取", notes = "APP下载奖励领取")
+    public ProResult<?> appDownloadReward() {
+        bindRewardsService.appDownloadReward();
+        return ProResult.success();
+    }
 }

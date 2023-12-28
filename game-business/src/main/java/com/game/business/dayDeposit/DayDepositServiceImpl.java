@@ -8,6 +8,8 @@ import com.alibaba.fastjson.TypeReference;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.dayDeposit.dto.DayDepositInDto;
 import com.game.business.dayDeposit.dto.DayDepositOutDto;
+import com.game.business.dayDeposit.dto.ParamConfigDtoListOutDto;
+import com.game.business.dayDeposit.dto.RechargeCommissionOutDto;
 import com.game.business.getActivities.GetActivitiesService;
 import com.game.business.verificationOfWithdrawalLog.service.VerificationOfWithdrawalLogService;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
@@ -70,7 +72,7 @@ public class DayDepositServiceImpl implements DayDepositService {
     @Override
     public List<DayDepositOutDto> dayDepositQuery(Long agentId) {
         List<DayDepositOutDto> bindRewardsOutDtoList = new ArrayList<>();
-        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CHECK_IN_DAYDEPOSIT, agentId);
+        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CHECK_IN_DAYDEPOSIT, agentId,0);
         TimeQueryUtil.TimeQuery timeQuery = TimeQueryUtil.timeQuery(1);
         try {
             PlayerRedisEntity player = ThreadLocalUserData.getUser();
@@ -84,7 +86,7 @@ public class DayDepositServiceImpl implements DayDepositService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void dayDepositCollection(DayDepositInDto dayDepositInDto) {
-        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CHECK_IN_DAYDEPOSIT, dayDepositInDto.getAgentId());
+        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CHECK_IN_DAYDEPOSIT, dayDepositInDto.getAgentId(), 1);
         if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
             // 获取玩家信息
             BrazilPlayerInfo player = ThreadLocalUserData.getUser().getPlayerInfo();
@@ -133,6 +135,31 @@ public class DayDepositServiceImpl implements DayDepositService {
                 }
             }
         }
+    }
+
+    @Override
+    public RechargeCommissionOutDto rechargeCommissionQuery(Long agentId) {
+        RechargeCommissionOutDto rechargeCommissionOutDto = new RechargeCommissionOutDto();
+        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_RECHARGE_REBATE, agentId, 0);
+        if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
+            JSONArray jsonArray = JSONArray.parseArray(brazilGameCarouseInfo.getParams());
+            for (Object object : jsonArray) {
+                Map<String, Object> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, Object>>() {
+                });
+                rechargeCommissionOutDto.setMaxRewardAmount(new BigDecimal(map.get("maxRewardAmount").toString()));
+                List<Map<String, Object>> mapList = JSON.parseObject(JSON.toJSONString(map.get("paramConfigDtoList")), new TypeReference<List<Map<String, Object>>>() {
+                });
+                List<ParamConfigDtoListOutDto> RechargeCommissionOutDto = new ArrayList<>();
+                for (Map<String, Object> map1 : mapList) {
+                    ParamConfigDtoListOutDto paramConfigDtoListOutDto = new ParamConfigDtoListOutDto();
+                    paramConfigDtoListOutDto.setDepositAmountLimit(new BigDecimal(map1.get("depositAmountLimit").toString()));
+                    paramConfigDtoListOutDto.setRewardRate(new BigDecimal(map1.get("rewardRate").toString()).divide(new BigDecimal(100)));
+                    RechargeCommissionOutDto.add(paramConfigDtoListOutDto);
+                }
+                rechargeCommissionOutDto.setRechargeCommissionOutDto(RechargeCommissionOutDto);
+            }
+        }
+        return rechargeCommissionOutDto;
     }
 
     /**
@@ -203,10 +230,10 @@ public class DayDepositServiceImpl implements DayDepositService {
     /**
      * 计算每个活动金额的领取次数
      *
-     * @param playerId 玩家ID
-     * @param agentId  代理ID
-     * @param list     查询的订单集合
-     * @param timeQuery  当前日期集合
+     * @param playerId  玩家ID
+     * @param agentId   代理ID
+     * @param list      查询的订单集合
+     * @param timeQuery 当前日期集合
      * @return 已领取订单Map
      */
     private Map<BigDecimal, Integer> getReceivedNumMap(Long playerId, Long agentId, List<String> list, TimeQueryUtil.TimeQuery timeQuery) {

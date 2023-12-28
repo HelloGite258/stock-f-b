@@ -60,6 +60,8 @@ public class VerificationOfWithdrawalLogServiceImpl implements VerificationOfWit
             verificationValue = operateAmount;
         }
         brazilVerificationOfWithdrawalLog.setVerificationValue(verificationValue);
+        brazilVerificationOfWithdrawalLog.setIsWithdrawDisabledStatus(isWithdrawDisabled);
+        brazilVerificationOfWithdrawalLog.setCreateTime(new Date());
         brazilVerificationOfWithdrawalLogMapper.insert(brazilVerificationOfWithdrawalLog);
         BrazilPlayerInfoAdditional brazilPlayerInfoAdditional;
         if (playerInfoAdditionalMapper.selectCount(new LambdaQueryWrapper<BrazilPlayerInfoAdditional>().eq(BrazilPlayerInfoAdditional::getId, playerId)) == 0) {

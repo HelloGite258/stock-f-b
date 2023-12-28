@@ -229,7 +229,7 @@
         ifnull(sum(if(parent_player_id = ${playerId},0,totalin)),0) as otherRechargeAmount
         from(
         select
-        gopi.totalin,
+        gotl.operate_amount as totalin,
         gopri.parent_player_id from game_oc_transcation_log gotl
         left join game_oc_player_info gopi on gopi.id = gotl.player_id
         left join game_oc_player_referral_info gopri on gopri.player_id = gotl.player_id

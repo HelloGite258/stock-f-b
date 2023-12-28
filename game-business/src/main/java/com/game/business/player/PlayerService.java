@@ -135,4 +135,5 @@ public interface PlayerService {
     CoinPlayerComputeDto getPlayerValidBetDataToDay();
 
     void bindingPlayerInfo(PlayerBindInDto playerBindInDto);
+
 }

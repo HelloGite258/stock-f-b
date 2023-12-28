@@ -385,6 +385,22 @@ public enum ServiceErrorCode {
      */
     ERROR1095("1095","You haven't signed in yet!"),
     /**
+     * 提交数量已达限制
+     */
+    ERROR1096("1096","The submission quantity has reached the limit!"),
+    /**
+     * 活动奖励参数未配置
+     */
+    ERROR1097("1097","Activity reward parameters are not configured!"),
+    /**
+     * 摇奖次数不足
+     */
+    ERROR1098("1098","Insufficient number of lottery draws!"),
+    /**
+     * 提现要求已达标无需在摇奖
+     */
+    ERROR1099("1099","Withdrawal requirements have been met and there is no need to participate in the lottery!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),
