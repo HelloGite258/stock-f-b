@@ -71,6 +71,13 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
                 rewardAmountListOutDto.add(rewardAmountOutDto);
                 rewardType++;
             }
+            if (rewardAmountListOutDto.size() < 10) {
+                for (int i = 0; i < 10 - rewardAmountListOutDto.size(); i++) {
+                    rewardAmountOutDto = new RewardAmountListOutDto();
+                    rewardAmountOutDto.setRewardType(-1);
+                    rewardAmountListOutDto.add(rewardAmountOutDto);
+                }
+            }
             turntableActivityOutDtoList.setRewardHtml(brazilGameCarouseInfo.getDescription());
             turntableActivityOutDtoList.setRewardAmountListOutDto(rewardAmountListOutDto);
         }
