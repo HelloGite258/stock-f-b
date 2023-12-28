@@ -98,8 +98,10 @@ public class PlayerLoginOutDto {
     @ApiModelProperty(value = "Instagram")
     private String instagram;
 
+    @ApiModelProperty(value = "下载奖励领取状态")
+    private Boolean downloadStatus = false;
 
-    public PlayerLoginOutDto(BrazilPlayerInfo playerInfo){
+    public PlayerLoginOutDto(BrazilPlayerInfo playerInfo) {
         this.setPlayerId(playerInfo.getId());
         this.setRealBalance(playerInfo.getMoney());
         this.setAccountId(playerInfo.getCustId());

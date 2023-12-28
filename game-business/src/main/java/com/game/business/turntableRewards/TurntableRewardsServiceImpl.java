@@ -47,39 +47,33 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
     @Override
     public RewardAmountOutDto getTurntableActivityRewardAmount() {
         RewardAmountOutDto turntableActivityOutDtoList = new RewardAmountOutDto();
-        List<RewardAmountListOutDto> rewardAmountListOutDto = new ArrayList<>();
         BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_TURNTABLE_REWARDS, ThreadLocalUserData.getAgent().getId(), 0);
         if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
+            turntableActivityOutDtoList.setDescription(brazilGameCarouseInfo.getDescription());
+
             JSONArray jsonArray = JSONArray.parseArray(brazilGameCarouseInfo.getParams());
             Integer rewardType = 1;
+
             RewardAmountListOutDto rewardAmountOutDto = new RewardAmountListOutDto();
             rewardAmountOutDto.setRewardType(-1);
-            rewardAmountListOutDto.add(rewardAmountOutDto);
+            turntableActivityOutDtoList.getRewardAmountListOutDto().add(rewardAmountOutDto);
 
             rewardAmountOutDto = new RewardAmountListOutDto();
             rewardAmountOutDto.setRewardType(-2);
-            rewardAmountListOutDto.add(rewardAmountOutDto);
+            turntableActivityOutDtoList.getRewardAmountListOutDto().add(rewardAmountOutDto);
+
             for (Object object : jsonArray) {
                 rewardAmountOutDto = new RewardAmountListOutDto();
                 rewardAmountOutDto.setRewardType(0);
-                rewardAmountListOutDto.add(rewardAmountOutDto);
+                turntableActivityOutDtoList.getRewardAmountListOutDto().add(rewardAmountOutDto);
                 Map<String, Object> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, Object>>() {
                 });
                 rewardAmountOutDto = new RewardAmountListOutDto();
                 rewardAmountOutDto.setRewardAmount(new BigDecimal(map.get("rewardMoney").toString()));
                 rewardAmountOutDto.setRewardType(rewardType);
-                rewardAmountListOutDto.add(rewardAmountOutDto);
+                turntableActivityOutDtoList.getRewardAmountListOutDto().add(rewardAmountOutDto);
                 rewardType++;
             }
-            if (rewardAmountListOutDto.size() < 10) {
-                for (int i = 0; i < 10 - rewardAmountListOutDto.size(); i++) {
-                    rewardAmountOutDto = new RewardAmountListOutDto();
-                    rewardAmountOutDto.setRewardType(-1);
-                    rewardAmountListOutDto.add(rewardAmountOutDto);
-                }
-            }
-            turntableActivityOutDtoList.setRewardHtml(brazilGameCarouseInfo.getDescription());
-            turntableActivityOutDtoList.setRewardAmountListOutDto(rewardAmountListOutDto);
         }
         return turntableActivityOutDtoList;
     }

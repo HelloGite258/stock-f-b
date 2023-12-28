@@ -3,6 +3,7 @@ package com.game.business.turntableRewards.dto;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -12,9 +13,9 @@ import java.util.List;
 @Data
 public class RewardAmountOutDto {
 
-    @ApiModelProperty(value = "活动配置信息")
-    private String rewardHtml;
+    @ApiModelProperty(value = "说明-html文本")
+    private String description;
 
-    private List<RewardAmountListOutDto> rewardAmountListOutDto;
+    private List<RewardAmountListOutDto> rewardAmountListOutDto = new ArrayList<>();
 
 }

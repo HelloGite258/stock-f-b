@@ -2,6 +2,7 @@ package com.game.business.player;
 
 import com.YLZ.game.constants.BaseConstants;
 import com.YLZ.game.constants.CacheConstant;
+import com.YLZ.game.constants.WelfareConstants;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -14,6 +15,7 @@ import com.game.business.playerVip.PlayerVipService;
 import com.game.business.registration.RegistrationConfigurationService;
 import com.game.business.verify.SmsVerifyService;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
+import com.game.business.welfareDeliveryLogs.mapper.WelfareDeliveryLogsMapper;
 import com.game.common.constant.StaticConstant;
 import com.game.util.PixInfoValidUtil;
 import com.game.utils.login.dto.PlayerRedisEntity;
@@ -29,6 +31,7 @@ import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
 import org.jeecg.modules.system.entity.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.*;
+import org.jeecg.modules.system.mapper.brazil.area.constants.BrazilConstants;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -74,8 +77,6 @@ public class PlayerServiceImpl implements PlayerService {
     @Resource
     private BrazilPlayerReferralInfoMapper brazilPlayerReferralInfoMapper;
     @Resource
-    private BrazilPlayerRegisterInfoMapper brazilPlayerRegisterInfoMapper;
-    @Resource
     private BrazilPlayerLoginLogInfoMapper brazilPlayerLoginLogInfoMapper;
     @Resource
     BrazilPlayerAttachBankInfoMapper playerAttachBankInfoMapper;
@@ -89,6 +90,9 @@ public class PlayerServiceImpl implements PlayerService {
     private PlayerVipService playerVipService;
     @Resource
     private GameCarouseInfoService gameCarouseInfoService;
+
+    @Resource
+    private WelfareDeliveryLogsMapper welfareDeliveryLogsMapper;
 
     @Resource
     SmsVerifyService smsVerifyService;
@@ -110,7 +114,7 @@ public class PlayerServiceImpl implements PlayerService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void registerPlayer(RegisterPlayerInDto dto,String registrationType) {
+    public void registerPlayer(RegisterPlayerInDto dto, String registrationType) {
         log.info("register,dto {}", JSONObject.toJSONString(dto));
         if (dto.getPassword().length() < 6 || dto.getPassword().length() > 20) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1087);
@@ -127,7 +131,7 @@ public class PlayerServiceImpl implements PlayerService {
         // 判断玩家账号是否重复
         checkPlayerAccount(dto.getPlayerAccount(), dto.getAgentId());
         //注册配置校验
-        if(registrationType.equals("1")){
+        if (registrationType.equals("1")) {
             registrationConfigurationService.playerRegisterVaildConfig(dto);
         }
         //手机验证码校验
@@ -143,7 +147,7 @@ public class PlayerServiceImpl implements PlayerService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1008);
         }
         //判断上级账号是否存在
-        BrazilPlayerInfo parentPlayer=null;
+        BrazilPlayerInfo parentPlayer = null;
         if (dto.getReferralCode() != null) {
             // 判断转介账号是否是自己
             Long referralCode = dto.getReferralCode();
@@ -238,10 +242,10 @@ public class PlayerServiceImpl implements PlayerService {
         brazilPlayerRegisterInfoMapper.insert(dto.getDeviceInfo());*/
         //注册奖金
         try {
-            String ip=ThreadLocalUserData.getUserIp();
-            gameCarouseInfoService.registerReward(playerInfoData.getAgentId(),data,ip);
-        }catch (Exception e){
-            log.error(e.getMessage(),e);
+            String ip = ThreadLocalUserData.getUserIp();
+            gameCarouseInfoService.registerReward(playerInfoData.getAgentId(), data, ip);
+        } catch (Exception e) {
+            log.error(e.getMessage(), e);
         }
 
     }
@@ -285,6 +289,7 @@ public class PlayerServiceImpl implements PlayerService {
         //返回对象
         PlayerLoginOutDto outDto = new PlayerLoginOutDto(playerInfo);
         outDto.setToken(token);
+        getPlayerDownloadStatus(outDto, playerInfo);
         //获取下级vip配置
         BrazilPlayerVipInfo playerVipInfo = playerVipService.queryNextLevelInfo(playerInfo);
         if (playerVipInfo != null) {
@@ -321,6 +326,7 @@ public class PlayerServiceImpl implements PlayerService {
         // 返回对象
         PlayerLoginOutDto outDto = new PlayerLoginOutDto(player);
         outDto.setToken(ThreadLocalUserData.getUser().getToken());
+        getPlayerDownloadStatus(outDto, player);
         if (playerVipInfo != null) {
             outDto.setLevelUpGrowthValue(playerVipInfo.getLevelUpDepositAmount());
             BigDecimal playerGrowPercentage = outDto.getPlayerGrowthValue().divide(outDto.getLevelUpGrowthValue(), 4, RoundingMode.HALF_UP);
@@ -673,4 +679,32 @@ public class PlayerServiceImpl implements PlayerService {
         brazilPlayerInfoMapper.updateById(playerInfo);
     }
 
+    /**
+     * 查询APP下载领取状态
+     * @param outDto 玩家信息实体类
+     * @param playerInfo 玩家信息
+     */
+    private void getPlayerDownloadStatus(PlayerLoginOutDto outDto, BrazilPlayerInfo playerInfo) {
+        //判断同IP是否已经领取
+        Long ipCount = welfareDeliveryLogsMapper.selectCount(new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
+                .eq(BrazilWelfareDeliveryLogsEntity::getRewardLevel, BrazilConstants.BIND_REWARDS_TYPE_BANK_DOWNLOAD)
+                .eq(BrazilWelfareDeliveryLogsEntity::getClickIp, ThreadLocalUserData.getUserIp())
+                .eq(BrazilWelfareDeliveryLogsEntity::getAgentId, playerInfo.getAgentId())
+                .eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, WelfareConstants.WELFARE_TYPE_CHECK_IN_BINDING)
+                .eq(BrazilWelfareDeliveryLogsEntity::getStatus, BrazilConstants.ES_CLAIM_STATUS_IS));
+        if (ipCount > 0) {
+            outDto.setDownloadStatus(true);
+        } else {
+            //判断是否已经领取
+            ipCount = welfareDeliveryLogsMapper.selectCount(new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
+                    .eq(BrazilWelfareDeliveryLogsEntity::getRewardLevel, BrazilConstants.BIND_REWARDS_TYPE_BANK_DOWNLOAD)
+                    .eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, playerInfo.getId())
+                    .eq(BrazilWelfareDeliveryLogsEntity::getAgentId, playerInfo.getAgentId())
+                    .eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, WelfareConstants.WELFARE_TYPE_CHECK_IN_BINDING)
+                    .eq(BrazilWelfareDeliveryLogsEntity::getStatus, BrazilConstants.ES_CLAIM_STATUS_IS));
+            if (ipCount > 0) {
+                outDto.setDownloadStatus(true);
+            }
+        }
+    }
 }
