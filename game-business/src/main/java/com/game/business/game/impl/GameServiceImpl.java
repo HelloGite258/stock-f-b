@@ -582,13 +582,13 @@ public class GameServiceImpl implements GameService {
         BeanUtils.copyProperties(configInfo,outDto);
         if(StringUtils.isNotBlank(configInfo.getGameBrandImgs())){
             List<String> list=Arrays.asList(configInfo.getGameBrandImgs().split(","));
-            for (int i = 0; i < list.size(); i++) {
+/*            for (int i = 0; i < list.size(); i++) {
                 String item=list.get(i);
                 if(item.indexOf("images/")==-1){
                     item="images/"+item;
                 }
                 list.set(i,item);
-            }
+            }*/
             outDto.setGameBrandImgs(list);
         }
         return outDto;
