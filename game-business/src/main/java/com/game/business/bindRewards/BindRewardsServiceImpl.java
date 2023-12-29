@@ -90,30 +90,30 @@ public class BindRewardsServiceImpl implements BindRewardsService {
                     if (StringUtils.isNotBlank(brazilPlayerInfo.getMobile()) && brazilPlayerInfo.getMobile().length() > 3) {
                         bindReward.setBindingStatus(true);
                     }
-                }
 
+                }
                 //判断邮箱绑定状态
-                if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_EMAIL.equals(signInDay)) {
+                else if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_EMAIL.equals(signInDay)) {
                     if (StringUtils.isNotBlank(brazilPlayerInfo.getMailAddress())) {
                         bindReward.setBindingStatus(true);
                     }
                 }
-
                 //判断Telegram绑定状态
-                if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_TELEGRAM.equals(signInDay)) {
+                else if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_TELEGRAM.equals(signInDay)) {
                     if (StringUtils.isNotBlank(brazilPlayerInfo.getTelegram())) {
                         bindReward.setBindingStatus(true);
                     }
                 }
-
                 //判断银行卡绑定状态
-                if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_BANK_CARD.equals(signInDay)) {
+                else if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_BANK_CARD.equals(signInDay)) {
                     Long integer = brazilPlayerAttachBankInfoMapper.selectCount(new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
                             .eq(BrazilPlayerAttachBankInfo::getAgentId, agentId)
                             .eq(BrazilPlayerAttachBankInfo::getPlayerId, brazilPlayerInfo.getId()));
                     if (integer > 0L) {
                         bindReward.setBindingStatus(true);
                     }
+                } else {
+                    continue;
                 }
                 bindReward.setActivityType(signInDay);
                 bindReward.setRewardAmount(new BigDecimal(map.get("rewardMoney").toString()));
@@ -136,33 +136,37 @@ public class BindRewardsServiceImpl implements BindRewardsService {
                 String signInDay = map.get("signInDay").toString();
                 if (StringUtils.isNotBlank(signInDay) && signInDay.equals(bindRewardsInDto.getActivityType())) {
                     Integer rewardLevel = Integer.valueOf(signInDay);
-                    String bindingType = "";
-                    if (BrazilConstants.BIND_REWARDS_TYPE_PHONE.equals(signInDay)) {
-                        if (StringUtils.isBlank(brazilPlayerInfo.getMobile()) && brazilPlayerInfo.getMobile().length() < 4) {
-                            throw new ServiceBaseException(ServiceErrorCode.ERROR1072);
-                        }
-                        bindingType = "Phone";
-                    }
-                    if (BrazilConstants.BIND_REWARDS_TYPE_EMAIL.equals(signInDay)) {
-                        if (StringUtils.isBlank(brazilPlayerInfo.getMailAddress())) {
-                            throw new ServiceBaseException(ServiceErrorCode.ERROR1072);
-                        }
-                        bindingType = "Email";
-                    }
-                    if (BrazilConstants.BIND_REWARDS_TYPE_TELEGRAM.equals(signInDay)) {
-                        if (StringUtils.isBlank(brazilPlayerInfo.getTelegram())) {
-                            throw new ServiceBaseException(ServiceErrorCode.ERROR1072);
-                        }
-                        bindingType = "Telegram";
-                    }
-                    if (BrazilConstants.BIND_REWARDS_TYPE_BANK_CARD.equals(signInDay)) {
-                        Long integer = brazilPlayerAttachBankInfoMapper.selectCount(new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
-                                .eq(BrazilPlayerAttachBankInfo::getAgentId, bindRewardsInDto.getAgentId())
-                                .eq(BrazilPlayerAttachBankInfo::getPlayerId, brazilPlayerInfo.getId()));
-                        if (integer <= 0L) {
-                            throw new ServiceBaseException(ServiceErrorCode.ERROR1072);
-                        }
-                        bindingType = "Bank Card";
+                    String bindingType;
+                    switch (signInDay) {
+                        case BrazilConstants.BIND_REWARDS_TYPE_PHONE:
+                            if (StringUtils.isBlank(brazilPlayerInfo.getMobile()) && brazilPlayerInfo.getMobile().length() < 4) {
+                                throw new ServiceBaseException(ServiceErrorCode.ERROR1072);
+                            }
+                            bindingType = "Phone";
+                            break;
+                        case BrazilConstants.BIND_REWARDS_TYPE_EMAIL:
+                            if (StringUtils.isBlank(brazilPlayerInfo.getMailAddress())) {
+                                throw new ServiceBaseException(ServiceErrorCode.ERROR1072);
+                            }
+                            bindingType = "Email";
+                            break;
+                        case BrazilConstants.BIND_REWARDS_TYPE_TELEGRAM:
+                            if (StringUtils.isBlank(brazilPlayerInfo.getTelegram())) {
+                                throw new ServiceBaseException(ServiceErrorCode.ERROR1072);
+                            }
+                            bindingType = "Telegram";
+                            break;
+                        case BrazilConstants.BIND_REWARDS_TYPE_BANK_CARD:
+                            Long integer = brazilPlayerAttachBankInfoMapper.selectCount(new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
+                                    .eq(BrazilPlayerAttachBankInfo::getAgentId, bindRewardsInDto.getAgentId())
+                                    .eq(BrazilPlayerAttachBankInfo::getPlayerId, brazilPlayerInfo.getId()));
+                            if (integer <= 0L) {
+                                throw new ServiceBaseException(ServiceErrorCode.ERROR1072);
+                            }
+                            bindingType = "Bank Card";
+                            break;
+                        default:
+                            continue;
                     }
                     appLogTable(rewardLevel, brazilPlayerInfo.getId(), bindRewardsInDto.getAgentId(),
                             brazilPlayerInfo.getAccountId(),

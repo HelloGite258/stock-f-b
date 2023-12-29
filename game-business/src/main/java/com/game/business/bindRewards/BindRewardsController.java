@@ -7,9 +7,11 @@ import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.validation.constraints.NotEmpty;
 
 /**
  * @author lw
@@ -17,6 +19,7 @@ import javax.annotation.Resource;
 @RestController
 @RequestMapping("bindRewards")
 @Api(tags = "绑定奖励")
+@Validated
 public class BindRewardsController {
 
     @Resource
@@ -30,7 +33,7 @@ public class BindRewardsController {
 
     @GetMapping("bindRewardsCollection")
     @ApiOperation(value = "绑定奖励领取", notes = "绑定奖励领取")
-    public ProResult<?> bindRewardsCollection(@RequestParam("activityType") @ApiParam("活动类型") String activityType) {
+    public ProResult<?> bindRewardsCollection(@RequestParam("activityType") @ApiParam("活动类型") @NotEmpty(message = "Cannot be empty") String activityType) {
         BindRewardsInDto bindRewardsInDto = new BindRewardsInDto();
         bindRewardsInDto.setActivityType(activityType);
         bindRewardsInDto.setAgentId(ThreadLocalUserData.getAgent().getId());

@@ -6,6 +6,7 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.TypeReference;
 import com.game.business.getActivities.GetActivitiesService;
+import com.game.business.turntableRewards.dto.RewardAmountListOutDto;
 import com.game.business.turntableRewards.dto.RewardAmountOutDto;
 import com.game.business.turntableRewards.dto.TurntableRewardsOutDto;
 import com.game.business.turntableRewards.entity.TurntableRewards;
@@ -44,17 +45,34 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
     private BrazilPlayerWalletInfoService playerWalletInfoService;
 
     @Override
-    public List<RewardAmountOutDto> getTurntableActivityRewardAmount() {
-        List<RewardAmountOutDto> turntableActivityOutDtoList = new ArrayList<>();
+    public RewardAmountOutDto getTurntableActivityRewardAmount() {
+        RewardAmountOutDto turntableActivityOutDtoList = new RewardAmountOutDto();
         BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_TURNTABLE_REWARDS, ThreadLocalUserData.getAgent().getId(), 0);
         if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
+            turntableActivityOutDtoList.setDescription(brazilGameCarouseInfo.getDescription());
+
             JSONArray jsonArray = JSONArray.parseArray(brazilGameCarouseInfo.getParams());
+            Integer rewardType = 1;
+
+            RewardAmountListOutDto rewardAmountOutDto = new RewardAmountListOutDto();
+            rewardAmountOutDto.setRewardType(-1);
+            turntableActivityOutDtoList.getRewardAmountListOutDto().add(rewardAmountOutDto);
+
+            rewardAmountOutDto = new RewardAmountListOutDto();
+            rewardAmountOutDto.setRewardType(-2);
+            turntableActivityOutDtoList.getRewardAmountListOutDto().add(rewardAmountOutDto);
+
             for (Object object : jsonArray) {
+                rewardAmountOutDto = new RewardAmountListOutDto();
+                rewardAmountOutDto.setRewardType(0);
+                turntableActivityOutDtoList.getRewardAmountListOutDto().add(rewardAmountOutDto);
                 Map<String, Object> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, Object>>() {
                 });
-                RewardAmountOutDto turntableActivityOutDto = new RewardAmountOutDto();
-                turntableActivityOutDto.setRewardAmount(new BigDecimal(map.get("rewardMoney").toString()));
-                turntableActivityOutDtoList.add(turntableActivityOutDto);
+                rewardAmountOutDto = new RewardAmountListOutDto();
+                rewardAmountOutDto.setRewardAmount(new BigDecimal(map.get("rewardMoney").toString()));
+                rewardAmountOutDto.setRewardType(rewardType);
+                turntableActivityOutDtoList.getRewardAmountListOutDto().add(rewardAmountOutDto);
+                rewardType++;
             }
         }
         return turntableActivityOutDtoList;
@@ -110,6 +128,8 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
             turntableRewardsOutDto.setOrderNumber(turntableRewards.getOrderNumber() - 1);
             //提现目标金额
             turntableRewardsOutDto.setRewardAmount(turntableRewards.getRewardAmount());
+            //奖励类型
+            turntableRewardsOutDto.setRewardType(0);
         } else {
             BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_TURNTABLE_REWARDS, agentId, 1);
             if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
@@ -147,6 +167,8 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
                 turntableRewardsOutDto.setWinningAmount(winningAmount);
                 //提现目标金额
                 turntableRewardsOutDto.setRewardAmount(rewardMoney);
+                //奖励类型
+                turntableRewardsOutDto.setRewardType(aList.get(randomNum) + 1);
             }
         }
         return turntableRewardsOutDto;

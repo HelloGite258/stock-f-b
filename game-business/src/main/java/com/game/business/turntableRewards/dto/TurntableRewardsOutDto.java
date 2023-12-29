@@ -24,4 +24,7 @@ public class TurntableRewardsOutDto {
     @ApiModelProperty(value = "中奖金额")
     private BigDecimal requiredAmount = BigDecimal.ZERO;
 
+    @ApiModelProperty(value = "奖励类型")
+    private Integer rewardType = -1;
+
 }

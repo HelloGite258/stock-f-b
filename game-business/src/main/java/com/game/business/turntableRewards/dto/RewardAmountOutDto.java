@@ -3,7 +3,8 @@ package com.game.business.turntableRewards.dto;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
-import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * @author 13676
@@ -11,7 +12,10 @@ import java.math.BigDecimal;
  */
 @Data
 public class RewardAmountOutDto {
-    @ApiModelProperty(value = "奖励金额")
-    private BigDecimal rewardAmount;
+
+    @ApiModelProperty(value = "说明-html文本")
+    private String description;
+
+    private List<RewardAmountListOutDto> rewardAmountListOutDto = new ArrayList<>();
 
 }
