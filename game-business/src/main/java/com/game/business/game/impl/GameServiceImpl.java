@@ -610,7 +610,7 @@ public class GameServiceImpl implements GameService {
             list.forEach(item->{
                 item.setWinloseRate(RandomUtils.makeRandom( Float.parseFloat("10"),Float.parseFloat("100"),3).toString());
             });
-            redisUtil.set(cacheKey,JSONObject.toJSONString(list));
+            redisUtil.set(cacheKey,JSONObject.toJSONString(list),60);
         }
        /* list.forEach(item->{
             item.setWinloseRate(RandomUtils.makeRandom( Float.parseFloat("10"),Float.parseFloat("100"),3).toString());
