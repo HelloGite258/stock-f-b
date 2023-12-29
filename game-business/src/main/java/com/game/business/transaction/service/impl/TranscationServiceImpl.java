@@ -221,6 +221,12 @@ public class TranscationServiceImpl implements TranscationService {
             case 6://TADA
                 dto.setViewName("game_log_6");
                 break;
+            case 7://JILI
+                dto.setViewName("game_log_7");
+                break;
+            case 8://SBO
+                dto.setViewName("game_log_8");
+                break;
             default:
                 return null;
         }
