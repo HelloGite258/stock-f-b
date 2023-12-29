@@ -608,9 +608,9 @@ public class GameServiceImpl implements GameService {
         }else {
             list=gameRtpInfoMapper.queryList(agentId);
         }
-        list.forEach(item->{
+       /* list.forEach(item->{
             item.setWinloseRate(RandomUtils.makeRandom( Float.parseFloat("10"),Float.parseFloat("100"),3).toString());
-        });
+        });*/
         return list;
     }
 
