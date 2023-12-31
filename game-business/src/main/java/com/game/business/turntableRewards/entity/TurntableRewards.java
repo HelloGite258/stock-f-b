@@ -22,6 +22,9 @@ public class TurntableRewards {
     @ApiModelProperty(value = "目标金额")
     private BigDecimal rewardAmount;
 
+    @ApiModelProperty(value = "打码倍数")
+    private  BigDecimal betAmountLimit;
+
     @ApiModelProperty(value = "已摇奖次数")
     private Integer stopOrderNumber;
 
@@ -33,4 +36,10 @@ public class TurntableRewards {
 
     @ApiModelProperty(value = "提现状态")
     private Boolean withdrawalStatus;
+
+    @ApiModelProperty(value = "邀请时效")
+    private Integer invitationTimeLimit;
+
+    @ApiModelProperty(value = "提现时效")
+    private Integer withdrawalTimeLimit;
 }

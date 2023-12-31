@@ -15,11 +15,21 @@ import java.math.BigDecimal;
 public interface TurntableRewardsMapper {
     TurntableRewardsOutDto getShakeNumber(@Param("playerId") Long playerId, @Param("agentId") Long agentId);
 
-    void getShake(@Param("playerId") Long playerId, @Param("agentId") Long agentId, @Param("winningAmount") BigDecimal winningAmount, @Param("freeFrequency") int freeFrequency, @Param("rewardMoney") BigDecimal rewardMoney, @Param("mumNumber") Integer mumNumber);
+    void getShake(@Param("playerId") Long playerId, @Param("agentId") Long agentId,
+                  @Param("winningAmount") BigDecimal winningAmount,
+                  @Param("invitationTimeLimit") Integer invitationTimeLimit,
+                  @Param("withdrawalTimeLimit") Integer withdrawalTimeLimit,
+                  @Param("freeFrequency") int freeFrequency,
+                  @Param("rewardMoney") BigDecimal rewardMoney,
+                  @Param("mumNumber") Integer mumNumber,
+                  @Param("betAmountLimit") BigDecimal betAmountLimit);
 
     TurntableRewards getTurntableRewards(@Param("playerId") Long playerId, @Param("agentId") Long agentId);
 
-    void getTurntableRewardsUpdate(@Param("id") Long id, @Param("winningAmount") BigDecimal winningAmount, @Param("complianceStatus") Boolean complianceStatus);
+    void getTurntableRewardsUpdate(@Param("id") Long id,
+                                   @Param("winningAmount") BigDecimal winningAmount,
+                                   @Param("complianceStatus") Boolean complianceStatus,
+                                   @Param("withdrawalTimeLimit") Integer withdrawalTimeLimit);
 
     void updateById(@Param("id") Long id);
 }

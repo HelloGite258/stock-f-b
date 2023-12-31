@@ -11,6 +11,7 @@ import com.game.business.turntableRewards.dto.RewardAmountOutDto;
 import com.game.business.turntableRewards.dto.TurntableRewardsOutDto;
 import com.game.business.turntableRewards.entity.TurntableRewards;
 import com.game.business.turntableRewards.mapper.TurntableRewardsMapper;
+import com.game.business.verificationOfWithdrawalLog.service.VerificationOfWithdrawalLogService;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
@@ -44,16 +45,18 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
     @Resource
     private BrazilPlayerWalletInfoService playerWalletInfoService;
 
+    @Resource
+    private VerificationOfWithdrawalLogService verificationOfWithdrawalLogService;
+
     @Override
     public RewardAmountOutDto getTurntableActivityRewardAmount() {
         RewardAmountOutDto turntableActivityOutDtoList = new RewardAmountOutDto();
         BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_TURNTABLE_REWARDS, ThreadLocalUserData.getAgent().getId(), 0);
         if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
             turntableActivityOutDtoList.setDescription(brazilGameCarouseInfo.getDescription());
-
-            JSONArray jsonArray = JSONArray.parseArray(brazilGameCarouseInfo.getParams());
+            Map<String, String> maps = JSON.parseObject(JSON.toJSONString(JSONArray.parseArray(brazilGameCarouseInfo.getParams()).get(0)), new TypeReference<Map<String, String>>() {
+            });
             Integer rewardType = 1;
-
             RewardAmountListOutDto rewardAmountOutDto = new RewardAmountListOutDto();
             rewardAmountOutDto.setRewardType(-1);
             turntableActivityOutDtoList.getRewardAmountListOutDto().add(rewardAmountOutDto);
@@ -62,11 +65,12 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
             rewardAmountOutDto.setRewardType(-2);
             turntableActivityOutDtoList.getRewardAmountListOutDto().add(rewardAmountOutDto);
 
-            for (Object object : jsonArray) {
+            JSONArray jsonArrays = JSONArray.parseArray(maps.get("paramList"));
+            for (Object object : jsonArrays) {
                 rewardAmountOutDto = new RewardAmountListOutDto();
-                rewardAmountOutDto.setRewardType(0);
+                rewardAmountOutDto.setRewardType(rewardType + 4);
                 turntableActivityOutDtoList.getRewardAmountListOutDto().add(rewardAmountOutDto);
-                Map<String, Object> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, Object>>() {
+                Map<String, String> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, String>>() {
                 });
                 rewardAmountOutDto = new RewardAmountListOutDto();
                 rewardAmountOutDto.setRewardAmount(new BigDecimal(map.get("rewardMoney").toString()));
@@ -119,7 +123,7 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
             if (winningAmount.compareTo(turntableRewards.getRewardAmount()) > -1) {
                 complianceStatus = true;
             }
-            turntableRewardsMapper.getTurntableRewardsUpdate(turntableRewards.getId(), winningAmount, complianceStatus);
+            turntableRewardsMapper.getTurntableRewardsUpdate(turntableRewards.getId(), winningAmount, complianceStatus, turntableRewards.getWithdrawalTimeLimit());
             //当前奖励金额
             turntableRewardsOutDto.setWinningAmount(winningAmount);
             //中奖金额
@@ -128,14 +132,18 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
             turntableRewardsOutDto.setOrderNumber(turntableRewards.getOrderNumber() - 1);
             //提现目标金额
             turntableRewardsOutDto.setRewardAmount(turntableRewards.getRewardAmount());
+            //随机福袋类型
+            Integer randomNum = ThreadLocalRandom.current().nextInt(5, 9);
             //奖励类型
-            turntableRewardsOutDto.setRewardType(0);
+            turntableRewardsOutDto.setRewardType(randomNum);
         } else {
             BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_TURNTABLE_REWARDS, agentId, 1);
             if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
                 List<Integer> aList = new ArrayList<>();
                 Integer a = 0;
-                JSONArray jsonArray = JSONArray.parseArray(brazilGameCarouseInfo.getParams());
+                Map<String, String> maps = JSON.parseObject(JSON.toJSONString(JSONArray.parseArray(brazilGameCarouseInfo.getParams()).get(0)), new TypeReference<Map<String, String>>() {
+                });
+                JSONArray jsonArray = JSONArray.parseArray(maps.get("paramList"));
                 while (a <= jsonArray.size()) {
                     for (int i = jsonArray.size() - a; i > 0; i--) {
                         aList.add(a);
@@ -155,10 +163,16 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
                 Integer freeFrequency = Integer.parseInt(map.get("freeFrequency").toString());
                 //获奖需要达到的摇奖次数
                 Integer mumNumber = ThreadLocalRandom.current().nextInt(Integer.parseInt(map.get("minimumNumber").toString()), Integer.parseInt(map.get("maximumNumber").toString())) + freeFrequency;
+                //打码倍数
+                BigDecimal betAmountLimit = new BigDecimal(map.get("betAmountLimit").toString());
                 //目标金额
                 BigDecimal rewardMoney = new BigDecimal(map.get("rewardMoney").toString());
+                //邀请时效
+                Integer invitationTimeLimit = Integer.parseInt(maps.get("invitationTimeLimit"));
+                //提现时效
+                Integer withdrawalTimeLimit = Integer.parseInt(maps.get("withdrawalTimeLimit"));
                 //奖励数据记录添加
-                turntableRewardsMapper.getShake(playerId, agentId, winningAmount, freeFrequency, rewardMoney, mumNumber);
+                turntableRewardsMapper.getShake(playerId, agentId, winningAmount, invitationTimeLimit, withdrawalTimeLimit, freeFrequency, rewardMoney, mumNumber, betAmountLimit);
                 //中奖金额
                 turntableRewardsOutDto.setRequiredAmount(winningAmount);
                 //摇奖次数
@@ -199,6 +213,13 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
         opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_CAROUSE_TYPE_TURNTABLE_REWARDS);
         opPlayerBalanceInDto.setOperator("Lottery Activities");
         opPlayerBalanceInDto.setOperateSource("Collection Time " + df.format(new Date()) + " " + turntableRewards.getId());
+        //金币 福利日志 修改余额
         playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
+        if (turntableRewards.getBetAmountLimit().compareTo(BigDecimal.ZERO) > 0) {
+            //增加打码
+            verificationOfWithdrawalLogService.upVerificationOfWithdrawal(agentId, playerId,
+                    BigDecimal.ZERO, turntableRewards.getRewardAmount(), BigDecimal.ZERO, turntableRewards.getBetAmountLimit(), null, false);
+        }
+
     }
 }
