@@ -54,6 +54,7 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
         BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_TURNTABLE_REWARDS, ThreadLocalUserData.getAgent().getId(), 0);
         if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
             turntableActivityOutDtoList.setDescription(brazilGameCarouseInfo.getDescription());
+            turntableActivityOutDtoList.setTurntableRewardsOutDto(this.getShakeNumber());
             Map<String, String> maps = JSON.parseObject(JSON.toJSONString(JSONArray.parseArray(brazilGameCarouseInfo.getParams()).get(0)), new TypeReference<Map<String, String>>() {
             });
             Integer rewardType = 1;
@@ -144,9 +145,13 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
                 Map<String, String> maps = JSON.parseObject(JSON.toJSONString(JSONArray.parseArray(brazilGameCarouseInfo.getParams()).get(0)), new TypeReference<Map<String, String>>() {
                 });
                 JSONArray jsonArray = JSONArray.parseArray(maps.get("paramList"));
-                while (a <= jsonArray.size()) {
-                    for (int i = jsonArray.size() - a; i > 0; i--) {
-                        aList.add(a);
+                while (a < jsonArray.size()) {
+                    Map<String, Object> map = JSON.parseObject(JSON.toJSONString(jsonArray.get(a)), new TypeReference<Map<String, Object>>() {
+                    });
+                    if (map.get("availFlag") != null && Boolean.parseBoolean(map.get("availFlag").toString())) {
+                        for (int i = jsonArray.size() - a; i > 0; i--) {
+                            aList.add(a);
+                        }
                     }
                     a++;
                 }

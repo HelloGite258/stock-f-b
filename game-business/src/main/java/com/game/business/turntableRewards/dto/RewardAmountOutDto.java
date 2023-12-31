@@ -16,6 +16,9 @@ public class RewardAmountOutDto {
     @ApiModelProperty(value = "说明-html文本")
     private String description;
 
+    @ApiModelProperty(value = "玩家摇奖信息")
+    private TurntableRewardsOutDto turntableRewardsOutDto;
+
     private List<RewardAmountListOutDto> rewardAmountListOutDto = new ArrayList<>();
 
 }
