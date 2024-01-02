@@ -14,6 +14,8 @@ import java.util.List;
  */
 @Data
 public class GameRtpConfigOutDto {
+    @ApiModelProperty("头部网站标题描述")
+    String headText;
     @ApiModelProperty("网站主域名")
     String domainName;
     @ApiModelProperty("背景图")
@@ -26,6 +28,8 @@ public class GameRtpConfigOutDto {
     String headPropImg;
     @ApiModelProperty("宣传大图-网站logo")
     String headPropLogo;
+    @ApiModelProperty("底部版权声明文本")
+    String footText;
     @ApiModelProperty("游戏合作品牌图片")
     List<String> gameBrandImgs;
 }

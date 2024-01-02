@@ -581,7 +581,15 @@ public class GameServiceImpl implements GameService {
         GameRtpConfigOutDto outDto=new GameRtpConfigOutDto();
         BeanUtils.copyProperties(configInfo,outDto);
         if(StringUtils.isNotBlank(configInfo.getGameBrandImgs())){
-            outDto.setGameBrandImgs(Arrays.asList(configInfo.getGameBrandImgs().split(",")));
+            List<String> list=Arrays.asList(configInfo.getGameBrandImgs().split(","));
+/*            for (int i = 0; i < list.size(); i++) {
+                String item=list.get(i);
+                if(item.indexOf("images/")==-1){
+                    item="images/"+item;
+                }
+                list.set(i,item);
+            }*/
+            outDto.setGameBrandImgs(list);
         }
         return outDto;
     }
@@ -599,10 +607,14 @@ public class GameServiceImpl implements GameService {
             list=JSONArray.parseArray(obj.toString(),GameRtpGameInfoOutDto.class);
         }else {
             list=gameRtpInfoMapper.queryList(agentId);
+            list.forEach(item->{
+                item.setWinloseRate(RandomUtils.makeRandom( Float.parseFloat("10"),Float.parseFloat("100"),3).toString());
+            });
+            redisUtil.set(cacheKey,JSONObject.toJSONString(list),60);
         }
-        list.forEach(item->{
+       /* list.forEach(item->{
             item.setWinloseRate(RandomUtils.makeRandom( Float.parseFloat("10"),Float.parseFloat("100"),3).toString());
-        });
+        });*/
         return list;
     }
 

@@ -111,15 +111,15 @@ public class GameController {
     @PassToken
     @ApiOperation(value = "RTP-查询配置信息", notes = "RTP-查询配置信息")
     @GetMapping("queryGameRtpConfig")
-    public ProResult<GameRtpConfigOutDto> queryGameRtpConfig(Long agentId) {
-        return ProResult.success(gameService.queryGameRtpConfig(agentId));
+    public ProResult<GameRtpConfigOutDto> queryGameRtpConfig() {
+        return ProResult.success(gameService.queryGameRtpConfig(ThreadLocalUserData.getAgent().getId()));
     }
 
     @PassToken
     @ApiOperation(value = "RTP-游戏列表查询", notes = "RTP-游戏列表查询")
     @GetMapping("queryRtpGameList")
-    public ProResult<List<GameRtpGameInfoOutDto>> queryRtpGameList(Long agentId) {
-        return ProResult.success(gameService.queryRtpGameList(agentId));
+    public ProResult<List<GameRtpGameInfoOutDto>> queryRtpGameList() {
+        return ProResult.success(gameService.queryRtpGameList(ThreadLocalUserData.getAgent().getId()));
     }
 
 }

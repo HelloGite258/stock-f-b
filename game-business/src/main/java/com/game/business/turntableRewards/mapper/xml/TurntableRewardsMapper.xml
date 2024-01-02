@@ -19,20 +19,33 @@
                stop_order_number,
                mum_number,
                compliance_status,
-               withdrawal_status
+               withdrawal_status,
+               bet_amount_limit,
+               withdrawal_time_limit
         from game_oc_turntable_rewards
         where player_id = #{playerId}
           and agent_id = #{agentId}
           and (end_time &gt; sysdate() or
                (compliance_status = true and compliance_end &gt; sysdate() and withdrawal_status = false))
     </select>
+    <select id="getLotteryRecord" resultType="com.game.business.turntableRewards.dto.LotteryRecordOutDto">
+        select lottery_time, required_amount, lottery_type
+        from game_oc_lottery_record
+        where player_id = #{playerId}
+          and agent_id = #{agentId}
+        order by lottery_time desc
+    </select>
+    <insert id="getLotteryRecordAdd">
+        insert into game_oc_lottery_record(player_id, agent_id, rewards_id, lottery_time, required_amount, lottery_type)
+        values (#{playerId}, #{agentId}, #{id}, sysdate(), #{winningAmount}, #{lotteryType})
+    </insert>
     <update id="getTurntableRewardsUpdate">
         update game_oc_turntable_rewards
         set winning_amount    = #{winningAmount},
             stop_order_number = stop_order_number + 1,
             order_number      = order_number - 1,
             compliance_time   = if(#{complianceStatus}, sysdate(), null),
-            compliance_end    = if(#{complianceStatus}, date_add(sysdate(), interval 3 day), null),
+            compliance_end    = if(#{complianceStatus}, date_add(sysdate(), interval #{withdrawalTimeLimit} day), null),
             compliance_status = #{complianceStatus}
         where id = #{id}
     </update>
@@ -41,12 +54,17 @@
         set withdrawal_status= true
         where id = #{id}
     </update>
-    <insert id="getShake">
+    <insert id="getShake" useGeneratedKeys="true" keyProperty="id"
+            parameterType="com.game.business.turntableRewards.entity.TurntableRewards">
         insert into game_oc_turntable_rewards(player_id, agent_id, order_number, winning_amount, stop_order_number,
                                               reward_amount, start_time, end_time, mum_number, compliance_status,
-                                              withdrawal_status)
-        values (#{playerId}, #{agentId}, #{freeFrequency}, #{winningAmount}, 0, #{rewardMoney}, sysdate(),
-                date_add(sysdate(), interval 1 day), #{mumNumber},
-                false, false)
+                                              withdrawal_status, bet_amount_limit, invitation_time_limit,
+                                              withdrawal_time_limit)
+        values (#{playerId}, #{agentId}, #{orderNumber},
+                #{winningAmount}, 0, #{rewardMoney}, sysdate(),
+                date_add(sysdate(), interval #{invitationTimeLimit} hour),
+                #{mumNumber},
+                false, false, #{betAmountLimit}, #{invitationTimeLimit},
+                #{withdrawalTimeLimit})
     </insert>
 </mapper>
