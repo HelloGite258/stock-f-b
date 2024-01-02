@@ -87,6 +87,8 @@ public class PlayerServiceImpl implements PlayerService {
     @Resource
     RegistrationConfigurationService registrationConfigurationService;
     @Resource
+    private BrazilPlayerRegisterInfoMapper brazilPlayerRegisterInfoMapper;
+    @Resource
     private PlayerVipService playerVipService;
     @Resource
     private GameCarouseInfoService gameCarouseInfoService;
@@ -234,12 +236,12 @@ public class PlayerServiceImpl implements PlayerService {
             referralInfo.setCreateTime(new Date());
             brazilPlayerReferralInfoMapper.insert(referralInfo);
         }
-        /*dto.getDeviceInfo().setAgentId(playerInfoData.getAgentId());
+        dto.getDeviceInfo().setAgentId(playerInfoData.getAgentId());
         dto.getDeviceInfo().setPlayerId(playerInfoData.getId());
         dto.getDeviceInfo().setIp(ThreadLocalUserData.getUserIp());
         dto.getDeviceInfo().setRegisterTime(LocalDateTime.now());
         dto.getDeviceInfo().setUserSystem(dto.getDeviceInfo().getSystem());
-        brazilPlayerRegisterInfoMapper.insert(dto.getDeviceInfo());*/
+        brazilPlayerRegisterInfoMapper.insert(dto.getDeviceInfo());
         //注册奖金
         try {
             String ip = ThreadLocalUserData.getUserIp();
