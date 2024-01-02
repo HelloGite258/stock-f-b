@@ -18,7 +18,6 @@ public class LotteryRecordOutDto {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime lotteryTime;
 
-
     @ApiModelProperty(value = "中奖金额")
     private BigDecimal requiredAmount;
 
