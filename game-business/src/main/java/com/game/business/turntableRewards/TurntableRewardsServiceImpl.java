@@ -5,7 +5,9 @@ import com.YLZ.game.constants.WelfareConstants;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.TypeReference;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.game.business.getActivities.GetActivitiesService;
+import com.game.business.turntableRewards.dto.LotteryRecordOutDto;
 import com.game.business.turntableRewards.dto.RewardAmountListOutDto;
 import com.game.business.turntableRewards.dto.RewardAmountOutDto;
 import com.game.business.turntableRewards.dto.TurntableRewardsOutDto;
@@ -19,6 +21,7 @@ import com.game.err.ServiceBaseException;
 import com.game.utils.StringUtils;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.entity.brazil.BrazilGameCarouseInfo;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -137,7 +140,10 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
             Integer randomNum = ThreadLocalRandom.current().nextInt(5, 9);
             //奖励类型
             turntableRewardsOutDto.setRewardType(randomNum);
+            //摇奖记录添加
+            turntableRewardsMapper.getLotteryRecordAdd(playerId, agentId, requiredAmount, turntableRewards.getId(), 1);
         } else {
+            turntableRewards = new TurntableRewards();
             BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_TURNTABLE_REWARDS, agentId, 1);
             if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
                 List<Integer> aList = new ArrayList<>();
@@ -177,7 +183,16 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
                 //提现时效
                 Integer withdrawalTimeLimit = Integer.parseInt(maps.get("withdrawalTimeLimit"));
                 //奖励数据记录添加
-                turntableRewardsMapper.getShake(playerId, agentId, winningAmount, invitationTimeLimit, withdrawalTimeLimit, freeFrequency, rewardMoney, mumNumber, betAmountLimit);
+                turntableRewards.setPlayerId(playerId);
+                turntableRewards.setAgentId(agentId);
+                turntableRewards.setWinningAmount(winningAmount);
+                turntableRewards.setInvitationTimeLimit(invitationTimeLimit);
+                turntableRewards.setWithdrawalTimeLimit(withdrawalTimeLimit);
+                turntableRewards.setOrderNumber(freeFrequency);
+                turntableRewards.setRewardMoney(rewardMoney);
+                turntableRewards.setMumNumber(mumNumber);
+                turntableRewards.setBetAmountLimit(betAmountLimit);
+                turntableRewardsMapper.getShake(turntableRewards);
                 //中奖金额
                 turntableRewardsOutDto.setRequiredAmount(winningAmount);
                 //摇奖次数
@@ -188,6 +203,8 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
                 turntableRewardsOutDto.setRewardAmount(rewardMoney);
                 //奖励类型
                 turntableRewardsOutDto.setRewardType(aList.get(randomNum) + 1);
+                //摇奖记录添加
+                turntableRewardsMapper.getLotteryRecordAdd(playerId, agentId, winningAmount, turntableRewards.getId(), 1);
             }
         }
         return turntableRewardsOutDto;
@@ -209,6 +226,7 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1031);
         }
         turntableRewardsMapper.updateById(turntableRewards.getId());
+        turntableRewardsMapper.getLotteryRecordAdd(playerId, agentId, turntableRewards.getRewardAmount(), turntableRewards.getId(), 2);
         SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
         OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
         opPlayerBalanceInDto.setTransactionId(turntableRewards.getId().toString());
@@ -226,5 +244,12 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
                     BigDecimal.ZERO, turntableRewards.getRewardAmount(), BigDecimal.ZERO, turntableRewards.getBetAmountLimit(), null, false);
         }
 
+    }
+
+    @Override
+    public IPage<LotteryRecordOutDto> getLotteryRecord(Integer pageNo, Integer pageSize) {
+        Long playerId = ThreadLocalUserData.getUser().getPlayerId();
+        Long agentId = ThreadLocalUserData.getAgent().getId();
+        return turntableRewardsMapper.getLotteryRecord(new Page<>(pageNo, pageSize), playerId, agentId);
     }
 }

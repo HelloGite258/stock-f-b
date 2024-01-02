@@ -1,9 +1,12 @@
 package com.game.business.turntableRewards.mapper;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.game.business.turntableRewards.dto.LotteryRecordOutDto;
 import com.game.business.turntableRewards.dto.TurntableRewardsOutDto;
 import com.game.business.turntableRewards.entity.TurntableRewards;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import java.math.BigDecimal;
 
@@ -15,14 +18,7 @@ import java.math.BigDecimal;
 public interface TurntableRewardsMapper {
     TurntableRewardsOutDto getShakeNumber(@Param("playerId") Long playerId, @Param("agentId") Long agentId);
 
-    void getShake(@Param("playerId") Long playerId, @Param("agentId") Long agentId,
-                  @Param("winningAmount") BigDecimal winningAmount,
-                  @Param("invitationTimeLimit") Integer invitationTimeLimit,
-                  @Param("withdrawalTimeLimit") Integer withdrawalTimeLimit,
-                  @Param("freeFrequency") int freeFrequency,
-                  @Param("rewardMoney") BigDecimal rewardMoney,
-                  @Param("mumNumber") Integer mumNumber,
-                  @Param("betAmountLimit") BigDecimal betAmountLimit);
+    void getShake(TurntableRewards turntableRewards);
 
     TurntableRewards getTurntableRewards(@Param("playerId") Long playerId, @Param("agentId") Long agentId);
 
@@ -32,4 +28,8 @@ public interface TurntableRewardsMapper {
                                    @Param("withdrawalTimeLimit") Integer withdrawalTimeLimit);
 
     void updateById(@Param("id") Long id);
+
+    void getLotteryRecordAdd(@Param("playerId") Long playerId, @Param("agentId") Long agentId, @Param("winningAmount") BigDecimal winningAmount, @Param("id") Long id, @Param("lotteryType") Integer lotteryType);
+
+    IPage<LotteryRecordOutDto> getLotteryRecord(Page<LotteryRecordOutDto> lotteryRecordOutDtoPage, @Param("playerId") Long playerId, @Param("agentId") Long agentId);
 }
