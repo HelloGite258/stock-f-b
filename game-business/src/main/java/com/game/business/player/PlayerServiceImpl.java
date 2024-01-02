@@ -95,8 +95,6 @@ public class PlayerServiceImpl implements PlayerService {
 
     @Resource
     private WelfareDeliveryLogsMapper welfareDeliveryLogsMapper;
-    @Resource
-    private BrazilPlayerRegisterInfoMapper brazilPlayerRegisterInfoMapper;
 
     @Resource
     SmsVerifyService smsVerifyService;
