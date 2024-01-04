@@ -59,12 +59,12 @@
         insert into game_oc_turntable_rewards(player_id, agent_id, order_number, winning_amount, stop_order_number,
                                               reward_amount, start_time, end_time, mum_number, compliance_status,
                                               withdrawal_status, bet_amount_limit, invitation_time_limit,
-                                              withdrawal_time_limit, lottery_date)
+                                              withdrawal_time_limit, lottery_date, player_account, agent_account)
         values (#{playerId}, #{agentId}, #{orderNumber},
                 #{winningAmount}, 0, #{rewardMoney}, sysdate(),
                 date_add(sysdate(), interval #{invitationTimeLimit} hour),
                 #{mumNumber},
                 false, false, #{betAmountLimit}, #{invitationTimeLimit},
-                #{withdrawalTimeLimit}, date (sysdate()))
+                #{withdrawalTimeLimit}, #{lotteryDate}, #{playerAccount}, #{agentAccount})
     </insert>
 </mapper>

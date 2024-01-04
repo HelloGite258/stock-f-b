@@ -183,7 +183,13 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
                 //提现时效
                 Integer withdrawalTimeLimit = Integer.parseInt(maps.get("withdrawalTimeLimit"));
                 //奖励数据记录添加
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
+                Date date = new Date();
+                String lotteryDate = sdf.format(date);
+                turntableRewards.setPlayerAccount(ThreadLocalUserData.getUser().getCustId().toLowerCase());
+                turntableRewards.setAgentAccount(ThreadLocalUserData.getAgent().getAgentId());
                 turntableRewards.setPlayerId(playerId);
+                turntableRewards.setLotteryDate(lotteryDate);
                 turntableRewards.setAgentId(agentId);
                 turntableRewards.setWinningAmount(winningAmount);
                 turntableRewards.setInvitationTimeLimit(invitationTimeLimit);
@@ -240,8 +246,7 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
         playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
         if (turntableRewards.getBetAmountLimit().compareTo(BigDecimal.ZERO) > 0) {
             //增加打码
-            verificationOfWithdrawalLogService.upVerificationOfWithdrawal(agentId, playerId,
-                    BigDecimal.ZERO, turntableRewards.getRewardAmount(), BigDecimal.ZERO, turntableRewards.getBetAmountLimit(), null, false);
+            verificationOfWithdrawalLogService.upVerificationOfWithdrawal(agentId, playerId, BigDecimal.ZERO, turntableRewards.getRewardAmount(), BigDecimal.ZERO, turntableRewards.getBetAmountLimit(), null, false);
         }
 
     }
