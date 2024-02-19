@@ -1,5 +1,6 @@
 package com.game.business.turntableRewards.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
@@ -14,6 +15,7 @@ import java.time.LocalDateTime;
 public class LotteryRecordOutDto {
 
     @ApiModelProperty(value = "摇奖时间")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime lotteryTime;
 
     @ApiModelProperty(value = "中奖金额")

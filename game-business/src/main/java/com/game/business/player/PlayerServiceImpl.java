@@ -87,14 +87,14 @@ public class PlayerServiceImpl implements PlayerService {
     @Resource
     RegistrationConfigurationService registrationConfigurationService;
     @Resource
+    private BrazilPlayerRegisterInfoMapper brazilPlayerRegisterInfoMapper;
+    @Resource
     private PlayerVipService playerVipService;
     @Resource
     private GameCarouseInfoService gameCarouseInfoService;
 
     @Resource
     private WelfareDeliveryLogsMapper welfareDeliveryLogsMapper;
-    @Resource
-    private BrazilPlayerRegisterInfoMapper brazilPlayerRegisterInfoMapper;
 
     @Resource
     SmsVerifyService smsVerifyService;

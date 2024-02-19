@@ -20,6 +20,12 @@ public class TurntableRewards {
     @ApiModelProperty(value = "代理ID")
     private Long agentId;
 
+    @ApiModelProperty(value = "玩家账号")
+    private String playerAccount;
+
+    @ApiModelProperty(value = "代理账号")
+    private String agentAccount;
+
     @ApiModelProperty(value = "目标金额")
     private BigDecimal rewardMoney;
 
@@ -52,4 +58,7 @@ public class TurntableRewards {
 
     @ApiModelProperty(value = "提现时效")
     private Integer withdrawalTimeLimit;
+
+    @ApiModelProperty(value = "摇奖期数")
+    private String lotteryDate;
 }
