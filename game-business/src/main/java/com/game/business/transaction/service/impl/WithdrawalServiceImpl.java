@@ -80,7 +80,9 @@ public class WithdrawalServiceImpl implements WithdrawalService {
     private BrazilPlayerInfoMapper playerInfoMapper;
     @Resource
     private BrazilPlayerVipInfoMapper brazilPlayerVipInfoMapper;
-    private @Resource BrazilPlayerInfoAdditionalMapper playerInfoAdditionalMapper;
+    @Resource
+    private BrazilVerificationOfWithdrawalLogMapper verificationOfWithdrawalLogMapper;
+
     @Resource
     BrazilVerificationOfWithdrawalConfigMapper brazilVerificationOfWithdrawalConfigMapper;
     @Resource
@@ -164,9 +166,9 @@ public class WithdrawalServiceImpl implements WithdrawalService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1028);
         }
         // 校验打码值
-        BrazilPlayerInfoAdditional brazilPlayerInfoAdditional = playerInfoAdditionalMapper.selectById(playerInfo.getId());
-        if (brazilPlayerInfoAdditional != null && brazilPlayerInfoAdditional.getUnfinishedVerificationValue().compareTo(BigDecimal.ZERO) > 0) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1029.toString(), brazilPlayerInfoAdditional.getUnfinishedVerificationValue().toString());
+        VerificationOfWithdrawalValueMapOutDto verificationOfWithdrawalValue = verificationOfWithdrawalLogMapper.getVerificationOfWithdrawalValue(playerInfo.getId(), player.getAgentId());
+        if (verificationOfWithdrawalValue.getRemainder().compareTo(BigDecimal.ZERO) > 0) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1029.toString(), verificationOfWithdrawalValue.getRemainder().toString());
         }
         //判断是否开启了提现打码限制-如果开启则会一直生成打码需求 无法提现
         BrazilVerificationOfWithdrawalConfig withdrawalConfig=brazilVerificationOfWithdrawalConfigMapper.selectOne(

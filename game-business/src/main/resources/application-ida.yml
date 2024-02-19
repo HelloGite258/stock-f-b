@@ -1,13 +1,13 @@
 spring:
   datasource:
-    username: root
+    username: brazil_office
     password: pkN6CMGP1ABw6WRJYhfo
-    url: jdbc:mysql://172.22.0.9:3306/ida_office?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=Asia/Jakarta
+    url: jdbc:mysql://127.0.0.1:3306/brazil_office?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=Asia/Jakarta
     driver-class-name: com.mysql.cj.jdbc.Driver
   redis:
-    database: 2
-    host: 172.22.0.3
-    password: ''
+    database: 1
+    host: 127.0.0.1
+    password: 'pkN6CMGP1ABw6WRJYhfo'
     port: 6379
   mail:
     host: smtp.google.com
@@ -21,23 +21,23 @@ server:
 
 #nginx跳转
 game:
-  pgBaseUrl: http://172.22.0.8:8001/pg
-  t1GameBaseUrl: http://172.22.0.8:8001/t1game
-  ppGameBaseUrl: http://172.22.0.8:8001/pp
-  lotteryGameBaseUrl: http://172.22.0.8:8001/lottery
-  fcGameBaseUrl: http://172.22.0.8:8001/fc
-  tadaGameBaseUrl: http://172.22.0.8:8001/tada
-  pixPayBaseUrl: http://172.22.0.8:8002/pixPay
-  jiliGameBaseUrl: http://172.22.0.8:8001/jili
-  sboGameBaseUrl: http://172.22.0.8:8001/sbo
+  pgBaseUrl: http://127.0.0.1:8003/pg
+  t1GameBaseUrl: http://127.0.0.1:8003/t1game
+  ppGameBaseUrl: http://127.0.0.1:8003/pp
+  lotteryGameBaseUrl: http://127.0.0.1:8003/lottery
+  fcGameBaseUrl: http://127.0.0.1:8003/fc
+  tadaGameBaseUrl: http://127.0.0.1:8003/tada
+  pixPayBaseUrl: http://127.0.0.1:8003/pixPay
+  jiliGameBaseUrl: http://127.0.0.1:8003/jili
+  sboGameBaseUrl: http://127.0.0.1:8003/sbo
 prod-game:
-  pgBaseUrl: http://172.22.0.8:8002/pg
-  t1GameBaseUrl: http://172.22.0.8:8002/t1game
-  ppGameBaseUrl: http://172.22.0.8:8002/pp
-  tadaGameBaseUrl: http://172.22.0.8:8002/tada
-  fcGameBaseUrl: http://172.22.0.8:8002/fc
-  jiliGameBaseUrl: http://172.22.0.8:8002/jili
-  sboGameBaseUrl: http://172.22.0.8:8002/sbo
+  pgBaseUrl: http://127.0.0.1:8002/pg
+  t1GameBaseUrl: http://127.0.0.1:8002/t1game
+  ppGameBaseUrl: http://127.0.0.1:8002/pp
+  tadaGameBaseUrl: http://127.0.0.1:8002/tada
+  fcGameBaseUrl: http://127.0.0.1:8002/fc
+  jiliGameBaseUrl: http://127.0.0.1:8002/jili
+  sboGameBaseUrl: http://127.0.0.1:8002/sbo
 
 mybatis-plus:
   configuration:
