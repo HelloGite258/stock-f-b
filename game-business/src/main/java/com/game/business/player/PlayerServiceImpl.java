@@ -339,7 +339,11 @@ public class PlayerServiceImpl implements PlayerService {
         }
         //测试玩家-余额不足时自动加钱
         if (player.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST)) {
-            if (player.getMoney().compareTo(new BigDecimal(100)) < 0) {
+            BigDecimal addAmount=new BigDecimal("10000");
+            if(player.getCurrencyCode().equals("IDR")){
+                addAmount=addAmount.multiply(new BigDecimal("1000"));
+            }
+            if (player.getMoney().compareTo(addAmount) < 0) {
                 // 设置订单id
                 String txId = player.getAccountId() + "-" + UUID.randomUUID();
                 // 更新钱包数据-上分 1000
@@ -347,9 +351,9 @@ public class PlayerServiceImpl implements PlayerService {
                 opPlayerBalanceInDto.setTransactionId(txId);
                 opPlayerBalanceInDto.setPlayerId(player.getId());
                 opPlayerBalanceInDto.setAgentId(player.getAgentId());
-                opPlayerBalanceInDto.setOpAmount(BigDecimal.valueOf(1000));
+                opPlayerBalanceInDto.setOpAmount(addAmount);
                 opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_TEST_UP_1000);
-                opPlayerBalanceInDto.setOperateSource("TEST player automatic up 1000");
+                opPlayerBalanceInDto.setOperateSource("TEST player automatic up "+addAmount.toString());
                 playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
                 outDto.setRealBalance(outDto.getRealBalance().add(opPlayerBalanceInDto.getOpAmount()));
             }
