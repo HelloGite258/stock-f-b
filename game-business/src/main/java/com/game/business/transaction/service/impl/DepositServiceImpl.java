@@ -144,7 +144,7 @@ public class DepositServiceImpl implements DepositService {
         // 根据玩家分组随机获取对应的卡池
         QueryDepositBankInfoInDto depositBankInfoInDto = new QueryDepositBankInfoInDto();
         depositBankInfoInDto.setAgentId(player.getAgentId());
-        depositBankInfoInDto.setBankName(playerAttachBankInfo.getBankName());
+        //depositBankInfoInDto.setBankName(playerAttachBankInfo.getBankName());
         depositBankInfoInDto.setPlayerGroup(player.getPlayerGroup());
         depositBankInfoInDto.setChannelType(playerAttachBankInfo.getChannelType());
         BrazilPayBankListInfo brazilPayBankListInfo = bankInfoService.queryDepositBankInfo(depositBankInfoInDto);
