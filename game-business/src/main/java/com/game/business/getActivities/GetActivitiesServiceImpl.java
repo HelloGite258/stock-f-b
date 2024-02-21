@@ -1,8 +1,8 @@
 package com.game.business.getActivities;
 
+import com.YLZ.game.entity.brazil.BrazilGameCarouseInfo;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
-import org.jeecg.modules.system.entity.brazil.BrazilGameCarouseInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilGameCarouseInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.constants.BrazilConstants;
 import org.springframework.stereotype.Service;

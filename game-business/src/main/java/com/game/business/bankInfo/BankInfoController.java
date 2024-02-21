@@ -1,11 +1,11 @@
 package com.game.business.bankInfo;
 
+import com.YLZ.game.entity.brazil.BrazilPayChannelInfo;
 import com.game.business.bankInfo.dto.QueryBankActiveOutDto;
 import com.game.config.ThreadLocalUserData;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-import org.jeecg.modules.system.entity.brazil.BrazilPayChannelInfo;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;

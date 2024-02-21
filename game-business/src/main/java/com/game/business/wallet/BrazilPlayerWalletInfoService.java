@@ -1,10 +1,11 @@
 package com.game.business.wallet;
 
 
+import com.YLZ.game.entity.brazil.BrazilPlayerWalletInfo;
 import com.baomidou.mybatisplus.extension.service.IService;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceOutDto;
-import org.jeecg.modules.system.entity.brazil.BrazilPlayerWalletInfo;
+
 
 import java.math.BigDecimal;
 

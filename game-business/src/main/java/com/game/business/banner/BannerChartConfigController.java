@@ -1,5 +1,6 @@
 package com.game.business.banner;
 
+import com.YLZ.game.entity.area.AgentInfo;
 import com.game.business.banner.dto.out.BannerChartConfigOutDto;
 import com.game.common.annotation.token.PassToken;
 import com.game.config.ThreadLocalUserData;
@@ -8,7 +9,6 @@ import com.game.err.ServiceBaseException;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;

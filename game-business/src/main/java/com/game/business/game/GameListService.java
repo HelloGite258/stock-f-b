@@ -1,10 +1,10 @@
 package com.game.business.game;
 
+import com.YLZ.game.entity.brazil.AgentGameEntity;
+import com.YLZ.game.entity.brazil.GameInfoEntity;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.game.business.game.dto.GameOrBrandDtoOut;
 import com.game.business.game.dto.QueryAllGameInDto;
-import org.jeecg.modules.system.entity.brazil.AgentGameEntity;
-import org.jeecg.modules.system.entity.brazil.GameInfoEntity;
 
 import java.util.List;
 
@@ -26,7 +26,7 @@ public interface GameListService {
 
     /**
      * 根据代理id查询所有游戏
-     * @param agentId
+     * @param dto
      * @return
      */
     IPage<GameOrBrandDtoOut> queryGameListForAll(QueryAllGameInDto dto);

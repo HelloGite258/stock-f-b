@@ -1,6 +1,7 @@
 package com.game.business.PopupAnnouncement;
 
-import org.jeecg.modules.system.mapper.brazil.area.entity.Announcement;
+
+import com.YLZ.game.entity.area.Announcement;
 
 import java.util.List;
 

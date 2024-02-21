@@ -1,6 +1,7 @@
 package com.game.config;
 
 
+import com.YLZ.game.entity.area.AgentInfo;
 import com.alibaba.fastjson.JSONObject;
 import com.game.common.annotation.token.PassToken;
 import com.game.common.constant.StaticConstant;
@@ -15,7 +16,6 @@ import com.game.utils.login.dto.PlayerRedisEntity;
 import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
 import org.jeecg.modules.system.mapper.brazil.BrazilAgentGameDomainNameBaseMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
-import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

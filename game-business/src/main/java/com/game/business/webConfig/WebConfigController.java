@@ -1,5 +1,6 @@
 package com.game.business.webConfig;
 
+import com.YLZ.game.entity.area.AgentInfo;
 import com.game.business.registration.RegistrationConfigurationService;
 import com.game.business.registration.dto.out.RegistrationConfigurationOutDto;
 import com.game.business.webConfig.dto.out.WebConfigOutDto;
@@ -10,7 +11,6 @@ import com.game.err.ServiceBaseException;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;

@@ -1,5 +1,8 @@
 package com.game.business.wallet.impl;
 
+import com.YLZ.game.entity.brazil.BrazilCoinChangeLog;
+import com.YLZ.game.entity.brazil.BrazilPlayerWalletInfo;
+import com.YLZ.game.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
@@ -8,9 +11,6 @@ import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceOutDto;
-import org.jeecg.modules.system.entity.brazil.BrazilCoinChangeLog;
-import org.jeecg.modules.system.entity.brazil.BrazilPlayerWalletInfo;
-import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 import org.jeecg.modules.system.mapper.brazil.BrazilCoinChangeLogMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerWalletInfoMapper;
 import org.springframework.stereotype.Service;

@@ -1,6 +1,8 @@
 package com.game.business.game.impl;
 
 import com.YLZ.game.constants.CacheConstant;
+import com.YLZ.game.entity.brazil.AgentGameEntity;
+import com.YLZ.game.entity.brazil.GameInfoEntity;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -13,8 +15,6 @@ import com.game.utils.RedisUtil;
 import org.apache.ibatis.annotations.Param;
 import org.jeecg.modules.system.dto.AgentGameQueryInDto;
 import org.jeecg.modules.system.dto.GameInfoInDto;
-import org.jeecg.modules.system.entity.brazil.AgentGameEntity;
-import org.jeecg.modules.system.entity.brazil.GameInfoEntity;
 import org.jeecg.modules.system.mapper.brazil.AgentGameMapper;
 import org.jeecg.modules.system.mapper.brazil.GameInfoMapper;
 import org.springframework.beans.BeanUtils;

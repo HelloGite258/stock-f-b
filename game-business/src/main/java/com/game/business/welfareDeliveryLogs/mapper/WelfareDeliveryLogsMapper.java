@@ -1,5 +1,6 @@
 package com.game.business.welfareDeliveryLogs.mapper;
 
+import com.YLZ.game.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -7,7 +8,7 @@ import com.game.business.welfareDeliveryLogs.dto.WelfareDeliveryLogsInDto;
 import com.game.business.welfareDeliveryLogs.dto.WelfareDeliveryLogsOutDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
+
 
 import java.util.List;
 

@@ -1,5 +1,6 @@
 package com.game.business.dayDeposit;
 
+import com.YLZ.game.entity.area.AgentInfo;
 import com.game.business.dayDeposit.dto.DayDepositOutDto;
 import com.game.business.dayDeposit.dto.RechargeCommissionOutDto;
 import com.game.common.annotation.token.PassToken;
@@ -10,7 +11,6 @@ import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
-import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;

@@ -1,5 +1,6 @@
 package com.game.business.playerVip;
 
+import com.YLZ.game.entity.area.AgentInfo;
 import com.game.common.annotation.token.PassToken;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
@@ -9,7 +10,6 @@ import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.jeecg.modules.system.dto.BrazilPlayerVipInfoDto;
-import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;

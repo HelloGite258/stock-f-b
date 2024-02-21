@@ -1,5 +1,6 @@
 package com.game.business.game;
 
+import com.YLZ.game.entity.area.AgentInfo;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.game.business.game.brand.GameBrandService;
 import com.game.business.game.dto.*;
@@ -11,12 +12,10 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import org.jeecg.modules.system.dto.GameRtpGameInfoOutDto;
-import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;

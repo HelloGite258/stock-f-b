@@ -2,6 +2,8 @@ package com.game.business.playerVip;
 
 import com.YLZ.game.constants.BaseConstants;
 import com.YLZ.game.constants.CacheConstant;
+import com.YLZ.game.entity.brazil.BrazilPlayerInfo;
+import com.YLZ.game.entity.brazil.BrazilPlayerVipInfo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.verificationOfWithdrawalLog.service.VerificationOfWithdrawalLogService;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
@@ -10,8 +12,6 @@ import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.dto.BrazilPlayerVipInfoDto;
-import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
-import org.jeecg.modules.system.entity.brazil.BrazilPlayerVipInfo;
 import org.jeecg.modules.system.mapper.brazil.*;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;

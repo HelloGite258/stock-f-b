@@ -1,9 +1,9 @@
 package com.game.business.game.mapper;
 
+import com.YLZ.game.entity.brazil.GameCategoryEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.game.business.game.dto.GameCategoryOutDto;
 import org.apache.ibatis.annotations.Mapper;
-import org.jeecg.modules.system.entity.brazil.GameCategoryEntity;
 
 import java.util.List;
 

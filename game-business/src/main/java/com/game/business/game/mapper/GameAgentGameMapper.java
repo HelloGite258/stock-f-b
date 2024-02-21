@@ -1,12 +1,12 @@
 package com.game.business.game.mapper;
 
+import com.YLZ.game.entity.brazil.AgentGameEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.game.business.game.dto.GameBrandOutDto;
 import com.game.business.game.dto.GameBrandSelectListOutDto;
 import com.game.business.game.dto.GameOrBrandDtoOut;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import org.jeecg.modules.system.entity.brazil.AgentGameEntity;
 
 import java.util.List;
 

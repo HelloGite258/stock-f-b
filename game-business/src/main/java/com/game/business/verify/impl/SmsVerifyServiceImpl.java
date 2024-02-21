@@ -2,6 +2,7 @@ package com.game.business.verify.impl;
 
 import com.YLZ.game.constants.RegisterConfigConstans;
 import com.YLZ.game.constants.WebConfigConstants;
+import com.YLZ.game.entity.area.AgentInfo;
 import com.alibaba.fastjson.JSONObject;
 import com.game.business.verify.SmsVerifyService;
 import com.game.business.webConfig.WebConfigService;
@@ -18,7 +19,6 @@ import com.unimtx.UniResponse;
 import com.unimtx.model.UniMessage;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.tomcat.util.codec.binary.Base64;
-import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilWebsiteInformationConfigurationMapper;
 import org.springframework.stereotype.Service;
 

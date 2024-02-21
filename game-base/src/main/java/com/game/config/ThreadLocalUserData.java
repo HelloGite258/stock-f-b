@@ -1,10 +1,11 @@
 package com.game.config;
 
+import com.YLZ.game.entity.area.AgentInfo;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.EadException;
 import com.game.err.ServiceBaseException;
 import com.game.utils.login.dto.PlayerRedisEntity;
-import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
+
 
 import java.util.HashMap;
 import java.util.Map;
