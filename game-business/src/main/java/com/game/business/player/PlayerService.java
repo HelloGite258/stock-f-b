@@ -1,13 +1,12 @@
 package com.game.business.player;
 
-import com.YLZ.game.entity.brazil.BrazilPlayerAttachBankInfo;
-import com.YLZ.game.entity.brazil.BrazilPlayerAttachVirtualInfo;
 import com.game.business.coinLog.dto.CoinPlayerComputeDto;
 import com.game.business.player.dto.in.*;
 import com.game.business.player.dto.out.PlayerLoginOutDto;
 import com.game.utils.login.dto.PlayerLoginInDto;
 import org.apache.ibatis.annotations.Param;
-
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachBankInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachVirtualInfo;
 
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;

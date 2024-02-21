@@ -1,7 +1,6 @@
 package com.game.business.getActivities;
 
-
-import com.YLZ.game.entity.brazil.BrazilGameCarouseInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilGameCarouseInfo;
 
 /**
  * @author lw

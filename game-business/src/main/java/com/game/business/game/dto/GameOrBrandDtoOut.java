@@ -1,13 +1,12 @@
 package com.game.business.game.dto;
 
-import com.YLZ.game.entity.brazil.AgentGameEntity;
-import com.YLZ.game.entity.brazil.GameInfoEntity;
 import com.game.lottery.LotteryNodeFetchOutDto;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
+import org.jeecg.modules.system.entity.brazil.AgentGameEntity;
+import org.jeecg.modules.system.entity.brazil.GameInfoEntity;
 
 @Data
 @NoArgsConstructor

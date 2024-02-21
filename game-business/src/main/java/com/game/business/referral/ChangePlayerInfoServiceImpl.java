@@ -2,11 +2,6 @@ package com.game.business.referral;
 
 import com.YLZ.game.constants.BaseConstants;
 import com.YLZ.game.constants.WelfareConstants;
-import com.YLZ.game.entity.area.AgentInfo;
-import com.YLZ.game.entity.brazil.BrazilGameCarouseInfo;
-import com.YLZ.game.entity.brazil.BrazilPlayerInfo;
-import com.YLZ.game.entity.brazil.BrazilPlayerReferralInfo;
-import com.YLZ.game.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -30,8 +25,13 @@ import com.game.utils.RedisUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.dto.InvitationReportOutDto;
+import org.jeecg.modules.system.entity.brazil.BrazilGameCarouseInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerReferralInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerReferralInfoMapper;
+import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

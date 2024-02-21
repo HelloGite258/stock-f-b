@@ -1,8 +1,6 @@
 package com.game.business.transaction.service.impl;
 
 import com.YLZ.game.constants.BaseConstants;
-import com.YLZ.game.entity.area.AgentInfo;
-import com.YLZ.game.entity.brazil.*;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.bankInfo.BankInfoService;
@@ -23,7 +21,9 @@ import org.apache.commons.lang3.StringUtils;
 import org.jeecg.modules.brazil.base.utils.TimeUtils;
 import org.jeecg.modules.brazil.exchangeRate.dto.GetExchangeRateDto;
 import org.jeecg.modules.system.dto.QueryDepositBankInfoInDto;
+import org.jeecg.modules.system.entity.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.*;
+import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jeecg.modules.system.mapper.brazil.currency.entity.CurrencyInfo;
 import org.jeecg.modules.system.mapper.brazil.currency.mapper.BrazilCurrencyInfoMapper;
 import org.springframework.beans.factory.annotation.Value;

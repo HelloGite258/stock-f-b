@@ -1,10 +1,10 @@
 package com.game.business.player.dto.in;
 
-import com.YLZ.game.entity.brazil.BrazilPlayerRegisterInfo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerRegisterInfo;
 
 @EqualsAndHashCode(callSuper = true)
 @Data

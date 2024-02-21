@@ -2,9 +2,6 @@ package com.game.business.carouse.dailySignIn;
 
 import com.YLZ.game.constants.BaseConstants;
 import com.YLZ.game.constants.WelfareConstants;
-import com.YLZ.game.entity.area.AgentInfo;
-import com.YLZ.game.entity.brazil.BrazilPlayerInfo;
-import com.YLZ.game.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -24,7 +21,10 @@ import lombok.extern.log4j.Log4j2;
 import org.jeecg.modules.brazil.carouse.dto.rewardParam.signIn.SignInParamConfigDto;
 import org.jeecg.modules.brazil.carouse.dto.rewardParam.signIn.SignInParamDto;
 import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
+import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

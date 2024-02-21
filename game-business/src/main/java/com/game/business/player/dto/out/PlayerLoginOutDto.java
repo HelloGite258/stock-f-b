@@ -1,10 +1,10 @@
 package com.game.business.player.dto.out;
 
-import com.YLZ.game.entity.brazil.BrazilPlayerInfo;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 
 import java.math.BigDecimal;
 

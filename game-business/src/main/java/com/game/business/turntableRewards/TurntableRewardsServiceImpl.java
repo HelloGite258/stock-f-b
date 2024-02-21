@@ -2,7 +2,6 @@ package com.game.business.turntableRewards;
 
 import com.YLZ.game.constants.BaseConstants;
 import com.YLZ.game.constants.WelfareConstants;
-import com.YLZ.game.entity.brazil.BrazilGameCarouseInfo;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.TypeReference;
@@ -21,6 +20,7 @@ import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
 import com.game.utils.StringUtils;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
+import org.jeecg.modules.system.entity.brazil.BrazilGameCarouseInfo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

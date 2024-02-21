@@ -1,7 +1,7 @@
 package com.game.business.PopupAnnouncement;
 
-import com.YLZ.game.entity.area.Announcement;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import org.jeecg.modules.system.mapper.brazil.area.entity.Announcement;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilAnnouncementConfigMapper;
 import org.springframework.stereotype.Service;
 

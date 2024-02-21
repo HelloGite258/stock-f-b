@@ -1,10 +1,10 @@
 package com.game.business.verificationOfWithdrawalLog.service.impl;
 
-import com.YLZ.game.entity.brazil.BrazilPlayerInfo;
-import com.YLZ.game.entity.brazil.BrazilVerificationOfWithdrawalLog;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.verificationOfWithdrawalLog.service.VerificationOfWithdrawalLogService;
 import org.jeecg.modules.brazil.base.utils.RandomUtils;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilVerificationOfWithdrawalLog;
 import org.jeecg.modules.system.mapper.brazil.BrazilVerificationOfWithdrawalLogMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;

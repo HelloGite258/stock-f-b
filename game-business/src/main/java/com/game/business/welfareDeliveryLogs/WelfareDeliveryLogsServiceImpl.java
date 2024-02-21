@@ -2,8 +2,6 @@ package com.game.business.welfareDeliveryLogs;
 
 import com.YLZ.game.constants.BaseConstants;
 import com.YLZ.game.constants.WelfareConstants;
-import com.YLZ.game.entity.brazil.BrazilPlayerVipInfo;
-import com.YLZ.game.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -20,6 +18,8 @@ import com.game.err.ServiceBaseException;
 import com.game.utils.MD5Util;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.brazil.referral.mapper.BrazilReferralBenefitMapper;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerVipInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerVipInfoMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;

@@ -6,6 +6,7 @@ import com.game.business.exchange.dto.in.QueryExchangeGiftListInDto;
 import com.game.business.exchange.dto.out.QueryExchangeGiftListOutDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.jeecg.modules.system.mapper.brazil.area.entity.GiftPackageCode;
 
 @Mapper
 public interface ExchangeMapper {

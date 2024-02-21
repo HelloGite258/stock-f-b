@@ -1,9 +1,9 @@
 package com.game.business.welfareDeliveryLogs;
 
-import com.YLZ.game.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.game.business.welfareDeliveryLogs.dto.WelfareDeliveryLogsInDto;
 import com.game.business.welfareDeliveryLogs.dto.WelfareDeliveryLogsOutDto;
+import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 
 import java.math.BigDecimal;
 

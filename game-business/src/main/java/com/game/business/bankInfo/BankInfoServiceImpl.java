@@ -1,16 +1,15 @@
 package com.game.business.bankInfo;
 
 import com.YLZ.game.constants.CacheConstant;
-import com.YLZ.game.entity.brazil.BrazilPayBankActiveInfo;
-import com.YLZ.game.entity.brazil.BrazilPayBankLimitInfo;
-import com.YLZ.game.entity.brazil.BrazilPayBankListInfo;
-import com.YLZ.game.entity.brazil.BrazilPayChannelInfo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.bankInfo.dto.QueryBankActiveOutDto;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
 import org.jeecg.modules.system.dto.QueryDepositBankInfoInDto;
-
+import org.jeecg.modules.system.entity.brazil.BrazilPayBankActiveInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilPayBankLimitInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilPayBankListInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilPayChannelInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilPayBankActiveInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPayBankLimitMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPayBankListInfoMapper;

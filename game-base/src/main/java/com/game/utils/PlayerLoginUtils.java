@@ -1,7 +1,5 @@
 package com.game.utils;
 
-import com.YLZ.game.entity.area.AgentInfo;
-import com.YLZ.game.entity.brazil.BrazilPlayerInfo;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -11,9 +9,9 @@ import com.game.err.NoLoginException;
 import com.game.utils.login.dto.PlayerLoginInDto;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import org.jeecg.modules.brazil.base.utils.TimeUtils;
-
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
-
+import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 
 import java.time.LocalDateTime;
 import java.util.Map;

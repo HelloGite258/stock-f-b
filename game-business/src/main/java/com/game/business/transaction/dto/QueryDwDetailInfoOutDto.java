@@ -1,13 +1,12 @@
 package com.game.business.transaction.dto;
 
-import com.YLZ.game.entity.brazil.BrazilTranscationLogInfo;
-import com.YLZ.game.entity.brazil.BrazilVirtualExchangeLogInfo;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
+import org.jeecg.modules.system.entity.brazil.BrazilTranscationLogInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilVirtualExchangeLogInfo;
 
 import java.math.BigDecimal;
 import java.util.Date;

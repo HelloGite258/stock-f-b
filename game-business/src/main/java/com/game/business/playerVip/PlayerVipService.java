@@ -1,9 +1,8 @@
 package com.game.business.playerVip;
 
-import com.YLZ.game.entity.brazil.BrazilPlayerInfo;
-import com.YLZ.game.entity.brazil.BrazilPlayerVipInfo;
 import org.jeecg.modules.system.dto.BrazilPlayerVipInfoDto;
-
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerVipInfo;
 import java.util.List;
 
 

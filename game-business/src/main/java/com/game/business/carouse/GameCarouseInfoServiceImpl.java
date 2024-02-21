@@ -2,9 +2,6 @@ package com.game.business.carouse;
 
 import com.YLZ.game.constants.BaseConstants;
 import com.YLZ.game.constants.CacheConstant;
-import com.YLZ.game.entity.brazil.BrazilGameCarouseInfo;
-import com.YLZ.game.entity.brazil.BrazilPlayerWalletInfo;
-import com.YLZ.game.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -12,11 +9,18 @@ import com.game.business.carouse.dto.out.GameCarouseInfoOutDto;
 import com.game.business.carouse.mapper.GameCarouseInfoMapper;
 import com.game.business.verificationOfWithdrawalLog.service.VerificationOfWithdrawalLogService;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
+import com.game.business.welfareDeliveryLogs.mapper.WelfareDeliveryLogsMapper;
+import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
+import com.game.err.ServiceException;
 import com.game.utils.MD5Util;
 import org.apache.commons.lang3.StringUtils;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
+import org.jeecg.modules.system.entity.brazil.BrazilGameCarouseInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerWalletInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 import org.jeecg.modules.system.mapper.brazil.BrazilAgentGameDomainNameBaseMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilWelfareDeliveryLogsMapper;
 import org.springframework.cache.annotation.Cacheable;
@@ -58,7 +62,7 @@ public class GameCarouseInfoServiceImpl implements GameCarouseInfoService {
     @Override
     @Async
     @Transactional(rollbackFor = Exception.class)
-    public void registerReward(Long agentId, BrazilPlayerWalletInfo brazilPlayerWalletInfo, String ip) {
+    public void registerReward(Long agentId,BrazilPlayerWalletInfo brazilPlayerWalletInfo,String ip) {
         BrazilGameCarouseInfo carouseInfo=gameCarouseInfoMapper.selectOne(
                 new LambdaQueryWrapper<BrazilGameCarouseInfo>()
                         .eq(BrazilGameCarouseInfo::getAgentId,agentId)
