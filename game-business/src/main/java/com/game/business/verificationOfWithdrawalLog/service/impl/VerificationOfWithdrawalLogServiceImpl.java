@@ -5,6 +5,7 @@ import com.game.business.verificationOfWithdrawalLog.service.VerificationOfWithd
 import org.jeecg.modules.brazil.base.utils.RandomUtils;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilVerificationOfWithdrawalLog;
+import org.jeecg.modules.system.mapper.brazil.BrazilPlayerWalletInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilVerificationOfWithdrawalLogMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -17,6 +18,8 @@ import java.util.Date;
 @Service
 public class VerificationOfWithdrawalLogServiceImpl implements VerificationOfWithdrawalLogService {
 
+    @Resource
+    private BrazilPlayerWalletInfoMapper brazilPlayerWalletInfoMapper;
     @Resource
     BrazilVerificationOfWithdrawalLogMapper brazilVerificationOfWithdrawalLogMapper;
 
@@ -55,10 +58,11 @@ public class VerificationOfWithdrawalLogServiceImpl implements VerificationOfWit
             return;
         }
         brazilVerificationOfWithdrawalLog.setVerificationValue(verificationValue);
-        brazilVerificationOfWithdrawalLog.setUnFinishVerificationValue(verificationValue);
         brazilVerificationOfWithdrawalLog.setIsWithdrawDisabledStatus(isWithdrawDisabled);
         brazilVerificationOfWithdrawalLog.setCreateTime(new Date());
         brazilVerificationOfWithdrawalLogMapper.insert(brazilVerificationOfWithdrawalLog);
+        //更新玩家的打码值
+        brazilPlayerWalletInfoMapper.addPlayerWithdrawLimitValue(verificationValue,playerId);
     }
 
     @Override
