@@ -578,6 +578,7 @@
             parameterType="java.lang.String">
         select category_name as 'key', id as value
         from game_oc_game_category
+        where available = true
     </select>
 
     <select id="getPlayerReferralInfo" resultType="java.lang.Integer" parameterType="java.lang.Long">
