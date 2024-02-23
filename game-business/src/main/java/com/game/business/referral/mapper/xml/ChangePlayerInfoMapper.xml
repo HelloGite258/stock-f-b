@@ -16,7 +16,7 @@
                          (
                              select count(1)
                              from GAME_OC_PLAYER_REFERRAL_INFO
-                             where parent_player_id = ${playerId} and avail_flag = true and deduct_status=false and is_join_invite_num=true
+                             where parent_player_id = ${playerId} and avail_flag = true and deduct_status=false and is_join_invite_num=1
                          ) as carouseInvalidCount,
                          (
                              select ifnull(sum(operate_amount),0) from game_oc_welfare_distribution_log
@@ -28,7 +28,7 @@
     <select id="invitePlayerValidCount" resultType="int">
         select count(1)
         from GAME_OC_PLAYER_REFERRAL_INFO
-        where parent_player_id = ${playerId} and avail_flag = true and deduct_status=false and is_join_invite_num=true
+        where parent_player_id = ${playerId} and avail_flag = true and deduct_status=false and is_join_invite_num=1
     </select>
 
     <select id="isClickReward" resultType="int">

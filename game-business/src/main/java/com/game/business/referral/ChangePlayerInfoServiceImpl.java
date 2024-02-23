@@ -171,7 +171,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
                                 .eq(BrazilPlayerReferralInfo::getParentPlayerId, player.getPlayerId())
                                 .eq(BrazilPlayerReferralInfo::getAvailFlag, true)
                                 .eq(BrazilPlayerReferralInfo::getDeductStatus, false)
-                                .eq(BrazilPlayerReferralInfo::getIsJoinInviteNum, true)
+                                .eq(BrazilPlayerReferralInfo::getIsJoinInviteNum, 1)
                 );
                 Long finalCount = count;
                 dataList.forEach(dto -> {
