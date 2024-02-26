@@ -28,8 +28,8 @@ public class CommonServiceImpl implements CommonService {
     @Override
     @Async
     public void pushOrder(QueryDwDetailInfoOutDto dto) {
-        String url="http://172.22.0.8:8000/gameoc/transaction/api/pushOrder";
-        //String url="http://127.0.0.1:8090/gameoc/transaction/api/pushOrder";
+        //String url="http://172.22.0.8:8000/gameoc/transaction/api/pushOrder";
+        String url="http://127.0.0.1:8090/gameoc/transaction/api/pushOrder";
         try {
             HttpHeaders headers = new HttpHeaders();
             HttpEntity<QueryDwDetailInfoOutDto> httpEntity = new HttpEntity<QueryDwDetailInfoOutDto>(dto, headers);
