@@ -355,6 +355,8 @@ public class PlayerServiceImpl implements PlayerService {
                 opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_TEST_UP_1000);
                 opPlayerBalanceInDto.setOperateSource("TEST player automatic up "+addAmount.toString());
                 playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
+                player.setDepositNum(player.getDepositNum()+1);
+                brazilPlayerInfoMapper.updateById(player);
                 outDto.setRealBalance(outDto.getRealBalance().add(opPlayerBalanceInDto.getOpAmount()));
             }
         }
