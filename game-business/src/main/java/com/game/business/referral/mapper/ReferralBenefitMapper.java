@@ -6,6 +6,7 @@ import com.game.business.referral.dto.*;
 import com.game.utils.TimeQueryUtil;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Update;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -42,7 +43,7 @@ public interface ReferralBenefitMapper {
 
     IPage<PlayerRegistrationInformationOutDto> getPlayerRegistrationInformation(Page<PlayerRegistrationInformationOutDto> page, @Param("playerRegistrationInDto") PlayerRegistrationInDto playerRegistrationInDto, @Param("playerId") Long playerId);
 
-    BigDecimal getTodayCommission(@Param("agentId") Long agentId, @Param("playerId") Long playerId);
+    BigDecimal getTodayCommission(@Param("agentId") Long agentId, @Param("playerId") Long playerId, @Param("timeQuery") TimeQueryUtil.TimeQuery timeQuery);
 
     IPage<CommissionRecordsOutDto> getCommissionRecords(Page<CommissionRecordsOutDto> page, @Param("timeQuery") TimeQueryUtil.TimeQuery timeQuery, @Param("playerId") Long playerId, @Param("agentId") Long agentId);
 
@@ -76,4 +77,7 @@ public interface ReferralBenefitMapper {
 
 
     List<ProportionalCommitteeOutDto> getProportionalCommittee(@Param("agentId") Long agentId);
+
+    @Update("update game_oc_referral_benefit_info set referral_status='1' where parent_player_info_pkid = #{playerId} and referral_status='0' and sum_date <= #{timeQuery.startTime}")
+    void updateCompleteReferral(@Param("playerId") Long playerId,@Param("timeQuery") TimeQueryUtil.TimeQuery timeQuery);
 }

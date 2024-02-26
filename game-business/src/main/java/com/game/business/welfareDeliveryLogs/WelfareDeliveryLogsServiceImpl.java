@@ -127,11 +127,11 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
         welfareDeliveryLogsOutDto.setClickTime(brazilWelfareDeliveryLogsEntity.getClickTime());
         welfareDeliveryLogsOutDto.setStatus(1);
         welfareDeliveryLogsOutDto.setWelfareType(brazilWelfareDeliveryLogsEntity.getWelfareType());
-        if (WelfareConstants.WELFARE_TYPE_REFERRAL_TYPE.equals(brazilWelfareDeliveryLogsEntity.getWelfareType())) {
-            opPlayerBalanceInDto.setOperator("Subordinate Betting Rebate");
-            opPlayerBalanceInDto.setOperateSource("Rebate Date " + brazilWelfareDeliveryLogsEntity.getStatisticalDate());
-            brazilReferralBenefitMapper.updateCompleteReferral(brazilWelfareDeliveryLogsEntity.getPlayerId(), brazilWelfareDeliveryLogsEntity.getStatisticalDate().format(COMMON_YDM_FORMATTER));
-        }
+//        if (WelfareConstants.WELFARE_TYPE_REFERRAL_TYPE.equals(brazilWelfareDeliveryLogsEntity.getWelfareType())) {
+//            opPlayerBalanceInDto.setOperator("Subordinate Betting Rebate");
+//            opPlayerBalanceInDto.setOperateSource("Rebate Date " + brazilWelfareDeliveryLogsEntity.getStatisticalDate());
+//            brazilReferralBenefitMapper.updateCompleteReferral(brazilWelfareDeliveryLogsEntity.getPlayerId(), brazilWelfareDeliveryLogsEntity.getStatisticalDate().format(COMMON_YDM_FORMATTER));
+//        }
         playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
         return welfareDeliveryLogsOutDto;
     }

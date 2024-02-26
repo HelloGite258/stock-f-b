@@ -1,7 +1,6 @@
 package com.game.business.referral;
 
 import com.YLZ.game.constants.BaseConstants;
-import com.YLZ.game.constants.WelfareConstants;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -12,7 +11,6 @@ import com.game.business.referral.dto.*;
 import com.game.business.referral.mapper.ChangePlayerInfoMapper;
 import com.game.business.referral.mapper.ReferralBenefitMapper;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
-import com.game.business.welfareDeliveryLogs.WelfareDeliveryLogsService;
 import com.game.business.welfareDeliveryLogs.mapper.WelfareDeliveryLogsMapper;
 import com.game.utils.TimeQueryUtil;
 import com.game.utils.login.dto.PlayerRedisEntity;
@@ -70,7 +68,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
     private ReferralBenefitMapper referralBenefitMapper;
 
     @Resource
-    private WelfareDeliveryLogsService welfareDeliveryLogsService;
+    private BrazilPlayerWalletInfoService playerWalletInfoService;
 
     @Override
     public ChangePlayerOutDto changePlayerInfoCount() {
@@ -196,7 +194,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
                 throw new ServiceBaseException(e.errorId, e.message);
             }
         } catch (Exception e) {
-            throw new ServiceBaseException("1000","System error!");
+            throw new ServiceBaseException("1000", "System error!");
             //
         }
         outDto.setRewardList(dataList);
@@ -374,7 +372,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         TodayCommissionOutDto todayCommissionOutDto = new TodayCommissionOutDto();
         todayCommissionOutDto.setPlayerId(player.getCustId());
         todayCommissionOutDto.setPlayerLevel(player.getStatus());
-        todayCommissionOutDto.setTodayCommission(referralBenefitMapper.getTodayCommission(player.getAgentId(), player.getId()));
+        todayCommissionOutDto.setTodayCommission(referralBenefitMapper.getTodayCommission(player.getAgentId(), player.getId(), TimeQueryUtil.timeQuery(2)));
         return todayCommissionOutDto;
     }
 
@@ -399,9 +397,26 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void getCommissionCollection() {
-        List<Long> brazilWelfareDeliveryId = welfareDeliveryLogsMapper.queryInviteWelfareStatusList(ThreadLocalUserData.getUser().getPlayerId(), WelfareConstants.WELFARE_TYPE_REFERRAL_TYPE, 0);
-        for (Long id : brazilWelfareDeliveryId) {
-            welfareDeliveryLogsService.clickWelfareReceive(id);
+//        List<Long> brazilWelfareDeliveryId = welfareDeliveryLogsMapper.queryInviteWelfareStatusList(ThreadLocalUserData.getUser().getPlayerId(), WelfareConstants.WELFARE_TYPE_REFERRAL_TYPE, 0);
+//        for (Long id : brazilWelfareDeliveryId) {
+//            welfareDeliveryLogsService.clickWelfareReceive(id);
+//        }
+        BrazilPlayerInfo player = ThreadLocalUserData.getUser().getPlayerInfo();
+        BigDecimal referralAmount = referralBenefitMapper.getTodayCommission(player.getAgentId(), player.getId(), TimeQueryUtil.timeQuery(2));
+        if (referralAmount.compareTo(BigDecimal.ZERO) > 0) {
+            //设置订单id
+            String txId = MD5Util.MD5Encode(player.getId() + ":" + new Date().getTime(), "utf8");
+            // 更新钱包数据-上分
+            OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
+            opPlayerBalanceInDto.setTransactionId(txId);
+            opPlayerBalanceInDto.setPlayerId(player.getId());
+            opPlayerBalanceInDto.setAgentId(player.getAgentId());
+            opPlayerBalanceInDto.setOpAmount(referralAmount);
+            opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_REFERRAL);
+            opPlayerBalanceInDto.setOperator("Subordinate Betting Rebate");
+            opPlayerBalanceInDto.setOperateSource("Rebate Date " + LocalDate.now());
+            playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
+            referralBenefitMapper.updateCompleteReferral(ThreadLocalUserData.getUser().getPlayerId(), TimeQueryUtil.timeQuery(2));
         }
     }
 

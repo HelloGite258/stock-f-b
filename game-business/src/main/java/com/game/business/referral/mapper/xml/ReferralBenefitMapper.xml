@@ -564,6 +564,7 @@
         where AGENT_ID = #{agentId}
           and parent_player_info_pkid = #{playerId}
           and referral_status = 0
+          and sum_date &lt;= #{timeQuery.startTime}
     </select>
 
     <select id="getContactInformation" resultType="com.game.business.referral.dto.ContactInformationOutDto">
