@@ -76,14 +76,14 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         try {
             PlayerRedisEntity playerRedisEntity = ThreadLocalUserData.getUser();
             //查询缓存中是否存在
-            String cacheKey = "FB:INVITE:ChangePlayerInfoCount:" + playerRedisEntity.getPlayerId();
-            if (redisUtil.hasKey(cacheKey)) {
-                return JSONObject.parseObject((String) redisUtil.get(cacheKey), ChangePlayerOutDto.class);
-            }
+//            String cacheKey = "FB:INVITE:ChangePlayerInfoCount:" + playerRedisEntity.getPlayerId();
+//            if (redisUtil.hasKey(cacheKey)) {
+//                return JSONObject.parseObject((String) redisUtil.get(cacheKey), ChangePlayerOutDto.class);
+//            }
             //不存在查询数据库
             outDto = changePlayerInfoMapper.queryChangePlayerInfoCount(playerRedisEntity.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE);
             //缓存一个小时
-            redisUtil.set(cacheKey, JSONObject.toJSONString(outDto), 3600);
+            //redisUtil.set(cacheKey, JSONObject.toJSONString(outDto), 3600);
             return outDto;
         } catch (Exception e) {
             outDto = new ChangePlayerOutDto();

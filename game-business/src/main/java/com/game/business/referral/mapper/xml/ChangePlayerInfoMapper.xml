@@ -3,25 +3,18 @@
 <mapper namespace="com.game.business.referral.mapper.ChangePlayerInfoMapper">
 
     <select id="queryChangePlayerInfoCount" resultType="com.game.business.referral.dto.ChangePlayerOutDto">
-                select (
-                         select count(1)
-                         from GAME_OC_PLAYER_REFERRAL_INFO
-                         where parent_player_id = ${playerId}
-                        ) as changePlayerInfoCount,
-                         (
-                             select count(1)
-                             from GAME_OC_PLAYER_REFERRAL_INFO
-                             where parent_player_id = ${playerId} and avail_flag = true and deduct_status=false
-                             ) as effectivePlayerCount,
-                         (
-                             select count(1)
-                             from GAME_OC_PLAYER_REFERRAL_INFO
-                             where parent_player_id = ${playerId} and avail_flag = true and deduct_status=false and is_join_invite_num=1
+                select  count(1) as changePlayerInfoCount,
+                         sum( case when avail_flag = true and deduct_status=false then 1 else 0 end ) as effectivePlayerCount,
+                         sum(
+                            case when avail_flag = true and deduct_status=false and is_join_invite_num=1 then 1 else 0 end
                          ) as carouseInvalidCount,
                          (
                              select ifnull(sum(operate_amount),0) from game_oc_welfare_distribution_log
                              where player_id = ${playerId} and welfare_type = ${carouseType}
                              ) as rewardMoneySum
+                from    GAME_OC_PLAYER_REFERRAL_INFO
+                where parent_player_id = ${playerId}
+
 
     </select>
 
