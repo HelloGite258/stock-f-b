@@ -74,16 +74,28 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
     public ChangePlayerOutDto changePlayerInfoCount() {
         ChangePlayerOutDto outDto;
         try {
+            BrazilGameCarouseInfo info = gameCarouseInfoMapper.selectOne(
+                    new LambdaQueryWrapper<BrazilGameCarouseInfo>()
+                            .eq(BrazilGameCarouseInfo::getAgentId, ThreadLocalUserData.getAgent().getId())
+                            .eq(BrazilGameCarouseInfo::getActivityType, BaseConstants.CAROUSE_TYPE_INVITE)
+                            .last(" limit 1 ")
+            );
+            if (info == null) {
+                return new ChangePlayerOutDto();
+            }
+            List<JSONObject> parmList = JSONObject.parseArray(info.getParams()).toJavaList(JSONObject.class);
+            if (parmList == null || parmList.isEmpty()) {
+                return new ChangePlayerOutDto();
+            }
+            JSONObject param = parmList.get(0);
+            InviteConfigDto configDto = new InviteConfigDto();
+            configDto.setBetWater(param.getBigDecimal("betWater"));
+            configDto.setDepositCount(param.getInteger("depositCount"));
+            configDto.setDepositSum(param.getBigDecimal("depositSum"));
+
             PlayerRedisEntity playerRedisEntity = ThreadLocalUserData.getUser();
-            //查询缓存中是否存在
-//            String cacheKey = "FB:INVITE:ChangePlayerInfoCount:" + playerRedisEntity.getPlayerId();
-//            if (redisUtil.hasKey(cacheKey)) {
-//                return JSONObject.parseObject((String) redisUtil.get(cacheKey), ChangePlayerOutDto.class);
-//            }
             //不存在查询数据库
-            outDto = changePlayerInfoMapper.queryChangePlayerInfoCount(playerRedisEntity.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE);
-            //缓存一个小时
-            //redisUtil.set(cacheKey, JSONObject.toJSONString(outDto), 3600);
+            outDto = changePlayerInfoMapper.queryChangePlayerInfoCount(playerRedisEntity.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE,configDto.getBetWater());
             return outDto;
         } catch (Exception e) {
             outDto = new ChangePlayerOutDto();
@@ -150,7 +162,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
             //获取该玩家的领取记录
             welfareList = welfareDeliveryLogsMapper.queryInviteWelfareList(player.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE);
             //总计邀请玩家-达成该活动目标的玩家数
-            Integer count = changePlayerInfoMapper.invitePlayerValidCount(player.getPlayerId());
+            Integer count = changePlayerInfoMapper.invitePlayerValidCount(player.getPlayerId(),outDto.getBetWater());
 
             dataList.forEach(dto -> {
                 //判断该等级奖励的状态
@@ -180,11 +192,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
     @Transactional(rollbackFor = Exception.class)
     public void getInviteCarouseReward(Integer inviteLevel, HttpServletRequest request) {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
-        //判断是否邀请总人数是否达标
-        Integer invitePlayerValidCount = changePlayerInfoMapper.invitePlayerValidCount(player.getPlayerId());
-        if (inviteLevel > invitePlayerValidCount) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1072);
-        }
+
         //判断该目标是否存在奖励
         BrazilGameCarouseInfo info = gameCarouseInfoMapper.selectOne(
                 new LambdaQueryWrapper<BrazilGameCarouseInfo>()
@@ -199,7 +207,17 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         if (parmList == null || parmList.isEmpty()) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1030);
         }
-        JSONArray paramList = parmList.get(0).getJSONArray("paramList");
+        JSONObject param=parmList.get(0);
+        InviteConfigDto outDto = new InviteConfigDto();
+        outDto.setBetWater(param.getBigDecimal("betWater"));
+        outDto.setDepositCount(param.getInteger("depositCount"));
+        outDto.setDepositSum(param.getBigDecimal("depositSum"));
+        //判断是否邀请总人数是否达标
+        Integer invitePlayerValidCount = changePlayerInfoMapper.invitePlayerValidCount(player.getPlayerId(),outDto.getBetWater());
+        if (inviteLevel > invitePlayerValidCount) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1072);
+        }
+        JSONArray paramList = param.getJSONArray("paramList");
         for (int i = 0; i < paramList.size(); i++) {
             JSONObject jsonObject = paramList.getJSONObject(i);
             Integer inviteNum = jsonObject.getInteger("inviteNum");
@@ -208,6 +226,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
             //需要达标的充值金额
             BigDecimal depositSum = jsonObject.getBigDecimal("depositSum");
             if (Objects.equals(inviteNum, inviteLevel)) {
+
                 //判断充值金额 是否达标
                 if (player.getPlayerInfo().getTotalin().compareTo(depositSum) == -1) {
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1074);

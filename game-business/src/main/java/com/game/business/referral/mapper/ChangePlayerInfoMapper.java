@@ -5,12 +5,14 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
+import java.math.BigDecimal;
+
 @Mapper
 public interface ChangePlayerInfoMapper {
 
-    ChangePlayerOutDto queryChangePlayerInfoCount(@Param("playerId")Long playerId, @Param("carouseType")Integer carouseType);
+    ChangePlayerOutDto queryChangePlayerInfoCount(@Param("playerId")Long playerId, @Param("carouseType")Integer carouseType,@Param("referralPlayerBetNum") BigDecimal referralPlayerBetNum);
 
-    Integer invitePlayerValidCount(@Param("playerId")Long playerId);
+    Integer invitePlayerValidCount(@Param("playerId")Long playerId,@Param("referralPlayerBetNum") BigDecimal referralPlayerBetNum);
 
 
     /**
