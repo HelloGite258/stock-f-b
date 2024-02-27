@@ -133,7 +133,6 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         outDto.setBetWater(param.getBigDecimal("betWater"));
         outDto.setDepositCount(param.getInteger("depositCount"));
         outDto.setDepositSum(param.getBigDecimal("depositSum"));
-        Long count;
         List<BrazilWelfareDeliveryLogsEntity> welfareList;
         //获取领取奖励历史
         List<InviteParamConfigDto> dataList = new ArrayList<>();
@@ -148,47 +147,23 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         }
         try {
             PlayerRedisEntity player = ThreadLocalUserData.getUser();
-            //查询缓存中是否存在
-            String cacheKey = "FB:INVITE:queryInviteCarouseConfigList:" + player.getPlayerId();
-            if (redisUtil.hasKey(cacheKey)) {
-                JSONArray array = JSONObject.parseArray((String) redisUtil.get(cacheKey));
-                List<InviteParamConfigDto> cacheList = array.toJavaList(InviteParamConfigDto.class);
-                dataList.forEach(item -> {
-                    for (InviteParamConfigDto inviteParamConfigDto : cacheList) {
-                        if (item.getInviteNum().equals(inviteParamConfigDto.getInviteNum())) {
-                            item.setRewardStatus(inviteParamConfigDto.getRewardStatus());
-                        }
+            //获取该玩家的领取记录
+            welfareList = welfareDeliveryLogsMapper.queryInviteWelfareList(player.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE);
+            //总计邀请玩家-达成该活动目标的玩家数
+            Integer count = changePlayerInfoMapper.invitePlayerValidCount(player.getPlayerId());
+
+            dataList.forEach(dto -> {
+                //判断该等级奖励的状态
+                int rewardStatus = count >= dto.getInviteNum() ? 1 : 0;
+                for (BrazilWelfareDeliveryLogsEntity welfare : welfareList) {
+                    Integer level = welfare.getRewardLevel();
+                    if (Objects.equals(level, dto.getInviteNum())) {
+                        rewardStatus = 2;
+                        break;
                     }
-                });
-            } else {
-                //获取该玩家的领取记录
-                welfareList = welfareDeliveryLogsMapper.queryInviteWelfareList(player.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE);
-                //总计邀请玩家-达成该活动目标的玩家数
-                count = brazilPlayerReferralInfoMapper.selectCount(
-                        new LambdaQueryWrapper<BrazilPlayerReferralInfo>()
-                                .eq(BrazilPlayerReferralInfo::getParentPlayerId, player.getPlayerId())
-                                .eq(BrazilPlayerReferralInfo::getAvailFlag, true)
-                                .eq(BrazilPlayerReferralInfo::getDeductStatus, false)
-                                .eq(BrazilPlayerReferralInfo::getIsJoinInviteNum, 1)
-                );
-                Long finalCount = count;
-                dataList.forEach(dto -> {
-                    //判断该等级奖励的状态
-                    int rewardStatus = finalCount >= dto.getInviteNum() ? 1 : 0;
-                    for (BrazilWelfareDeliveryLogsEntity welfare : welfareList) {
-                        Integer level = welfare.getRewardLevel();
-                        if (Objects.equals(level, dto.getInviteNum())) {
-                            rewardStatus = 2;
-                            break;
-                        }
-                    }
-                    dto.setRewardStatus(rewardStatus);
-                });
-                //缓存一个小时
-                if (dataList != null && dataList.size() > 0) {
-                    redisUtil.set(cacheKey, JSONObject.toJSONString(dataList), 3600);
                 }
-            }
+                dto.setRewardStatus(rewardStatus);
+            });
         } catch (ServiceBaseException e) {
             if (!e.getErrorId().equals(ServiceErrorCode.ERROR4013.errorCode)) {
                 throw new ServiceBaseException(e.errorId, e.message);
@@ -249,8 +224,6 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
                 Integer clickIPNum = changePlayerInfoMapper.isClickFroIp(BaseConstants.CAROUSE_TYPE_INVITE, inviteNum, ip);
                 //设置订单id
                 String txid = MD5Util.MD5Encode(player.getPlayerId() + ":" + new Date().getTime(), "utf8");
-                //领取状态
-                Integer status;
                 if (clickIPNum == 0) {
                     //发送对应奖励
                     OpPlayerBalanceInDto dto = new OpPlayerBalanceInDto();
@@ -279,21 +252,6 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
                     deliveryLog.setClickIp(ip);
                     deliveryLog.setRewardLevel(inviteNum);
                     welfareDeliveryLogsMapper.insert(deliveryLog);
-                }
-                status = 2;
-
-                //查询缓存中是否存在
-                String cacheKey = "FB:INVITE:queryInviteCarouseConfigList:" + player.getPlayerId();
-                if (redisUtil.hasKey(cacheKey)) {
-                    JSONArray array = JSONObject.parseArray((String) redisUtil.get(cacheKey));
-                    List<InviteParamConfigDto> list = array.toJavaList(InviteParamConfigDto.class);
-                    list.forEach(item -> {
-                        Integer level = item.getInviteNum();
-                        if (level == inviteLevel) {
-                            item.setRewardStatus(status);
-                        }
-                    });
-                    redisUtil.set(cacheKey, JSONObject.toJSONString(list), 3600);
                 }
                 return;
             }
