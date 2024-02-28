@@ -51,11 +51,11 @@
         (betInAmount - betInAmountCancel) AS totalBetting,
         (betInAmount - betInAmountCancel - betOutAmount) AS totalBettingDifference
         from (SELECT
-        ifnull(SUM(bet_in_count),0) AS totalNumber,
+        ifnull(SUM(bet_in_count),0) - ifnull(sum(bet_in_cancel_count),0) AS totalNumber,
         ifnull(SUM(bet_in_amount),0) AS betInAmount,
         ifnull(SUM(bet_in_amount_cancel),0) AS betInAmountCancel,
         ifnull(SUM(bet_out_amount),0) AS betOutAmount
-        from game_oc_statistical_bet_hour_log gosbhl
+        from game_oc_statistical_bet_day_log gosbhl
         left join game_oc_player_referral_info gopri
         on gopri.player_id = gosbhl.player_id
         <where>
@@ -300,15 +300,13 @@
         (betOutAmount - effectiveBetting) as winLose,
         playerAccount,
         playerId,
-        level,
-        #{playerInDto.startTime} as statisticalTime,
-        #{playerInDto.endTime} as statisticalEndTime from (
-        select ifnull(sum(bet_in_count),0) AS bettingNum,
+        level from (
+        select ifnull(sum(bet_in_count),0) - ifnull(sum(bet_in_cancel_count),0) AS bettingNum,
         ifnull(sum(bet_in_amount),0) - ifnull(sum(bet_in_amount_cancel),0) AS effectiveBetting,
         ifnull(sum(bet_out_amount),0) AS betOutAmount,gopi.cust_id as playerAccount,
         gopi.status as level,
         gopi.id as playerId
-        from game_oc_statistical_bet_hour_log gosbhl
+        from game_oc_statistical_bet_day_log gosbhl
         left join game_oc_player_referral_info gopri on gosbhl.player_id = gopri.player_id
         left join game_oc_player_info gopi on gopi.id = gopri.player_id
         <where>
@@ -340,7 +338,7 @@
         (select (select
         concat(ifnull(sum(bet_in_amount),0) - ifnull(sum(bet_in_amount_cancel),0),',',
         ifnull(sum(bet_out_amount),0) - ifnull(sum(bet_in_amount),0) - ifnull(sum(bet_in_amount_cancel),0))
-        from game_oc_statistical_bet_hour_log gosbhl
+        from game_oc_statistical_bet_day_log gosbhl
         left join game_oc_player_referral_info gopri on gosbhl.player_id = gopri.player_id
         left join game_oc_player_info gopi on gopi.id = gopri.player_id
         where gopri.deduct_status = false
@@ -352,7 +350,7 @@
         ifnull(sum(bet_in_amount),0) - ifnull(sum(bet_in_amount_cancel),0) AS totalBetting,
         ifnull(sum(bet_out_amount),0) - ifnull(sum(bet_in_amount),0) - ifnull(sum(bet_in_amount_cancel),0) AS
         totalWinLose
-        from game_oc_statistical_bet_hour_log gosbhl
+        from game_oc_statistical_bet_day_log gosbhl
         left join game_oc_player_referral_info gopri on gosbhl.player_id = gopri.player_id
         left join game_oc_player_info gopi on gopi.id = gopri.player_id
         where gopri.deduct_status = false
@@ -516,26 +514,46 @@
     </select>
 
     <select id="getSubordinateEvents" resultType="com.game.business.referral.dto.SubordinateEventsOutDto">
-        select ifnull(sum(referral_amount), 0) as agentCommission,
-        ifnull(sum(amount), 0) as operateMoney,
-        gorbi.referral_odds as referralOdds,
-        1 as referralLevel,
+        select ifnull(sum(gorbi.referral_amount), 0) as agentCommission,
+        ifnull(sum(gorcrl.referral_amount), 0) as eventCommission,
         gopi.cust_id as playerId,
-        gopi.status as level,
-        max(gorbi.operate_date)as endTime,
-        min(gorbi.operate_date) as startTime
+        gopi.status as level
         from game_oc_referral_benefit_info gorbi
-        left join game_oc_game_info gogi on gorbi.game_id = gogi.game_id and gorbi.game_type = gogi.game_brand
-        left join game_oc_game_brand gogb on gogb.id = gogi.game_brand
         left join game_oc_player_info gopi on gopi.id = gorbi.player_info_pkid
+        left join game_oc_recharge_commission_records_log gorcrl
+        on gorcrl.player_id = gorbi.player_info_pkid
+        and gorcrl.parent_player_id = gorbi.parent_player_info_pkid
+        and gorcrl.operate_date between concat(#{playerInDto.startTime}, ' 00:00:00')
+        and concat(#{playerInDto.endTime}, ' 23:59:59')
         where gorbi.agent_id = #{agentId}
         and gorbi.parent_player_info_pkid = #{playerId}
         <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
             and gopi.cust_id = #{playerInDto.playerId}
         </if>
-        and gorbi.operate_date between concat(#{playerInDto.startTime}, ' 00:00:00') and concat(#{playerInDto.endTime},'
-        23:59:59')
-        group by gopi.cust_id,gorbi.referral_odds,gopi.status
+        and gorbi.operate_date between concat(#{playerInDto.startTime}, ' 00:00:00')
+        and concat(#{playerInDto.endTime}, ' 23:59:59')
+        group by gopi.cust_id,gopi.status
+        union
+        select ifnull(sum(gorbi.referral_amount), 0) as agentCommission,
+        ifnull(sum(gorcrl.referral_amount), 0) as eventCommission,
+        gopi.cust_id as playerId,
+        gopi.status as level
+        from
+        game_oc_recharge_commission_records_log gorcrl
+        left join game_oc_player_info gopi on gopi.id = gorcrl.player_id
+        left join game_oc_referral_benefit_info gorbi
+        on gorcrl.player_id = gorbi.player_info_pkid
+        and gorcrl.parent_player_id = gorbi.parent_player_info_pkid
+        and gorbi.operate_date between concat(#{playerInDto.startTime}, ' 00:00:00')
+        and concat(#{playerInDto.endTime}, ' 23:59:59')
+        where gorcrl.agent_id = #{agentId}
+        and gorcrl.parent_player_id = #{playerId}
+        <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
+            and gopi.cust_id = #{playerInDto.playerId}
+        </if>
+        and gorcrl.operate_date between concat(#{playerInDto.startTime}, ' 00:00:00')
+        and concat(#{playerInDto.endTime}, ' 23:59:59')
+        group by gopi.cust_id,gopi.status
     </select>
 
     <select id="getCommissionRecords" resultType="com.game.business.referral.dto.CommissionRecordsOutDto">

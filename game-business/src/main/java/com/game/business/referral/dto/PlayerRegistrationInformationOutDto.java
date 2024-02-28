@@ -25,7 +25,7 @@ public class PlayerRegistrationInformationOutDto {
     private String lastLoginTime;
 
     @ApiModelProperty(value = "登录次数")
-    private String lastLoginNumber;
+    private Integer lastLoginNumber;
 
     @ApiModelProperty(value = "角色 0.普通 1.代理 2.客服")
     private Integer playerRole;

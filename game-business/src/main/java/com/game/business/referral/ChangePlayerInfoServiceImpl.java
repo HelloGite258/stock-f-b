@@ -25,10 +25,8 @@ import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.dto.InvitationReportOutDto;
 import org.jeecg.modules.system.entity.brazil.BrazilGameCarouseInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
-import org.jeecg.modules.system.entity.brazil.BrazilPlayerReferralInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
-import org.jeecg.modules.system.mapper.brazil.BrazilPlayerReferralInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,9 +40,6 @@ import java.util.*;
 
 @Service
 public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
-
-    @Resource
-    private BrazilPlayerReferralInfoMapper brazilPlayerReferralInfoMapper;
 
     @Resource
     BrazilPlayerWalletInfoService brazilPlayerWalletInfoService;
@@ -95,7 +90,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
 
             PlayerRedisEntity playerRedisEntity = ThreadLocalUserData.getUser();
             //不存在查询数据库
-            outDto = changePlayerInfoMapper.queryChangePlayerInfoCount(playerRedisEntity.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE,configDto.getBetWater());
+            outDto = changePlayerInfoMapper.queryChangePlayerInfoCount(playerRedisEntity.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE, configDto.getBetWater());
             return outDto;
         } catch (Exception e) {
             outDto = new ChangePlayerOutDto();
@@ -162,7 +157,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
             //获取该玩家的领取记录
             welfareList = welfareDeliveryLogsMapper.queryInviteWelfareList(player.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE);
             //总计邀请玩家-达成该活动目标的玩家数
-            Integer count = changePlayerInfoMapper.invitePlayerValidCount(player.getPlayerId(),outDto.getBetWater());
+            Integer count = changePlayerInfoMapper.invitePlayerValidCount(player.getPlayerId(), outDto.getBetWater());
 
             dataList.forEach(dto -> {
                 //判断该等级奖励的状态
@@ -207,13 +202,13 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         if (parmList == null || parmList.isEmpty()) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1030);
         }
-        JSONObject param=parmList.get(0);
+        JSONObject param = parmList.get(0);
         InviteConfigDto outDto = new InviteConfigDto();
         outDto.setBetWater(param.getBigDecimal("betWater"));
         outDto.setDepositCount(param.getInteger("depositCount"));
         outDto.setDepositSum(param.getBigDecimal("depositSum"));
         //判断是否邀请总人数是否达标
-        Integer invitePlayerValidCount = changePlayerInfoMapper.invitePlayerValidCount(player.getPlayerId(),outDto.getBetWater());
+        Integer invitePlayerValidCount = changePlayerInfoMapper.invitePlayerValidCount(player.getPlayerId(), outDto.getBetWater());
         if (inviteLevel > invitePlayerValidCount) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1072);
         }
@@ -368,7 +363,9 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
     public IPage<SubordinateEventsOutDto> getSubordinateEvents(PlayerInDto playerInDto) {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         Page<SubordinateEventsOutDto> page = new Page<>(playerInDto.getPageNo(), playerInDto.getPageSize());
-        return referralBenefitMapper.getSubordinateEvents(page, playerInDto, player.getPlayerId(), player.getAgentId());
+        IPage<SubordinateEventsOutDto> iPage = referralBenefitMapper.getSubordinateEvents(page, playerInDto, player.getPlayerId(), player.getAgentId());
+        iPage.getRecords().forEach(x -> x.setTotal(x.getAgentCommission().add(x.getEventCommission())));
+        return iPage;
     }
 
     @Override
@@ -388,10 +385,13 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
             opPlayerBalanceInDto.setTransactionId(txId);
             opPlayerBalanceInDto.setPlayerId(player.getId());
             opPlayerBalanceInDto.setAgentId(player.getAgentId());
+            opPlayerBalanceInDto.setCarouseId(player.getId());
+            opPlayerBalanceInDto.setCarouseType(BaseConstants.CAROUSE_TYPE_BET_REWARD);
             opPlayerBalanceInDto.setOpAmount(referralAmount);
             opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_REFERRAL);
             opPlayerBalanceInDto.setOperator("Subordinate Betting Rebate");
             opPlayerBalanceInDto.setOperateSource("Rebate Date " + LocalDate.now());
+            opPlayerBalanceInDto.setClickIp(ThreadLocalUserData.getUserIp());
             playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
             referralBenefitMapper.updateCompleteReferral(ThreadLocalUserData.getUser().getPlayerId(), TimeQueryUtil.timeQuery(2));
         }
