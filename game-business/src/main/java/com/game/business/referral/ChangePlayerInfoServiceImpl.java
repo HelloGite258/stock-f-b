@@ -25,10 +25,8 @@ import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.dto.InvitationReportOutDto;
 import org.jeecg.modules.system.entity.brazil.BrazilGameCarouseInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
-import org.jeecg.modules.system.entity.brazil.BrazilPlayerReferralInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
-import org.jeecg.modules.system.mapper.brazil.BrazilPlayerReferralInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,9 +40,6 @@ import java.util.*;
 
 @Service
 public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
-
-    @Resource
-    private BrazilPlayerReferralInfoMapper brazilPlayerReferralInfoMapper;
 
     @Resource
     BrazilPlayerWalletInfoService brazilPlayerWalletInfoService;
@@ -390,10 +385,13 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
             opPlayerBalanceInDto.setTransactionId(txId);
             opPlayerBalanceInDto.setPlayerId(player.getId());
             opPlayerBalanceInDto.setAgentId(player.getAgentId());
+            opPlayerBalanceInDto.setCarouseId(player.getId());
+            opPlayerBalanceInDto.setCarouseType(BaseConstants.CAROUSE_TYPE_BET_REWARD);
             opPlayerBalanceInDto.setOpAmount(referralAmount);
             opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_REFERRAL);
             opPlayerBalanceInDto.setOperator("Subordinate Betting Rebate");
             opPlayerBalanceInDto.setOperateSource("Rebate Date " + LocalDate.now());
+            opPlayerBalanceInDto.setClickIp(ThreadLocalUserData.getUserIp());
             playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
             referralBenefitMapper.updateCompleteReferral(ThreadLocalUserData.getUser().getPlayerId(), TimeQueryUtil.timeQuery(2));
         }
