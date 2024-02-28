@@ -300,9 +300,7 @@
         (betOutAmount - effectiveBetting) as winLose,
         playerAccount,
         playerId,
-        level,
-        #{playerInDto.startTime} as statisticalTime,
-        #{playerInDto.endTime} as statisticalEndTime from (
+        level from (
         select ifnull(sum(bet_in_count),0) - ifnull(sum(bet_in_cancel_count),0) AS bettingNum,
         ifnull(sum(bet_in_amount),0) - ifnull(sum(bet_in_amount_cancel),0) AS effectiveBetting,
         ifnull(sum(bet_out_amount),0) AS betOutAmount,gopi.cust_id as playerAccount,

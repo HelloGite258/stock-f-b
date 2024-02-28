@@ -21,12 +21,6 @@ public class BettingStatisticsOutDto {
     @ApiModelProperty(value = "VIP等级")
     private Integer level;
 
-    @ApiModelProperty(value = "统计开始日期")
-    private String statisticalTime;
-
-    @ApiModelProperty(value = "统计结束日期")
-    private String statisticalEndTime;
-
     @ApiModelProperty(value = "有效投注")
     private BigDecimal effectiveBetting;
 
