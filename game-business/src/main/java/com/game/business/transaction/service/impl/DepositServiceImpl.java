@@ -70,6 +70,8 @@ public class DepositServiceImpl implements DepositService {
     CommonService commonService;
     @Value("${game.pixPayBaseUrl}")
     String pixPayBaseUrl;
+    @Value("${game.idaPayBaseUrl}")
+    String idaPayBaseUrl;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -109,9 +111,11 @@ public class DepositServiceImpl implements DepositService {
                 outDto= createVirtualCurrencyOrder(dto, player);
             } else if (dto.getChannelType().equals("BANK") && dto.getPayId() != null) {
                 outDto=  createBankOrder(dto, player);
-            } else if (dto.getChannelType().equals("PIX")||dto.getChannelType().equals("FAST-PAY")) {
+            } else if (dto.getChannelType().equals("PIX")) {
                 outDto=  createPixDepositOrder(dto, player);
-            } else {
+            } else if (dto.getChannelType().equals("PAY")){
+                outDto=  createIdaDepositOrder(dto, player);
+            }else {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1041);
             }
             outDto.setOrderTimeStr(TimeUtils.dateToStr(outDto.getOrderTime()));
@@ -260,6 +264,42 @@ public class DepositServiceImpl implements DepositService {
         reqData.put("depositAmount", dto.getDepositAmount().setScale(2, BigDecimal.ROUND_UP));
         reqData.put("joinCarouse", dto.getJoinCarouse());
         reqData.put("playerIp",ThreadLocalUserData.getUserIp());
+        HttpEntity<JSONObject> httpEntity = new HttpEntity<JSONObject>(reqData, headers);
+        try {
+            ResponseEntity<JSONObject> rsp = restTemplate.exchange(reqUrl, HttpMethod.POST, httpEntity, JSONObject.class);
+            JSONObject data = rsp.getBody();
+            if (!data.getInteger("code").equals(200)) {
+                log.error("代收请求失败，请求成功-返回错误,dto:{}", data);
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1083);
+            }
+            JSONObject result = data.getJSONObject("result");
+            QueryDwDetailInfoOutDto outDto = new QueryDwDetailInfoOutDto();
+            outDto.setOpAmount(dto.getDepositAmount());
+            outDto.setCodeUrl(result.getString("payUrl"));
+            outDto.setQrCode(result.getString("qrCode"));
+            outDto.setChannelType(dto.getChannelType());
+            outDto.setOrderType(BaseConstants.DW_COMMON_DEPOSIT);
+            outDto.setOrderStatus(BaseConstants.COMMON_ORDER_STATUS_WAIT);
+            outDto.setOrderTime(new Date());
+            outDto.setCurrency(player.getCurrencyCode());
+            outDto.setTxid(result.getString("txid"));
+            outDto.setPlayerAccount(player.getCustId());
+            return outDto;
+        } catch (Exception e) {
+            log.error(e.getMessage(), e);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1083);
+        }
+    }
+
+    private QueryDwDetailInfoOutDto createIdaDepositOrder(DepositInDto dto, BrazilPlayerInfo player) {
+        String reqUrl = idaPayBaseUrl + "/createOrder";
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(StaticConstant.X_ACCESS_TOKEN, ThreadLocalUserData.getUser().getToken());
+        JSONObject reqData = new JSONObject();
+        reqData.put("depositAmount", dto.getDepositAmount().setScale(2, BigDecimal.ROUND_UP));
+        reqData.put("joinCarouse", dto.getJoinCarouse());
+        reqData.put("playerIp",ThreadLocalUserData.getUserIp());
+        reqData.put("homeUrl",dto.getHomeUrl());
         HttpEntity<JSONObject> httpEntity = new HttpEntity<JSONObject>(reqData, headers);
         try {
             ResponseEntity<JSONObject> rsp = restTemplate.exchange(reqUrl, HttpMethod.POST, httpEntity, JSONObject.class);

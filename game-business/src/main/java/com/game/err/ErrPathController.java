@@ -14,4 +14,8 @@ public class ErrPathController implements org.springframework.boot.web.servlet.e
         return "WHO ARE YOU";
     }
 
+    @Override
+    public String getErrorPath() {
+        return "WHO ARE YOU";
+    }
 }

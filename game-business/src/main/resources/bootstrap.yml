@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: brazil-game-server
+  profiles:
+    active: @profile.name@

@@ -1,0 +1,12 @@
+spring:
+  cloud:
+    nacos:
+      config:
+        server-addr: 172.22.0.3:8848
+        namespace: ida
+      discovery:
+        server-addr: 172.22.0.3:8848
+        namespace: ida
+feign:
+  sentinel:
+    enabled: true

@@ -401,6 +401,10 @@ public enum ServiceErrorCode {
      */
     ERROR1099("1099","Withdrawal requirements have been met and there is no need to participate in the lottery!"),
     /**
+     * 无效签名
+     */
+    ERROR1101("1101","Invalid signature!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),

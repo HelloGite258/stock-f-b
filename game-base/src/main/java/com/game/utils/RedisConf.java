@@ -1,4 +1,4 @@
-package com.game.config;
+package com.game.utils;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility;
 import com.fasterxml.jackson.annotation.PropertyAccessor;
@@ -15,12 +15,13 @@ import org.springframework.data.redis.cache.RedisCacheWriter;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.serializer.*;
+import org.springframework.stereotype.Component;
 
 import java.time.Duration;
 
 import static java.util.Collections.singletonMap;
 
-@Configuration
+@Component
 @EnableCaching // 开启缓存支持
 public class RedisConf extends CachingConfigurerSupport {
 
