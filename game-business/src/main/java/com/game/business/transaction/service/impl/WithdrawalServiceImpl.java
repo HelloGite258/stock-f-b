@@ -273,7 +273,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         log.setOrderType(BaseConstants.DW_COMMON_WITHDRAW);
         log.setOperateAfterBalance(outDto.getAfterBalance());
         log.setOperateBeforeBalance(outDto.getBeforeBalance());
-        log.setChannelType(playerAttachBankInfo.getChannelType());
+        log.setChannelType(dto.getChannelType());
         log.setOperateStatus(BaseConstants.COMMON_ORDER_STATUS_WAIT);
         // 玩家银行信息
         log.setTargetSourceBank(playerAttachBankInfo.getBankName());
