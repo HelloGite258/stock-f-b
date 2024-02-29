@@ -299,7 +299,7 @@ public class DepositServiceImpl implements DepositService {
     }
 
     private QueryDwDetailInfoOutDto createIdaDepositOrder(DepositInDto dto, BrazilPlayerInfo player) {
-        String reqUrl = idaPayBaseUrl + "/createOrder";
+        String reqUrl = idaPayBaseUrl + "/createPayInOrder";
         HttpHeaders headers = new HttpHeaders();
         headers.add(StaticConstant.X_ACCESS_TOKEN, ThreadLocalUserData.getUser().getToken());
         JSONObject reqData = new JSONObject();

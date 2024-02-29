@@ -256,9 +256,9 @@ public class WithdrawalServiceImpl implements WithdrawalService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1041);
         }
         //渠道类型不匹配
-        if(!dto.getChannelType().equals(playerAttachBankInfo.getChannelType())){
+/*        if(!dto.getChannelType().equals(playerAttachBankInfo.getChannelType())){
             throw new ServiceBaseException(ServiceErrorCode.ERROR1080);
-        }
+        }*/
         // 校验对应提现银行是否可用
         if (!bankInfoService.queryWithdrawAvailable(player.getAgentId(), playerAttachBankInfo.getBankName())) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1037);
