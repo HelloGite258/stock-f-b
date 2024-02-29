@@ -26,6 +26,8 @@ import org.jeecg.modules.system.mapper.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jeecg.modules.system.mapper.brazil.currency.entity.CurrencyInfo;
 import org.jeecg.modules.system.mapper.brazil.currency.mapper.BrazilCurrencyInfoMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -64,8 +66,13 @@ public class DepositServiceImpl implements DepositService {
     private BrazilCurrencyInfoMapper brazilCurrencyInfoMapper;
     @Resource
     private BrazilVirtualPayConfigInfoMapper brazilVirtualPayConfigInfoMapper;
-    @Resource
+    @Autowired
+    @Qualifier("restTemplate")
     private RestTemplate restTemplate;
+
+    @Autowired(required = false)
+    @Qualifier("restTemplateOfServe")
+    private RestTemplate restTemplateOfServe;
     @Resource
     CommonService commonService;
     @Value("${game.pixPayBaseUrl}")
@@ -302,7 +309,7 @@ public class DepositServiceImpl implements DepositService {
         reqData.put("homeUrl",dto.getHomeUrl());
         HttpEntity<JSONObject> httpEntity = new HttpEntity<JSONObject>(reqData, headers);
         try {
-            ResponseEntity<JSONObject> rsp = restTemplate.exchange(reqUrl, HttpMethod.POST, httpEntity, JSONObject.class);
+            ResponseEntity<JSONObject> rsp = restTemplateOfServe.exchange(reqUrl, HttpMethod.POST, httpEntity, JSONObject.class);
             JSONObject data = rsp.getBody();
             if (!data.getInteger("code").equals(200)) {
                 log.error("代收请求失败，请求成功-返回错误,dto:{}", data);

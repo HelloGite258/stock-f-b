@@ -29,7 +29,7 @@ game:
   pixPayBaseUrl: http://127.0.0.1:8188/pixPay
   jiliGameBaseUrl: http://127.0.0.1:8001/jili
   sboGameBaseUrl: http://172.22.0.8:8001/sbo
-  idaPayBaseUrl: http://127.0.0.1:8198/idaPay
+  idaPayBaseUrl: http://ida-pay-service/idaPay
 prod-game:
   pgBaseUrl: http://127.0.0.1:8101/pg
   t1GameBaseUrl: http://172.22.0.8:8000/t1game
