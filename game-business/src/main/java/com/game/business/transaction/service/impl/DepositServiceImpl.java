@@ -120,7 +120,7 @@ public class DepositServiceImpl implements DepositService {
                 outDto=  createBankOrder(dto, player);
             } else if (dto.getChannelType().equals("PIX")) {
                 outDto=  createPixDepositOrder(dto, player);
-            } else if (dto.getChannelType().equals("PAY")){
+            } else if (dto.getChannelType().equals("PAY")||dto.getChannelType().equals("QRIS")){
                 outDto=  createIdaDepositOrder(dto, player);
             }else {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1041);
@@ -307,6 +307,7 @@ public class DepositServiceImpl implements DepositService {
         reqData.put("joinCarouse", dto.getJoinCarouse());
         reqData.put("playerIp",ThreadLocalUserData.getUserIp());
         reqData.put("homeUrl",dto.getHomeUrl());
+        reqData.put("payChannel",dto.getChannelType());
         HttpEntity<JSONObject> httpEntity = new HttpEntity<JSONObject>(reqData, headers);
         try {
             ResponseEntity<JSONObject> rsp = restTemplateOfServe.exchange(reqUrl, HttpMethod.POST, httpEntity, JSONObject.class);
