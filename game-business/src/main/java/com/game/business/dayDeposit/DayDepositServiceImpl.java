@@ -72,7 +72,7 @@ public class DayDepositServiceImpl implements DayDepositService {
     @Override
     public List<DayDepositOutDto> dayDepositQuery(Long agentId) {
         List<DayDepositOutDto> bindRewardsOutDtoList = new ArrayList<>();
-        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CHECK_IN_DAYDEPOSIT, agentId,0);
+        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CHECK_IN_DAYDEPOSIT, agentId, 0);
         TimeQueryUtil.TimeQuery timeQuery = TimeQueryUtil.timeQuery(1);
         try {
             PlayerRedisEntity player = ThreadLocalUserData.getUser();
@@ -278,7 +278,7 @@ public class DayDepositServiceImpl implements DayDepositService {
                     //判断玩家领取次数
                     Integer clickNum = brazilWelfareDeliveryLogsMapper.queryClickNumByCarouse(brazilGameCarouseInfo.getActivityType(), level, player.getPlayerId(), startTime);
                     //判断同IP领取次数
-                    Integer clickNumByIp = brazilWelfareDeliveryLogsMapper.queryClickNumByCarouseOfIp(brazilGameCarouseInfo.getActivityType(), level, player.getIp(), startTime, player.getAgentId());
+                    Integer clickNumByIp = brazilWelfareDeliveryLogsMapper.queryClickNumByCarouseOfIp(brazilGameCarouseInfo.getActivityType(), level, ThreadLocalUserData.getUserIp(), startTime, player.getAgentId());
                     if (clickNumByIp > clickNum) {
                         receivedNum = clickNumByIp;
                     } else {

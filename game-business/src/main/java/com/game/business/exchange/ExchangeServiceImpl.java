@@ -46,14 +46,13 @@ public class ExchangeServiceImpl implements ExchangeService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void exchangeCode(ExchangeInDto exchangeInDto) {
+    public void exchangeCode(ExchangeInDto exchangeInDto, Long agentId) {
         if (StringUtils.isEmpty(exchangeInDto.getGiftPackageCode())) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1038);
         }
-        AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         LambdaQueryWrapper<GiftPackageCode> lambdaQueryWrapper = new LambdaQueryWrapper<>();
         lambdaQueryWrapper.eq(GiftPackageCode::getGiftPackageCode, exchangeInDto.getGiftPackageCode());
-        lambdaQueryWrapper.eq(GiftPackageCode::getAgentId, agentInfo.getId());
+        lambdaQueryWrapper.eq(GiftPackageCode::getAgentId, agentId);
         GiftPackageCode gift = giftPackageCodeMapper.selectOne(lambdaQueryWrapper);
         if (gift == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1039);
@@ -69,12 +68,19 @@ public class ExchangeServiceImpl implements ExchangeService {
         //获取登录用户
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         //当兑换码为指定玩家非指定玩家领取
-        if(BrazilConstants.BIND_SINGLE_PLAYER_NAME_APPOINT.equals(gift.getGiftPackageType()) && !gift.getSinglePlayer().equals(player.getPlayerId())){
+        if (BrazilConstants.BIND_SINGLE_PLAYER_NAME_APPOINT.equals(gift.getGiftPackageType()) && !gift.getSinglePlayer().equals(player.getPlayerId())) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1039);
         }
         //判断当前玩家是否已使用
         Integer count = brazilGiftPackUsageRecordMapper.giftPackUsageRecord(player.getPlayerId(), gift.getId());
         if (count > 0) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1040);
+        }
+        //同Ip限制
+        Integer iPCount = brazilGiftPackUsageRecordMapper.giftPackUsageRecordIp(player.getPlayerId(), gift.getId(), agentId, ThreadLocalUserData.getUserIp());
+        if (iPCount > 0) {
+            //添加使用记录
+            getUsageRecord(player, gift, String.format("Same ip %s is click!", ThreadLocalUserData.getUserIp()));
             throw new ServiceBaseException(ServiceErrorCode.ERROR1040);
         }
         this.giftPackUsageRecordUpdate(player, gift);
@@ -100,20 +106,34 @@ public class ExchangeServiceImpl implements ExchangeService {
         dto.setOperateSource("Gift Pack Redemption");
         brazilPlayerWalletInfoService.opPlayerBalance(dto);
         //添加使用记录
+        getUsageRecord(player, giftPackageCode, null);
+        //修改礼包码状态
+        giftPackageCodeMapper.giftPackageCodeUpdateById(giftPackageCode.getId());
+        if (giftPackageCode.getRate() != null && giftPackageCode.getRate().compareTo(new BigDecimal(0)) > 0) {
+            //增加打码量
+            verificationOfWithdrawalLogService.upVerificationOfWithdrawal(player.getAgentId(), player.getPlayerId(), BigDecimal.ZERO, opAmount, BigDecimal.ZERO,
+                    giftPackageCode.getRate(), null, false);
+        }
+    }
+
+    /**
+     * 添加礼包码使用记录
+     *
+     * @param player          玩家信息
+     * @param giftPackageCode 礼包码信息
+     * @param remark          备注
+     */
+    private void getUsageRecord(PlayerRedisEntity player, GiftPackageCode giftPackageCode, String remark) {
+        //添加使用记录
         GiftPackUsageRecord giftPackUsageRecord = new GiftPackUsageRecord();
         giftPackUsageRecord.setGiftPackageCodeId(giftPackageCode.getId());
         giftPackUsageRecord.setGiftPackageCode(giftPackageCode.getGiftPackageCode());
         giftPackUsageRecord.setCustId(player.getCustId());
         giftPackUsageRecord.setPlayerId(player.getPlayerId());
         giftPackUsageRecord.setAgentId(player.getAgentId());
-        giftPackUsageRecord.setGiftAmount(opAmount);
+        giftPackUsageRecord.setGiftAmount(giftPackageCode.getAmountOfMoney());
+        giftPackUsageRecord.setClickIp(ThreadLocalUserData.getUserIp());
+        giftPackUsageRecord.setRemark(remark);
         brazilGiftPackUsageRecordMapper.giftPackUsageRecordInsert(giftPackUsageRecord);
-        //修改礼包码状态
-        giftPackageCodeMapper.giftPackageCodeUpdateById(giftPackageCode.getId());
-        if (giftPackageCode.getRate() != null && giftPackageCode.getRate().compareTo(new BigDecimal(0)) > 0) {
-            //增加打码量
-            verificationOfWithdrawalLogService.upVerificationOfWithdrawal(player.getAgentId(), player.getPlayerId(), BigDecimal.ZERO, opAmount, BigDecimal.ZERO,
-                    giftPackageCode.getRate(), null,false);
-        }
     }
 }
