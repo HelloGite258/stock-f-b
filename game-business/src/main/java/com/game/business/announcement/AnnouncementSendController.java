@@ -2,10 +2,14 @@ package com.game.business.announcement;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.game.business.announcement.dto.PlayerNotice;
+import com.game.config.ThreadLocalUserData;
+import com.game.enums.ServiceErrorCode;
+import com.game.err.ServiceBaseException;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -45,7 +49,11 @@ public class AnnouncementSendController {
     @ApiOperation(value = "奖励领取 邮件", notes = "奖励领取 邮件")
     @GetMapping("giftPackCollection")
     public ProResult<String> giftPackCollection(@ApiParam("邮件Id") String id) {
-        announcementSendService.giftPackCollection(id);
+        AgentInfo agentInfo = ThreadLocalUserData.getAgent();
+        if (agentInfo == null) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
+        }
+        announcementSendService.giftPackCollection(id, agentInfo.getId());
         return ProResult.success("OK");
     }
 

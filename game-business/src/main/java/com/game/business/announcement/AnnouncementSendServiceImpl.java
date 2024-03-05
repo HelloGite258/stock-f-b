@@ -56,7 +56,7 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void giftPackCollection(String id) {
+    public void giftPackCollection(String id, Long agentId) {
         PlayerRedisEntity playerRedisEntity = ThreadLocalUserData.getUser();
         SysMessage sysMessage = brazilMessageMapper.getGiftPackCollection(id);
         //判断是否为奖励邮件
@@ -75,11 +75,19 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
         SysSmsCollectionRecord sysSmsCollectionRecord = braziSysSmsCollectionRecordMapper.selectOne(new LambdaQueryWrapper<SysSmsCollectionRecord>()
                 .eq(SysSmsCollectionRecord::getSmsId, id)
                 .eq(SysSmsCollectionRecord::getTargetAgentInfoId, String.valueOf(playerRedisEntity.getPlayerId())));
+
         if (sysSmsCollectionRecord != null && BrazilConstants.ES_CLAIM_STATUS_UNCLAIMED.equals(sysSmsCollectionRecord.getClaimStatus())) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1004);
         } else {
             sysSmsCollectionRecord = new SysSmsCollectionRecord();
         }
+        //同Ip领取判断
+        Long recordCount = braziSysSmsCollectionRecordMapper.selectCount(new LambdaQueryWrapper<SysSmsCollectionRecord>()
+                .eq(SysSmsCollectionRecord::getSmsId, id)
+                .eq(SysSmsCollectionRecord::getAgentId, agentId)
+                .eq(SysSmsCollectionRecord::getClaimStatus, BrazilConstants.ES_CLAIM_STATUS_UNCLAIMED)
+                .eq(SysSmsCollectionRecord::getClickIp, ThreadLocalUserData.getUserIp()));
+        String remark = null;
         //发件人
         sysSmsCollectionRecord.setAccountName(sysMessage.getEsPublisher());
         sysSmsCollectionRecord.setAccountId(sysMessage.getEsPublisherId());
@@ -93,23 +101,30 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
         sysSmsCollectionRecord.setSmsId(sysMessage.getId());
         //领取时间
         sysSmsCollectionRecord.setOperateTime(new Date());
+        //领取IP
+        sysSmsCollectionRecord.setClickIp(ThreadLocalUserData.getUserIp());
         //获取发送人用户信息
         SysUserInDto sysUserInDto = brazilAgentInfoMapper.selectUserById(sysMessage.getEsPublisherId());
         BigDecimal rewardBonus = sysMessage.getRewardBonus();
         sysSmsCollectionRecord.setOperateAmount(rewardBonus);
         //领取状态
         sysSmsCollectionRecord.setClaimStatus(BrazilConstants.ES_CLAIM_STATUS_RECEIVED);
-        //发送账户为代理
-        if (BrazilConstants.SYS_USER_TYPE_AGENT.equals(sysUserInDto.getUserType())) {
-            //更新发件人账户余额
-            this.updateAgentInfoFor(sysMessage.getEsPublisherId(), rewardBonus, sysSmsCollectionRecord);
-            //领取人账户余额
-            this.updateAgentInfo(playerRedisEntity.getPlayerId(), rewardBonus, sysSmsCollectionRecord);
-        }
-        //发送账户为管理员
-        if (BrazilConstants.SYS_USER_TYPE_ADMIN.equals(sysUserInDto.getUserType())) {
-            //目标账户
-            this.updateAgentInfo(playerRedisEntity.getPlayerId(), rewardBonus, sysSmsCollectionRecord);
+        if (recordCount > 0) {
+            remark = String.format("Same ip %s is click!", ThreadLocalUserData.getUserIp());
+            sysSmsCollectionRecord.setRemark(remark);
+        } else {
+            //发送账户为代理
+            if (BrazilConstants.SYS_USER_TYPE_AGENT.equals(sysUserInDto.getUserType())) {
+                //更新发件人账户余额
+                this.updateAgentInfoFor(sysMessage.getEsPublisherId(), rewardBonus, sysSmsCollectionRecord);
+                //领取人账户余额
+                this.updateAgentInfo(playerRedisEntity.getPlayerId(), rewardBonus, sysSmsCollectionRecord);
+            }
+            //发送账户为管理员
+            if (BrazilConstants.SYS_USER_TYPE_ADMIN.equals(sysUserInDto.getUserType())) {
+                //目标账户
+                this.updateAgentInfo(playerRedisEntity.getPlayerId(), rewardBonus, sysSmsCollectionRecord);
+            }
         }
         //添加邮件领取日志
         if (sysSmsCollectionRecord.getId() != null) {

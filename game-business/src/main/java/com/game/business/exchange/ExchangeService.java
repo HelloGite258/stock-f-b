@@ -10,8 +10,9 @@ public interface ExchangeService {
 
     /**
      * 礼包码兑换
+     *
      * @param exchangeInDto 礼包码实体类
      */
-    void exchangeCode(ExchangeInDto exchangeInDto);
+    void exchangeCode(ExchangeInDto exchangeInDto, Long agentId);
 
 }
