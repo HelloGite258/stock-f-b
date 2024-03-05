@@ -1,12 +1,22 @@
 package com.game.business.webConfig;
 
 import com.YLZ.game.constants.CacheConstant;
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
+import com.fasterxml.jackson.databind.util.BeanUtil;
 import com.game.business.webConfig.dto.out.WebConfigOutDto;
+import com.game.business.webConfig.dto.out.WebNavigationButtonInfoOutDto;
 import com.game.business.webConfig.mapper.WebConfigMapper;
+import com.game.config.ThreadLocalUserData;
+import com.game.utils.RedisUtil;
+import org.jeecg.modules.system.entity.brazil.BrazilWebNavigationButtonInfo;
+import org.jeecg.modules.system.mapper.brazil.BrazilWebNavigationButtonInfoMapper;
+import org.springframework.beans.BeanUtils;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +26,12 @@ public class WebConfigServiceImpl implements WebConfigService{
 
     @Resource
     private WebConfigMapper webConfigMapper;
+
+    @Resource
+    private BrazilWebNavigationButtonInfoMapper brazilWebNavigationButtonInfoMapper;
+
+    @Resource
+    private RedisUtil redisUtil;
 
 
     @Override
@@ -27,6 +43,34 @@ public class WebConfigServiceImpl implements WebConfigService{
             map.put(item.getKey(),item);
         });
         return map;
+    }
+
+    @Override
+    public List<WebNavigationButtonInfoOutDto> queryWebNavigationButtonInfo() {
+        Long agentId= ThreadLocalUserData.getAgent().getId();
+        List<WebNavigationButtonInfoOutDto> outList=new ArrayList<>();
+        Object obj=redisUtil.get(CacheConstant.BRAZIL_WEB_NAVIGATION_BUTTON_INFO+agentId);
+        List<BrazilWebNavigationButtonInfo> list=null;
+        if(obj!=null){
+            list= JSONArray.parseArray(obj.toString(),BrazilWebNavigationButtonInfo.class);
+        }else{
+            BrazilWebNavigationButtonInfo data=new BrazilWebNavigationButtonInfo();
+            data.setAgentId(agentId);
+            list=brazilWebNavigationButtonInfoMapper.queryList(data);
+            if(list!=null && list.size()>0){
+                redisUtil.set(CacheConstant.BRAZIL_WEB_NAVIGATION_BUTTON_INFO+agentId, JSONObject.toJSONString(list));
+            }
+        }
+        if(list!=null && list.size()>0){
+            for (BrazilWebNavigationButtonInfo data : list) {
+                if(data.getAvailable()){
+                    WebNavigationButtonInfoOutDto dto=new WebNavigationButtonInfoOutDto();
+                    BeanUtils.copyProperties(data,dto);
+                    outList.add(dto);
+                }
+            }
+        }
+        return outList;
     }
 
 }

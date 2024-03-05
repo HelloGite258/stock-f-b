@@ -3,6 +3,7 @@ package com.game.business.webConfig;
 import com.game.business.registration.RegistrationConfigurationService;
 import com.game.business.registration.dto.out.RegistrationConfigurationOutDto;
 import com.game.business.webConfig.dto.out.WebConfigOutDto;
+import com.game.business.webConfig.dto.out.WebNavigationButtonInfoOutDto;
 import com.game.common.annotation.token.PassToken;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import javax.annotation.Resource;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -63,6 +65,14 @@ public class WebConfigController {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
         }
         return ProResult.success(registrationConfigurationService.RegistrationConfigurationList(agentInfo.getId()));
+    }
+
+
+    @PassToken
+    @GetMapping("/webNavigationButtonInfo")
+    @ApiOperation(value = "网站导航栏配置", notes = "网站导航栏配置")
+    public ProResult<List<WebNavigationButtonInfoOutDto>> queryWebNavigationButtonInfo() {
+        return ProResult.success(webConfigService.queryWebNavigationButtonInfo());
     }
 
 }
