@@ -42,6 +42,15 @@ public class WebConfigServiceImpl implements WebConfigService{
         list.forEach(item->{
             map.put(item.getKey(),item);
         });
+        List<WebNavigationButtonInfoOutDto> webNavigationButtonInfoOutDtoList=queryWebNavigationButtonInfo();
+        String key="WEB_NAVIGATION_BUTTON";
+        if(webNavigationButtonInfoOutDtoList!=null && webNavigationButtonInfoOutDtoList.size()>0){
+            WebConfigOutDto dto=new WebConfigOutDto();
+            dto.setKey(key);
+            dto.setValue(JSONObject.toJSONString(webNavigationButtonInfoOutDtoList));
+            dto.setConfigType(1);
+            map.put(key,dto);
+        }
         return map;
     }
 
