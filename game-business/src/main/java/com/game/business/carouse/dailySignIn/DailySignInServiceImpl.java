@@ -14,6 +14,7 @@ import com.game.business.welfareDeliveryLogs.WelfareDeliveryLogsService;
 import com.game.business.welfareDeliveryLogs.dto.WelfareDeliveryLogsOutDto;
 import com.game.business.welfareDeliveryLogs.mapper.WelfareDeliveryLogsMapper;
 import com.game.config.ThreadLocalUserData;
+import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
 import com.game.utils.RedisUtil;
 import com.game.utils.login.dto.PlayerRedisEntity;
@@ -23,6 +24,7 @@ import org.jeecg.modules.brazil.carouse.dto.rewardParam.signIn.SignInParamDto;
 import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
+import org.jeecg.modules.system.mapper.brazil.BrazilGameCarouseInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.springframework.stereotype.Service;
@@ -53,12 +55,8 @@ public class DailySignInServiceImpl implements DailySignInService {
 
     @Override
     public DailySignInOutDto getSignInReward() {
-        PlayerRedisEntity user = ThreadLocalUserData.getUser();
         DailySignInOutDto dto = new DailySignInOutDto();
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
-        CoinPlayerComputeDto playerValidBetDataToDay = playerService.getPlayerValidBetDataToDay();
-        dto.setBetToday(playerValidBetDataToDay.getSum());
-        dto.setDepositToday(playerValidBetDataToDay.getDepositAmount());
         for (GameCarouseInfoOutDto carouseInfoOutDto : gameCarouseInfoService.gameCarouseInfoList(agentInfo.getId())) {
             if (carouseInfoOutDto.getActivityType().equals(BaseConstants.CAROUSE_TYPE_SIGN)) {
                 dto.setDescription(carouseInfoOutDto.getDescription());
@@ -73,43 +71,57 @@ public class DailySignInServiceImpl implements DailySignInService {
             }
         }
         dto.getSignInParam().sort(Comparator.comparing(SignInParamDto::getSignInDay));
-        if (user.getPlayerInfo().getSignInDate() == null) {
-            dto.setSignIn(false);
-            return dto;
-        } else if (user.getPlayerInfo().getSignInDate().isAfter(LocalDate.now().atStartOfDay())) {
-            dto.setSignIn(true);
-        } else {
-            // 判断玩家的上次签到时间是否超过一天
-            if (user.getPlayerInfo().getSignInDate().isBefore(LocalDate.now().minusDays(1).atStartOfDay())) {
-                // 更新玩家天数 0
-                brazilPlayerInfoMapper.update(null, new LambdaUpdateWrapper<BrazilPlayerInfo>()
-                        .eq(BrazilPlayerInfo::getId, user.getPlayerId()).set(BrazilPlayerInfo::getSignInDate, LocalDateTime.now())
-                        .set(BrazilPlayerInfo::getSignInDay, 0));
-                user.getPlayerInfo().setSignInDay(0);
+        try {
+            PlayerRedisEntity user = ThreadLocalUserData.getUser();
+            CoinPlayerComputeDto playerValidBetDataToDay = playerService.getPlayerValidBetDataToDay();
+            dto.setBetToday(playerValidBetDataToDay.getSum());
+            dto.setDepositToday(playerValidBetDataToDay.getDepositAmount());
+
+            if (user.getPlayerInfo().getSignInDate() == null) {
+                dto.setIsSignIn(false);
+                return dto;
+            } else if (user.getPlayerInfo().getSignInDate().isAfter(LocalDate.now().atStartOfDay())) {
+                dto.setIsSignIn(true);
             } else {
-                if (!dto.getSignInParam().isEmpty()) {
-                    // 获取配置的最高天数
-                    SignInParamDto signInParamDto = dto.getSignInParam().get(dto.getSignInParam().size() - 1);
-                    // 如果当前天数大于等于最高天数则重置为零
-                    if (user.getPlayerInfo().getSignInDay() >= signInParamDto.getSignInDay()) {
-                        if (user.getPlayerInfo().getSignInDay() != 0) {
-                            user.getPlayerInfo().setSignInDay(0);
-                            // 更新玩家天数为零
-                            brazilPlayerInfoMapper.update(null, new LambdaUpdateWrapper<BrazilPlayerInfo>()
-                                    .eq(BrazilPlayerInfo::getId, user.getPlayerId()).set(BrazilPlayerInfo::getSignInDay, 0));
+                // 判断玩家的上次签到时间是否超过一天
+                if (user.getPlayerInfo().getSignInDate().isBefore(LocalDate.now().minusDays(1).atStartOfDay())) {
+                    // 更新玩家天数 0
+                    brazilPlayerInfoMapper.update(null, new LambdaUpdateWrapper<BrazilPlayerInfo>()
+                            .eq(BrazilPlayerInfo::getId, user.getPlayerId()).set(BrazilPlayerInfo::getSignInDate, LocalDateTime.now())
+                            .set(BrazilPlayerInfo::getSignInDay, 0));
+                    user.getPlayerInfo().setSignInDay(0);
+                } else {
+                    if (!dto.getSignInParam().isEmpty()) {
+                        // 获取配置的最高天数
+                        SignInParamDto signInParamDto = dto.getSignInParam().get(dto.getSignInParam().size() - 1);
+                        // 如果当前天数大于等于最高天数则重置为零
+                        if (user.getPlayerInfo().getSignInDay() >= signInParamDto.getSignInDay()) {
+                            if (user.getPlayerInfo().getSignInDay() != 0) {
+                                user.getPlayerInfo().setSignInDay(0);
+                                // 更新玩家天数为零
+                                brazilPlayerInfoMapper.update(null, new LambdaUpdateWrapper<BrazilPlayerInfo>()
+                                        .eq(BrazilPlayerInfo::getId, user.getPlayerId()).set(BrazilPlayerInfo::getSignInDay, 0));
+                            }
                         }
                     }
                 }
+                dto.setIsSignIn(false);
             }
-            dto.setSignIn(false);
+            dto.setSignInDay(user.getPlayerInfo().getSignInDay());
+            dto.setSignInDate(user.getPlayerInfo().getSignInDate());
+            dto.setClaimRewards(welfareDeliveryLogsMapper.selectCount(new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
+                    .eq(BrazilWelfareDeliveryLogsEntity::getAgentId, ThreadLocalUserData.getAgent().getId())
+                    .eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, WelfareConstants.WELFARE_TYPE_CHECK_IN_REWARDS)
+                    .eq(BrazilWelfareDeliveryLogsEntity::getStatisticalDate, user.getPlayerInfo().getSignInDate().toLocalDate())
+                    .eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, user.getPlayerId())) > 0);
+        }catch (ServiceBaseException e){
+            if(!e.getErrorId().equals(ERROR4013.errorCode)){
+                throw new ServiceBaseException(e.getErrorId(),e.getMessage());
+            }
         }
-        dto.setSignInDay(user.getPlayerInfo().getSignInDay());
-        dto.setSignInDate(user.getPlayerInfo().getSignInDate());
-        dto.setClaimRewards(welfareDeliveryLogsMapper.selectCount(new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
-                .eq(BrazilWelfareDeliveryLogsEntity::getAgentId, ThreadLocalUserData.getAgent().getId())
-                .eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, WelfareConstants.WELFARE_TYPE_CHECK_IN_REWARDS)
-                .eq(BrazilWelfareDeliveryLogsEntity::getStatisticalDate, user.getPlayerInfo().getSignInDate().toLocalDate())
-                .eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, user.getPlayerId())) > 0);
+        catch (Exception e){
+            throw new ServiceBaseException(ERROR500);
+        }
         return dto;
     }
 
@@ -141,11 +153,11 @@ public class DailySignInServiceImpl implements DailySignInService {
         // 获取奖励项目
         DailySignInOutDto signInReward = getSignInReward();
         // 判断是否已经签到
-        if (!signInReward.isSignIn()) {
+        if (!signInReward.getIsSignIn()) {
             throw new ServiceBaseException(ERROR1095);
         }
         // 判断是否已经签到
-        if (signInReward.isClaimRewards()) {
+        if (signInReward.getClaimRewards()) {
             throw new ServiceBaseException(ERROR1031);
         }
         String SIGN_IN_IP_KEY = PLAYER_SIGN_IN_IP_KEY + ThreadLocalUserData.getUserIp();

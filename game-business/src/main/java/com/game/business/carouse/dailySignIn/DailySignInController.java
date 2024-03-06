@@ -1,6 +1,7 @@
 package com.game.business.carouse.dailySignIn;
 
 import com.game.business.carouse.dailySignIn.dto.DailySignInOutDto;
+import com.game.common.annotation.token.PassToken;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -20,6 +21,7 @@ public class DailySignInController {
 
     @GetMapping("getSignInCarouseInfo")
     @ApiOperation(value = "获取签到活动列表", notes = "获取签到活动列表")
+    @PassToken
     public ProResult<DailySignInOutDto> getSignInReward() {
         return ProResult.success(dailySignInService.getSignInReward());
     }

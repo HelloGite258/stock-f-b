@@ -19,9 +19,9 @@ public class DailySignInOutDto {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime signInDate;
     @ApiModelProperty(value = "今日是否签到")
-    private boolean isSignIn;
+    private Boolean isSignIn=false;
     @ApiModelProperty(value = "今日是否领取过奖励")
-    private boolean claimRewards=false;
+    private Boolean claimRewards=false;
     @ApiModelProperty(value = "今日投注")
     private BigDecimal betToday = BigDecimal.ZERO;
     @ApiModelProperty(value = "今日充值")
