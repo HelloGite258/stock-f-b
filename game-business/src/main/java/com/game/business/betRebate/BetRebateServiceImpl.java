@@ -97,7 +97,7 @@ public class BetRebateServiceImpl implements BetRebateService {
             opPlayerBalanceInDto.setCarouseId(brazilGameCarouseInfo.getId());
             opPlayerBalanceInDto.setCarouseType(brazilGameCarouseInfo.getActivityType());
             opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_CAROUSE_TYPE_BET_REBATE);
-            opPlayerBalanceInDto.setOperator("Betting Rebate Activity");
+            opPlayerBalanceInDto.setOperator("Bet Rebate Activity");
             opPlayerBalanceInDto.setOperateSource("Total bets " + dto.getDepositAmountLimit());
             opPlayerBalanceInDto.setRewardLevel(betRebateInDto.getRewardLevel());
             opPlayerBalanceInDto.setTransactionId(txId);
