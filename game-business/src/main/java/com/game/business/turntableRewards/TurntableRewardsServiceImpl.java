@@ -7,10 +7,7 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.TypeReference;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.game.business.getActivities.GetActivitiesService;
-import com.game.business.turntableRewards.dto.LotteryRecordOutDto;
-import com.game.business.turntableRewards.dto.RewardAmountListOutDto;
-import com.game.business.turntableRewards.dto.RewardAmountOutDto;
-import com.game.business.turntableRewards.dto.TurntableRewardsOutDto;
+import com.game.business.turntableRewards.dto.*;
 import com.game.business.turntableRewards.entity.TurntableRewards;
 import com.game.business.turntableRewards.mapper.TurntableRewardsMapper;
 import com.game.business.verificationOfWithdrawalLog.service.VerificationOfWithdrawalLogService;
@@ -28,10 +25,9 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -52,12 +48,12 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
     private VerificationOfWithdrawalLogService verificationOfWithdrawalLogService;
 
     @Override
-    public RewardAmountOutDto getTurntableActivityRewardAmount() {
+    public RewardAmountOutDto getTurntableActivityRewardAmount(Long agentId) {
         RewardAmountOutDto turntableActivityOutDtoList = new RewardAmountOutDto();
         BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_TURNTABLE_REWARDS, ThreadLocalUserData.getAgent().getId(), 0);
         if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
             turntableActivityOutDtoList.setDescription(brazilGameCarouseInfo.getDescription());
-            turntableActivityOutDtoList.setTurntableRewardsOutDto(this.getShakeNumber());
+            turntableActivityOutDtoList.setTurntableRewardsOutDto(this.getShakeNumber(agentId));
             Map<String, String> maps = JSON.parseObject(JSON.toJSONString(JSONArray.parseArray(brazilGameCarouseInfo.getParams()).get(0)), new TypeReference<Map<String, String>>() {
             });
             Integer rewardType = 1;
@@ -87,11 +83,16 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
     }
 
     @Override
-    public TurntableRewardsOutDto getShakeNumber() {
-        TurntableRewardsOutDto turntableRewardsOutDto = turntableRewardsMapper.getShakeNumber(ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId());
-        if (turntableRewardsOutDto == null) {
+    public TurntableRewardsOutDto getShakeNumber(Long agentId) {
+        TurntableRewardsOutDto turntableRewardsOutDto;
+        try {
+            turntableRewardsOutDto = turntableRewardsMapper.getShakeNumber(ThreadLocalUserData.getUser().getPlayerId(), agentId);
+            if (turntableRewardsOutDto == null) {
+                turntableRewardsOutDto = new TurntableRewardsOutDto();
+                turntableRewardsOutDto.setOrderNumber(1);
+            }
+        } catch (Exception e) {
             turntableRewardsOutDto = new TurntableRewardsOutDto();
-            turntableRewardsOutDto.setOrderNumber(1);
         }
         return turntableRewardsOutDto;
     }
@@ -100,6 +101,7 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
     @Transactional(rollbackFor = Exception.class)
     public TurntableRewardsOutDto getShake() {
         Long playerId = ThreadLocalUserData.getUser().getPlayerId();
+        String playerAccount = ThreadLocalUserData.getUser().getCustId();
         Long agentId = ThreadLocalUserData.getAgent().getId();
         TurntableRewardsOutDto turntableRewardsOutDto = new TurntableRewardsOutDto();
         TurntableRewards turntableRewards = turntableRewardsMapper.getTurntableRewards(playerId, agentId);
@@ -141,7 +143,7 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
             //奖励类型
             turntableRewardsOutDto.setRewardType(randomNum);
             //摇奖记录添加
-            turntableRewardsMapper.getLotteryRecordAdd(playerId, agentId, requiredAmount, turntableRewards.getId(), 1);
+            turntableRewardsMapper.getLotteryRecordAdd(playerId, agentId, requiredAmount, turntableRewards.getId(), 1, playerAccount);
         } else {
             turntableRewards = new TurntableRewards();
             BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_TURNTABLE_REWARDS, agentId, 1);
@@ -210,7 +212,7 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
                 //奖励类型
                 turntableRewardsOutDto.setRewardType(aList.get(randomNum) + 1);
                 //摇奖记录添加
-                turntableRewardsMapper.getLotteryRecordAdd(playerId, agentId, winningAmount, turntableRewards.getId(), 1);
+                turntableRewardsMapper.getLotteryRecordAdd(playerId, agentId, winningAmount, turntableRewards.getId(), 1, playerAccount);
             }
         }
         return turntableRewardsOutDto;
@@ -220,6 +222,7 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
     @Transactional(rollbackFor = Exception.class)
     public void getWithdrawal() {
         Long playerId = ThreadLocalUserData.getUser().getPlayerId();
+        String playerAccount = ThreadLocalUserData.getUser().getCustId();
         Long agentId = ThreadLocalUserData.getAgent().getId();
         TurntableRewards turntableRewards = turntableRewardsMapper.getTurntableRewards(playerId, agentId);
         if (turntableRewards == null) {
@@ -232,7 +235,7 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1031);
         }
         turntableRewardsMapper.updateById(turntableRewards.getId());
-        turntableRewardsMapper.getLotteryRecordAdd(playerId, agentId, turntableRewards.getRewardAmount(), turntableRewards.getId(), 2);
+        turntableRewardsMapper.getLotteryRecordAdd(playerId, agentId, turntableRewards.getRewardAmount(), turntableRewards.getId(), 2, playerAccount);
         SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
         OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
         opPlayerBalanceInDto.setTransactionId(turntableRewards.getId().toString());
@@ -252,9 +255,60 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
     }
 
     @Override
-    public IPage<LotteryRecordOutDto> getLotteryRecord(Integer pageNo, Integer pageSize) {
-        Long playerId = ThreadLocalUserData.getUser().getPlayerId();
-        Long agentId = ThreadLocalUserData.getAgent().getId();
-        return turntableRewardsMapper.getLotteryRecord(new Page<>(pageNo, pageSize), playerId, agentId);
+    public IPage<LotteryRecordOutDto> getLotteryRecord(Long agentId, Integer pageNo, Integer pageSize) {
+        IPage<LotteryRecordOutDto> page;
+        try {
+            Long playerId = ThreadLocalUserData.getUser().getPlayerId();
+            page = turntableRewardsMapper.getLotteryRecord(new Page<>(pageNo, pageSize), playerId, agentId);
+        } catch (Exception e) {
+            page = new Page<>();
+        }
+        return page;
+    }
+
+    @Override
+    public IPage<WinningRecordOutDto> getWinningRecord(Long agentId, Integer pageNo, Integer pageSize) {
+        Long total = 10L;
+        IPage<WinningRecordOutDto> page = turntableRewardsMapper.getWinningRecord(new Page<>(pageNo, pageSize), agentId, total);
+//        Random random = new Random();
+//        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_TURNTABLE_REWARDS, ThreadLocalUserData.getAgent().getId(), 0);
+//        Map<String, String> maps = JSON.parseObject(JSON.toJSONString(JSONArray.parseArray(brazilGameCarouseInfo.getParams()).get(0)), new TypeReference<Map<String, String>>() {
+//        });
+//        List<BigDecimal> rewardMoneyList = new ArrayList<>();
+//        JSONArray jsonArrays = JSONArray.parseArray(maps.get("paramList"));
+//        for (Object object : jsonArrays) {
+//            Map<String, String> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, String>>() {
+//            });
+//            rewardMoneyList.add(new BigDecimal(map.get("rewardMoney").toString()));
+//        }
+//        page.getRecords().forEach(item -> {
+//            if (item.getWithdrawalAmount().compareTo(new BigDecimal(100)) < 0) {
+//                item.setWithdrawalAmount(rewardMoneyList.get(random.nextInt(rewardMoneyList.size())));
+//                item.setWithdrawalTime(getRandomDateTime());
+//            }
+//        });
+        return page;
+    }
+
+    private LocalDateTime getRandomDateTime() {
+        // 获取当前年份、月份和日期
+        int year = LocalDate.now().getYear();
+        int month = LocalDate.now().getMonthValue();
+        int dayOfMonth = LocalDate.now().getDayOfMonth();
+
+        // 设置最小和最大的小时、分钟和秒数
+        int minHour = 0;
+        int maxHour = 23;
+        int maxMinute = 59;
+
+        // 生成随机的小时、分钟和秒数
+        Random random = new Random();
+        int hour = random.nextInt((maxHour - minHour + 1)) + minHour;
+        int minute = random.nextInt((maxMinute - minHour + 1)) + minHour;
+        int second = random.nextInt((maxMinute - minHour + 1)) + minHour;
+
+        // 构造随机的LocalDateTime对象
+        LocalDateTime randomDateTime = LocalDateTime.of(year, month, dayOfMonth, hour, minute, second);
+        return randomDateTime;
     }
 }

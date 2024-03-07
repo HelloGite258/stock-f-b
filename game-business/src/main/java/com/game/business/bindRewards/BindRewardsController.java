@@ -2,11 +2,15 @@ package com.game.business.bindRewards;
 
 import com.game.business.bindRewards.dto.BindRewardsInDto;
 import com.game.business.bindRewards.dto.BindRewardsOutDto;
+import com.game.common.annotation.token.PassToken;
 import com.game.config.ThreadLocalUserData;
+import com.game.enums.ServiceErrorCode;
+import com.game.err.ServiceBaseException;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,10 +29,15 @@ public class BindRewardsController {
     @Resource
     private BindRewardsService bindRewardsService;
 
+    @PassToken
     @GetMapping("bindRewardsQuery")
     @ApiOperation(value = "获取绑定活动信息", notes = "获取绑定活动信息")
     public ProResult<BindRewardsOutDto> bindRewardsQuery() {
-        return ProResult.success(bindRewardsService.bindRewardsQuery(ThreadLocalUserData.getAgent().getId()));
+        AgentInfo agentInfo = ThreadLocalUserData.getAgent();
+        if (agentInfo == null) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
+        }
+        return ProResult.success(bindRewardsService.bindRewardsQuery(agentInfo.getId()));
     }
 
     @GetMapping("bindRewardsCollection")

@@ -54,71 +54,12 @@ public class BindRewardsServiceImpl implements BindRewardsService {
 
     @Override
     public BindRewardsOutDto bindRewardsQuery(Long agentId) {
-        BrazilPlayerInfo brazilPlayerInfo = ThreadLocalUserData.getUser().getPlayerInfo();
         BindRewardsOutDto bindRewardsOutDto = new BindRewardsOutDto();
-        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CHECK_IN_BINDING, agentId, 0);
-        if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
-            bindRewardsOutDto.setDescription(brazilGameCarouseInfo.getDescription());
-            JSONArray jsonArray = JSONArray.parseArray(brazilGameCarouseInfo.getParams());
-            for (Object object : jsonArray) {
-                BindRewardsOutDto.BindReward bindReward = new BindRewardsOutDto.BindReward();
-                Map<String, Object> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, Object>>() {
-                });
-                String signInDay = map.get("signInDay").toString();
-                Integer rewardLevel = Integer.valueOf(signInDay);
-                Long claimStatus = welfareDeliveryLogsMapper.selectCount(new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
-                        .eq(BrazilWelfareDeliveryLogsEntity::getRewardLevel, rewardLevel)
-                        .eq(BrazilWelfareDeliveryLogsEntity::getClickIp, ThreadLocalUserData.getUserIp())
-                        .eq(BrazilWelfareDeliveryLogsEntity::getAgentId, agentId)
-                        .eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, brazilGameCarouseInfo.getActivityType())
-                        .eq(BrazilWelfareDeliveryLogsEntity::getStatus, BrazilConstants.ES_CLAIM_STATUS_IS));
-                if (claimStatus > 0) {
-                    bindReward.setClaimStatus(true);
-                } else {
-                    claimStatus = welfareDeliveryLogsMapper.selectCount(new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
-                            .eq(BrazilWelfareDeliveryLogsEntity::getRewardLevel, rewardLevel)
-                            .eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, brazilPlayerInfo.getId())
-                            .eq(BrazilWelfareDeliveryLogsEntity::getAgentId, agentId)
-                            .eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, brazilGameCarouseInfo.getActivityType())
-                            .eq(BrazilWelfareDeliveryLogsEntity::getStatus, BrazilConstants.ES_CLAIM_STATUS_IS));
-                    if (claimStatus > 0) {
-                        bindReward.setClaimStatus(true);
-                    }
-                }
-                //判断手机绑定状态
-                if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_PHONE.equals(signInDay)) {
-                    if (StringUtils.isNotBlank(brazilPlayerInfo.getMobile()) && brazilPlayerInfo.getMobile().length() > 3) {
-                        bindReward.setBindingStatus(true);
-                    }
-
-                }
-                //判断邮箱绑定状态
-                else if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_EMAIL.equals(signInDay)) {
-                    if (StringUtils.isNotBlank(brazilPlayerInfo.getMailAddress())) {
-                        bindReward.setBindingStatus(true);
-                    }
-                }
-                //判断Telegram绑定状态
-                else if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_TELEGRAM.equals(signInDay)) {
-                    if (StringUtils.isNotBlank(brazilPlayerInfo.getTelegram())) {
-                        bindReward.setBindingStatus(true);
-                    }
-                }
-                //判断银行卡绑定状态
-                else if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_BANK_CARD.equals(signInDay)) {
-                    Long integer = brazilPlayerAttachBankInfoMapper.selectCount(new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
-                            .eq(BrazilPlayerAttachBankInfo::getAgentId, agentId)
-                            .eq(BrazilPlayerAttachBankInfo::getPlayerId, brazilPlayerInfo.getId()));
-                    if (integer > 0L) {
-                        bindReward.setBindingStatus(true);
-                    }
-                } else {
-                    continue;
-                }
-                bindReward.setActivityType(signInDay);
-                bindReward.setRewardAmount(new BigDecimal(map.get("rewardMoney").toString()));
-                bindRewardsOutDto.getBindRewards().add(bindReward);
-            }
+        try {
+            BrazilPlayerInfo brazilPlayerInfo = ThreadLocalUserData.getUser().getPlayerInfo();
+            bindRewardsJson(bindRewardsOutDto, agentId, brazilPlayerInfo);
+        } catch (Exception e) {
+            bindRewardsJson(bindRewardsOutDto, agentId, null);
         }
         return bindRewardsOutDto;
     }
@@ -257,4 +198,71 @@ public class BindRewardsServiceImpl implements BindRewardsService {
                 BigDecimal.ZERO, rewardAmount, BigDecimal.ZERO, new BigDecimal(betAmountLimit), null, false);
     }
 
+    private void bindRewardsJson(BindRewardsOutDto bindRewardsOutDto, Long agentId, BrazilPlayerInfo brazilPlayerInfo) {
+        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CHECK_IN_BINDING, agentId, 0);
+        if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
+            bindRewardsOutDto.setDescription(brazilGameCarouseInfo.getDescription());
+            JSONArray jsonArray = JSONArray.parseArray(brazilGameCarouseInfo.getParams());
+            for (Object object : jsonArray) {
+                BindRewardsOutDto.BindReward bindReward = new BindRewardsOutDto.BindReward();
+                Map<String, Object> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, Object>>() {
+                });
+                String signInDay = map.get("signInDay").toString();
+                if (brazilPlayerInfo != null) {
+                    Integer rewardLevel = Integer.valueOf(signInDay);
+                    //同IP领取次数
+                    Long claimStatus = welfareDeliveryLogsMapper.selectCount(new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
+                            .eq(BrazilWelfareDeliveryLogsEntity::getRewardLevel, rewardLevel)
+                            .eq(BrazilWelfareDeliveryLogsEntity::getClickIp, ThreadLocalUserData.getUserIp())
+                            .eq(BrazilWelfareDeliveryLogsEntity::getAgentId, agentId)
+                            .eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, brazilGameCarouseInfo.getActivityType())
+                            .eq(BrazilWelfareDeliveryLogsEntity::getStatus, BrazilConstants.ES_CLAIM_STATUS_IS));
+                    if (claimStatus > 0) {
+                        bindReward.setClaimStatus(true);
+                    } else {
+                        //玩家领取次数
+                        claimStatus = welfareDeliveryLogsMapper.selectCount(new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
+                                .eq(BrazilWelfareDeliveryLogsEntity::getRewardLevel, rewardLevel)
+                                .eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, brazilPlayerInfo.getId())
+                                .eq(BrazilWelfareDeliveryLogsEntity::getAgentId, agentId)
+                                .eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, brazilGameCarouseInfo.getActivityType())
+                                .eq(BrazilWelfareDeliveryLogsEntity::getStatus, BrazilConstants.ES_CLAIM_STATUS_IS));
+                        if (claimStatus > 0) {
+                            bindReward.setClaimStatus(true);
+                        }
+                    }
+                    //判断手机绑定状态
+                    if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_PHONE.equals(signInDay)) {
+                        if (StringUtils.isNotBlank(brazilPlayerInfo.getMobile()) && brazilPlayerInfo.getMobile().length() > 3) {
+                            bindReward.setBindingStatus(true);
+                        }
+                    }
+                    //判断邮箱绑定状态
+                    else if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_EMAIL.equals(signInDay)) {
+                        if (StringUtils.isNotBlank(brazilPlayerInfo.getMailAddress())) {
+                            bindReward.setBindingStatus(true);
+                        }
+                    }
+                    //判断Telegram绑定状态
+                    else if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_TELEGRAM.equals(signInDay)) {
+                        if (StringUtils.isNotBlank(brazilPlayerInfo.getTelegram())) {
+                            bindReward.setBindingStatus(true);
+                        }
+                    }
+                    //判断银行卡绑定状态
+                    else if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_BANK_CARD.equals(signInDay)) {
+                        Long integer = brazilPlayerAttachBankInfoMapper.selectCount(new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
+                                .eq(BrazilPlayerAttachBankInfo::getAgentId, agentId)
+                                .eq(BrazilPlayerAttachBankInfo::getPlayerId, brazilPlayerInfo.getId()));
+                        if (integer > 0L) {
+                            bindReward.setBindingStatus(true);
+                        }
+                    }
+                }
+                bindReward.setActivityType(signInDay);
+                bindReward.setRewardAmount(new BigDecimal(map.get("rewardMoney").toString()));
+                bindRewardsOutDto.getBindRewards().add(bindReward);
+            }
+        }
+    }
 }

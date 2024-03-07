@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.game.business.rebateConfiguration.mapper.RebateConfigurationMapper">
+    <update id="rebateConfigurationUpdate">
+        update game_oc_vip_rebate_benefit_info
+        set referral_status = true
+        where agent_id = #{agentId}
+          and player_id = #{playerId}
+          and sum_date = #{sumDate}
+    </update>
+
+    <select id="getRewardMoney" resultType="java.math.BigDecimal">
+        select ifnull(sum(referral_amount), 0)
+        from game_oc_vip_rebate_benefit_info
+        where referral_status = false
+          and agent_id = #{agentId}
+          and player_id = #{playerId}
+          and sum_date = #{sumDate}
+    </select>
+    <select id="rebateConfigurationReceive"
+            resultType="com.game.business.rebateConfiguration.dto.RebateBenefitInfoDto">
+        select ifnull(sum(referral_amount), 0) as referral_amount,
+               ifnull(sum(coded_amount), 0)    as coded_amount,
+               ifnull(sum(amount), 0)          as amount
+        from game_oc_vip_rebate_benefit_info
+        where referral_status = false
+          and agent_id = #{agentId}
+          and player_id = #{playerId}
+          and sum_date = #{sumDate}
+    </select>
+</mapper>

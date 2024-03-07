@@ -35,9 +35,29 @@
           and agent_id = #{agentId}
         order by lottery_time desc
     </select>
+    <select id="getWinningRecord" resultType="com.game.business.turntableRewards.dto.WinningRecordOutDto">
+        select *
+        from (select *
+              from (select lottery_time                            as withdrawal_time,
+                           required_amount                         as withdrawal_amount,
+                           concat('***', right(player_account, 3)) as withdraw_account
+                    from game_oc_lottery_record
+                    where agent_id = #{agentId}
+                      and lottery_type = 2
+                    order by lottery_time desc) a
+              union
+              select *
+              from (select lottery_time                            as withdrawal_time,
+                           required_amount                         as withdrawal_amount,
+                           concat('***', right(player_account, 3)) as withdraw_account
+                    from game_oc_lottery_record
+                    order by lottery_type,lottery_time desc limit #{limit}) b limit #{limit}) c
+        order by withdrawal_time desc
+    </select>
     <insert id="getLotteryRecordAdd">
-        insert into game_oc_lottery_record(player_id, agent_id, rewards_id, lottery_time, required_amount, lottery_type)
-        values (#{playerId}, #{agentId}, #{id}, sysdate(), #{winningAmount}, #{lotteryType})
+        insert into game_oc_lottery_record(player_id, agent_id, rewards_id, lottery_time, required_amount, lottery_type,
+                                           player_account)
+        values (#{playerId}, #{agentId}, #{id}, sysdate(), #{winningAmount}, #{lotteryType}, #{playerAccount})
     </insert>
     <update id="getTurntableRewardsUpdate">
         update game_oc_turntable_rewards
