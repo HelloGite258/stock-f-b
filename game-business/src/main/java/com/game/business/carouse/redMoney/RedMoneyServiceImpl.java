@@ -157,7 +157,7 @@ public class RedMoneyServiceImpl implements RedMoneyService{
         dto.setPlayerId(player.getPlayerId());
         dto.setAgentId(player.getAgentId());
         dto.setOpAmount(rewardMoney);
-        dto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_REWARD);
+        dto.setOperateType(BaseConstants.WALLET_LOG_CAROUSE_TYPE_RED_MONEY);
         dto.setOperateSource("Gift Red Envelopes");
         dto.setOperator("SYSTEM");
         dto.setCarouseId(outDto.getCarouseId());
