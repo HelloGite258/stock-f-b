@@ -7,6 +7,7 @@ import com.game.business.carouse.GameCarouseInfoService;
 import com.game.business.carouse.dto.out.GameCarouseInfoOutDto;
 import com.game.business.carouse.redMoney.dto.ReqMoneyQueryOutDto;
 import com.game.business.depositBonus.dto.DepositBonusOutDto;
+import com.game.business.verificationOfWithdrawalLog.service.VerificationOfWithdrawalLogService;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
@@ -19,6 +20,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.jeecg.modules.brazil.base.utils.RandomUtils;
 import org.jeecg.modules.brazil.base.utils.TimeUtils;
 import org.jeecg.modules.brazil.carouse.dto.rewardParam.redMoney.RedMoneyParamDto;
+import org.jeecg.modules.brazil.log.verificationOfWithdrawalLog.service.BrazilVerificationOfWithdrawalLogService;
+import org.jeecg.modules.brazil.log.welfareDeliveryLog.BrazilWelfareDeliveryLogsService;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.springframework.stereotype.Service;
 
@@ -36,6 +39,8 @@ public class RedMoneyServiceImpl implements RedMoneyService{
     private GameCarouseInfoService gameCarouseInfoService;
     @Resource
     private BrazilPlayerWalletInfoService brazilPlayerWalletInfoService;
+    @Resource
+    private VerificationOfWithdrawalLogService verificationOfWithdrawalLogService;
     @Resource
     RedisUtil redisUtil;
     @Override
@@ -164,6 +169,19 @@ public class RedMoneyServiceImpl implements RedMoneyService{
         dto.setClickIp(IpUtils.getIpAddr(request));
         dto.setDeviceId(request.getHeader("did"));
         brazilPlayerWalletInfoService.opPlayerBalance(dto);
+        //判断打码
+        if(paramDto.getBetAmountLimit().compareTo(BigDecimal.ZERO)==1){
+            verificationOfWithdrawalLogService.upVerificationOfWithdrawal(
+                    player.getAgentId(),
+                    player.getPlayerId(),
+                    BigDecimal.ZERO,
+                    rewardMoney,
+                    BigDecimal.ONE,
+                    paramDto.getBetAmountLimit(),
+                    null,
+                    false
+            );
+        }
         //设置领取缓存 一个小时
         String cacheKey= CacheConstant.BRAZIL_API_RED_MONEY_CACHE_KEY+outDto.getTiggerTime()+":"+ThreadLocalUserData.getUser().getPlayerId();
         redisUtil.set(cacheKey,rewardMoney,3600);
