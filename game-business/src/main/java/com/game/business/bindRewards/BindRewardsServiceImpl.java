@@ -208,6 +208,10 @@ public class BindRewardsServiceImpl implements BindRewardsService {
                 Map<String, Object> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, Object>>() {
                 });
                 String signInDay = map.get("signInDay").toString();
+                //跳过APP下载奖励
+                if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_BANK_DOWNLOAD.equals(signInDay)) {
+                    continue;
+                }
                 if (brazilPlayerInfo != null) {
                     Integer rewardLevel = Integer.valueOf(signInDay);
                     //同IP领取次数
