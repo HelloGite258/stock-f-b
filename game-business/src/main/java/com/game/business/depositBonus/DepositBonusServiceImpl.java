@@ -47,7 +47,7 @@ public class DepositBonusServiceImpl implements DepositBonusService {
     @Override
     public List<DepositBonusOutDto> depositBonusQuery(Long agentId) {
         List<DepositBonusOutDto> parmList = null;
-        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_DEPOSIT_BONUS, agentId, 0);
+        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_FIRST_DEPOSIT_BONUS, agentId, 0);
         if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
             //参数列表
             parmList = JSONArray.parseArray(brazilGameCarouseInfo.getParams(), DepositBonusOutDto.class);
@@ -65,7 +65,7 @@ public class DepositBonusServiceImpl implements DepositBonusService {
     @Transactional
     public void depositBonusReceive(Long agentId) {
         //活动获取
-        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_DEPOSIT_BONUS, agentId, 0);
+        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_FIRST_DEPOSIT_BONUS, agentId, 0);
 
         //参数列表
         List<DayDepositParamLevellDto> parmList = JSONArray.parseArray(brazilGameCarouseInfo.getParams(), DayDepositParamLevellDto.class);
@@ -77,7 +77,7 @@ public class DepositBonusServiceImpl implements DepositBonusService {
         LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity> wrapper = new LambdaQueryWrapper();
         wrapper.eq(BrazilWelfareDeliveryLogsEntity::getAgentId, agentId);
         wrapper.eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, playerId);
-        wrapper.eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_DEPOSIT_BONUS);
+        wrapper.eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_FIRST_DEPOSIT_BONUS);
         //福利日志
         BrazilWelfareDeliveryLogsEntity brazilWelfareDeliveryLogsEntity = welfareDeliveryLogsMapper.selectOne(wrapper);
 

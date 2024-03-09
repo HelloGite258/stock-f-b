@@ -46,12 +46,12 @@ public class VerificationOfWithdrawalLogServiceImpl implements VerificationOfWit
         brazilVerificationOfWithdrawalLog.setAgentId(agentId);
         brazilVerificationOfWithdrawalLog.setPlayerId(playerId);
         brazilVerificationOfWithdrawalLog.setOperateTime(new Date());
-        brazilVerificationOfWithdrawalLog.setOperateAmount(operateAmount);
+//        brazilVerificationOfWithdrawalLog.setOperateAmount(operateAmount);
         brazilVerificationOfWithdrawalLog.setRewardMoney(rewardMoney);
         brazilVerificationOfWithdrawalLog.setRewardMoneyRate(rewardMoneyRate);
         brazilVerificationOfWithdrawalLog.setRate(rate);
 //        brazilVerificationOfWithdrawalLog.setAssociateWelfare(welfareId);
-        brazilVerificationOfWithdrawalLog.setRelevancyId(relevancyId);
+//        brazilVerificationOfWithdrawalLog.setRelevancyId(relevancyId);
         // 计算打码值
         BigDecimal verificationValue = operateAmount.add(rewardMoney.multiply(rate));
         if (verificationValue.compareTo(BigDecimal.ZERO) <= 0) {
