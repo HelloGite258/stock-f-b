@@ -18,7 +18,9 @@ import com.game.utils.TimeQueryUtil;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
 import org.jeecg.modules.system.entity.brazil.BrazilGameCarouseInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerVipInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilVipRebateConfiguration;
+import org.jeecg.modules.system.mapper.brazil.BrazilPlayerVipInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilVipRebateConfigurationMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,6 +47,9 @@ public class RebateConfigurationServiceImpl implements RebateConfigurationServic
     @Resource
     private VerificationOfWithdrawalLogService verificationOfWithdrawalLogService;
 
+    @Resource
+    private BrazilPlayerVipInfoMapper brazilPlayerVipInfoMapper;
+
     @Override
     public RebateConfigurationAwardDto rebateConfigurationConfig(Long agentId) {
         RebateConfigurationAwardDto rebateConfigurationAwardDto = new RebateConfigurationAwardDto();
@@ -67,9 +72,17 @@ public class RebateConfigurationServiceImpl implements RebateConfigurationServic
         String sumDate = TimeQueryUtil.timeQuery(2).getStartTime();
         //获取玩家投注返奖
         RebateBenefitInfoDto rebateBenefitInfoDto = rebateConfigurationMapper.rebateConfigurationReceive(agentId, playerId, sumDate);
-        if (rebateBenefitInfoDto == null) {
+        if (rebateBenefitInfoDto.getReferralAmount().compareTo(BigDecimal.ZERO) < 1) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1030);
         }
+
+        //获取当前VIP的打码倍数
+        LambdaQueryWrapper<BrazilPlayerVipInfo> wrapper = new LambdaQueryWrapper<>();
+        wrapper.select(BrazilPlayerVipInfo::getRate);
+        wrapper.eq(BrazilPlayerVipInfo::getAgentId, agentId);
+        wrapper.eq(BrazilPlayerVipInfo::getVipLevel, ThreadLocalUserData.getUser().getPlayerInfo().getStatus());
+        BrazilPlayerVipInfo brazilPlayerVipInfo = brazilPlayerVipInfoMapper.selectOne(wrapper);
+
         //设置订单id
         String txId = MD5Util.MD5Encode(playerId + ":" + new Date().getTime(), "utf8");
         BigDecimal rewardAmount = rebateBenefitInfoDto.getReferralAmount();
@@ -86,14 +99,14 @@ public class RebateConfigurationServiceImpl implements RebateConfigurationServic
         opPlayerBalanceInDto.setClickIp(ThreadLocalUserData.getUserIp());
         //金币 修改余额
         brazilPlayerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
-        if (rebateBenefitInfoDto.getCodedAmount().compareTo(BigDecimal.ZERO) > 0) {
+        if (brazilPlayerVipInfo.getRate().compareTo(BigDecimal.ZERO) > 0) {
             //增加打码
             verificationOfWithdrawalLogService.upVerificationOfWithdrawal(
                     agentId,
                     playerId,
-                    rebateBenefitInfoDto.getCodedAmount(),
+                    rewardAmount,
                     BigDecimal.ZERO,
-                    BigDecimal.ONE,
+                    brazilPlayerVipInfo.getRate(),
                     WelfareConstants.WELFARE_TYPE_UPGRADE_REWARDS,
                     false);
         }
