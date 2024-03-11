@@ -128,7 +128,14 @@ public class FreeSpinsServiceImpl implements FreeSpinsService {
             playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
             if (prize.getBetAmountLimit().compareTo(BigDecimal.ZERO) > 0) {
                 //增加打码
-                verificationOfWithdrawalLogService.upVerificationOfWithdrawal(agentId, playerId, BigDecimal.ZERO, prize.getRewardAmount(), BigDecimal.ZERO, prize.getBetAmountLimit(), null, false);
+                verificationOfWithdrawalLogService.upVerificationOfWithdrawal(
+                        agentId,
+                        playerId,
+                        prize.getRewardAmount(),
+                        BigDecimal.ZERO,
+                        prize.getBetAmountLimit(),
+                        WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_FREE_SPINS,
+                        false);
             }
             //添加摇奖记录
             freeSpinsMapper.setPlayerDrawsNumber(agentId, playerId,

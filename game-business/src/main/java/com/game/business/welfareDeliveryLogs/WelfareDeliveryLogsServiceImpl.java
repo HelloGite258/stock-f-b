@@ -115,9 +115,14 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
         opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_REWARD);
         //限制返利福利类型 不增加打码
         if (!WelfareConstants.WELFARE_TYPE_REFERRAL_TYPE.equals(brazilWelfareDeliveryLogsEntity.getWelfareType())) {
-            verificationOfWithdrawalLogService.upVerificationOfWithdrawal(brazilWelfareDeliveryLogsEntity.getAgentId(),
-                    brazilWelfareDeliveryLogsEntity.getPlayerId(), BigDecimal.ZERO, brazilWelfareDeliveryLogsEntity.getOperateAmount(),
-                    BigDecimal.ZERO, rate, brazilWelfareDeliveryLogsEntity.getId(), false);
+            verificationOfWithdrawalLogService.upVerificationOfWithdrawal(
+                    brazilWelfareDeliveryLogsEntity.getAgentId(),
+                    brazilWelfareDeliveryLogsEntity.getPlayerId(),
+                    brazilWelfareDeliveryLogsEntity.getOperateAmount(),
+                    BigDecimal.ZERO,
+                    rate,
+                    brazilWelfareDeliveryLogsEntity.getWelfareType(),
+                    false);
         }
 
 

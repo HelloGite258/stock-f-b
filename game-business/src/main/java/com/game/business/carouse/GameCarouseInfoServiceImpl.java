@@ -118,11 +118,10 @@ public class GameCarouseInfoServiceImpl implements GameCarouseInfoService {
             verificationOfWithdrawalLogService.upVerificationOfWithdrawal(
                     agentId,
                     brazilPlayerWalletInfo.getPlayerId(),
-                    BigDecimal.ZERO,
                     rewardAmount,
                     BigDecimal.ZERO,
                     withdrawLimitOdd,
-                    null,
+                    BaseConstants.CAROUSE_TYPE_REGISTER_REWARD,
                     false);
         }
     }

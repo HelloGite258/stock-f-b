@@ -88,7 +88,14 @@ public class RebateConfigurationServiceImpl implements RebateConfigurationServic
         brazilPlayerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
         if (rebateBenefitInfoDto.getCodedAmount().compareTo(BigDecimal.ZERO) > 0) {
             //增加打码
-            verificationOfWithdrawalLogService.upVerificationOfWithdrawal(agentId, playerId, BigDecimal.ZERO, rebateBenefitInfoDto.getCodedAmount(), BigDecimal.ZERO, BigDecimal.ONE, null, false);
+            verificationOfWithdrawalLogService.upVerificationOfWithdrawal(
+                    agentId,
+                    playerId,
+                    rebateBenefitInfoDto.getCodedAmount(),
+                    BigDecimal.ZERO,
+                    BigDecimal.ONE,
+                    WelfareConstants.WELFARE_TYPE_UPGRADE_REWARDS,
+                    false);
         }
         //修改领取状态
         rebateConfigurationMapper.rebateConfigurationUpdate(agentId, playerId, sumDate);

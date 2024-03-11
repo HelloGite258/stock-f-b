@@ -174,11 +174,10 @@ public class RedMoneyServiceImpl implements RedMoneyService{
             verificationOfWithdrawalLogService.upVerificationOfWithdrawal(
                     player.getAgentId(),
                     player.getPlayerId(),
-                    BigDecimal.ZERO,
                     rewardMoney,
-                    BigDecimal.ONE,
+                    BigDecimal.ZERO,
                     paramDto.getBetAmountLimit(),
-                    null,
+                    BaseConstants.CAROUSE_TYPE_RED_MONEY_REWARD,
                     false
             );
         }

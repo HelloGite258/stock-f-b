@@ -12,15 +12,18 @@ public interface VerificationOfWithdrawalLogService {
      *
      * @param agentId                代理id
      * @param playerId               玩家id
-     * @param operateAmount          操作金额（充值金额）
      * @param rewardMoney            赠送彩金
      * @param rewardMoneyRate        赠送彩金比例
      * @param rate                   打码倍数
-     * @param relevancyId            关联单号 充值记录表id
      * @param isWithdrawDisabled
      */
-    void upVerificationOfWithdrawal(Long agentId, Long playerId, BigDecimal operateAmount, BigDecimal rewardMoney,
-                                    BigDecimal rewardMoneyRate, BigDecimal rate,  Long relevancyId,Boolean isWithdrawDisabled);
+    void upVerificationOfWithdrawal(Long agentId,
+                                    Long playerId,
+                                    BigDecimal rewardMoney,
+                                    BigDecimal rewardMoneyRate,
+                                    BigDecimal rate,
+                                    Integer carouseType,
+                                    Boolean isWithdrawDisabled);
 
     /**
      * 查询3天内最近的一条打码限制任务

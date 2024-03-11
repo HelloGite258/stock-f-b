@@ -127,8 +127,14 @@ public class DayDepositServiceImpl implements DayDepositService {
                         //金币 福利日志 修改余额
                         brazilPlayerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
                         //增加打码
-                        verificationOfWithdrawalLogService.upVerificationOfWithdrawal(player.getAgentId(), player.getId(), BigDecimal.ZERO, rewardAmount, BigDecimal.ZERO,
-                                new BigDecimal(map.get("betAmountLimit").toString()), transCationLogInfoList.get(0).getId(), false);
+                        verificationOfWithdrawalLogService.upVerificationOfWithdrawal(
+                                player.getAgentId(),
+                                player.getId(),
+                                rewardAmount,
+                                BigDecimal.ZERO,
+                                new BigDecimal(map.get("betAmountLimit").toString()),
+                                WelfareConstants.WELFARE_TYPE_CHECK_IN_DAYDEPOSIT,
+                                false);
                     } else {
                         throw new ServiceBaseException(ServiceErrorCode.ERROR1072);
                     }

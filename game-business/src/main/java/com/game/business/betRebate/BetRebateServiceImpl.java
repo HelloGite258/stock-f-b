@@ -108,11 +108,10 @@ public class BetRebateServiceImpl implements BetRebateService {
                 //增加打码
                 verificationOfWithdrawalLogService.upVerificationOfWithdrawal(agentId,
                         queryPlayerPageListOutDto.getId(),
-                        BigDecimal.ZERO,
                         rewardAmount,
                         BigDecimal.ZERO,
                         dto.getBetAmountLimit(),
-                        null,
+                        WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_BET_REBATE,
                         false);
             }
         }

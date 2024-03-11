@@ -28,41 +28,36 @@ public class VerificationOfWithdrawalLogServiceImpl implements VerificationOfWit
      *
      * @param agentId       代理id
      * @param playerId      玩家id
-     * @param operateAmount 操作金额（充值金额）
-     * @param rewardMoney   赠送彩金
+     * @param rewardMoney   赠送彩金/增加打码金额
      * @param rate          码率
-     * @param relevancyId   关联单号 充值记录表id
+     * @param carouseType   活动类型
+     * @param isWithdrawDisabled   是否系统生成打码
      */
     @Override
     public void upVerificationOfWithdrawal(Long agentId,
                                            Long playerId,
-                                           BigDecimal operateAmount,
                                            BigDecimal rewardMoney,
                                            BigDecimal rewardMoneyRate,
                                            BigDecimal rate,
-                                           Long relevancyId,
+                                           Integer carouseType,
                                            Boolean isWithdrawDisabled) {
         BrazilVerificationOfWithdrawalLog brazilVerificationOfWithdrawalLog = new BrazilVerificationOfWithdrawalLog();
         brazilVerificationOfWithdrawalLog.setAgentId(agentId);
         brazilVerificationOfWithdrawalLog.setPlayerId(playerId);
         brazilVerificationOfWithdrawalLog.setOperateTime(new Date());
-//        brazilVerificationOfWithdrawalLog.setOperateAmount(operateAmount);
         brazilVerificationOfWithdrawalLog.setRewardMoney(rewardMoney);
         brazilVerificationOfWithdrawalLog.setRewardMoneyRate(rewardMoneyRate);
         brazilVerificationOfWithdrawalLog.setRate(rate);
-//        brazilVerificationOfWithdrawalLog.setAssociateWelfare(welfareId);
-//        brazilVerificationOfWithdrawalLog.setRelevancyId(relevancyId);
+        brazilVerificationOfWithdrawalLog.setCarouseType(carouseType);
         // 计算打码值
-        BigDecimal verificationValue = operateAmount.add(rewardMoney.multiply(rate));
-        if (verificationValue.compareTo(BigDecimal.ZERO) <= 0) {
-            return;
-        }
-        brazilVerificationOfWithdrawalLog.setVerificationValue(verificationValue);
+        BigDecimal value=rate.compareTo(BigDecimal.ZERO)==1?rewardMoney.multiply(rate):rewardMoney;
+        brazilVerificationOfWithdrawalLog.setVerificationValue(value);
+
         brazilVerificationOfWithdrawalLog.setIsWithdrawDisabledStatus(isWithdrawDisabled);
-        brazilVerificationOfWithdrawalLog.setCreateTime(new Date());
+
         brazilVerificationOfWithdrawalLogMapper.insert(brazilVerificationOfWithdrawalLog);
         //更新玩家的打码值
-        brazilPlayerWalletInfoMapper.addPlayerWithdrawLimitValue(verificationValue,playerId);
+        brazilPlayerWalletInfoMapper.addPlayerWithdrawLimitValue(value,playerId);
     }
 
     @Override
@@ -99,13 +94,14 @@ public class VerificationOfWithdrawalLogServiceImpl implements VerificationOfWit
             randomNum = RandomUtils.makeRandom( Float.parseFloat("30"),Float.parseFloat("100"),3);
         }
         //增加打码
-        this.upVerificationOfWithdrawal(playerInfo.getAgentId(),
+        this.upVerificationOfWithdrawal(
+                playerInfo.getAgentId(),
                 playerInfo.getId(),
-                BigDecimal.ZERO,
                 randomNum,
                 BigDecimal.ZERO,
                 BigDecimal.ONE,
-                0L,true);
+                0,
+                true);
         return randomNum;
     }
 

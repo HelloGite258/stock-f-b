@@ -122,7 +122,14 @@ public class DepositWheelServiceImpl implements DepositWheelService {
             playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
             if (prize.getBetAmountLimit().compareTo(BigDecimal.ZERO) > 0) {
                 //增加打码
-                verificationOfWithdrawalLogService.upVerificationOfWithdrawal(agentId, playerId, BigDecimal.ZERO, prize.getRewardAmount(), BigDecimal.ZERO, prize.getBetAmountLimit(), null, false);
+                verificationOfWithdrawalLogService.upVerificationOfWithdrawal(
+                        agentId,
+                        playerId,
+                        prize.getRewardAmount(),
+                        BigDecimal.ZERO,
+                        prize.getBetAmountLimit(),
+                        WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_DEPOSIT_WHEEL,
+                        false);
             }
             //添加摇奖记录
             depositWheelMapper.setPlayerDrawsNumber(agentId, playerId,

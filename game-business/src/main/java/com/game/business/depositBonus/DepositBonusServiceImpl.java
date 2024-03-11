@@ -97,11 +97,10 @@ public class DepositBonusServiceImpl implements DepositBonusService {
         //增加打码
         verificationOfWithdrawalLogService.upVerificationOfWithdrawal(agentId,
                 playerId,
-                dto.getDepositAmountLimit(),
                 rewardAmount,
                 BigDecimal.ZERO,
                 dto.getBetAmountLimit(),
-                null,
+                WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_FIRST_DEPOSIT_BONUS,
                 false);
         brazilWelfareDeliveryLogsEntity.setStatus(1);
         welfareDeliveryLogsMapper.updateById(brazilWelfareDeliveryLogsEntity);

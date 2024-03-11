@@ -249,7 +249,14 @@ public class TurntableRewardsServiceImpl implements TurntableRewardsService {
         playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
         if (turntableRewards.getBetAmountLimit().compareTo(BigDecimal.ZERO) > 0) {
             //增加打码
-            verificationOfWithdrawalLogService.upVerificationOfWithdrawal(agentId, playerId, BigDecimal.ZERO, turntableRewards.getRewardAmount(), BigDecimal.ZERO, turntableRewards.getBetAmountLimit(), null, false);
+            verificationOfWithdrawalLogService.upVerificationOfWithdrawal(
+                    agentId,
+                    playerId,
+                    turntableRewards.getRewardAmount(),
+                    BigDecimal.ZERO,
+                    turntableRewards.getBetAmountLimit(),
+                    BaseConstants.CAROUSE_TYPE_TURNTABLE_REWARDS,
+                    false);
         }
 
     }

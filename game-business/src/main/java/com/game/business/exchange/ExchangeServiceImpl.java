@@ -111,8 +111,14 @@ public class ExchangeServiceImpl implements ExchangeService {
         giftPackageCodeMapper.giftPackageCodeUpdateById(giftPackageCode.getId());
         if (giftPackageCode.getRate() != null && giftPackageCode.getRate().compareTo(new BigDecimal(0)) > 0) {
             //增加打码量
-            verificationOfWithdrawalLogService.upVerificationOfWithdrawal(player.getAgentId(), player.getPlayerId(), BigDecimal.ZERO, opAmount, BigDecimal.ZERO,
-                    giftPackageCode.getRate(), null, false);
+            verificationOfWithdrawalLogService.upVerificationOfWithdrawal(
+                    player.getAgentId(),
+                    player.getPlayerId(),
+                    opAmount,
+                    BigDecimal.ZERO,
+                    giftPackageCode.getRate(),
+                    BaseConstants.CAROUSE_TYPE_EXCHANGE_CODE,
+                    false);
         }
     }
 

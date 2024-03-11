@@ -194,8 +194,14 @@ public class BindRewardsServiceImpl implements BindRewardsService {
         //金币 福利日志 修改余额
         brazilPlayerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
         //增加打码
-        verificationOfWithdrawalLogService.upVerificationOfWithdrawal(agentId, playerId,
-                BigDecimal.ZERO, rewardAmount, BigDecimal.ZERO, new BigDecimal(betAmountLimit), null, false);
+        verificationOfWithdrawalLogService.upVerificationOfWithdrawal(
+                agentId,
+                playerId,
+                rewardAmount,
+                BigDecimal.ZERO,
+                new BigDecimal(betAmountLimit),
+                activityType,
+                false);
     }
 
     private void bindRewardsJson(BindRewardsOutDto bindRewardsOutDto, Long agentId, BrazilPlayerInfo brazilPlayerInfo) {
