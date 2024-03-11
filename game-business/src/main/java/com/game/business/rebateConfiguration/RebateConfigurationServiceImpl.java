@@ -60,7 +60,7 @@ public class RebateConfigurationServiceImpl implements RebateConfigurationServic
     @Override
     @Transactional
     public void rebateConfigurationReceive(Long agentId) {
-        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_BETTING_REBATE, agentId, 0);
+        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_UPGRADE_REWARDS, agentId, 0);
         //获取玩家Id
         Long playerId = ThreadLocalUserData.getUser().getPlayerId();
         //获取昨日日期
@@ -80,7 +80,7 @@ public class RebateConfigurationServiceImpl implements RebateConfigurationServic
         opPlayerBalanceInDto.setCarouseId(brazilGameCarouseInfo.getId());
         opPlayerBalanceInDto.setCarouseType(brazilGameCarouseInfo.getActivityType());
         opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_CAROUSE_TYPE_BETTING_REBATE);
-        opPlayerBalanceInDto.setOperator("Betting Rebate Activity");
+        opPlayerBalanceInDto.setOperator("VIP Betting Rebate Activity");
         opPlayerBalanceInDto.setOperateSource("Total bets " + rebateBenefitInfoDto.getAmount());
         opPlayerBalanceInDto.setTransactionId(txId);
         opPlayerBalanceInDto.setClickIp(ThreadLocalUserData.getUserIp());

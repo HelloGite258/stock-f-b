@@ -17,14 +17,14 @@ import java.util.List;
 
 @RestController
 @RequestMapping("betRebate")
-@Api(tags = "下注返利")
+@Api(tags = "每日玩家下注返利")
 public class BetRebateController {
     @Resource
     private BetRebateService betRebateService;
 
     @PassToken
     @GetMapping("betRebateQuery")
-    @ApiOperation(value = "获取下注返利活动信息", notes = "获取下注返利活动信息")
+    @ApiOperation(value = "每日玩家下注返利-活动信息", notes = "每日玩家下注返利-活动信息")
     public ProResult<List<BetRebateOutDto>> betRebateQuery() {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         if (agentInfo == null) {
@@ -34,7 +34,7 @@ public class BetRebateController {
     }
 
     @PostMapping("betRebateReceive")
-    @ApiOperation(value = "下注返利领取", notes = "下注返利领取")
+    @ApiOperation(value = "每日玩家下注返利-领取", notes = "每日玩家下注返利-领取")
     public ProResult<?> betRebateReceive(@RequestBody BetRebateInDto betRebateInDto) {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         if (agentInfo == null) {
