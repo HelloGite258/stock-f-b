@@ -97,22 +97,24 @@ public class BetRebateServiceImpl implements BetRebateService {
             opPlayerBalanceInDto.setCarouseId(brazilGameCarouseInfo.getId());
             opPlayerBalanceInDto.setCarouseType(brazilGameCarouseInfo.getActivityType());
             opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_CAROUSE_TYPE_BET_REBATE);
-            opPlayerBalanceInDto.setOperator("Bet Rebate Activity");
+            opPlayerBalanceInDto.setOperator("Daily Player Bet Rebate Activity");
             opPlayerBalanceInDto.setOperateSource("Total bets " + dto.getDepositAmountLimit());
             opPlayerBalanceInDto.setRewardLevel(betRebateInDto.getRewardLevel());
             opPlayerBalanceInDto.setTransactionId(txId);
             opPlayerBalanceInDto.setClickIp(ThreadLocalUserData.getUserIp());
             //金币 修改余额
             brazilPlayerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
-            //增加打码
-            verificationOfWithdrawalLogService.upVerificationOfWithdrawal(agentId,
-                    queryPlayerPageListOutDto.getId(),
-                    BigDecimal.ZERO,
-                    rewardAmount,
-                    BigDecimal.ZERO,
-                    dto.getBetAmountLimit(),
-                    null,
-                    false);
+            if (dto.getBetAmountLimit().compareTo(BigDecimal.ZERO) > 0) {
+                //增加打码
+                verificationOfWithdrawalLogService.upVerificationOfWithdrawal(agentId,
+                        queryPlayerPageListOutDto.getId(),
+                        BigDecimal.ZERO,
+                        rewardAmount,
+                        BigDecimal.ZERO,
+                        dto.getBetAmountLimit(),
+                        null,
+                        false);
+            }
         }
     }
 

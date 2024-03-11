@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import javax.annotation.Resource;
 
 @RestController
-@Api(tags = "投注返奖")
+@Api(tags = "VIP累计投注返奖")
 @Validated
 @RequestMapping("rebateConfiguration")
 public class RebateConfigurationController {
@@ -27,7 +27,7 @@ public class RebateConfigurationController {
     
     @PassToken
     @GetMapping("rebateConfigurationConfig")
-    @ApiOperation(value = "投注返奖配置信息", notes = "投注返奖配置信息")
+    @ApiOperation(value = "VIP累计投注返奖-配置信息", notes = "VIP累计投注返奖-配置信息")
     public ProResult<RebateConfigurationAwardDto> rebateConfigurationConfig() {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         if (agentInfo == null) {
@@ -37,7 +37,7 @@ public class RebateConfigurationController {
     }
 
     @PostMapping("rebateConfigurationReceive")
-    @ApiOperation(value = "投注返奖奖励领取", notes = "投注返奖奖励领取")
+    @ApiOperation(value = "VIP累计投注返奖-奖励领取", notes = "VIP累计投注返奖-奖励领取")
     public ProResult<?> rebateConfigurationReceive() {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         if (agentInfo == null) {
