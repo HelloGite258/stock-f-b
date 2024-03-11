@@ -371,10 +371,6 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void getCommissionCollection() {
-//        List<Long> brazilWelfareDeliveryId = welfareDeliveryLogsMapper.queryInviteWelfareStatusList(ThreadLocalUserData.getUser().getPlayerId(), WelfareConstants.WELFARE_TYPE_REFERRAL_TYPE, 0);
-//        for (Long id : brazilWelfareDeliveryId) {
-//            welfareDeliveryLogsService.clickWelfareReceive(id);
-//        }
         BrazilPlayerInfo player = ThreadLocalUserData.getUser().getPlayerInfo();
         BigDecimal referralAmount = referralBenefitMapper.getTodayCommission(player.getAgentId(), player.getId(), TimeQueryUtil.timeQuery(2));
         if (referralAmount.compareTo(BigDecimal.ZERO) > 0) {
@@ -386,7 +382,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
             opPlayerBalanceInDto.setPlayerId(player.getId());
             opPlayerBalanceInDto.setAgentId(player.getAgentId());
             opPlayerBalanceInDto.setCarouseId(player.getId());
-            opPlayerBalanceInDto.setCarouseType(BaseConstants.CAROUSE_TYPE_BET_REWARD);
+            opPlayerBalanceInDto.setCarouseType(BaseConstants.CAROUSE_TYPE_REFERRAL);
             opPlayerBalanceInDto.setOpAmount(referralAmount);
             opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_REFERRAL);
             opPlayerBalanceInDto.setOperator("Subordinate Betting Rebate");
