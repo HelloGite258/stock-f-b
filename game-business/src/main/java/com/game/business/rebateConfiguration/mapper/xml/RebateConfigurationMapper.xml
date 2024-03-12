@@ -8,19 +8,9 @@
           and player_id = #{playerId}
           and sum_date = #{sumDate}
     </update>
-
-    <select id="getRewardMoney" resultType="java.math.BigDecimal">
-        select ifnull(sum(referral_amount), 0)
-        from game_oc_vip_rebate_benefit_info
-        where referral_status = false
-          and agent_id = #{agentId}
-          and player_id = #{playerId}
-          and sum_date = #{sumDate}
-    </select>
     <select id="rebateConfigurationReceive"
             resultType="com.game.business.rebateConfiguration.dto.RebateBenefitInfoDto">
         select ifnull(sum(referral_amount), 0) as referral_amount,
-               ifnull(sum(coded_amount), 0)    as coded_amount,
                ifnull(sum(amount), 0)          as amount
         from game_oc_vip_rebate_benefit_info
         where referral_status = false

@@ -149,11 +149,12 @@ public class RebateConfigurationServiceImpl implements RebateConfigurationServic
             rebateConfigurationDto.setReferralOdds(map1.get(vipLevel));
             rebateConfigurationAwardDto.getRebateConfigurationDto().add(rebateConfigurationDto);
         }
-        BigDecimal rewardMoney = BigDecimal.ZERO;
         if (queryPlayerPageListOutDto != null) {
-            rewardMoney = rebateConfigurationMapper.getRewardMoney(agentId, queryPlayerPageListOutDto.getId(), TimeQueryUtil.timeQuery(1).getStartTime());
+            RebateBenefitInfoDto rebateConfigurationReceive = rebateConfigurationMapper.rebateConfigurationReceive(agentId, queryPlayerPageListOutDto.getId(), TimeQueryUtil.timeQuery(1).getStartTime());
+            rebateConfigurationAwardDto.setRewardMoney(rebateConfigurationReceive.getReferralAmount());
+            rebateConfigurationAwardDto.setBetAmount(rebateConfigurationReceive.getAmount());
         }
-        rebateConfigurationAwardDto.setRewardMoney(rewardMoney);
+
     }
 
     /**
