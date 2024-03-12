@@ -2,11 +2,11 @@ spring:
   datasource:
     username: brazil_office
     password: pkN6CMGP1ABw6WRJYhfo
-    url: jdbc:mysql://127.0.0.1:3306/brazil_office?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=Asia/Jakarta
+    url: jdbc:mysql://172.31.43.207:3306/brazil_office?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=Asia/Jakarta
     driver-class-name: com.mysql.cj.jdbc.Driver
   redis:
     database: 1
-    host: 127.0.0.1
+    host: 172.31.43.207
     password: 'pkN6CMGP1ABw6WRJYhfo'
     port: 6379
   mail:
@@ -17,7 +17,7 @@ spring:
 
 server:
   timezone: Asia/Jakarta
-  port: 801
+  port: 8010
 
 #nginx跳转
 game:
