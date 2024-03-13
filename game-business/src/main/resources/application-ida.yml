@@ -21,24 +21,26 @@ server:
 
 #nginx跳转
 game:
-  pgBaseUrl: http://127.0.0.1:8003/pg
-  t1GameBaseUrl: http://127.0.0.1:8003/t1game
-  ppGameBaseUrl: http://127.0.0.1:8003/pp
-  lotteryGameBaseUrl: http://127.0.0.1:8003/lottery
-  fcGameBaseUrl: http://127.0.0.1:8003/fc
-  tadaGameBaseUrl: http://127.0.0.1:8003/tada
-  pixPayBaseUrl: http://127.0.0.1:8003/pixPay
-  jiliGameBaseUrl: http://127.0.0.1:8003/jili
-  sboGameBaseUrl: http://127.0.0.1:8003/sbo
+  pgBaseUrl: http://172.31.43.207:8003/pg
+  t1GameBaseUrl: http://172.31.43.207:8003/t1game
+  ppGameBaseUrl: http://172.31.43.207:8003/pp
+  lotteryGameBaseUrl: http://172.31.43.207:8003/lottery
+  fcGameBaseUrl: http://172.31.43.207:8003/fc
+  tadaGameBaseUrl: http://172.31.43.207:8003/tada
+  pixPayBaseUrl: http://172.31.43.207:8003/pixPay
+  jiliGameBaseUrl: http://172.31.43.207:8003/jili
+  sboGameBaseUrl: http://172.31.43.207:8003/sbo
   idaPayBaseUrl: http://ida-pay-service/idaPay
+  cq9GameBaseUrl: http://172.31.43.207:8003/cq9
 prod-game:
-  pgBaseUrl: http://127.0.0.1:8002/pg
-  t1GameBaseUrl: http://127.0.0.1:8002/t1game
-  ppGameBaseUrl: http://127.0.0.1:8002/pp
-  tadaGameBaseUrl: http://127.0.0.1:8002/tada
-  fcGameBaseUrl: http://127.0.0.1:8002/fc
-  jiliGameBaseUrl: http://127.0.0.1:8002/jili
-  sboGameBaseUrl: http://127.0.0.1:8002/sbo
+  pgBaseUrl: http://172.31.43.207:8002/pg
+  t1GameBaseUrl: http://172.31.43.207:8002/t1game
+  ppGameBaseUrl: http://172.31.43.207:8002/pp
+  tadaGameBaseUrl: http://172.31.43.207:8002/tada
+  fcGameBaseUrl: http://172.31.43.207:8002/fc
+  jiliGameBaseUrl: http://172.31.43.207:8002/jili
+  sboGameBaseUrl: http://172.31.43.207:8002/sbo
+  cq9GameBaseUrl: http://172.31.43.207:8002/cq9
 
 mybatis-plus:
   configuration:

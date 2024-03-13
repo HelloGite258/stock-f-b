@@ -1,8 +1,8 @@
 spring:
   datasource:
     username: root
-    password: postmysqlget
-    url: jdbc:mysql://43.153.223.26:3306/brazil_office?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=America/Sao_Paulo
+    password: 123456
+    url: jdbc:mysql://127.0.0.1:3306/brazil_office?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=Asia/Jakarta
     driver-class-name: com.mysql.cj.jdbc.Driver
   redis:
     database: 1
@@ -16,8 +16,10 @@ spring:
     password:
 
 server:
-  timezone: America/Sao_Paulo
+  timezone: Asia/Jakarta
   port: 801
+  servlet:
+    context-path: /api
 
 game:
   pgBaseUrl: http://127.0.0.1:8101/pg
@@ -30,6 +32,7 @@ game:
   jiliGameBaseUrl: http://127.0.0.1:8001/jili
   sboGameBaseUrl: http://172.22.0.8:8001/sbo
   idaPayBaseUrl: http://ida-pay-service/idaPay
+  cq9GameBaseUrl: http://cq9-service/cq9
 prod-game:
   pgBaseUrl: http://127.0.0.1:8101/pg
   t1GameBaseUrl: http://172.22.0.8:8000/t1game
@@ -38,3 +41,4 @@ prod-game:
   fcGameBaseUrl: http://172.22.0.8:8000/fc
   jiliGameBaseUrl: http://127.0.0.1:8001/jili
   sboGameBaseUrl: http://172.22.0.8:8000/sbo
+  cq9GameBaseUrl: http://cq9-service/cq9

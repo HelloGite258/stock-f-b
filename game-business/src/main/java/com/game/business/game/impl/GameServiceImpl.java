@@ -33,9 +33,15 @@ import org.jeecg.modules.system.mapper.brazil.GameRtpConfigInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.GameRtpInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -92,6 +98,8 @@ public class GameServiceImpl implements GameService {
     String jiliGameBaseUrl;
     @Value("${game.sboGameBaseUrl}")
     String sboGameBaseUrl;
+    @Value("${game.cq9GameBaseUrl}")
+    String cq9GameBaseUrl;
 
     @Value("${game.lotteryGameBaseUrl}")
     String lotteryGameBaseUrl;
@@ -111,10 +119,12 @@ public class GameServiceImpl implements GameService {
     String jiliProdGameBaseUrl;
     @Value("${prod-game.sboGameBaseUrl}")
     String sboProdGameBaseUrl;
+    @Value("${game.cq9GameBaseUrl}")
+    String cq9ProdGameBaseUrl;
 
-/*    @Autowired(required = false) // 这个可以解决idea报错
-    @Qualifier("restTemplateOfServe") // 表示根据名称来找bean
-    private RestTemplate restTemplateOfServe;*/
+    @Autowired(required = false) // 这个可以解决idea报错
+    @Qualifier("restTemplate") // 表示根据名称来找bean
+    private RestTemplate restTemplate;
 
     @Override
     //@Cacheable(value = CacheConstant.API_GAME_CATEGORY_LIST_CACHE, key = "1", unless = "#result == null or #result.size()==0 ")
@@ -295,6 +305,10 @@ public class GameServiceImpl implements GameService {
                 case 8:
                     String sboUrl = (isTest?sboGameBaseUrl:sboProdGameBaseUrl) + "/api/sbo/getSboGameUrl";
                     url = getSboGameUrl(sboUrl, player, dto,request);
+                    break;
+                case 9:
+                    String cq9Url = (isTest?cq9GameBaseUrl:cq9ProdGameBaseUrl) + "/getGameLink";
+                    url = getcq9GameUrl(cq9Url, player, dto,request);
                     break;
                 default:
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1051);
@@ -486,6 +500,25 @@ public class GameServiceImpl implements GameService {
             log.error(e.getMessage(), e);
             throw new ServiceBaseException(ServiceErrorCode.ERROR500);
         }
+        if (!result.getBoolean("success")) {
+            throw new ServiceException(result.getString("message"));
+        }
+        return result.getString("result");
+    }
+
+
+    private String getcq9GameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto, HttpServletRequest httpServletRequest) {
+        JSONObject reqDto = new JSONObject();
+        reqDto.put("gameHall","cq9");
+        reqDto.put("gameCode", dto.getGameCode());
+        reqDto.put("gamePlat", StringUtils.isNotBlank(dto.getIngress())&&dto.getIngress().equals("1")?"web":"mobile");
+        HttpHeaders httpHeaders = new HttpHeaders();
+        httpHeaders.add(StaticConstant.X_ACCESS_TOKEN,player.getToken());
+        //添加
+        HttpEntity entity = new HttpEntity(reqDto,httpHeaders);
+
+        ResponseEntity<JSONObject> response=restTemplate.postForEntity(reqUrl,entity,JSONObject.class);
+        JSONObject result=response.getBody();
         if (!result.getBoolean("success")) {
             throw new ServiceException(result.getString("message"));
         }
