@@ -175,6 +175,8 @@ public class DepositServiceImpl implements DepositService {
         log.setCurrency(currencyInfo.getCurrencyCode());
         log.setOrderType(BaseConstants.DW_COMMON_DEPOSIT);
         log.setOperateStatus(BaseConstants.COMMON_ORDER_STATUS_WAIT);
+        //是否参加投资理财
+        log.setIsInvestment(dto.getIsInvestment());
         // 玩家银行信息
         log.setOperateSourceBank(playerAttachBankInfo.getBankName());
         log.setOperateSourceBankAccountName(playerAttachBankInfo.getRealName());
@@ -209,7 +211,8 @@ public class DepositServiceImpl implements DepositService {
         brazilVirtualExchangeLogInfo.setOperateStatus(BaseConstants.COMMON_ORDER_STATUS_WAIT);
         brazilVirtualExchangeLogInfo.setOperateTime(reqDate);
         brazilVirtualExchangeLogInfo.setVirtualProtocolType(dto.getVirtualProtocolType());
-
+        //是否参加投资理财
+        brazilVirtualExchangeLogInfo.setIsInvestment(dto.getIsInvestment());
         BrazilPlayerAttachVirtualInfo brazilPlayerAttachVirtualInfo = brazilPlayerAttachVirtualInfoMapper.selectOne(new LambdaQueryWrapper<BrazilPlayerAttachVirtualInfo>()
                 .eq(BrazilPlayerAttachVirtualInfo::getId, dto.getPayId())
                 .eq(BrazilPlayerAttachVirtualInfo::getPlayerId, player.getId()));
@@ -291,6 +294,8 @@ public class DepositServiceImpl implements DepositService {
             outDto.setCurrency(player.getCurrencyCode());
             outDto.setTxid(result.getString("txid"));
             outDto.setPlayerAccount(player.getCustId());
+            //是否参加投资理财
+            outDto.setIsInvestment(dto.getIsInvestment());
             return outDto;
         } catch (Exception e) {
             log.error(e.getMessage(), e);
@@ -328,6 +333,8 @@ public class DepositServiceImpl implements DepositService {
             outDto.setCurrency(player.getCurrencyCode());
             outDto.setTxid(result.getString("txid"));
             outDto.setPlayerAccount(player.getCustId());
+            //是否参与投资理财
+            outDto.setIsInvestment(dto.getIsInvestment());
             return outDto;
         } catch (Exception e) {
             log.error(e.getMessage(), e);

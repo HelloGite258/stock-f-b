@@ -78,6 +78,9 @@ public class QueryDwDetailInfoOutDto {
     @ApiModelProperty(value = "玩家账号")
     String playerAccount;
 
+    @ApiModelProperty(value = "是否参与投资理财")
+    Boolean isInvestment;
+
     public QueryDwDetailInfoOutDto(BrazilTranscationLogInfo data){
         this.setTxid(data.getTransactionId());
         this.setOrderTime(data.getOperateTime());
@@ -97,6 +100,7 @@ public class QueryDwDetailInfoOutDto {
         this.setPlayerAccount(data.getPlayerAccount());
         this.setThirdOrderNo(data.getThirdTransactionId());
         this.setCodeUrl(data.getThirdTransactionUrl());
+        this.setIsInvestment(data.getIsInvestment());
     }
     public QueryDwDetailInfoOutDto(BrazilVirtualExchangeLogInfo data){
         this.setTxid(data.getTransactionId());
@@ -112,5 +116,6 @@ public class QueryDwDetailInfoOutDto {
         this.setExchangeDeductionFee(data.getExchangeFeeRate());
         this.setPlayerAccount(data.getPlayerAccount());
         this.setThirdOrderNo(data.getThirdTransactionId());
+        this.setIsInvestment(data.getIsInvestment());
     }
 }

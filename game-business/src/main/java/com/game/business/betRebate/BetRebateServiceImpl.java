@@ -21,6 +21,7 @@ import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
 import org.jeecg.modules.system.entity.brazil.BrazilGameCarouseInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilWelfareDeliveryLogsMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
@@ -63,6 +64,7 @@ public class BetRebateServiceImpl implements BetRebateService {
     }
 
     @Override
+    @Transactional
     public void betRebateReceive(BetRebateInDto betRebateInDto, Long agentId) {
         //今日日期
         TimeQueryUtil.TimeQuery timeQuery = TimeQueryUtil.timeQuery(1);

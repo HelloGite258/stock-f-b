@@ -26,6 +26,7 @@ import com.game.utils.StringUtils;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.entity.brazil.BrazilGameCarouseInfo;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
@@ -61,6 +62,7 @@ public class DepositWheelServiceImpl implements DepositWheelService {
     }
 
     @Override
+    @Transactional
     public DepositTurntableRewardsOutDto getDepositWheelShake(Long agentId, DepositWheelInDto dto) {
         DepositTurntableRewardsOutDto depositTurntableRewardsOutDto = new DepositTurntableRewardsOutDto();
         Long playerId = ThreadLocalUserData.getUser().getPlayerId();

@@ -33,6 +33,9 @@ public class DepositInDto {
     @ApiModelProperty(value = "是否参加充值活动-默认为是")
     private Boolean joinCarouse;
 
+    @ApiModelProperty(value = "是否参加充值活动-默认为否")
+    private Boolean isInvestment;
+
     @ApiModelProperty(value = "玩家游玩网站")
     String homeUrl;
 
