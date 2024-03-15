@@ -18,7 +18,7 @@ import javax.annotation.Resource;
 import javax.validation.constraints.NotEmpty;
 
 /**
- * @author lw
+ * @author Annd
  */
 @RestController
 @RequestMapping("bindRewards")
