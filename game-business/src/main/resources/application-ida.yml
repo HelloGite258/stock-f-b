@@ -31,6 +31,7 @@ game:
   jiliGameBaseUrl: http://172.31.43.207:8003/jili
   sboGameBaseUrl: http://172.31.43.207:8003/sbo
   idaPayBaseUrl: http://ida-pay-service/idaPay
+  idaPay2BaseUrl: http://ida-pay2-service/idaPay
   cq9GameBaseUrl: http://172.31.43.207:8003/cq9
 prod-game:
   pgBaseUrl: http://172.31.43.207:8002/pg
