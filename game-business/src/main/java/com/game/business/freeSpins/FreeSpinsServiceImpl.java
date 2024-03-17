@@ -25,6 +25,7 @@ import com.game.utils.StringUtils;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.entity.brazil.BrazilGameCarouseInfo;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
@@ -65,6 +66,7 @@ public class FreeSpinsServiceImpl implements FreeSpinsService {
     }
 
     @Override
+    @Transactional
     public FreeTurntableRewardsOutDto getFreeSpinsShake(Long agentId) {
         FreeTurntableRewardsOutDto freeTurntableRewardsOutDto = new FreeTurntableRewardsOutDto();
         Long playerId = ThreadLocalUserData.getUser().getPlayerId();
@@ -86,7 +88,7 @@ public class FreeSpinsServiceImpl implements FreeSpinsService {
             //中奖区间
             BigDecimal probabilityOfWinning = BigDecimal.ZERO;
             //奖励类型
-            Integer rewardType = 1;
+            Integer rewardType = -1;
             for (Object object : jsonArrays) {
                 Map<String, String> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, String>>() {
                 });
@@ -163,7 +165,7 @@ public class FreeSpinsServiceImpl implements FreeSpinsService {
             Map<String, String> maps = JSON.parseObject(JSON.toJSONString(JSONArray.parseArray(brazilGameCarouseInfo.getParams()).get(0)), new TypeReference<Map<String, String>>() {
             });
             JSONArray jsonArrays = JSONArray.parseArray(maps.get("paramList"));
-            Integer rewardType = 1;
+            Integer rewardType = -1;
             for (Object object : jsonArrays) {
                 Map<String, String> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, String>>() {
                 });

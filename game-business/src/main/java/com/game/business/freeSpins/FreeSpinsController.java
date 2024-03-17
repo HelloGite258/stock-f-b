@@ -1,7 +1,6 @@
 package com.game.business.freeSpins;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.game.business.depositWheel.dto.out.DepositRecordOutDto;
 import com.game.business.freeSpins.dto.FreeRecordOutDto;
 import com.game.business.freeSpins.dto.FreeSpinsOutDto;
 import com.game.business.freeSpins.dto.FreeTurntableRewardsOutDto;

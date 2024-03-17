@@ -601,7 +601,7 @@
     </select>
 
     <select id="getPlayerReferralInfo" resultType="java.lang.Integer" parameterType="java.lang.Long">
-        select JSON_LENGTH(path), 0
+        select JSON_LENGTH(path)
         from game_oc_player_referral_info
         where player_id = #{playerId}
     </select>
