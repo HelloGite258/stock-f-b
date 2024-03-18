@@ -405,6 +405,10 @@ public enum ServiceErrorCode {
      */
     ERROR1101("1101","Invalid signature!"),
     /**
+     * 无效签名
+     */
+    ERROR1102("1102","Please bind your email and mobile phone number!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),

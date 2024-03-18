@@ -214,6 +214,11 @@ public class WithdrawalServiceImpl implements WithdrawalService {
             opPlayerBalanceInDto.setOpAmount(opPlayerBalanceInDto.getOpAmount().setScale(2,BigDecimal.ROUND_DOWN));
             opPlayerBalanceInDto.setOperateSource("Player Withdraw");
             OpPlayerBalanceOutDto outDto = playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
+            if(dto.getChannelType().equals("PAY2")){//判断手机号邮箱是否为空
+                if((StringUtils.isBlank(player.getPlayerInfo().getMobile())||player.getPlayerInfo().getMobile().length()<10)||StringUtils.isBlank(player.getPlayerInfo().getMailAddress())){
+                    throw new ServiceBaseException(ServiceErrorCode.ERROR1102);
+                }
+            }
             bankWithdrawalOrder = createBankWithdrawalOrder(dto, playerInfo, brazilPlayerVipInfo, outDto, txid);
         }else{
             throw new ServiceBaseException(ServiceErrorCode.ERROR1016);
