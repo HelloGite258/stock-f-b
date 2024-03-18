@@ -44,7 +44,7 @@ public class FreeSpinsController {
     }
 
     @ApiOperation(value = "每日登录转盘活动-摇奖", notes = "每日登录转盘活动-摇奖")
-    @PostMapping("getFreeSpinsShake")
+    @GetMapping("getFreeSpinsShake")
     public ProResult<FreeTurntableRewardsOutDto> getFreeSpinsShake() {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         if (agentInfo == null) {
@@ -53,7 +53,7 @@ public class FreeSpinsController {
         return ProResult.success(freeSpinsService.getFreeSpinsShake(agentInfo.getId()));
     }
 
-    @ApiOperation(value = "每日登录转盘活动-摇奖记录", notes = "存款转盘活动-摇奖记录")
+    @ApiOperation(value = "每日登录转盘活动-摇奖记录", notes = "每日登录转盘活动-摇奖记录")
     @GetMapping("getLotteryRecord")
     public ProResult<IPage<FreeRecordOutDto>> getLotteryRecord(@NotNull(message = "Cannot be empty") @ApiParam("页") Integer pageNo,
                                                                @NotNull(message = "Cannot be empty") @ApiParam("数量") Integer pageSize) {
@@ -64,7 +64,7 @@ public class FreeSpinsController {
         return ProResult.success(freeSpinsService.getLotteryRecord(agentInfo.getId(), pageNo, pageSize));
     }
 
-    @ApiOperation(value = "每日登录转盘活动-中奖记录", notes = "存款转盘活动-中奖记录")
+    @ApiOperation(value = "每日登录转盘活动-中奖记录", notes = "每日登录转盘活动-中奖记录")
     @GetMapping("getWinningRecord")
     public ProResult<IPage<FreeRecordOutDto>> getWinningRecord(@NotNull(message = "Cannot be empty") @ApiParam("页") Integer pageNo,
                                                                   @NotNull(message = "Cannot be empty") @ApiParam("数量") Integer pageSize) {

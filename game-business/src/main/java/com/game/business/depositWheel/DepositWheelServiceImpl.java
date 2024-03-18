@@ -85,7 +85,7 @@ public class DepositWheelServiceImpl implements DepositWheelService {
             //中奖区间
             BigDecimal probabilityOfWinning = BigDecimal.ZERO;
             //奖励类型
-            Integer rewardType = 1;
+            Integer rewardType = -1;
             for (Object object : jsonArrays) {
                 Map<String, String> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, String>>() {
                 });
@@ -162,7 +162,7 @@ public class DepositWheelServiceImpl implements DepositWheelService {
                 depositWheelOutDto.setChargeAmount(new BigDecimal(maps.get("chargeAmount")));
                 depositWheelOutDto.setActivityType(activityType);
                 JSONArray jsonArrays = JSONArray.parseArray(maps.get("paramList"));
-                Integer rewardType = 1;
+                Integer rewardType = -1;
                 for (Object object : jsonArrays) {
                     Map<String, String> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, String>>() {
                     });
