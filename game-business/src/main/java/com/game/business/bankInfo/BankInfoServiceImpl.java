@@ -38,6 +38,7 @@ public class BankInfoServiceImpl implements BankInfoService {
     public List<BrazilPayChannelInfo> getChannelType(Integer type,Long agentId) {
         LambdaQueryWrapper<BrazilPayChannelInfo> queryWrapper=new LambdaQueryWrapper<BrazilPayChannelInfo>();
         queryWrapper.eq(BrazilPayChannelInfo::getAgentId, agentId);
+        queryWrapper.orderByAsc(BrazilPayChannelInfo::getChannelSort);
         if(type==2){
             queryWrapper.eq(BrazilPayChannelInfo::getWithdrawAvailable,true);
         }else{
