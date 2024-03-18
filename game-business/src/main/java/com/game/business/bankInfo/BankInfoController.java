@@ -23,8 +23,8 @@ public class BankInfoController {
 
     @GetMapping("getChannelType")
     @ApiOperation(value = "获取可用渠道", notes = "获取可用渠道")
-    public ProResult<List<BrazilPayChannelInfo>> getChannelType() {
-        return ProResult.success(bankInfoService.getChannelType(ThreadLocalUserData.getAgent().getId()));
+    public ProResult<List<BrazilPayChannelInfo>> getChannelType(Integer type) {
+        return ProResult.success(bankInfoService.getChannelType(type,ThreadLocalUserData.getAgent().getId()));
     }
 
     @GetMapping("bankActiveList")

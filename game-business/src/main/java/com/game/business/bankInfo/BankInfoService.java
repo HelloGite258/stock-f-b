@@ -10,7 +10,7 @@ import java.util.List;
 
 public interface BankInfoService {
 
-    List<BrazilPayChannelInfo> getChannelType(Long agentId);
+    List<BrazilPayChannelInfo> getChannelType(Integer type,Long agentId);
 
     List<QueryBankActiveOutDto> queryBankActiveList(Long agentId, String channelType);
 
