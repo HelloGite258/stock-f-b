@@ -123,15 +123,17 @@ public class DepositServiceImpl implements DepositService {
             } else if (dto.getChannelType().equals("BANK") && dto.getPayId() != null) {
                 outDto = createBankOrder(dto, player);
             } else if (dto.getChannelType().equals("PIX")) {
-                outDto=  createPixDepositOrder(dto, player);
+                outDto = createPixDepositOrder(dto, player);
             } else if (dto.getChannelType().equals("PAY")
                     || dto.getChannelType().equals("QRIS")) {
                 outDto = createIdaDepositOrder(dto, player);
             } else if (dto.getChannelType().equals("PAY2")
                     || dto.getChannelType().equals("PAY2-QRIS")) {
                 outDto = createIdaDepositOrder2(dto, player);
-            } else if (dto.getChannelType().equals("PAY3")) {
-                outDto = createIdaPayDepositOrder3(dto, player);
+            } else if (dto.getChannelType().equals("PAY3-DANA")) {
+                outDto = createIdaPayDepositOrder3(dto, player, "DANA");
+            } else if (dto.getChannelType().equals("PAY3-OVO")) {
+                outDto = createIdaPayDepositOrder3(dto, player, "OVO");
             } else {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1041);
             }
@@ -313,7 +315,7 @@ public class DepositServiceImpl implements DepositService {
         }
     }
 
-    private QueryDwDetailInfoOutDto createIdaPayDepositOrder3(DepositInDto dto, BrazilPlayerInfo player) {
+    private QueryDwDetailInfoOutDto createIdaPayDepositOrder3(DepositInDto dto, BrazilPlayerInfo player, String businessType) {
         String reqUrl = idaPay3BaseUrl + "/createOrder";
         HttpHeaders headers = new HttpHeaders();
         headers.add(StaticConstant.X_ACCESS_TOKEN, ThreadLocalUserData.getUser().getToken());
@@ -321,8 +323,8 @@ public class DepositServiceImpl implements DepositService {
         reqData.put("depositAmount", dto.getDepositAmount().setScale(2, BigDecimal.ROUND_UP));
         reqData.put("joinCarouse", dto.getJoinCarouse());
         reqData.put("playerIp", ThreadLocalUserData.getUserIp());
-        reqData.put("businessType", "DANA");
-        reqData.put("name", player.getRealName());
+        reqData.put("businessType", businessType);
+        reqData.put("name", player.getCustId().replaceAll("_",""));
         HttpEntity<JSONObject> httpEntity = new HttpEntity<JSONObject>(reqData, headers);
         try {
             ResponseEntity<JSONObject> rsp = restTemplateOfServe.exchange(reqUrl, HttpMethod.POST, httpEntity, JSONObject.class);
