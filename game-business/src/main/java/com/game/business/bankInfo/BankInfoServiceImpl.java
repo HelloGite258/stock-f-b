@@ -2,6 +2,7 @@ package com.game.business.bankInfo;
 
 import com.YLZ.game.constants.CacheConstant;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.game.business.bankInfo.dto.ChannelInfoOutDto;
 import com.game.business.bankInfo.dto.QueryBankActiveOutDto;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
@@ -35,7 +36,7 @@ public class BankInfoServiceImpl implements BankInfoService {
     BrazilPayBankListInfoMapper brazilPayBankListInfoMapper;
 
     @Override
-    public List<BrazilPayChannelInfo> getChannelType(Integer type,Long agentId) {
+    public List<ChannelInfoOutDto> getChannelType(Integer type, Long agentId) {
         LambdaQueryWrapper<BrazilPayChannelInfo> queryWrapper=new LambdaQueryWrapper<BrazilPayChannelInfo>();
         queryWrapper.eq(BrazilPayChannelInfo::getAgentId, agentId);
         queryWrapper.orderByAsc(BrazilPayChannelInfo::getChannelSort);
@@ -44,7 +45,15 @@ public class BankInfoServiceImpl implements BankInfoService {
         }else{
             queryWrapper.eq(BrazilPayChannelInfo::getDepositAvailable,true);
         }
-        return brazilPayChannelInfoMapper.selectList(queryWrapper);
+        List<BrazilPayChannelInfo> list=brazilPayChannelInfoMapper.selectList(queryWrapper);
+        List<ChannelInfoOutDto> outDtos=new ArrayList<>();
+
+        for (BrazilPayChannelInfo info : list) {
+            ChannelInfoOutDto dto=new ChannelInfoOutDto();
+            BeanUtils.copyProperties(info,dto);
+            outDtos.add(dto);
+        }
+        return outDtos;
     }
 
     @Override

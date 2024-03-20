@@ -1,5 +1,6 @@
 package com.game.business.bankInfo;
 
+import com.game.business.bankInfo.dto.ChannelInfoOutDto;
 import com.game.business.bankInfo.dto.QueryBankActiveOutDto;
 import com.game.config.ThreadLocalUserData;
 import com.game.utils.formatting.ProResult;
@@ -23,7 +24,7 @@ public class BankInfoController {
 
     @GetMapping("getChannelType")
     @ApiOperation(value = "获取可用渠道", notes = "获取可用渠道")
-    public ProResult<List<BrazilPayChannelInfo>> getChannelType(Integer type) {
+    public ProResult<List<ChannelInfoOutDto>> getChannelType(Integer type) {
         return ProResult.success(bankInfoService.getChannelType(type,ThreadLocalUserData.getAgent().getId()));
     }
 

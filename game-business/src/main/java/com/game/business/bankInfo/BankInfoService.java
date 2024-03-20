@@ -1,5 +1,6 @@
 package com.game.business.bankInfo;
 
+import com.game.business.bankInfo.dto.ChannelInfoOutDto;
 import com.game.business.bankInfo.dto.QueryBankActiveOutDto;
 import org.jeecg.modules.system.dto.QueryDepositBankInfoInDto;
 import org.jeecg.modules.system.entity.brazil.BrazilPayBankLimitInfo;
@@ -10,7 +11,7 @@ import java.util.List;
 
 public interface BankInfoService {
 
-    List<BrazilPayChannelInfo> getChannelType(Integer type,Long agentId);
+    List<ChannelInfoOutDto> getChannelType(Integer type, Long agentId);
 
     List<QueryBankActiveOutDto> queryBankActiveList(Long agentId, String channelType);
 
