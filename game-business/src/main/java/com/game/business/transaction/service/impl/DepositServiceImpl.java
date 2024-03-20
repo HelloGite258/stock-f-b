@@ -130,10 +130,8 @@ public class DepositServiceImpl implements DepositService {
             } else if (dto.getChannelType().equals("PAY2")
                     || dto.getChannelType().equals("PAY2-QRIS")) {
                 outDto = createIdaDepositOrder2(dto, player);
-            } else if (dto.getChannelType().equals("PAY3-DANA")) {
-                outDto = createIdaPayDepositOrder3(dto, player, "DANA");
-            } else if (dto.getChannelType().equals("PAY3-OVO")) {
-                outDto = createIdaPayDepositOrder3(dto, player, "OVO");
+            } else if (dto.getChannelType().indexOf("PAY3")!=-1) {
+                outDto = createIdaPayDepositOrder3(dto, player);
             } else {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1041);
             }
@@ -315,7 +313,7 @@ public class DepositServiceImpl implements DepositService {
         }
     }
 
-    private QueryDwDetailInfoOutDto createIdaPayDepositOrder3(DepositInDto dto, BrazilPlayerInfo player, String businessType) {
+    private QueryDwDetailInfoOutDto createIdaPayDepositOrder3(DepositInDto dto, BrazilPlayerInfo player) {
         String reqUrl = idaPay3BaseUrl + "/createOrder";
         HttpHeaders headers = new HttpHeaders();
         headers.add(StaticConstant.X_ACCESS_TOKEN, ThreadLocalUserData.getUser().getToken());
@@ -323,7 +321,7 @@ public class DepositServiceImpl implements DepositService {
         reqData.put("depositAmount", dto.getDepositAmount().setScale(2, BigDecimal.ROUND_UP));
         reqData.put("joinCarouse", dto.getJoinCarouse());
         reqData.put("playerIp", ThreadLocalUserData.getUserIp());
-        reqData.put("businessType", businessType);
+        reqData.put("businessType", dto.getChannelType().replace("PAY3-",""));
         reqData.put("name", player.getCustId().replaceAll("_",""));
         HttpEntity<JSONObject> httpEntity = new HttpEntity<JSONObject>(reqData, headers);
         try {
