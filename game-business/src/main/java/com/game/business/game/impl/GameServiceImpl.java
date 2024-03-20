@@ -126,6 +126,10 @@ public class GameServiceImpl implements GameService {
     @Qualifier("restTemplate") // 表示根据名称来找bean
     private RestTemplate restTemplate;
 
+    @Autowired(required = false) // 这个可以解决idea报错
+    @Qualifier("restTemplateOfServe") // 表示根据名称来找bean
+    private RestTemplate restTemplateOfServe;
+
     @Override
     //@Cacheable(value = CacheConstant.API_GAME_CATEGORY_LIST_CACHE, key = "1", unless = "#result == null or #result.size()==0 ")
     public List<GameCategoryOutDto> getGameCategoryList() {
@@ -212,7 +216,10 @@ public class GameServiceImpl implements GameService {
     }
 
     public Map<String, LotteryNodeFetchOutDto> getTblLotteryList() {
-        List<LotteryNodeFetchOutDto> lotteryGameList = RestUtil.get(lotteryGameBaseUrl + "/getLotteryList").getJSONArray("result").toJavaList(LotteryNodeFetchOutDto.class);
+        String url=lotteryGameBaseUrl+"/common/lottery/getLotteryList";
+        ResponseEntity<JSONObject> rsp=restTemplateOfServe.getForEntity(url,JSONObject.class);
+        JSONObject body=rsp.getBody();
+        List<LotteryNodeFetchOutDto> lotteryGameList = body.getJSONArray("result").toJavaList(LotteryNodeFetchOutDto.class);
         return new HashMap<String, LotteryNodeFetchOutDto>() {{
             lotteryGameList.forEach(x -> put(x.getGameId(), x));
         }};

@@ -24,7 +24,7 @@ game:
   pgBaseUrl: http://172.31.43.207:8003/pg
   t1GameBaseUrl: http://172.31.43.207:8003/t1game
   ppGameBaseUrl: http://172.31.43.207:8003/pp
-  lotteryGameBaseUrl: http://172.31.43.207:8003/lottery
+  lotteryGameBaseUrl: http://lottery-api
   fcGameBaseUrl: http://172.31.43.207:8003/fc
   tadaGameBaseUrl: http://172.31.43.207:8003/tada
   pixPayBaseUrl: http://172.31.43.207:8003/pixPay
