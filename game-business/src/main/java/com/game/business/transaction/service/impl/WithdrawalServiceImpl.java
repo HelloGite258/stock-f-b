@@ -106,7 +106,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         if (player == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
         }
-        if(playerInfo.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST)){
+        if (playerInfo.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST)) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1088);
         }
         if (playerInfo.getMobile() == null) {
@@ -171,24 +171,24 @@ public class WithdrawalServiceImpl implements WithdrawalService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1029.toString(), verificationOfWithdrawalValue.getTotal().toString());
         }
         //判断是否开启了提现打码限制-如果开启则会一直生成打码需求 无法提现
-        BrazilVerificationOfWithdrawalConfig withdrawalConfig=brazilVerificationOfWithdrawalConfigMapper.selectOne(
+        BrazilVerificationOfWithdrawalConfig withdrawalConfig = brazilVerificationOfWithdrawalConfigMapper.selectOne(
                 new LambdaQueryWrapper<BrazilVerificationOfWithdrawalConfig>()
-                        .eq(BrazilVerificationOfWithdrawalConfig::getAgentId,playerInfo.getAgentId())
+                        .eq(BrazilVerificationOfWithdrawalConfig::getAgentId, playerInfo.getAgentId())
         );
-        if(withdrawalConfig!=null&&withdrawalConfig.getWithdrawDisabledStatus()){
+        if (withdrawalConfig != null && withdrawalConfig.getWithdrawDisabledStatus()) {
             //随机生成一个打码任务单
-            BigDecimal num=verificationOfWithdrawalLogService.buildWithdrawVerifyLog(playerInfo);
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1029.toString(),num.toString());
+            BigDecimal num = verificationOfWithdrawalLogService.buildWithdrawVerifyLog(playerInfo);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1029.toString(), num.toString());
         }
         //个人打码限制
-        BrazilPlayerAffiliateInfo playerAffiliateInfo=brazilPlayerAffiliateInfoMapper.selectOne(
+        BrazilPlayerAffiliateInfo playerAffiliateInfo = brazilPlayerAffiliateInfoMapper.selectOne(
                 new LambdaQueryWrapper<BrazilPlayerAffiliateInfo>()
-                        .eq(BrazilPlayerAffiliateInfo::getPlayerId,playerInfo.getId())
+                        .eq(BrazilPlayerAffiliateInfo::getPlayerId, playerInfo.getId())
         );
-        if(playerAffiliateInfo!=null&&playerAffiliateInfo.getWithdrawDisabledStatus()){
-                //随机生成一个打码任务单
-                BigDecimal num=verificationOfWithdrawalLogService.buildWithdrawVerifyLog(playerInfo);
-                throw new ServiceBaseException(ServiceErrorCode.ERROR1029.toString(),num.toString());
+        if (playerAffiliateInfo != null && playerAffiliateInfo.getWithdrawDisabledStatus()) {
+            //随机生成一个打码任务单
+            BigDecimal num = verificationOfWithdrawalLogService.buildWithdrawVerifyLog(playerInfo);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1029.toString(), num.toString());
         }
 
         // 设置订单id
@@ -206,21 +206,28 @@ public class WithdrawalServiceImpl implements WithdrawalService {
             opPlayerBalanceInDto.setOperateSource("Player Withdraw USDT");
             OpPlayerBalanceOutDto outDto = playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
             bankWithdrawalOrder = createVirtualWithdrawalOrder(dto, playerInfo, brazilPlayerVipInfo, outDto, txid);
-        } else if(dto.getChannelType().equals("BANK")
-                ||dto.getChannelType().equals("PIX")
-                ||dto.getChannelType().equals("PAY")
-                ||dto.getChannelType().equals("PAY2")){
+        } else if (dto.getChannelType().equals("BANK")
+                || dto.getChannelType().equals("PIX")
+                || dto.getChannelType().equals("PAY")
+                || dto.getChannelType().equals("PAY2")
+                || dto.getChannelType().indexOf("PAY3") != -1) {
             //提现金额取整操作
-            opPlayerBalanceInDto.setOpAmount(opPlayerBalanceInDto.getOpAmount().setScale(2,BigDecimal.ROUND_DOWN));
+            opPlayerBalanceInDto.setOpAmount(opPlayerBalanceInDto.getOpAmount().setScale(2, BigDecimal.ROUND_DOWN));
             opPlayerBalanceInDto.setOperateSource("Player Withdraw");
             OpPlayerBalanceOutDto outDto = playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
-            if(dto.getChannelType().equals("PAY2")){//判断手机号邮箱是否为空
-                if((StringUtils.isBlank(player.getPlayerInfo().getMobile())||player.getPlayerInfo().getMobile().length()<10)||StringUtils.isBlank(player.getPlayerInfo().getMailAddress())){
+            if (dto.getChannelType().equals("PAY2")) {//判断手机号邮箱是否为空
+                if ((StringUtils.isBlank(player.getPlayerInfo().getMobile()) || player.getPlayerInfo().getMobile().length() < 10) || StringUtils.isBlank(player.getPlayerInfo().getMailAddress())) {
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1102);
                 }
             }
+            //判断手机号是否为空
+            if (dto.getChannelType().indexOf("PAY3") != -1) {
+                if (StringUtils.isBlank(player.getPlayerInfo().getMobile()) || player.getPlayerInfo().getMobile().length() < 10) {
+                    throw new ServiceBaseException(ServiceErrorCode.ERROR1103);
+                }
+            }
             bankWithdrawalOrder = createBankWithdrawalOrder(dto, playerInfo, brazilPlayerVipInfo, outDto, txid);
-        }else{
+        } else {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1016);
         }
         //订单推送
@@ -294,14 +301,14 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         // 设置提现手续费
         BigDecimal withdrawFree = dto.getWithdrawalAmount().multiply(brazilPlayerVipInfo.getCommission()
                 .divide(new BigDecimal(100), 4, RoundingMode.UNNECESSARY));
-        if(withdrawFree.compareTo(BigDecimal.ZERO)==1){
+        if (withdrawFree.compareTo(BigDecimal.ZERO) == 1) {
             BrazilPlayerWalletInfo playerWalletInfo = playerWalletInfoService.getOne(new LambdaQueryWrapper<BrazilPlayerWalletInfo>()
                     .eq(BrazilPlayerWalletInfo::getPlayerId, player.getId())
                     .last(" FOR UPDATE"));
 
             // 如果手续费大于提现手续费免费额度
             if (withdrawFree.compareTo(playerWalletInfo.getWithdrawalFreeLimit()) == 1) {
-                if(playerWalletInfo.getWithdrawalFreeLimit().compareTo(BigDecimal.ZERO)==1){
+                if (playerWalletInfo.getWithdrawalFreeLimit().compareTo(BigDecimal.ZERO) == 1) {
                     log.setExchangeDeductionFee(playerWalletInfo.getWithdrawalFreeLimit());
                     playerWalletInfo.setWithdrawalFreeLimit(BigDecimal.ZERO);
                     playerWalletInfoService.updateById(playerWalletInfo);
@@ -449,33 +456,33 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         return dto;
     }
 
-    public void reqPixChannelRequest(BrazilTranscationLogInfo logInfo,String token){
-        String reqUrl=pixPayBaseUrl+"/createWithdrawOrder";
+    public void reqPixChannelRequest(BrazilTranscationLogInfo logInfo, String token) {
+        String reqUrl = pixPayBaseUrl + "/createWithdrawOrder";
         HttpHeaders headers = new HttpHeaders();
-        headers.add(StaticConstant.X_ACCESS_TOKEN,token);
-        HttpEntity<BrazilTranscationLogInfo> httpEntity = new HttpEntity<BrazilTranscationLogInfo>(logInfo,headers);
+        headers.add(StaticConstant.X_ACCESS_TOKEN, token);
+        HttpEntity<BrazilTranscationLogInfo> httpEntity = new HttpEntity<BrazilTranscationLogInfo>(logInfo, headers);
         try {
-            ResponseEntity<JSONObject> rsp=restTemplate.exchange(reqUrl, HttpMethod.POST,httpEntity,JSONObject.class);
-            JSONObject data=rsp.getBody();
-            if(!data.getInteger("code").equals(200)){
-                log.error("代付请求失败，请求成功-返回错误,dto:{}",data);
+            ResponseEntity<JSONObject> rsp = restTemplate.exchange(reqUrl, HttpMethod.POST, httpEntity, JSONObject.class);
+            JSONObject data = rsp.getBody();
+            if (!data.getInteger("code").equals(200)) {
+                log.error("代付请求失败，请求成功-返回错误,dto:{}", data);
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1084);
             }
             //打印回调
             log.info("*************************");
-            log.info("提现回调1：{}",rsp);
-            log.info("提现回调2：{}",data);
+            log.info("提现回调1：{}", rsp);
+            log.info("提现回调2：{}", data);
             log.info("*************************");
-            data=data.getJSONObject("result");
-            log.info("提现回调3：{}",data);
+            data = data.getJSONObject("result");
+            log.info("提现回调3：{}", data);
             logInfo.setThirdTransactionId(data.getString("dis_order_no"));
             //订单状态
-            Integer status=data.getInteger("status");
-            if(status==2){//代付成功
+            Integer status = data.getInteger("status");
+            if (status == 2) {//代付成功
                 logInfo.setOperateStatus(BaseConstants.COMMON_ORDER_STATUS_SUCCESS);
                 //更新玩家的总充值、总提现、流水
                 playerInfoMapper.updatePlayerTotalWater(logInfo.getPlayerId(), BigDecimal.ZERO, logInfo.getOperateAmount(), 0, 1);
-            }else if(status==3||status==7){
+            } else if (status == 3 || status == 7) {
                 logInfo.setOperateStatus(BaseConstants.COMMON_ORDER_STATUS_REJECT);
                 try {
                     //需要把钱退回给玩家
@@ -487,23 +494,22 @@ public class WithdrawalServiceImpl implements WithdrawalService {
                     opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_WITHDRAW_REJECT);
                     opPlayerBalanceInDto.setOperateSource("PIX Withdraw-Reject");
                     opPlayerBalanceInDto.setTransactionId(logInfo.getThirdTransactionId());
-                    OpPlayerBalanceOutDto outDto=playerWalletInfoService.refundBalance(opPlayerBalanceInDto,logInfo.getExchangeDeductionFee());
+                    OpPlayerBalanceOutDto outDto = playerWalletInfoService.refundBalance(opPlayerBalanceInDto, logInfo.getExchangeDeductionFee());
                     logInfo.setOperateBeforeBalance(outDto.getBeforeBalance());
                     logInfo.setOperateAfterBalance(outDto.getAfterBalance());
-                }catch (Exception e){
-                    log.error(e.getMessage(),e);
+                } catch (Exception e) {
+                    log.error(e.getMessage(), e);
                     logInfo.setOperateStatus(BaseConstants.COMMON_ORDER_STATUS_REFUND_FAIL);//系统异常,提现退还失败
                 }
 
             }
-        }catch (Exception e){//未捕获异常不回滚
-            log.error(e.getMessage(),e);
+        } catch (Exception e) {//未捕获异常不回滚
+            log.error(e.getMessage(), e);
             logInfo.setOperateStatus(BaseConstants.COMMON_ORDER_STATUS_FAIL);
             //throw new ServiceBaseException(ServiceErrorCode.ERROR1084);
         }
 
     }
-
 
 
 }

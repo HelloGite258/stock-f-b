@@ -409,6 +409,10 @@ public enum ServiceErrorCode {
      */
     ERROR1102("1102","Please bind your email and mobile phone number!"),
     /**
+     * 请绑定个人信息
+     */
+    ERROR1103("1103","Please bind personal information!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),
