@@ -16,8 +16,8 @@ import com.game.err.ServiceException;
 import com.game.utils.ExchangeRate;
 import com.game.utils.MD5Util;
 import com.game.utils.RedisUtil;
+import com.game.utils.StringUtils;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.jeecg.modules.brazil.base.utils.TimeUtils;
 import org.jeecg.modules.brazil.exchangeRate.dto.GetExchangeRateDto;
 import org.jeecg.modules.system.dto.QueryDepositBankInfoInDto;
@@ -314,6 +314,9 @@ public class DepositServiceImpl implements DepositService {
     }
 
     private QueryDwDetailInfoOutDto createIdaPayDepositOrder3(DepositInDto dto, BrazilPlayerInfo player) {
+        if ((com.game.utils.StringUtils.isBlank(player.getMobile()) || player.getMobile().length() < 10) || StringUtils.isBlank(player.getMailAddress())) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1103);
+        }
         String reqUrl = idaPay3BaseUrl + "/createOrder";
         HttpHeaders headers = new HttpHeaders();
         headers.add(StaticConstant.X_ACCESS_TOKEN, ThreadLocalUserData.getUser().getToken());
