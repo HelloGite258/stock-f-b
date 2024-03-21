@@ -192,10 +192,13 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         }
 
         // 设置订单id
-        String txid = MD5Util.MD5Encode(player.getPlayerId() + ":" + new Date().getTime(), "utf8");
+        String txId = MD5Util.MD5Encode(player.getPlayerId() + ":" + new Date().getTime(), "utf8");
+        if (txId.length() >= 30) {
+            txId = txId.substring(0, 29);
+        }
         // 更新钱包数据-下分
         OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
-        opPlayerBalanceInDto.setTransactionId(txid);
+        opPlayerBalanceInDto.setTransactionId(txId);
         opPlayerBalanceInDto.setPlayerId(player.getPlayerId());
         opPlayerBalanceInDto.setAgentId(player.getAgentId());
         opPlayerBalanceInDto.setOpAmount(dto.getWithdrawalAmount().negate());
@@ -205,7 +208,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         if (dto.getChannelType().equals("USDT")) {
             opPlayerBalanceInDto.setOperateSource("Player Withdraw USDT");
             OpPlayerBalanceOutDto outDto = playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
-            bankWithdrawalOrder = createVirtualWithdrawalOrder(dto, playerInfo, brazilPlayerVipInfo, outDto, txid);
+            bankWithdrawalOrder = createVirtualWithdrawalOrder(dto, playerInfo, brazilPlayerVipInfo, outDto, txId);
         } else if (dto.getChannelType().equals("BANK")
                 || dto.getChannelType().equals("PIX")
                 || dto.getChannelType().equals("PAY")
@@ -226,7 +229,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1103);
                 }
             }
-            bankWithdrawalOrder = createBankWithdrawalOrder(dto, playerInfo, brazilPlayerVipInfo, outDto, txid);
+            bankWithdrawalOrder = createBankWithdrawalOrder(dto, playerInfo, brazilPlayerVipInfo, outDto, txId);
         } else {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1016);
         }
