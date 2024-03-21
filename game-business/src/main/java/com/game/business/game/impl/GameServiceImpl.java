@@ -556,12 +556,9 @@ public class GameServiceImpl implements GameService {
         QueryGamePrizePoolOutDto dto=new QueryGamePrizePoolOutDto();
         //返回类型
 
-        Object obj=redisUtil.get(GamePrizeJob.gamePrizePoolKey);
+        Object obj=redisUtil.get(GamePrizeJob.gamePrizePoolKey+":"+currency);
         BigDecimal gamePrizePoolAmount=obj==null?BigDecimal.ZERO:new BigDecimal(obj.toString());
         BigDecimal poolAmount= gamePrizePoolAmount;
-        if(currency.equals("IDR")){
-            poolAmount=poolAmount.multiply(new BigDecimal(3000));
-        }
         //设置热门游戏图标
         List<GameOrBrandDtoOut> gameList = this.getGameList(agentInfo.getId(),0,0,null);
         List<String> list=new ArrayList<>();
