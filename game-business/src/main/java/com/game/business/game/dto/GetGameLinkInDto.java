@@ -33,6 +33,9 @@ public class GetGameLinkInDto {
     @ApiModelProperty(value = "是否试玩-默认否")
     Boolean isTrial;
 
+    @ApiModelProperty(value = "彩票游戏的期数")
+    String gamePeriode;
+
     public Boolean getTrial() {
         return isTrial==null?false:isTrial;
     }

@@ -283,7 +283,8 @@ public class GameServiceImpl implements GameService {
         try {
             switch (dto.getGameBrand()) {
                 case 1:
-                    url = String.format("https://4d.slotvip365.com/#/index?memberUsername=%s&userToken=%s&redirectGameId=%s&lang=id-id&redirectUrl=%s", player.getVCustId(), player.getToken(), dto.getGameId(), dto.getReturnUrl());
+                    url = String.format("https://4d.slotvip365.com/#/index?memberUsername=%s&userToken=%s&redirectGameId=%s&redirectGameCode=%s&redirectPeriode=%s&lang=id-id&redirectUrl=%s"
+                            , player.getVCustId(), player.getToken(), dto.getGameId(), dto.getGameCode(),dto.getGamePeriode(),dto.getReturnUrl());
                     break;
                 case 2://获取pg游戏链接
                     String pgUrl = (isTest?pgBaeUrl:pgProdBaeUrl)+ "/url/getNewPgUrl" ;
