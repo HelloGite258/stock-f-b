@@ -32,22 +32,24 @@ public class GamePrizeJob{
         Map<String,Integer> cMap=new HashMap<String,Integer>(){
             {
                 put("BRL",1);
-                put("IDR",3000);
+                put("IDR",100);
             }
         };
         for (String key:cMap.keySet()){
             Integer odds=cMap.get(key);
 
             BigDecimal randomNum= new BigDecimal(RandomUtils.getRandomNum(10000*odds,100000*odds));
+            log.info(randomNum.toString());
             Object obj=redisUtil.get(gamePrizePoolKey+":"+key);
             BigDecimal gamePrizePoolAmount=obj==null?new BigDecimal(RandomUtils.getRandomNum(1000000*odds,10000000*odds)):new BigDecimal(obj.toString());
             //判断增减
             Integer addOrdebut=RandomUtils.getRandomNum(1,10);
-            if(addOrdebut<=3||gamePrizePoolAmount.compareTo(new BigDecimal(10000000*odds))==1){
+            if((addOrdebut<=3||gamePrizePoolAmount.compareTo(new BigDecimal(10000000*odds))==1)&&randomNum.compareTo(gamePrizePoolAmount)==-1){
                 gamePrizePoolAmount=gamePrizePoolAmount.subtract(randomNum);
             }else{
                 gamePrizePoolAmount=gamePrizePoolAmount.add(randomNum);
             }
+            log.info(gamePrizePoolAmount.toString());
             redisUtil.set(gamePrizePoolKey+":"+key,gamePrizePoolAmount);
         }
 
