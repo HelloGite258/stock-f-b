@@ -1,6 +1,7 @@
 package com.game.business.dayDeposit;
 
 import com.YLZ.game.constants.BaseConstants;
+import com.YLZ.game.constants.Constants;
 import com.YLZ.game.constants.WelfareConstants;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
@@ -28,7 +29,6 @@ import org.jeecg.modules.system.entity.brazil.BrazilTranscationLogInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 import org.jeecg.modules.system.mapper.brazil.BrazilTranscationLogInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilWelfareDeliveryLogsMapper;
-import org.jeecg.modules.system.mapper.brazil.area.constants.Constants;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
