@@ -101,6 +101,9 @@ public class GameServiceImpl implements GameService {
     @Value("${game.cq9GameBaseUrl}")
     String cq9GameBaseUrl;
 
+    @Value("${game.bpGameBaseUrl}")
+    String bpgGameBaseUrl;
+
     @Value("${game.lotteryGameBaseUrl}")
     String lotteryGameBaseUrl;
 
@@ -121,6 +124,9 @@ public class GameServiceImpl implements GameService {
     String sboProdGameBaseUrl;
     @Value("${game.cq9GameBaseUrl}")
     String cq9ProdGameBaseUrl;
+
+    @Value(("${prod-game.bpGameBaseUrl}"))
+    String bpgProdGameBaseUrl;
 
     @Autowired(required = false) // 这个可以解决idea报错
     @Qualifier("restTemplate") // 表示根据名称来找bean
@@ -317,6 +323,10 @@ public class GameServiceImpl implements GameService {
                 case 9:
                     String cq9Url = (isTest?cq9GameBaseUrl:cq9ProdGameBaseUrl) + "/getGameLink";
                     url = getcq9GameUrl(cq9Url, player, dto,request);
+                    break;
+                case 10:
+                    String bpgUrl = (isTest?bpgGameBaseUrl:bpgProdGameBaseUrl) + "/getGameUrl";
+                    url = getBpGameUrl(bpgUrl, player, dto,request);
                     break;
                 default:
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1051);
@@ -520,6 +530,25 @@ public class GameServiceImpl implements GameService {
         reqDto.put("gameHall","cq9");
         reqDto.put("gameCode", dto.getGameCode());
         reqDto.put("gamePlat", StringUtils.isNotBlank(dto.getIngress())&&dto.getIngress().equals("1")?"web":"mobile");
+        HttpHeaders httpHeaders = new HttpHeaders();
+        httpHeaders.add(StaticConstant.X_ACCESS_TOKEN,player.getToken());
+        //添加
+        HttpEntity entity = new HttpEntity(reqDto,httpHeaders);
+
+        ResponseEntity<JSONObject> response=restTemplate.postForEntity(reqUrl,entity,JSONObject.class);
+        JSONObject result=response.getBody();
+        if (!result.getBoolean("success")) {
+            throw new ServiceException(result.getString("message"));
+        }
+        return result.getString("result");
+    }
+
+
+    private String getBpGameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto, HttpServletRequest httpServletRequest) {
+        JSONObject reqDto = new JSONObject();
+        reqDto.put("lang",dto.getLanguage());
+        reqDto.put("gameCode", dto.getGameCode());
+        reqDto.put("playerId", player.getPlayerId());
         HttpHeaders httpHeaders = new HttpHeaders();
         httpHeaders.add(StaticConstant.X_ACCESS_TOKEN,player.getToken());
         //添加
