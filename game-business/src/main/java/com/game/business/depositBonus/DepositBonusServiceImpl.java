@@ -10,6 +10,8 @@ import com.game.business.verificationOfWithdrawalLog.service.VerificationOfWithd
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.business.welfareDeliveryLogs.mapper.WelfareDeliveryLogsMapper;
 import com.game.config.ThreadLocalUserData;
+import com.game.enums.ServiceErrorCode;
+import com.game.err.ServiceBaseException;
 import com.game.utils.StringUtils;
 import org.jeecg.modules.brazil.carouse.dto.rewardParam.dayDeposit.DayDepositParamLevellDto;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
@@ -77,10 +79,13 @@ public class DepositBonusServiceImpl implements DepositBonusService {
         LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity> wrapper = new LambdaQueryWrapper();
         wrapper.eq(BrazilWelfareDeliveryLogsEntity::getAgentId, agentId);
         wrapper.eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, playerId);
+        wrapper.eq(BrazilWelfareDeliveryLogsEntity::getStatus, 0);
         wrapper.eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_FIRST_DEPOSIT_BONUS);
         //福利日志
         BrazilWelfareDeliveryLogsEntity brazilWelfareDeliveryLogsEntity = welfareDeliveryLogsMapper.selectOne(wrapper);
-
+        if (brazilWelfareDeliveryLogsEntity == null) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1030);
+        }
         DayDepositParamLevellDto dto = parmList.get(brazilWelfareDeliveryLogsEntity.getRewardLevel() - 1);
         OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
         //操作金额
