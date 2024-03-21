@@ -8,6 +8,8 @@ import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * @author Yu
@@ -27,16 +29,28 @@ public class GamePrizeJob{
 
     @Scheduled(cron = "0/5 * * * * *")
     public void executeErrorTransferInOrder()  {
-        String key="GAME:FB:PRIZE_POOL";
-        BigDecimal randomNum= new BigDecimal(RandomUtils.getRandomNum(10000,100000));
-        Integer addOrdebut=RandomUtils.getRandomNum(1,10);
-        Object obj=redisUtil.get(gamePrizePoolKey);
-        BigDecimal gamePrizePoolAmount=obj==null?new BigDecimal(RandomUtils.getRandomNum(1000000,10000000)):new BigDecimal(obj.toString());
-        if(addOrdebut<=3||gamePrizePoolAmount.compareTo(new BigDecimal("10000000"))==1){
-            gamePrizePoolAmount=gamePrizePoolAmount.subtract(randomNum);
-        }else{
-            gamePrizePoolAmount=gamePrizePoolAmount.add(randomNum);
+        Map<String,Integer> cMap=new HashMap<String,Integer>(){
+            {
+                put("BRL",1);
+                put("IDR",3000);
+            }
+        };
+        for (String key:cMap.keySet()){
+            Integer odds=cMap.get(key);
+
+            BigDecimal randomNum= new BigDecimal(RandomUtils.getRandomNum(10000*odds,100000*odds));
+            Object obj=redisUtil.get(gamePrizePoolKey+":"+key);
+            BigDecimal gamePrizePoolAmount=obj==null?new BigDecimal(RandomUtils.getRandomNum(1000000*odds,10000000*odds)):new BigDecimal(obj.toString());
+            //判断增减
+            Integer addOrdebut=RandomUtils.getRandomNum(1,10);
+            if(addOrdebut<=3||gamePrizePoolAmount.compareTo(new BigDecimal(10000000*odds))==1){
+                gamePrizePoolAmount=gamePrizePoolAmount.subtract(randomNum);
+            }else{
+                gamePrizePoolAmount=gamePrizePoolAmount.add(randomNum);
+            }
+            redisUtil.set(gamePrizePoolKey+":"+key,gamePrizePoolAmount);
         }
-        redisUtil.set(gamePrizePoolKey,gamePrizePoolAmount);
+
+
     }
 }
