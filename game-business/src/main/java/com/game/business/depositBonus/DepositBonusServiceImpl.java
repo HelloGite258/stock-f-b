@@ -77,6 +77,7 @@ public class DepositBonusServiceImpl implements DepositBonusService {
         LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity> wrapper = new LambdaQueryWrapper();
         wrapper.eq(BrazilWelfareDeliveryLogsEntity::getAgentId, agentId);
         wrapper.eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, playerId);
+        wrapper.eq(BrazilWelfareDeliveryLogsEntity::getStatus, false);
         wrapper.eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_FIRST_DEPOSIT_BONUS);
         //福利日志
         BrazilWelfareDeliveryLogsEntity brazilWelfareDeliveryLogsEntity = welfareDeliveryLogsMapper.selectOne(wrapper);
@@ -111,6 +112,7 @@ public class DepositBonusServiceImpl implements DepositBonusService {
             LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity> wrapper = new LambdaQueryWrapper();
             wrapper.eq(BrazilWelfareDeliveryLogsEntity::getAgentId, agentId);
             wrapper.eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, playerId);
+            wrapper.eq(BrazilWelfareDeliveryLogsEntity::getStatus, 0);
             wrapper.eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, brazilGameCarouseInfo.getActivityType());
             BrazilWelfareDeliveryLogsEntity brazilWelfareDeliveryLogsEntity = welfareDeliveryLogsMapper.selectOne(wrapper);
             if (brazilWelfareDeliveryLogsEntity != null) {
