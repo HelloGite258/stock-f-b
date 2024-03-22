@@ -35,6 +35,7 @@ game:
   idaPay2BaseUrl: http://ida-pay2-service/idaPay
   idaPay3BaseUrl: http://ida-pay3-service/idaPay
   cq9GameBaseUrl: http://cq9-service/cq9
+  bpGameBaseUrl: http://172.31.43.207:8110/bpg
 prod-game:
   pgBaseUrl: http://127.0.0.1:8101/pg
   t1GameBaseUrl: http://172.22.0.8:8000/t1game
@@ -44,3 +45,4 @@ prod-game:
   jiliGameBaseUrl: http://127.0.0.1:8001/jili
   sboGameBaseUrl: http://172.22.0.8:8000/sbo
   cq9GameBaseUrl: http://cq9-service/cq9
+  bpGameBaseUrl: http://172.31.43.207:8110/bpg
