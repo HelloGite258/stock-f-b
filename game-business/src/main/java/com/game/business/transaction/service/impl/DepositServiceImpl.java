@@ -314,9 +314,6 @@ public class DepositServiceImpl implements DepositService {
     }
 
     private QueryDwDetailInfoOutDto createIdaPayDepositOrder3(DepositInDto dto, BrazilPlayerInfo player) {
-        if ((com.game.utils.StringUtils.isBlank(player.getMobile()) || player.getMobile().length() < 10) || StringUtils.isBlank(player.getMailAddress())) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1103);
-        }
         String reqUrl = idaPay3BaseUrl + "/createOrder";
         HttpHeaders headers = new HttpHeaders();
         headers.add(StaticConstant.X_ACCESS_TOKEN, ThreadLocalUserData.getUser().getToken());
