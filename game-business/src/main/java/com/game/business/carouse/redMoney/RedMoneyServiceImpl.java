@@ -3,15 +3,18 @@ package com.game.business.carouse.redMoney;
 import com.YLZ.game.constants.BaseConstants;
 import com.YLZ.game.constants.CacheConstant;
 import com.alibaba.fastjson.JSONArray;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.carouse.GameCarouseInfoService;
 import com.game.business.carouse.dto.out.GameCarouseInfoOutDto;
 import com.game.business.carouse.redMoney.dto.ReqMoneyQueryOutDto;
 import com.game.business.depositBonus.dto.DepositBonusOutDto;
 import com.game.business.verificationOfWithdrawalLog.service.VerificationOfWithdrawalLogService;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
+import com.game.business.welfareDeliveryLogs.mapper.WelfareDeliveryLogsMapper;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
+import com.game.err.ServiceException;
 import com.game.utils.IpUtils;
 import com.game.utils.MD5Util;
 import com.game.utils.RedisUtil;
@@ -23,12 +26,15 @@ import org.jeecg.modules.brazil.carouse.dto.rewardParam.redMoney.RedMoneyParamDt
 import org.jeecg.modules.brazil.log.verificationOfWithdrawalLog.service.BrazilVerificationOfWithdrawalLogService;
 import org.jeecg.modules.brazil.log.welfareDeliveryLog.BrazilWelfareDeliveryLogsService;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
+import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
 import java.text.ParseException;
+import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -41,6 +47,9 @@ public class RedMoneyServiceImpl implements RedMoneyService{
     private BrazilPlayerWalletInfoService brazilPlayerWalletInfoService;
     @Resource
     private VerificationOfWithdrawalLogService verificationOfWithdrawalLogService;
+    @Resource
+    private WelfareDeliveryLogsMapper welfareDeliveryLogsMapper;
+
     @Resource
     RedisUtil redisUtil;
     @Override
@@ -101,6 +110,7 @@ public class RedMoneyServiceImpl implements RedMoneyService{
                     dto.setNextTriggerTime(TimeUtils.dateToStr(date));
                 }
                 dto.setTimeLeft(avg/1000);
+                break;
             }else{
                 //判断是否离得最近
                 if(avgTime==null||(avg<0?avg<avgTime:avgTime>0?avg<avgTime:avg>avgTime)){
@@ -128,62 +138,89 @@ public class RedMoneyServiceImpl implements RedMoneyService{
         }
         //查询本轮是否领取
         if(dto.getIsTrigger()){
-            String cacheKey= CacheConstant.BRAZIL_API_RED_MONEY_CACHE_KEY+triggerTime+":"+ThreadLocalUserData.getUser().getPlayerId();
-            dto.setIsClick(redisUtil.hasKey(cacheKey));
+            Long count=welfareDeliveryLogsMapper.selectCount(
+                new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
+                        .eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, ThreadLocalUserData.getUser().getPlayerId())
+                        .eq(BrazilWelfareDeliveryLogsEntity::getStatisticalDate, LocalDate.now())
+                        .eq(BrazilWelfareDeliveryLogsEntity::getWelfareType,BaseConstants.CAROUSE_TYPE_RED_MONEY_REWARD)
+                        .eq(BrazilWelfareDeliveryLogsEntity::getRewardLevel,triggerTime.replaceAll(":",""))
+            );
+            dto.setIsClick(count>0);
             dto.setTiggerTime(triggerTime);
         }
         return dto;
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public BigDecimal getRedMoneyReward(HttpServletRequest request) throws ParseException {
-        //获取活动列表
-        ReqMoneyQueryOutDto outDto=queryRedMoney();
-        if(outDto==null){
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1081);
-        }
-        if(!outDto.getIsTrigger()){
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1081);
-        }
-        //奖励是否领取
-        if(outDto.getIsClick()){
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1004);
-        }
-        //获取活动配置
-        RedMoneyParamDto paramDto=outDto.getParamDto();
-        //随机奖励金额
-        BigDecimal rewardMoney= RandomUtils.makeRandom(Float.parseFloat(paramDto.getMinReward().toString()),Float.parseFloat(paramDto.getMaxReward().toString()),0);
         PlayerRedisEntity player=ThreadLocalUserData.getUser();
-        //操作玩家余额
-        OpPlayerBalanceInDto dto=new OpPlayerBalanceInDto();
-        //设置订单id
-        String txId = MD5Util.MD5Encode(player.getPlayerId() + ":" + System.currentTimeMillis(), "utf8");
-        dto.setTransactionId(txId);
-        dto.setPlayerId(player.getPlayerId());
-        dto.setAgentId(player.getAgentId());
-        dto.setOpAmount(rewardMoney);
-        dto.setOperateType(BaseConstants.WALLET_LOG_CAROUSE_TYPE_RED_MONEY);
-        dto.setOperateSource("Gift Red Envelopes");
-        dto.setOperator("SYSTEM");
-        dto.setCarouseId(outDto.getCarouseId());
-        dto.setClickIp(IpUtils.getIpAddr(request));
-        dto.setDeviceId(request.getHeader("did"));
-        brazilPlayerWalletInfoService.opPlayerBalance(dto);
-        //判断打码
-        if(paramDto.getBetAmountLimit().compareTo(BigDecimal.ZERO)==1){
-            verificationOfWithdrawalLogService.upVerificationOfWithdrawal(
-                    player.getAgentId(),
-                    player.getPlayerId(),
-                    rewardMoney,
-                    BigDecimal.ZERO,
-                    paramDto.getBetAmountLimit(),
-                    BaseConstants.CAROUSE_TYPE_RED_MONEY_REWARD,
-                    false
-            );
+        Boolean isLock = false;
+        // 缓存锁
+        String taskExecuteCacheKey = "FB:PROCESS:REDMONEY:" + player.getPlayerId();
+        String taskExecuteCacheVal = "Locking...";
+        BigDecimal rewardMoney=BigDecimal.ZERO;
+        try {
+            // redis加锁-5分钟
+            isLock = redisUtil.tryLock(taskExecuteCacheKey, taskExecuteCacheVal, 60 * 5);
+            if (!isLock) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1060);
+            }
+            //获取活动列表
+            ReqMoneyQueryOutDto outDto=queryRedMoney();
+            if(outDto==null){
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1081);
+            }
+            if(!outDto.getIsTrigger()){
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1081);
+            }
+            //奖励是否领取
+            if(outDto.getIsClick()){
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1004);
+            }
+            //获取活动配置
+            RedMoneyParamDto paramDto=outDto.getParamDto();
+            //随机奖励金额
+            rewardMoney= RandomUtils.makeRandom(Float.parseFloat(paramDto.getMinReward().toString()),Float.parseFloat(paramDto.getMaxReward().toString()),0);
+
+            //操作玩家余额
+            OpPlayerBalanceInDto dto=new OpPlayerBalanceInDto();
+            //设置订单id
+            String txId = MD5Util.MD5Encode(player.getPlayerId() + ":" + System.currentTimeMillis(), "utf8");
+            dto.setTransactionId(txId);
+            dto.setPlayerId(player.getPlayerId());
+            dto.setAgentId(player.getAgentId());
+            dto.setOpAmount(rewardMoney);
+            dto.setOperateType(BaseConstants.WALLET_LOG_CAROUSE_TYPE_RED_MONEY);
+            dto.setOperateSource("Gift Red Envelopes");
+            dto.setOperator("SYSTEM");
+            dto.setCarouseId(outDto.getCarouseId());
+            dto.setClickIp(IpUtils.getIpAddr(request));
+            dto.setDeviceId(request.getHeader("did"));
+            dto.setCarouseType(BaseConstants.CAROUSE_TYPE_RED_MONEY_REWARD);
+            dto.setRewardLevel(Integer.valueOf(outDto.getTiggerTime().replaceAll(":","")));
+            brazilPlayerWalletInfoService.opPlayerBalance(dto);
+            //判断打码
+            if(paramDto.getBetAmountLimit().compareTo(BigDecimal.ZERO)==1){
+                verificationOfWithdrawalLogService.upVerificationOfWithdrawal(
+                        player.getAgentId(),
+                        player.getPlayerId(),
+                        rewardMoney,
+                        BigDecimal.ZERO,
+                        paramDto.getBetAmountLimit(),
+                        BaseConstants.CAROUSE_TYPE_RED_MONEY_REWARD,
+                        false
+                );
+            }
+        }catch (Exception e){
+            log.error(e.getMessage(), e);
+            throw new ServiceException(e.getMessage());
+        } finally {
+            //解锁
+            if (isLock) {
+                redisUtil.unlock(taskExecuteCacheKey, taskExecuteCacheVal);
+            }
         }
-        //设置领取缓存 一个小时
-        String cacheKey= CacheConstant.BRAZIL_API_RED_MONEY_CACHE_KEY+outDto.getTiggerTime()+":"+ThreadLocalUserData.getUser().getPlayerId();
-        redisUtil.set(cacheKey,rewardMoney,3600);
 
         return rewardMoney;
     }

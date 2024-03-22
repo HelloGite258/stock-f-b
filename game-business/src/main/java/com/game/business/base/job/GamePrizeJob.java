@@ -39,7 +39,6 @@ public class GamePrizeJob{
             Integer odds=cMap.get(key);
 
             BigDecimal randomNum= new BigDecimal(RandomUtils.getRandomNum(10000*odds,100000*odds));
-            log.info(randomNum.toString());
             Object obj=redisUtil.get(gamePrizePoolKey+":"+key);
             BigDecimal gamePrizePoolAmount=obj==null?new BigDecimal(RandomUtils.getRandomNum(1000000*odds,10000000*odds)):new BigDecimal(obj.toString());
             //判断增减
@@ -49,7 +48,6 @@ public class GamePrizeJob{
             }else{
                 gamePrizePoolAmount=gamePrizePoolAmount.add(randomNum);
             }
-            log.info(gamePrizePoolAmount.toString());
             redisUtil.set(gamePrizePoolKey+":"+key,gamePrizePoolAmount);
         }
 
