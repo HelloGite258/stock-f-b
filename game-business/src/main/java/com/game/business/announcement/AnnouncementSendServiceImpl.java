@@ -13,7 +13,6 @@ import com.game.utils.login.dto.PlayerRedisEntity;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerWalletInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerWalletInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.constants.BrazilConstants;
-import org.jeecg.modules.system.mapper.brazil.area.dto.SysUserInDto;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jeecg.modules.system.mapper.brazil.area.entity.SysAnnouncementSend;
 import org.jeecg.modules.system.mapper.brazil.area.entity.SysMessage;
@@ -103,8 +102,6 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
         sysSmsCollectionRecord.setOperateTime(new Date());
         //领取IP
         sysSmsCollectionRecord.setClickIp(ThreadLocalUserData.getUserIp());
-        //获取发送人用户信息
-        SysUserInDto sysUserInDto = brazilAgentInfoMapper.selectUserById(sysMessage.getEsPublisherId());
         BigDecimal rewardBonus = sysMessage.getRewardBonus();
         sysSmsCollectionRecord.setOperateAmount(rewardBonus);
         //领取状态
@@ -113,18 +110,8 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
             remark = String.format("Same ip %s is click!", ThreadLocalUserData.getUserIp());
             sysSmsCollectionRecord.setRemark(remark);
         } else {
-            //发送账户为代理
-            if (BrazilConstants.SYS_USER_TYPE_AGENT.equals(sysUserInDto.getUserType())) {
-                //更新发件人账户余额
-                this.updateAgentInfoFor(sysMessage.getEsPublisherId(), rewardBonus, sysSmsCollectionRecord);
-                //领取人账户余额
-                this.updateAgentInfo(playerRedisEntity.getPlayerId(), rewardBonus, sysSmsCollectionRecord);
-            }
-            //发送账户为管理员
-            if (BrazilConstants.SYS_USER_TYPE_ADMIN.equals(sysUserInDto.getUserType())) {
-                //目标账户
-                this.updateAgentInfo(playerRedisEntity.getPlayerId(), rewardBonus, sysSmsCollectionRecord);
-            }
+            //目标账户
+            this.updateAgentInfo(playerRedisEntity.getPlayerId(), rewardBonus, sysSmsCollectionRecord);
         }
         //添加邮件领取日志
         if (sysSmsCollectionRecord.getId() != null) {

@@ -29,6 +29,7 @@
         SELECT *
         FROM game_oc_welfare_distribution_log wdl
         WHERE player_id = ${playerId} and welfare_type=${welfareType}
+        and statistical_date =#{statisticalDate}
     </select>
 
     <select id="queryInviteWelfareStatusList" resultType="java.lang.Long">

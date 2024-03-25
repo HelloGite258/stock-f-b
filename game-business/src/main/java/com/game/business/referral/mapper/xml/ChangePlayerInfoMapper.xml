@@ -10,12 +10,13 @@
                          ),0) as carouseInvalidCount,
                          (
                              select ifnull(sum(operate_amount),0) from game_oc_welfare_distribution_log
-                             where player_id = ${playerId} and welfare_type = ${carouseType}
+                             where player_id = ${playerId} and welfare_type = ${carouseType} and statistical_date =#{sumDate}
                              ) as rewardMoneySum
                 from    GAME_OC_PLAYER_REFERRAL_INFO as ri
                 left join GAME_OC_INVITE_CHEST_INFO as ici on ici.player_id = ri.player_id
                 left join GAME_OC_PLAYER_INFO as pi on pi.id = ri.player_id
                 where ri.parent_player_id = ${playerId}
+                  and ici.sum_date = #{sumDate}
 
 
     </select>
@@ -25,21 +26,27 @@
         from GAME_OC_PLAYER_REFERRAL_INFO as ri
                  left join GAME_OC_INVITE_CHEST_INFO as ici on ici.player_id = ri.player_id
                  left join GAME_OC_PLAYER_INFO as pi on pi.id = ri.player_id
-        where
-            ri.parent_player_id = ${playerId}
+        where ri.parent_player_id = ${playerId}
           and ri.avail_flag = true
-          and ri.deduct_status=false
-          and ici.is_join_invite_num=1 and pi.bet_sum_value>=${referralPlayerBetNum}
+          and ri.deduct_status = false
+          and ici.is_join_invite_num = 1
+          and ici.sum_date = #{sumDate}
+          and pi.bet_sum_value >= ${referralPlayerBetNum}
     </select>
 
     <select id="isClickReward" resultType="int">
         select count(1) from game_oc_welfare_distribution_log
         where player_id = ${playerId} and welfare_type = ${carouseType}  and reward_level=${rewardLevel}
+          and statistical_date =#{statisticalDate}
     </select>
 
     <select id="isClickFroIp" resultType="int" >
-        select count(1) from game_oc_welfare_distribution_log
-        where  welfare_type = ${carouseType}  and reward_level=${rewardLevel} and click_ip=#{ip}
+        select count(1)
+        from game_oc_welfare_distribution_log
+        where welfare_type = ${carouseType}
+          and reward_level = ${rewardLevel}
+          and click_ip = #{ip}
+          and statistical_date = #{statisticalDate}
     </select>
 
 </mapper>
