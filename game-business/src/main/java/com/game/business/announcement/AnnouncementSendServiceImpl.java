@@ -113,18 +113,8 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
             remark = String.format("Same ip %s is click!", ThreadLocalUserData.getUserIp());
             sysSmsCollectionRecord.setRemark(remark);
         } else {
-            //发送账户为代理
-            if (BrazilConstants.SYS_USER_TYPE_AGENT.equals(sysUserInDto.getUserType())) {
-                //更新发件人账户余额
-                this.updateAgentInfoFor(sysMessage.getEsPublisherId(), rewardBonus, sysSmsCollectionRecord);
-                //领取人账户余额
-                this.updateAgentInfo(playerRedisEntity.getPlayerId(), rewardBonus, sysSmsCollectionRecord);
-            }
-            //发送账户为管理员
-            if (BrazilConstants.SYS_USER_TYPE_ADMIN.equals(sysUserInDto.getUserType())) {
-                //目标账户
-                this.updateAgentInfo(playerRedisEntity.getPlayerId(), rewardBonus, sysSmsCollectionRecord);
-            }
+            //目标账户
+            this.updateAgentInfo(playerRedisEntity.getPlayerId(), rewardBonus, sysSmsCollectionRecord);
         }
         //添加邮件领取日志
         if (sysSmsCollectionRecord.getId() != null) {
