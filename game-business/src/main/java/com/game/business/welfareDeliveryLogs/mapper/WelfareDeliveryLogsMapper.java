@@ -24,7 +24,7 @@ public interface WelfareDeliveryLogsMapper extends BaseMapper<BrazilWelfareDeliv
      * @param welfareType
      * @return
      */
-    List<BrazilWelfareDeliveryLogsEntity> queryInviteWelfareList(Long playerId,Integer welfareType);
+    List<BrazilWelfareDeliveryLogsEntity> queryInviteWelfareList(Long playerId,Integer welfareType,String statisticalDate);
 
 
     /**
