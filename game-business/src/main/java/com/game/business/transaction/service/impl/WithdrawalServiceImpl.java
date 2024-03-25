@@ -450,8 +450,8 @@ public class WithdrawalServiceImpl implements WithdrawalService {
                 .eq(BrazilPlayerWalletInfo::getPlayerId, player.getPlayerId()));
         dto.setFreeWithdrawalFee(playerWalletInfo.getWithdrawalFreeLimit());
         List<BigDecimal> fastList=new ArrayList<>();
-        if(org.apache.commons.lang3.StringUtils.isNotBlank(limitInfo.getDepositFastList())){
-            String[] strs=limitInfo.getDepositFastList().split(",");
+        if(org.apache.commons.lang3.StringUtils.isNotBlank(limitInfo.getWithdrawFastList())){
+            String[] strs=limitInfo.getWithdrawFastList().split(",");
             for (String str : strs) {
                 fastList.add(new BigDecimal(str));
             }
@@ -468,8 +468,8 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         dto.setDepositMin(limitInfo.getDepositMin());
         dto.setDepositMax(limitInfo.getDepositMax());
         List<BigDecimal> fastList=new ArrayList<>();
-        if(org.apache.commons.lang3.StringUtils.isNotBlank(limitInfo.getWithdrawFastList())){
-            String[] strs=limitInfo.getWithdrawFastList().split(",");
+        if(org.apache.commons.lang3.StringUtils.isNotBlank(limitInfo.getDepositFastList())){
+            String[] strs=limitInfo.getDepositFastList().split(",");
             for (String str : strs) {
                 fastList.add(new BigDecimal(str));
             }
