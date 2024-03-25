@@ -103,8 +103,6 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
         sysSmsCollectionRecord.setOperateTime(new Date());
         //领取IP
         sysSmsCollectionRecord.setClickIp(ThreadLocalUserData.getUserIp());
-        //获取发送人用户信息
-        SysUserInDto sysUserInDto = brazilAgentInfoMapper.selectUserById(sysMessage.getEsPublisherId());
         BigDecimal rewardBonus = sysMessage.getRewardBonus();
         sysSmsCollectionRecord.setOperateAmount(rewardBonus);
         //领取状态
