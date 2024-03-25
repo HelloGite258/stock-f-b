@@ -13,7 +13,6 @@ import com.game.utils.login.dto.PlayerRedisEntity;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerWalletInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerWalletInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.constants.BrazilConstants;
-import org.jeecg.modules.system.mapper.brazil.area.dto.SysUserInDto;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jeecg.modules.system.mapper.brazil.area.entity.SysAnnouncementSend;
 import org.jeecg.modules.system.mapper.brazil.area.entity.SysMessage;
