@@ -47,7 +47,10 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
+import java.util.List;
 
 @Data
 @Service
@@ -446,6 +449,14 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         BrazilPlayerWalletInfo playerWalletInfo = playerWalletInfoService.getOne(new LambdaQueryWrapper<BrazilPlayerWalletInfo>()
                 .eq(BrazilPlayerWalletInfo::getPlayerId, player.getPlayerId()));
         dto.setFreeWithdrawalFee(playerWalletInfo.getWithdrawalFreeLimit());
+        List<BigDecimal> fastList=new ArrayList<>();
+        if(org.apache.commons.lang3.StringUtils.isNotBlank(limitInfo.getDepositFastList())){
+            String[] strs=limitInfo.getDepositFastList().split(",");
+            for (String str : strs) {
+                fastList.add(new BigDecimal(str));
+            }
+        }
+        dto.setFastList(fastList);
         return dto;
     }
 
@@ -456,6 +467,14 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         WithdrawalRequiredOutDto dto = new WithdrawalRequiredOutDto();
         dto.setDepositMin(limitInfo.getDepositMin());
         dto.setDepositMax(limitInfo.getDepositMax());
+        List<BigDecimal> fastList=new ArrayList<>();
+        if(org.apache.commons.lang3.StringUtils.isNotBlank(limitInfo.getWithdrawFastList())){
+            String[] strs=limitInfo.getWithdrawFastList().split(",");
+            for (String str : strs) {
+                fastList.add(new BigDecimal(str));
+            }
+        }
+        dto.setFastList(fastList);
         return dto;
     }
 

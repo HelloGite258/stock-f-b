@@ -4,6 +4,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Data
 public class WithdrawalRequiredOutDto {
@@ -53,4 +54,7 @@ public class WithdrawalRequiredOutDto {
      */
     @ApiModelProperty(value = "提现免费额度")
     private BigDecimal freeWithdrawalFee;
+
+    @ApiModelProperty(value = "快捷选项列表")
+    List<BigDecimal> fastList;
 }
