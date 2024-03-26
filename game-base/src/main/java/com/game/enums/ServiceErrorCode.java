@@ -417,10 +417,6 @@ public enum ServiceErrorCode {
      */
     ERROR500("500", "System error!"),
     /**
-     * 用户登录信息错误
-     */
-    ERROR4013("4013", "User Login Info Error!"),
-    /**
      * 未登录
      */
     ERROR4011("4011", "Not Login!"),
@@ -428,6 +424,14 @@ public enum ServiceErrorCode {
      * 登录过期
      */
     ERROR4012("4012", "Login expires!"),
+    /**
+     * 用户登录信息错误
+     */
+    ERROR4013("4013", "User Login Info Error!"),
+    /**
+     * 支付渠道信息未配置
+     */
+    ERROR4014("4013", "Pay channel info no config!")
     ;
 
     public final String errorCode;
