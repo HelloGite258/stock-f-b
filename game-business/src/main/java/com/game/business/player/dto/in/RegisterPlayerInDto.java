@@ -1,6 +1,7 @@
 package com.game.business.player.dto.in;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.game.utils.login.dto.LoginDeviceInfo;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -26,6 +27,9 @@ public class RegisterPlayerInDto extends org.jeecg.modules.system.dto.RegisterPl
      */
     @ApiModelProperty(value = "注册设备信息")
     BrazilPlayerRegisterInfo deviceInfo;
+
+    LoginDeviceInfo loginDeviceInfo;
+
 
     public Integer getVerificationType() {
         return verificationType==null?0:verificationType;

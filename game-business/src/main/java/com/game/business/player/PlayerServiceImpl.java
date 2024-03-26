@@ -116,7 +116,7 @@ public class PlayerServiceImpl implements PlayerService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void registerPlayer(RegisterPlayerInDto dto, String registrationType) {
+    public PlayerLoginOutDto registerPlayer(RegisterPlayerInDto dto, String registrationType) {
         log.info("register,dto {}", JSONObject.toJSONString(dto));
         if (dto.getPassword().length() < 6 || dto.getPassword().length() > 20) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1087);
@@ -250,19 +250,28 @@ public class PlayerServiceImpl implements PlayerService {
             log.error(e.getMessage(), e);
         }
 
+        PlayerLoginInDto loginInDto=new PlayerLoginInDto();
+        loginInDto.setAccount(dto.getPlayerAccount());
+        loginInDto.setPassword(dto.getPassword());
+        loginInDto.setIsSystemLogin(true);
+        loginInDto.setDeviceInfo(dto.getLoginDeviceInfo());
+        PlayerLoginOutDto outDto=this.playerLogin(loginInDto);
+        return outDto;
     }
 
     @Override
     public PlayerLoginOutDto playerLogin(PlayerLoginInDto dto) {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
-        if (!redisUtil.hasKey(CacheConstant.LOGIN_CODE_KEY_CACHE + dto.getCodeId())) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1011);
+        if(dto.getIsSystemLogin()!=null && !dto.getIsSystemLogin()){
+            if (!redisUtil.hasKey(CacheConstant.LOGIN_CODE_KEY_CACHE + dto.getCodeId())) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1011);
+            }
+            String code = (String) redisUtil.get(CacheConstant.LOGIN_CODE_KEY_CACHE + dto.getCodeId());
+            if (!code.equals(dto.getCode())) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1012);
+            }
+            redisUtil.del(CacheConstant.LOGIN_CODE_KEY_CACHE + dto.getCodeId());
         }
-        String code = (String) redisUtil.get(CacheConstant.LOGIN_CODE_KEY_CACHE + dto.getCodeId());
-        if (!code.equals(dto.getCode())) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1012);
-        }
-        redisUtil.del(CacheConstant.LOGIN_CODE_KEY_CACHE + dto.getCodeId());
         // 代理账号状态校验
         PlayerLoginUtils.verifyAgentStatus(agentInfo);
         //获取玩家
