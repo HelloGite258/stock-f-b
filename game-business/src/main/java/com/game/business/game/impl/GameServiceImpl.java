@@ -122,10 +122,9 @@ public class GameServiceImpl implements GameService {
     String jiliProdGameBaseUrl;
     @Value("${prod-game.sboGameBaseUrl}")
     String sboProdGameBaseUrl;
-    @Value("${game.cq9GameBaseUrl}")
+    @Value("${prod-game.cq9GameBaseUrl}")
     String cq9ProdGameBaseUrl;
-
-    @Value(("${prod-game.bpGameBaseUrl}"))
+    @Value("${prod-game.bpGameBaseUrl}")
     String bpgProdGameBaseUrl;
 
     @Autowired(required = false) // 这个可以解决idea报错
