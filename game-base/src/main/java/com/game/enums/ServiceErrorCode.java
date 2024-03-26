@@ -431,7 +431,7 @@ public enum ServiceErrorCode {
     /**
      * 支付渠道信息未配置
      */
-    ERROR4014("4013", "Pay channel info no config!")
+    ERROR4014("4014", "Pay channel info no config!")
     ;
 
     public final String errorCode;
