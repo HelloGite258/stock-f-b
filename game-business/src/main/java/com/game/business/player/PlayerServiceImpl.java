@@ -27,6 +27,7 @@ import com.game.utils.PlayerLoginUtils;
 import com.game.utils.RedisUtil;
 import com.game.utils.StringUtils;
 import com.game.utils.login.dto.PlayerLoginInDto;
+import org.jeecg.modules.brazil.base.utils.TimeUtils;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
 import org.jeecg.modules.system.entity.brazil.*;
@@ -184,7 +185,7 @@ public class PlayerServiceImpl implements PlayerService {
         playerInfoData.setLockFlag(0);
         playerInfoData.setStatus(StaticConstant.STATUS_NORMAL);
         playerInfoData.setDelFlag(0);
-        playerInfoData.setRegisterTime(DateFormat.getDateTimeInstance().format(new Date()));
+        //playerInfoData.setRegisterTime(TimeUtils.dateToStr(new Date()));
         if (StringUtils.isNotBlank(dto.getRealName())) {
             playerInfoData.setRealName(dto.getRealName());
         }
