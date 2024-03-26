@@ -47,6 +47,7 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.text.DateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Date;
@@ -183,6 +184,7 @@ public class PlayerServiceImpl implements PlayerService {
         playerInfoData.setLockFlag(0);
         playerInfoData.setStatus(StaticConstant.STATUS_NORMAL);
         playerInfoData.setDelFlag(0);
+        playerInfoData.setRegisterTime(DateFormat.getDateTimeInstance().format(new Date()));
         if (StringUtils.isNotBlank(dto.getRealName())) {
             playerInfoData.setRealName(dto.getRealName());
         }
@@ -348,9 +350,9 @@ public class PlayerServiceImpl implements PlayerService {
         }
         //测试玩家-余额不足时自动加钱
         if (player.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST)) {
-            BigDecimal addAmount=new BigDecimal("10000");
-            if(player.getCurrencyCode().equals("IDR")){
-                addAmount=addAmount.multiply(new BigDecimal("1000"));
+            BigDecimal addAmount = new BigDecimal("10000");
+            if (player.getCurrencyCode().equals("IDR")) {
+                addAmount = addAmount.multiply(new BigDecimal("1000"));
             }
             if (player.getMoney().compareTo(addAmount) < 0) {
                 // 设置订单id
@@ -362,9 +364,9 @@ public class PlayerServiceImpl implements PlayerService {
                 opPlayerBalanceInDto.setAgentId(player.getAgentId());
                 opPlayerBalanceInDto.setOpAmount(addAmount);
                 opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_TEST_UP_1000);
-                opPlayerBalanceInDto.setOperateSource("TEST player automatic up "+addAmount.toString());
+                opPlayerBalanceInDto.setOperateSource("TEST player automatic up " + addAmount.toString());
                 playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
-                player.setDepositNum(player.getDepositNum()+1);
+                player.setDepositNum(player.getDepositNum() + 1);
                 brazilPlayerInfoMapper.updateById(player);
                 outDto.setRealBalance(outDto.getRealBalance().add(opPlayerBalanceInDto.getOpAmount()));
             }
@@ -698,7 +700,8 @@ public class PlayerServiceImpl implements PlayerService {
 
     /**
      * 查询APP下载领取状态
-     * @param outDto 玩家信息实体类
+     *
+     * @param outDto     玩家信息实体类
      * @param playerInfo 玩家信息
      */
     private void getPlayerDownloadStatus(PlayerLoginOutDto outDto, BrazilPlayerInfo playerInfo) {
