@@ -546,7 +546,7 @@ public class GameServiceImpl implements GameService {
     private String getBpGameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto, HttpServletRequest httpServletRequest) {
         JSONObject reqDto = new JSONObject();
         reqDto.put("lang",dto.getLanguage());
-        reqDto.put("gameCode", dto.getGameCode());
+        reqDto.put("gameCode", dto.getGameId());
         reqDto.put("playerId", player.getPlayerId());
         HttpHeaders httpHeaders = new HttpHeaders();
         httpHeaders.add(StaticConstant.X_ACCESS_TOKEN,player.getToken());
