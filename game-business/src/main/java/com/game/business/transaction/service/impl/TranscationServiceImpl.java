@@ -187,6 +187,9 @@ public class TranscationServiceImpl implements TranscationService {
             case 8://SBO
                 dto.setViewName("game_log_8");
                 break;
+            case 10://BPG
+                dto.setViewName("game_log_10");
+                break;
             default:
                 //throw new ServiceBaseException(ServiceErrorCode.ERROR1026);
                 return null;
