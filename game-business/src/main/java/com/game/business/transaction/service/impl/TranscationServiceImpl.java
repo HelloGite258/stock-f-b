@@ -230,6 +230,9 @@ public class TranscationServiceImpl implements TranscationService {
             case 8://SBO
                 dto.setViewName("game_log_8");
                 break;
+            case 10://SBO
+                dto.setViewName("game_log_10");
+                break;
             default:
                 return null;
         }

@@ -159,6 +159,7 @@ public class PlayerServiceImpl implements PlayerService {
             parentPlayer = brazilPlayerInfoMapper.selectOne(
                     new LambdaQueryWrapper<BrazilPlayerInfo>()
                             .eq(BrazilPlayerInfo::getId, referralCode)
+                            .eq(BrazilPlayerInfo::getAgentId, agentInfo.getId())
             );
             if (parentPlayer == null) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
