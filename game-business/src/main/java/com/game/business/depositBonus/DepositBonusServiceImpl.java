@@ -22,6 +22,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -81,6 +83,7 @@ public class DepositBonusServiceImpl implements DepositBonusService {
         wrapper.eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, playerId);
         wrapper.eq(BrazilWelfareDeliveryLogsEntity::getStatus, 0);
         wrapper.eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_FIRST_DEPOSIT_BONUS);
+        wrapper.last(" for update ");
         //福利日志
         BrazilWelfareDeliveryLogsEntity brazilWelfareDeliveryLogsEntity = welfareDeliveryLogsMapper.selectOne(wrapper);
         if (brazilWelfareDeliveryLogsEntity == null) {
@@ -108,6 +111,7 @@ public class DepositBonusServiceImpl implements DepositBonusService {
                 WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_FIRST_DEPOSIT_BONUS,
                 false);
         brazilWelfareDeliveryLogsEntity.setStatus(1);
+        brazilWelfareDeliveryLogsEntity.setClickTime(LocalDateTime.now());
         welfareDeliveryLogsMapper.updateById(brazilWelfareDeliveryLogsEntity);
     }
 
