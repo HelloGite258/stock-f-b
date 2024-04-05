@@ -35,6 +35,7 @@ game:
   idaPay3BaseUrl: http://ida-pay3-service/idaPay
   cq9GameBaseUrl: http://172.31.43.207:8003/cq9
   bpGameBaseUrl: http://172.31.43.207:8003/bpg
+  pg2GameBaseUrl: http://pg2-service/pg
 prod-game:
   pgBaseUrl: http://172.31.43.207:8002/pg
   t1GameBaseUrl: http://172.31.43.207:8002/t1game
