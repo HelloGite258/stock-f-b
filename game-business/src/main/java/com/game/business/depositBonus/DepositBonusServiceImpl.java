@@ -126,7 +126,7 @@ public class DepositBonusServiceImpl implements DepositBonusService {
                 DepositBonusOutDto bonusParametersDto = parmList.get(brazilWelfareDeliveryLogsEntity.getRewardLevel() - 1);
                 bonusParametersDto.setBindingStatus(true);
                 if (brazilWelfareDeliveryLogsEntity.getStatus() != 0) {
-                    bonusParametersDto.setClaimStatus(true);
+                    parmList.forEach(item -> item.setClaimStatus(true));
                 }
             }
         }

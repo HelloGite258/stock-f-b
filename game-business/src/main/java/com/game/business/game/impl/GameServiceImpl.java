@@ -302,7 +302,7 @@ public class GameServiceImpl implements GameService {
                     Boolean isNotGame = this.queryGameSwitchingInfo(ThreadLocalUserData.getAgent().getId(), dto.getGameId(), dto.getGameBrand());
                     if (isNotGame) {
                         String pg2Url = (isTest ? pg2BaeUrl : pg2BaeUrl) + "/getPgLaunchUrl";
-                        url = getPg2GameUrl(pg2Url, player, dto, request);
+                        url = getPg2GameUrl(pg2Url, player, dto);
                     } else {
                         String pgUrl = (isTest ? pgBaeUrl : pgProdBaeUrl) + "/url/getNewPgUrl";
                         url = getPgGameUrl(pgUrl, player, dto, request);
@@ -576,18 +576,17 @@ public class GameServiceImpl implements GameService {
         return result.getString("result");
     }
 
-    private String getPg2GameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto, HttpServletRequest httpServletRequest) {
-        JSONObject reqDto = new JSONObject();
-        reqDto.put("language", dto.getLanguage());
-        reqDto.put("gameCode", dto.getGameCode());
-        reqDto.put("userId", player.getPlayerId());
-        reqDto.put("userName", player.getCustId());
-        reqDto.put("currency", player.getCurrency());
-        reqDto.put("initAmount", player.getPlayerInfo().getMoney());
-        HttpHeaders httpHeaders = new HttpHeaders();
-        httpHeaders.add(StaticConstant.X_ACCESS_TOKEN, player.getToken());
+    private String getPg2GameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto) {
+        JSONObject jsonObject = new JSONObject();
+        jsonObject.put("userId", player.getPlayerId());
+        jsonObject.put("userName", player.getCustId());
+        jsonObject.put("currency", player.getCurrency());
+        jsonObject.put("language", dto.getLanguage());
+        jsonObject.put("gameCode", dto.getGameCode());
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(StaticConstant.X_ACCESS_TOKEN, player.getToken());
         //添加
-        HttpEntity entity = new HttpEntity(reqDto, httpHeaders);
+        HttpEntity entity = new HttpEntity(jsonObject, headers);
         ResponseEntity<JSONObject> response = restTemplateOfServe.postForEntity(reqUrl, entity, JSONObject.class);
         JSONObject result = response.getBody();
         if (!result.getBoolean("success")) {

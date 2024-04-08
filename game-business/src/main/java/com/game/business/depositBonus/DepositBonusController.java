@@ -42,11 +42,11 @@ public class DepositBonusController {
     @PostMapping("depositBonusReceive")
     @ApiOperation(value = "额外首存红利领取", notes = "额外首存红利领取")
     public ProResult<?> depositBonusReceive() {
-        AgentInfo agentInfo = ThreadLocalUserData.getAgent();
-        if (agentInfo == null) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
-        }
-        depositBonusService.depositBonusReceive(agentInfo.getId());
+//        AgentInfo agentInfo = ThreadLocalUserData.getAgent();
+//        if (agentInfo == null) {
+//            throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
+//        }
+//        depositBonusService.depositBonusReceive(agentInfo.getId());
         return ProResult.success();
     }
 }
