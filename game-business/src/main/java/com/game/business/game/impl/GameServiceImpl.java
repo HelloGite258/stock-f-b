@@ -748,7 +748,7 @@ public class GameServiceImpl implements GameService {
         if (objs != null) {
             gameInfoSwitchingEntityList = JSONArray.parseArray(objs.toString(), GameInfoSwitchingEntity.class);
         } else {
-            gameInfoSwitchingEntityList = gameInfoSwitchingMapper.queryList(agentId);
+            gameInfoSwitchingEntityList = gameInfoSwitchingMapper.queryList(agentId, gameBrand);
             redisUtil.set(brandKey, JSONObject.toJSONString(gameInfoSwitchingEntityList));
         }
         GameInfoSwitchingEntity gameInfoSwitchingEntity = null;
