@@ -36,6 +36,7 @@ game:
   cq9GameBaseUrl: http://172.31.43.207:8003/cq9
   bpGameBaseUrl: http://172.31.43.207:8003/bpg
   pg2GameBaseUrl: http://pg2-service/pg
+  liveGameBaseUrl: http://live22-service2/live
 prod-game:
   pgBaseUrl: http://172.31.43.207:8002/pg
   t1GameBaseUrl: http://172.31.43.207:8002/t1game
@@ -46,6 +47,8 @@ prod-game:
   sboGameBaseUrl: http://172.31.43.207:8002/sbo
   cq9GameBaseUrl: http://172.31.43.207:8002/cq9
   bpGameBaseUrl: http://172.31.43.207:8002/bpg
+  pg2ProdGameBaseUrl: http://pg2-service/pg
+  liveProdGameBaseUrl: http://live22-service/live
 
 mybatis-plus:
   configuration:

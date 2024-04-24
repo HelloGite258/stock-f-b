@@ -103,15 +103,14 @@ public class GameServiceImpl implements GameService {
     String sboGameBaseUrl;
     @Value("${game.cq9GameBaseUrl}")
     String cq9GameBaseUrl;
-
     @Value("${game.bpGameBaseUrl}")
     String bpgGameBaseUrl;
-
-    @Value("${game.pg2GameBaseUrl}")
-    String pg2BaeUrl;
-
     @Value("${game.lotteryGameBaseUrl}")
     String lotteryGameBaseUrl;
+    @Value("${game.pg2GameBaseUrl}")
+    String pg2BaeUrl;
+    @Value("${game.liveGameBaseUrl}")
+    String liveGameBaseUrl;
 
     //TODO PROD!!!!!!!
     @Value("${prod-game.pgBaseUrl}")
@@ -132,7 +131,10 @@ public class GameServiceImpl implements GameService {
     String cq9ProdGameBaseUrl;
     @Value("${prod-game.bpGameBaseUrl}")
     String bpgProdGameBaseUrl;
-
+    @Value("${prod-game.pg2ProdGameBaseUrl}")
+    String pg2ProdGameBaseUrl;
+    @Value("${prod-game.liveProdGameBaseUrl}")
+    String liveProdGameBaseUrl;
     @Autowired(required = false) // 这个可以解决idea报错
     @Qualifier("restTemplate") // 表示根据名称来找bean
     private RestTemplate restTemplate;
@@ -301,7 +303,7 @@ public class GameServiceImpl implements GameService {
                 case 2:
                     Boolean isNotGame = this.queryGameSwitchingInfo(ThreadLocalUserData.getAgent().getId(), dto.getGameId(), dto.getGameBrand());
                     if (isNotGame) {
-                        String pg2Url = (isTest ? pg2BaeUrl : pg2BaeUrl) + "/getPgLaunchUrl";
+                        String pg2Url = (isTest ? pg2BaeUrl : pg2ProdGameBaseUrl) + "/getPgLaunchUrl";
                         url = getPg2GameUrl(pg2Url, player, dto);
                     } else {
                         String pgUrl = (isTest ? pgBaeUrl : pgProdBaeUrl) + "/url/getNewPgUrl";
@@ -339,6 +341,10 @@ public class GameServiceImpl implements GameService {
                 case 10:
                     String bpgUrl = (isTest ? bpgGameBaseUrl : bpgProdGameBaseUrl) + "/getGameUrl";
                     url = getBpGameUrl(bpgUrl, player, dto, request);
+                    break;
+                case 12:
+                    String liveUrl = (isTest ? liveGameBaseUrl : liveProdGameBaseUrl) + "/getGameLogin";
+                    url = getLiveGameUrl(liveUrl, player, dto);
                     break;
                 default:
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1051);
@@ -556,6 +562,24 @@ public class GameServiceImpl implements GameService {
         return result.getString("result");
     }
 
+    private String getLiveGameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto){
+        JSONObject reqDto = new JSONObject();
+        reqDto.put("lang", dto.getLanguage());
+        reqDto.put("gameCode", dto.getGameId());
+        reqDto.put("playerId", player.getPlayerId());
+        reqDto.put("ip", "175.41.155.108");
+        reqDto.put("currency", player.getCurrency());
+        HttpHeaders httpHeaders = new HttpHeaders();
+        httpHeaders.add(StaticConstant.X_ACCESS_TOKEN, player.getToken());
+        //添加
+        HttpEntity entity = new HttpEntity(reqDto, httpHeaders);
+        ResponseEntity<JSONObject> response = restTemplateOfServe.postForEntity(reqUrl, entity, JSONObject.class);
+        JSONObject result = response.getBody();
+        if (!result.getBoolean("success")) {
+            throw new ServiceException(result.getString("message"));
+        }
+        return result.getString("result");
+    }
 
     private String getBpGameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto, HttpServletRequest httpServletRequest) {
 
