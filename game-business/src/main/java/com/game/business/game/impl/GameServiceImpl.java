@@ -567,7 +567,7 @@ public class GameServiceImpl implements GameService {
         reqDto.put("lang", dto.getLanguage());
         reqDto.put("gameCode", dto.getGameId());
         reqDto.put("playerId", player.getPlayerId());
-        reqDto.put("ip", "175.41.155.108");
+        reqDto.put("ip", ThreadLocalUserData.getUserIp());
         reqDto.put("currency", player.getCurrency());
         HttpHeaders httpHeaders = new HttpHeaders();
         httpHeaders.add(StaticConstant.X_ACCESS_TOKEN, player.getToken());
