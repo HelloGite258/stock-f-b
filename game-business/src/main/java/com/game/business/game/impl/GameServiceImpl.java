@@ -147,7 +147,7 @@ public class GameServiceImpl implements GameService {
     //@Cacheable(value = CacheConstant.API_GAME_CATEGORY_LIST_CACHE, key = "1", unless = "#result == null or #result.size()==0 ")
     public List<GameCategoryOutDto> getGameCategoryList() {
         AgentInfo agent = ThreadLocalUserData.getAgent();
-        return gameCategoryGameMapper.getGameCategoryList(agent.getId(), agent.getId() == 25 ? true : false);
+        return gameCategoryGameMapper.getGameCategoryList(agent.getId(), agent.getId() == 25 );
     }
 
     @Override
@@ -156,7 +156,7 @@ public class GameServiceImpl implements GameService {
         if (categoryId == 0 && brandId == 0) {
             list = getHotGameList(agentId);
         } else {
-            List<GameInfoEntity> gameList = gameListService.gameList(brandId);
+            List<GameInfoEntity> gameList = gameListService.gameList(agentId,brandId);
             List<AgentGameEntity> agentGameList = gameListService.agentGameList(agentId);
             for (GameInfoEntity gameInfoEntity : gameList) {
                 if (gameInfoEntity.getGameCategory().equals(categoryId)) {
@@ -183,7 +183,8 @@ public class GameServiceImpl implements GameService {
         }
         //排序
         //list.sort(Comparator.comparing(GameOrBrandDtoOut::getGameOrder));
-        list.sort(Comparator.comparing(GameOrBrandDtoOut::getGameOrder).thenComparing(GameOrBrandDtoOut::getIsHot).reversed());
+        list.sort(Comparator.comparing(GameOrBrandDtoOut::getGameOrder));
+        list.sort(Comparator.comparing(GameOrBrandDtoOut::getIsHot).reversed());
         return list;
     }
 
@@ -622,7 +623,7 @@ public class GameServiceImpl implements GameService {
 
     @Override
     public List<GameBrandSelectListOutDto> queryBrandSelectList() {
-        List<GameBrandOutDto> brand = gameBrandService.getBrandList();
+        List<GameBrandOutDto> brand = gameBrandService.getBrandList(ThreadLocalUserData.getAgent().getId());
         List<GameBrandSelectListOutDto> outDtos = new ArrayList<>();
         for (GameBrandOutDto gameBrandOutDto : brand) {
             GameBrandSelectListOutDto dto = new GameBrandSelectListOutDto();
@@ -659,7 +660,7 @@ public class GameServiceImpl implements GameService {
     @Override
     public Map<Integer, List<GameOrBrandDtoOut>> queryHomeHotGameList() {
         //获取品牌列表
-        List<GameBrandOutDto> brand = gameBrandService.getBrandList();
+        List<GameBrandOutDto> brand = gameBrandService.getBrandList(ThreadLocalUserData.getAgent().getId());
         Map<Integer, List<GameOrBrandDtoOut>> map = new HashMap<>();
         Long agentId = ThreadLocalUserData.getAgent().getId();
         if (brand != null && brand.size() > 0) {
@@ -669,7 +670,7 @@ public class GameServiceImpl implements GameService {
                 //只获取热门的分类
                 Integer brandId = gameBrandOutDto.getId();
                 if (gameBrandOutDto.getIsHot()) {
-                    List<GameInfoEntity> gameList = gameListService.gameList(brandId);
+                    List<GameInfoEntity> gameList = gameListService.gameList(agentId,brandId);
                     List<GameOrBrandDtoOut> dtos = new ArrayList<>();
                     for (GameInfoEntity gameInfoEntity : gameList) {
                         for (AgentGameEntity agentGameEntity : agentGameList) {

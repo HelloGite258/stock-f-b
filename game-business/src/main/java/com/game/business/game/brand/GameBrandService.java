@@ -6,6 +6,6 @@ import java.util.List;
 
 public interface GameBrandService {
 
-    List<GameBrandOutDto> getBrandList();
+    List<GameBrandOutDto> getBrandList(Long agentId);
 
 }

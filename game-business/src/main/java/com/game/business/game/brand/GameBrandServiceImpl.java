@@ -16,9 +16,9 @@ public class GameBrandServiceImpl implements GameBrandService {
     GameAgentGameMapper gameAgentGameMapper;
 
     @Override
-    @Cacheable(value = CacheConstant.API_GAME_BRAND_LIST_CACHE, key = "1", unless = "#result == null or #result.size()==0 ")
-    public List<GameBrandOutDto> getBrandList() {
-        return gameAgentGameMapper.getBrandList();
+    @Cacheable(value = CacheConstant.API_GAME_BRAND_LIST_CACHE, key = "#agentId", unless = "#result == null or #result.size()==0 ")
+    public List<GameBrandOutDto> getBrandList(Long agentId) {
+        return gameAgentGameMapper.getBrandList(agentId);
     }
 
 }

@@ -45,7 +45,7 @@ public class GameController {
     @ApiOperation(value = "获取游戏第二级 游戏品牌", notes = "获取游戏第二级 游戏品牌")
     @GetMapping("getBrandList")
     public ProResult<List<GameBrandOutDto>> getBrandList(@ApiParam("游戏分类id") Integer categoryId) {
-        List<GameBrandOutDto> list = gameBrandService.getBrandList();
+        List<GameBrandOutDto> list = gameBrandService.getBrandList(ThreadLocalUserData.getAgent().getId());
         if(categoryId==null){
             return ProResult.success(list);
         }

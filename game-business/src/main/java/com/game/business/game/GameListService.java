@@ -15,7 +15,7 @@ public interface GameListService {
      * @param brandId
      * @return
      */
-    List<GameInfoEntity> gameList(Integer brandId);
+    List<GameInfoEntity> gameList(Long agentId,Integer brandId);
 
     /**
      * 获取代理游戏列表

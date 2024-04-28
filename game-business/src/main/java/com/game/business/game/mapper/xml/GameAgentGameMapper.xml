@@ -3,17 +3,24 @@
 <mapper namespace="com.game.business.game.mapper.GameAgentGameMapper">
 
     <select id="getBrandList" resultType="com.game.business.game.dto.GameBrandOutDto">
-        SELECT gogb.id as id,
-               gogb.brand_name AS `name`,
-               gogb.brand_img  AS `image`,
-               gogb.brand_icon  AS `icon`,
-               gogb.game_category  AS `gameCategory`,
-               1               AS `type`,
-               ifnull(is_hot,false) as isHot
-        FROM  game_oc_game_brand gogb
-        WHERE
-           gogb.available = TRUE
-        ORDER BY gogb.brand_order
+        select * from (
+                SELECT
+                    ifnull(child.brand_type,main.brand_type) as id ,
+                    ifnull(child.brand_name,main.brand_name) AS `name`,
+                    ifnull(child.brand_img,main.brand_img)  AS `image`,
+                    ifnull(child.brand_icon,main.brand_icon)  AS `icon`,
+                    ifnull(child.game_category,main.game_category)  AS `gameCategory`,
+                    ifnull(child.brand_order,main.brand_order) as brandOrder,
+                    ifnull(child.available,main.available) as available,
+                    1               AS `type`,
+                    ifnull(ifnull(child.is_hot,main.is_hot),false) as isHot
+                FROM game_oc_game_brand as main
+                         left join game_oc_game_brand as child on main.brand_type = child.brand_type and child.agent_id =${agentId}
+                WHERE
+                    main.agent_id=0
+                ORDER BY brandOrder
+        ) as alltb WHERE available=true
+
     </select>
 
     <select id="getAgentGameList" resultType="com.game.business.game.dto.GameOrBrandDtoOut">
@@ -43,7 +50,7 @@
         select id as brandId,brankd_name as BrandName
         from game_oc_game_brand
         WHERE
-            available = TRUE
+            agent_id = ${agentId} and available = TRUE
         order by brand_order
     </select>
 </mapper>

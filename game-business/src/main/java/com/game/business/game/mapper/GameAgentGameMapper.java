@@ -13,11 +13,11 @@ import java.util.List;
 @Mapper
 public interface GameAgentGameMapper extends BaseMapper<AgentGameEntity> {
 
-    List<GameBrandOutDto> getBrandList();
+    List<GameBrandOutDto> getBrandList(@Param("agentId") Long agentId);
 
     List<GameOrBrandDtoOut> getAgentGameList(@Param("agentId") Long agentId,
                                            @Param("categoryId") Integer categoryId,
                                            @Param("brandId") Integer brandId);
 
-    List<GameBrandSelectListOutDto> queryBrandSelectList();
+    List<GameBrandSelectListOutDto> queryBrandSelectList(@Param("agentId") Long agentId);
 }
