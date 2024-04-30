@@ -574,7 +574,7 @@ public class GameServiceImpl implements GameService {
         httpHeaders.add(StaticConstant.X_ACCESS_TOKEN, player.getToken());
         //添加
         HttpEntity entity = new HttpEntity(reqDto, httpHeaders);
-        ResponseEntity<JSONObject> response = restTemplateOfServe.postForEntity(reqUrl, entity, JSONObject.class);
+        ResponseEntity<JSONObject> response = restTemplate.postForEntity(reqUrl, entity, JSONObject.class);
         JSONObject result = response.getBody();
         if (!result.getBoolean("success")) {
             throw new ServiceException(result.getString("message"));
@@ -612,7 +612,7 @@ public class GameServiceImpl implements GameService {
         headers.add(StaticConstant.X_ACCESS_TOKEN, player.getToken());
         //添加
         HttpEntity entity = new HttpEntity(jsonObject, headers);
-        ResponseEntity<JSONObject> response = restTemplateOfServe.postForEntity(reqUrl, entity, JSONObject.class);
+        ResponseEntity<JSONObject> response = restTemplate.postForEntity(reqUrl, entity, JSONObject.class);
         JSONObject result = response.getBody();
         if (!result.getBoolean("success")) {
             throw new ServiceException(result.getString("message"));
