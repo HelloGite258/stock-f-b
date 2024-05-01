@@ -136,6 +136,7 @@ public class DepositServiceImpl implements DepositService {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1041);
             }
             outDto.setOrderTimeStr(TimeUtils.dateToStr(outDto.getOrderTime()));
+            outDto.setAgentId(player.getAgentId());
             //订单推送到后台
             commonService.pushOrder(outDto);
             return outDto;
