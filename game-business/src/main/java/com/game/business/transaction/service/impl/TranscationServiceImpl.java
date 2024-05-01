@@ -187,6 +187,9 @@ public class TranscationServiceImpl implements TranscationService {
             case 8://SBO
                 dto.setViewName("game_log_8");
                 break;
+            case 9://cq9
+                dto.setViewName("game_log_9");
+                break;
             case 10://BPG
                 dto.setViewName("game_log_10");
                 break;
@@ -229,6 +232,9 @@ public class TranscationServiceImpl implements TranscationService {
                 break;
             case 8://SBO
                 dto.setViewName("game_log_8");
+                break;
+            case 9://cq9
+                dto.setViewName("game_log_9");
                 break;
             case 10://SBO
                 dto.setViewName("game_log_10");
