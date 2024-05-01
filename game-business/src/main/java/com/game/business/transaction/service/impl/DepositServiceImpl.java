@@ -284,6 +284,8 @@ public class DepositServiceImpl implements DepositService {
         reqData.put("depositAmount", dto.getDepositAmount().setScale(2, BigDecimal.ROUND_UP));
         reqData.put("joinCarouse", dto.getJoinCarouse());
         reqData.put("playerIp", ThreadLocalUserData.getUserIp());
+        reqData.put("homeUrl", dto.getHomeUrl());
+        reqData.put("payChannel","18002");
         HttpEntity<JSONObject> httpEntity = new HttpEntity<JSONObject>(reqData, headers);
         try {
             ResponseEntity<JSONObject> rsp = restTemplate.exchange(reqUrl, HttpMethod.POST, httpEntity, JSONObject.class);
