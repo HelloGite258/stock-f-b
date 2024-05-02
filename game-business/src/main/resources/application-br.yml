@@ -1,8 +1,8 @@
 spring:
   datasource:
-    username: brazil_office
+    username: brazil_office_br
     password: pkN6CMGP1ABw6WRJYhfo
-    url: jdbc:mysql://172.31.43.207:3306/brazil_office?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=America/Sao_Paulo
+    url: jdbc:mysql://172.31.43.207:3306/brazil_office_br?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=America/Sao_Paulo
     driver-class-name: com.mysql.cj.jdbc.Driver
   redis:
     database: 1
