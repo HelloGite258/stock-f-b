@@ -7,5 +7,9 @@
             resultType="com.game.business.registration.dto.out.RegistrationConfigurationOutDto">
         select config_key as `configKey`,display_or_not,is_it_mandatory from game_oc_registration_configuration
         where agent_id = ${agentId}
+        union
+        select config_key as `configKey`,display_or_not,is_it_mandatory from game_oc_registration_configuration
+        where agent_id = 0 and config_key not in(select config_key from game_oc_registration_configuration
+                                                 where agent_id = ${agentId})
     </select>
 </mapper>
