@@ -5,7 +5,7 @@ spring:
     url: jdbc:mysql://172.31.43.207:3306/brazil_office_br?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=America/Sao_Paulo
     driver-class-name: com.mysql.cj.jdbc.Driver
   redis:
-    database: 1
+    database: 2
     host: 172.31.43.207
     password: 'pkN6CMGP1ABw6WRJYhfo'
     port: 6379
@@ -21,32 +21,32 @@ server:
 
 #nginx跳转
 game:
-  pgBaseUrl: http://172.31.43.207:8003/pg
-  t1GameBaseUrl: http://172.31.43.207:8003/t1game
-  ppGameBaseUrl: http://172.31.43.207:8003/pp
+  pgBaseUrl: http://172.31.43.207:8013/pg
+  t1GameBaseUrl: http://172.31.43.207:8013/t1game
+  ppGameBaseUrl: http://172.31.43.207:8013/pp
   lotteryGameBaseUrl: http://lottery-api/lottery
-  fcGameBaseUrl: http://172.31.43.207:8003/fc
-  tadaGameBaseUrl: http://172.31.43.207:8003/tada
-  pixPayBaseUrl: http://172.31.43.207:8003/pixPay
-  jiliGameBaseUrl: http://172.31.43.207:8003/jili
-  sboGameBaseUrl: http://172.31.43.207:8003/sbo
+  fcGameBaseUrl: http://172.31.43.207:8013/fc
+  tadaGameBaseUrl: http://172.31.43.207:8013/tada
+  pixPayBaseUrl: http://172.31.43.207:8013/pixPay
+  jiliGameBaseUrl: http://172.31.43.207:8013/jili
+  sboGameBaseUrl: http://172.31.43.207:8013/sbo
   idaPayBaseUrl: http://ida-pay-service/idaPay
   idaPay2BaseUrl: http://ida-pay2-service/idaPay
   idaPay3BaseUrl: http://ida-pay3-service/idaPay
-  cq9GameBaseUrl: http://172.31.43.207:8003/cq9
-  bpGameBaseUrl: http://172.31.43.207:8003/brbpg
+  cq9GameBaseUrl: http://172.31.43.207:8013/cq9
+  bpGameBaseUrl: http://172.31.43.207:8013/brbpg
   pg2GameBaseUrl: http://pg2-service/pg
   liveGameBaseUrl: http://live22-service2/live22
 prod-game:
-  pgBaseUrl: http://172.31.43.207:8002/pg
-  t1GameBaseUrl: http://172.31.43.207:8002/t1game
-  ppGameBaseUrl: http://172.31.43.207:8002/pp
-  tadaGameBaseUrl: http://172.31.43.207:8002/tada
-  fcGameBaseUrl: http://172.31.43.207:8002/fc
-  jiliGameBaseUrl: http://172.31.43.207:8002/jili
-  sboGameBaseUrl: http://172.31.43.207:8002/sbo
-  cq9GameBaseUrl: http://172.31.43.207:8002/cq9
-  bpGameBaseUrl: http://172.31.43.207:8002/brbpg
+  pgBaseUrl: http://172.31.43.207:8012/pg
+  t1GameBaseUrl: http://172.31.43.207:8012/t1game
+  ppGameBaseUrl: http://172.31.43.207:8012/pp
+  tadaGameBaseUrl: http://172.31.43.207:8012/tada
+  fcGameBaseUrl: http://172.31.43.207:8012/fc
+  jiliGameBaseUrl: http://172.31.43.207:8012/jili
+  sboGameBaseUrl: http://172.31.43.207:8012/sbo
+  cq9GameBaseUrl: http://172.31.43.207:8012/cq9
+  bpGameBaseUrl: http://172.31.43.207:8012/brbpg
   pg2ProdGameBaseUrl: http://pg2-service/pg
   liveProdGameBaseUrl: http://live22-service/live22
 
