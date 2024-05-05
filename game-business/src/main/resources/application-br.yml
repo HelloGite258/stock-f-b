@@ -35,8 +35,8 @@ game:
   idaPay3BaseUrl: http://ida-pay3-service/idaPay
   cq9GameBaseUrl: http://172.31.43.207:8013/cq9
   bpGameBaseUrl: http://172.31.43.207:8013/brbpg
-  pg2GameBaseUrl: http://172.31.43.207:8013/pg2
-  liveGameBaseUrl: http://172.31.43.207:8013/live22
+  pg2GameBaseUrl: http://172.31.43.207:8003/pg2
+  liveGameBaseUrl: http://172.31.43.207:8003/live22
 prod-game:
   pgBaseUrl: http://172.31.43.207:8012/pg
   t1GameBaseUrl: http://172.31.43.207:8012/t1game
@@ -47,8 +47,8 @@ prod-game:
   sboGameBaseUrl: http://172.31.43.207:8012/sbo
   cq9GameBaseUrl: http://172.31.43.207:8012/cq9
   bpGameBaseUrl: http://172.31.43.207:8012/brbpg
-  pg2ProdGameBaseUrl: http://172.31.43.207:8012/pg2
-  liveProdGameBaseUrl: http://172.31.43.207:8012/live22
+  pg2ProdGameBaseUrl: http://172.31.43.207:8002/pg2
+  liveProdGameBaseUrl: http://172.31.43.207:8002/live22
 
 mybatis-plus:
   configuration:
