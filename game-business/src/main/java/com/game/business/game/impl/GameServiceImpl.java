@@ -586,7 +586,7 @@ public class GameServiceImpl implements GameService {
 
         JSONObject reqDto = new JSONObject();
         reqDto.put("lang", dto.getLanguage());
-        reqDto.put("gameCode", dto.getGameId());
+        reqDto.put("gameCode", dto.getGameCode());
         reqDto.put("playerId", player.getPlayerId());
         HttpHeaders httpHeaders = new HttpHeaders();
         httpHeaders.add(StaticConstant.X_ACCESS_TOKEN, player.getToken());
