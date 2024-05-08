@@ -596,6 +596,7 @@ public class GameServiceImpl implements GameService {
         ResponseEntity<JSONObject> response = restTemplate.postForEntity(reqUrl, entity, JSONObject.class);
         JSONObject result = response.getBody();
         if (!result.getBoolean("success")) {
+            log.error(result.toJSONString());
             throw new ServiceException(result.getString("message"));
         }
         return result.getString("result");
