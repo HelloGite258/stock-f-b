@@ -168,31 +168,35 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         if (limitInfo.getWithdrawMax().compareTo(dto.getWithdrawalAmount()) < 0) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1028);
         }
-        // 校验打码值
-        VerificationOfWithdrawalValueMapOutDto verificationOfWithdrawalValue = verificationOfWithdrawalLogMapper.getVerificationOfWithdrawalValue(playerInfo.getId(), player.getAgentId());
-        if (verificationOfWithdrawalValue.getTotal().compareTo(BigDecimal.ZERO) > 0) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1029.toString(), verificationOfWithdrawalValue.getTotal().toString());
+        //博主玩家不校验打码
+        if(playerInfo.getPlayerRole()==null||playerInfo.getPlayerRole()!=3){
+            // 校验打码值
+            VerificationOfWithdrawalValueMapOutDto verificationOfWithdrawalValue = verificationOfWithdrawalLogMapper.getVerificationOfWithdrawalValue(playerInfo.getId(), player.getAgentId());
+            if (verificationOfWithdrawalValue.getTotal().compareTo(BigDecimal.ZERO) > 0) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1029.toString(), verificationOfWithdrawalValue.getTotal().toString());
+            }
+            //判断是否开启了提现打码限制-如果开启则会一直生成打码需求 无法提现
+            BrazilVerificationOfWithdrawalConfig withdrawalConfig = brazilVerificationOfWithdrawalConfigMapper.selectOne(
+                    new LambdaQueryWrapper<BrazilVerificationOfWithdrawalConfig>()
+                            .eq(BrazilVerificationOfWithdrawalConfig::getAgentId, playerInfo.getAgentId())
+            );
+            if (withdrawalConfig != null && withdrawalConfig.getWithdrawDisabledStatus()) {
+                //随机生成一个打码任务单
+                BigDecimal num = verificationOfWithdrawalLogService.buildWithdrawVerifyLog(playerInfo);
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1029.toString(), num.toString());
+            }
+            //个人打码限制
+            BrazilPlayerAffiliateInfo playerAffiliateInfo = brazilPlayerAffiliateInfoMapper.selectOne(
+                    new LambdaQueryWrapper<BrazilPlayerAffiliateInfo>()
+                            .eq(BrazilPlayerAffiliateInfo::getPlayerId, playerInfo.getId())
+            );
+            if (playerAffiliateInfo != null && playerAffiliateInfo.getWithdrawDisabledStatus()) {
+                //随机生成一个打码任务单
+                BigDecimal num = verificationOfWithdrawalLogService.buildWithdrawVerifyLog(playerInfo);
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1029.toString(), num.toString());
+            }
         }
-        //判断是否开启了提现打码限制-如果开启则会一直生成打码需求 无法提现
-        BrazilVerificationOfWithdrawalConfig withdrawalConfig = brazilVerificationOfWithdrawalConfigMapper.selectOne(
-                new LambdaQueryWrapper<BrazilVerificationOfWithdrawalConfig>()
-                        .eq(BrazilVerificationOfWithdrawalConfig::getAgentId, playerInfo.getAgentId())
-        );
-        if (withdrawalConfig != null && withdrawalConfig.getWithdrawDisabledStatus()) {
-            //随机生成一个打码任务单
-            BigDecimal num = verificationOfWithdrawalLogService.buildWithdrawVerifyLog(playerInfo);
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1029.toString(), num.toString());
-        }
-        //个人打码限制
-        BrazilPlayerAffiliateInfo playerAffiliateInfo = brazilPlayerAffiliateInfoMapper.selectOne(
-                new LambdaQueryWrapper<BrazilPlayerAffiliateInfo>()
-                        .eq(BrazilPlayerAffiliateInfo::getPlayerId, playerInfo.getId())
-        );
-        if (playerAffiliateInfo != null && playerAffiliateInfo.getWithdrawDisabledStatus()) {
-            //随机生成一个打码任务单
-            BigDecimal num = verificationOfWithdrawalLogService.buildWithdrawVerifyLog(playerInfo);
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1029.toString(), num.toString());
-        }
+
 
         // 设置订单id
         String txId = MD5Util.MD5Encode(player.getPlayerId() + ":" + new Date().getTime(), "utf8");
