@@ -27,13 +27,13 @@ public interface ReferralBenefitMapper {
 
     LowerLevelTotalBettingDataOutDto getLowerLevelTotalBettingData(@Param("agentId") Long agentId, @Param("playerId") Long playerId);
 
-    LowerLevelTotalDataOutDto getLowerLevelTotalData(@Param("agentId") Long agentId, @Param("playerId") Long playerId, @Param("path") Integer path);
+    LowerLevelTotalDataOutDto getLowerLevelTotalData(@Param("agentId") Long agentId, @Param("playerId") Long playerId);
 
     IPage<SubordinateDataOutDto> getContributingUsers(Page<SubordinateDataOutDto> page, @Param("startTime") String startTime, @Param("endTime") String endTime, @Param("gameType") Integer gameType, @Param("playerId") Long playerId);
 
-    IPage<ContributingUsersOutDto> getPlayersSubordinate(Page<ContributingUsersOutDto> page, @Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId, @Param("path") Integer path);
+    IPage<ContributingUsersOutDto> getPlayersSubordinate(Page<ContributingUsersOutDto> page, @Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId);
 
-    IPage<PlayerSubordinateOutDto> getPlayerSubordinate(Page<PlayerSubordinateOutDto> page, @Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId, @Param("path") Integer path);
+    IPage<PlayerSubordinateOutDto> getPlayerSubordinate(Page<PlayerSubordinateOutDto> page, @Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId);
 
     IPage<RechargeStatisticsOutDto> getRechargeStatistics(Page<RechargeStatisticsOutDto> page, @Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId);
 
@@ -55,11 +55,11 @@ public interface ReferralBenefitMapper {
 
     List<ContactInformationOutDto> getContactInformation();
 
-    BettingStatisticsSummaryOutDto getBettingStatisticsSummary(@Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId, @Param("path") Integer path);
+    BettingStatisticsSummaryOutDto getBettingStatisticsSummary(@Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId);
 
-    RechargeStatisticsSummaryOutDto getRechargeStatisticsSummary(@Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId, @Param("path") Integer playerReferralInfo);
+    RechargeStatisticsSummaryOutDto getRechargeStatisticsSummary(@Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId);
 
-    PlayerSubordinateSummaryOutDto getPlayerSubordinateSummary(@Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId, @Param("path") Integer playerReferralInfo);
+    PlayerSubordinateSummaryOutDto getPlayerSubordinateSummary(@Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId);
 
     ContributingUsersOutDtoSummary getPlayersSubordinateSummary(@Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId);
 

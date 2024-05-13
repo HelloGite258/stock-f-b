@@ -27,8 +27,8 @@
                (totalRevenue - lowerLevelBenefits)            as otherIncome
         from ((SELECT count(1) as changePlayerInfoCount
                FROM game_oc_player_referral_info
-               where path -> '$[${path}]' = ${playerId}
-                 and player_id != ${playerId}
+               where json_contains(path -> '$[*]', cast(concat('[', #{playerId}, ']') as json))
+                 and player_id != #{playerId}
                  and deduct_status = false) as changePlayerInfoCount,
             (SELECT count(1) as effectivePlayerCount
              FROM game_oc_player_referral_info
@@ -36,7 +36,7 @@
                and deduct_status = false) as effectivePlayerCount,
             (select ifnull(sum(REFERRAL_AMOUNT), 0) as totalRevenue
              from game_oc_referral_benefit_info gopri
-             where gopri.parent_player_info_pkid = ${playerId}) as totalRevenue,
+             where gopri.parent_player_info_pkid = #{playerId}) as totalRevenue,
             (select ifnull(sum(REFERRAL_AMOUNT), 0) as lowerLevelBenefits
              from game_oc_referral_benefit_info gopri
                       left join game_oc_player_referral_info gosbhl
@@ -158,7 +158,7 @@
         left join game_oc_player_info gopi on gopi.id = gopri.player_id
         <where>
             gopri.deduct_status = false
-            and gopri.parent_player_id = ${playerId}
+            and gopri.parent_player_id = #{playerId}
             <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
                 and gopi.cust_id = #{playerInDto.playerId}
             </if>
@@ -172,12 +172,12 @@
     <select id="getPlayersSubordinateSummary"
             resultType="com.game.business.referral.dto.ContributingUsersOutDtoSummary">
         select
-        sum(if(parent_player_info_pkid = ${playerId},1,0)) as directSubordinates,
-        sum(if(parent_player_info_pkid = ${playerId},0,1)) as otherSubordinates,
-        sum(if(parent_player_info_pkid = ${playerId},referral_amount,0)) as directSubordinatesContribution,
-        sum(if(parent_player_info_pkid = ${playerId},amount,0)) as directSubordinatesBetting,
-        sum(if(parent_player_info_pkid = ${playerId},0,referral_amount)) as otherSubordinatesContribution,
-        sum(if(parent_player_info_pkid = ${playerId},0,amount)) as otherSubordinatesBetting
+        sum(if(parent_player_info_pkid = #{playerId},1,0)) as directSubordinates,
+        sum(if(parent_player_info_pkid = #{playerId},0,1)) as otherSubordinates,
+        sum(if(parent_player_info_pkid = #{playerId},referral_amount,0)) as directSubordinatesContribution,
+        sum(if(parent_player_info_pkid = #{playerId},amount,0)) as directSubordinatesBetting,
+        sum(if(parent_player_info_pkid = #{playerId},0,referral_amount)) as otherSubordinatesContribution,
+        sum(if(parent_player_info_pkid = #{playerId},0,amount)) as otherSubordinatesBetting
         from(select
         gorb.parent_player_info_pkid,
         gorb.player_info_pkid,
@@ -187,7 +187,7 @@
         game_oc_referral_benefit_info gorb
         left join game_oc_player_info gopi on gopi.id = gorb.player_info_pkid
         <where>
-            gorb.parent_player_info_pkid = ${playerId}
+            gorb.parent_player_info_pkid = #{playerId}
             <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
                 and gopi.cust_id = #{playerInDto.playerId}
             </if>
@@ -208,8 +208,8 @@
         left join game_oc_player_info gopi on gopi.id = gopri.player_id
         <where>
             gopri.deduct_status = false
-            and gopri.path -> '$[${path}]' = ${playerId}
-            and gopri.player_id != ${playerId}
+            and json_contains(gopri.path -> '$[*]',cast( concat('[',#{playerId},']') as json ))
+            and gopri.player_id != #{playerId}
             <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
                 and gopi.cust_id = #{playerInDto.playerId}
             </if>
@@ -223,10 +223,10 @@
             resultType="com.game.business.referral.dto.PlayerSubordinateSummaryOutDto">
         select ifnull(sum(1),0) as totalRechargeTimes,
         ifnull(sum(totalin),0) as totalRechargeAmount,
-        ifnull(sum(if(parent_player_id = ${playerId},1,0)),0) as directRechargeTimes,
-        ifnull(sum(if(parent_player_id = ${playerId},totalin,0)),0) as directRechargeAmount,
-        ifnull(sum(if(parent_player_id = ${playerId},0,1)),0) as otherRechargeTimes,
-        ifnull(sum(if(parent_player_id = ${playerId},0,totalin)),0) as otherRechargeAmount
+        ifnull(sum(if(parent_player_id = #{playerId},1,0)),0) as directRechargeTimes,
+        ifnull(sum(if(parent_player_id = #{playerId},totalin,0)),0) as directRechargeAmount,
+        ifnull(sum(if(parent_player_id = #{playerId},0,1)),0) as otherRechargeTimes,
+        ifnull(sum(if(parent_player_id = #{playerId},0,totalin)),0) as otherRechargeAmount
         from(
         select
         gotl.operate_amount as totalin,
@@ -237,8 +237,8 @@
             gopri.deduct_status = false
             and gotl.operate_status = 1
             and gotl.order_type = 1
-            and gopri.path -> '$[${path}]' = ${playerId}
-            and gopri.player_id != ${playerId}
+            and json_contains(gopri.path -> '$[*]',cast( concat('[',#{playerId},']') as json ))
+            and gopri.player_id != #{playerId}
             <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
                 and gopi.cust_id = #{playerInDto.playerId}
             </if>
@@ -284,8 +284,8 @@
         left join game_oc_player_info gopi on gopi.id = gopri.player_id
         <where>
             gopri.deduct_status = false
-            and gopri.path -> '$[${path}]' = ${playerId}
-            and gopri.player_id != ${playerId}
+            and json_contains(gopri.path -> '$[*]',cast( concat('[',#{playerId},']') as json ))
+            and gopri.player_id != #{playerId}
             <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
                 and gopi.cust_id = #{playerInDto.playerId}
             </if>
@@ -334,7 +334,8 @@
         totalWinLose,
         totalBetting,
         cast(ifnull(substring_index(tableb.combined_column, ',', 1),0) as decimal(10,3)) AS directBetting,
-        cast(ifnull(substring_index(substring_index(tableb.combined_column, ',', 2), ',', -1),0) as decimal(10,3)) AS directWinLose from
+        cast(ifnull(substring_index(substring_index(tableb.combined_column, ',', 2), ',', -1),0) as decimal(10,3)) AS
+        directWinLose from
         (select (select
         concat(ifnull(sum(bet_in_amount),0) - ifnull(sum(bet_in_amount_cancel),0),',',
         ifnull(sum(bet_out_amount),0) - ifnull(sum(bet_in_amount),0) - ifnull(sum(bet_in_amount_cancel),0))
@@ -342,7 +343,7 @@
         left join game_oc_player_referral_info gopri on gosbhl.player_id = gopri.player_id
         left join game_oc_player_info gopi on gopi.id = gopri.player_id
         where gopri.deduct_status = false
-        and gopri.parent_player_id = ${playerId}
+        and gopri.parent_player_id = #{playerId}
         <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
             and gopi.cust_id = #{playerInDto.playerId}
         </if>
@@ -354,7 +355,7 @@
         left join game_oc_player_referral_info gopri on gosbhl.player_id = gopri.player_id
         left join game_oc_player_info gopi on gopi.id = gopri.player_id
         where gopri.deduct_status = false
-        and path -> '$[${path}]' = ${playerId}
+        and json_contains(path -> '$[*]',cast( concat('[',#{playerId},']') as json ))
         <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
             and gopi.cust_id = #{playerInDto.playerId}
         </if>

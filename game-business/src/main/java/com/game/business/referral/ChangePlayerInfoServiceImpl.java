@@ -282,7 +282,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         //佣金数据
         myInvitationDataDto.setInvitationCommissionOutDto(referralBenefitMapper.getInvitationCommission(player.getAgentId(), player.getPlayerId()));
         //下级总投注数据
-        myInvitationDataDto.setLowerLevelTotalDataOutDto(referralBenefitMapper.getLowerLevelTotalData(player.getAgentId(), player.getPlayerId(), getPlayerReferralInfo(player.getPlayerId())));
+        myInvitationDataDto.setLowerLevelTotalDataOutDto(referralBenefitMapper.getLowerLevelTotalData(player.getAgentId(), player.getPlayerId()));
         //下级总数据
         myInvitationDataDto.setLowerLevelTotalBettingDataOutDto(referralBenefitMapper.getLowerLevelTotalBettingData(player.getAgentId(), player.getPlayerId()));
         return myInvitationDataDto;
@@ -299,14 +299,14 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
     public IPage<ContributingUsersOutDto> getPlayersSubordinate(PlayerInDto playerInDto) {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         Page<ContributingUsersOutDto> page = new Page<>(playerInDto.getPageNo(), playerInDto.getPageSize());
-        return referralBenefitMapper.getPlayersSubordinate(page, playerInDto, player.getPlayerId(), getPlayerReferralInfo(player.getPlayerId()));
+        return referralBenefitMapper.getPlayersSubordinate(page, playerInDto, player.getPlayerId());
     }
 
     @Override
     public IPage<PlayerSubordinateOutDto> getPlayerSubordinate(PlayerInDto playerInDto) {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         Page<PlayerSubordinateOutDto> page = new Page<>(playerInDto.getPageNo(), playerInDto.getPageSize());
-        return referralBenefitMapper.getPlayerSubordinate(page, playerInDto, player.getPlayerId(), getPlayerReferralInfo(player.getPlayerId()));
+        return referralBenefitMapper.getPlayerSubordinate(page, playerInDto, player.getPlayerId());
     }
 
     @Override
@@ -402,19 +402,19 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
     @Override
     public BettingStatisticsSummaryOutDto getBettingStatisticsSummary(PlayerInDto playerInDto) {
         Long playerId = ThreadLocalUserData.getUser().getPlayerId();
-        return referralBenefitMapper.getBettingStatisticsSummary(playerInDto, playerId, getPlayerReferralInfo(playerId));
+        return referralBenefitMapper.getBettingStatisticsSummary(playerInDto, playerId);
     }
 
     @Override
     public RechargeStatisticsSummaryOutDto getRechargeStatisticsSummary(PlayerInDto playerInDto) {
         Long playerId = ThreadLocalUserData.getUser().getPlayerId();
-        return referralBenefitMapper.getRechargeStatisticsSummary(playerInDto, playerId, getPlayerReferralInfo(playerId));
+        return referralBenefitMapper.getRechargeStatisticsSummary(playerInDto, playerId);
     }
 
     @Override
     public PlayerSubordinateSummaryOutDto getPlayerSubordinateSummary(PlayerInDto playerInDto) {
         Long playerId = ThreadLocalUserData.getUser().getPlayerId();
-        return referralBenefitMapper.getPlayerSubordinateSummary(playerInDto, playerId, getPlayerReferralInfo(playerId));
+        return referralBenefitMapper.getPlayerSubordinateSummary(playerInDto, playerId);
     }
 
     @Override
@@ -458,13 +458,4 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         return referralBenefitMapper.getProportionalCommittee(ThreadLocalUserData.getAgent().getId());
     }
 
-    private Integer getPlayerReferralInfo(Long playerId) {
-        Integer path = referralBenefitMapper.getPlayerReferralInfo(playerId);
-        if (path != null) {
-            path--;
-        } else {
-            path = 0;
-        }
-        return path;
-    }
 }
