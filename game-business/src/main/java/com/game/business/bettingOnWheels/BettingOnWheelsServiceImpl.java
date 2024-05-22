@@ -175,6 +175,7 @@ public class BettingOnWheelsServiceImpl implements BettingOnWheelsService {
                     betOutDto.setRewardsNumber(Long.valueOf(betMap.get("rewardsNumber")));
                     betOutDto.setActivityType(activityType);
                     bettingOnWheelsOutDto.getBetOutDtoList().add(betOutDto);
+                    activityType++;
                 }
                 //摇奖集合
                 List<Map<String, String>> lotteryMapList = JSON.parseObject(JSON.toJSONString(JSONArray.parseArray(map.get("paramList"))), new TypeReference<List<Map<String, String>>>() {
