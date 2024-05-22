@@ -219,6 +219,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         } else if (dto.getChannelType().equals("BANK")
                 || dto.getChannelType().equals("PIX")
                 || dto.getChannelType().equals("PAY")
+                || dto.getChannelType().contains("VNPAY1")
                 || dto.getChannelType().equals("PAY2")
                 || dto.getChannelType().indexOf("PAY3") != -1) {
             //提现金额取整操作
