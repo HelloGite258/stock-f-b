@@ -33,6 +33,7 @@ public class GamePrizeJob{
             {
                 put("BRL",1);
                 put("IDR",100);
+                put("VND",100);
             }
         };
         for (String key:cMap.keySet()){

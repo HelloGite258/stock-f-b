@@ -125,7 +125,8 @@ public class DepositServiceImpl implements DepositService {
             } else if (dto.getChannelType().equals("PIX")) {
                 outDto = createPixDepositOrder(dto, player);
             } else if (dto.getChannelType().equals("PAY")
-                    || dto.getChannelType().equals("QRIS")) {
+                    || dto.getChannelType().equals("QRIS")
+                    || dto.getChannelType().contains("VNPAY1")) {
                 outDto = createIdaDepositOrder(dto, player);
             } else if (dto.getChannelType().equals("PAY2")
                     || dto.getChannelType().equals("PAY2-QRIS")) {
@@ -365,6 +366,7 @@ public class DepositServiceImpl implements DepositService {
         reqData.put("playerIp", ThreadLocalUserData.getUserIp());
         reqData.put("homeUrl", dto.getHomeUrl());
         reqData.put("payChannel", dto.getChannelType());
+        reqData.put("payType", dto.getChannelType().contains("VNPAY1")?2:1);
         HttpEntity<JSONObject> httpEntity = new HttpEntity<JSONObject>(reqData, headers);
         try {
             ResponseEntity<JSONObject> rsp = restTemplateOfServe.exchange(reqUrl, HttpMethod.POST, httpEntity, JSONObject.class);
