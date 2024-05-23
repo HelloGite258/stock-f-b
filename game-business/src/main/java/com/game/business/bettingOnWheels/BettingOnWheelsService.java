@@ -10,7 +10,7 @@ public interface BettingOnWheelsService {
 
     BettingOnWheelsWinningOutDto bettingOnWheelsLottery(Long agentId);
 
-    void bettingOnWheelsRewardCollection(Long agentId,Integer activityType);
+    void bettingOnWheelsRewardCollection(Long agentId);
 
     IPage<FreeRecordOutDto> getLotteryRecord(Long agentId, Integer pageNo, Integer pageSize);
 

@@ -42,7 +42,7 @@ public class BettingOnWheelsController {
         return ProResult.success(bettingOnWheelsService.bettingOnWheelsQuery(agentInfo.getId()));
     }
 
-    @PostMapping("bindRewardsCollection")
+    @GetMapping("bindRewardsCollection")
     @ApiOperation(value = "每日投注转盘-摇奖", notes = "每日投注转盘-摇奖")
     public ProResult<BettingOnWheelsWinningOutDto> bettingOnWheelsLottery() {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
@@ -54,12 +54,12 @@ public class BettingOnWheelsController {
 
     @PostMapping("bettingOnWheelsRewardCollection")
     @ApiOperation(value = "每日投注转盘-摇奖次数领取", notes = "每日投注转盘-摇奖次数领取")
-    public ProResult<?> bettingOnWheelsRewardCollection(@RequestBody @Validated BettingOnWheelsInDto bettingOnWheelsInDto) {
+    public ProResult<?> bettingOnWheelsRewardCollection() {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         if (agentInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
         }
-        bettingOnWheelsService.bettingOnWheelsRewardCollection(agentInfo.getId(),bettingOnWheelsInDto.getActivityType());
+        bettingOnWheelsService.bettingOnWheelsRewardCollection(agentInfo.getId());
         return ProResult.success();
     }
 
@@ -74,6 +74,7 @@ public class BettingOnWheelsController {
         return ProResult.success(bettingOnWheelsService.getLotteryRecord(agentInfo.getId(), pageNo, pageSize));
     }
 
+    @PassToken
     @ApiOperation(value = "每日投注转盘-中奖记录", notes = "每日登录转盘活动-中奖记录")
     @GetMapping("getWinningRecord")
     public ProResult<IPage<FreeRecordOutDto>> getWinningRecord(@NotNull(message = "Cannot be empty") @ApiParam("页") Integer pageNo,
