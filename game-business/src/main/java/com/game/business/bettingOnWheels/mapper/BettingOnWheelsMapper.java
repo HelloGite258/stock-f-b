@@ -1,6 +1,12 @@
 package com.game.business.bettingOnWheels.mapper;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.game.business.freeSpins.dto.FreeRecordOutDto;
 import org.apache.ibatis.annotations.*;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Mapper
 public interface BettingOnWheelsMapper {
@@ -15,4 +21,15 @@ public interface BettingOnWheelsMapper {
 
     @Update("update game_oc_betting_on_wheels set draws_number=ifnull(draws_number,0) - 1 where  agent_id=#{agentId} and player_id=#{playerId}")
     void updateBettingRecordsLog(@Param("agentId") Long agentId, @Param("playerId") Long playerId);
+
+    IPage<FreeRecordOutDto> getLotteryRecord(Page<FreeRecordOutDto> objectPage, Long agentId, Long playerId);
+
+    @Insert("insert into game_oc_betting_on_wheels_log(agent_id,player_id,player_account,required_amount,reward_type,lottery_time) " +
+            "values (#{agentId},#{playerId},#{playerAccount},#{requiredAmount},#{rewardType},#{lotteryTime})")
+    void setPlayerDrawsNumber(@Param("agentId") Long agentId,
+                              @Param("playerId") Long playerId,
+                              @Param("playerAccount") String playerAccount,
+                              @Param("requiredAmount") BigDecimal requiredAmount,
+                              @Param("rewardType") Integer rewardType,
+                              @Param("lotteryTime") LocalDateTime lotteryTime);
 }

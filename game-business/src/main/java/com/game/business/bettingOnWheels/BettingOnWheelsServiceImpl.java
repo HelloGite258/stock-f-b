@@ -5,11 +5,14 @@ import com.YLZ.game.constants.WelfareConstants;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.TypeReference;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.game.business.bettingOnWheels.dto.out.BetOutDto;
 import com.game.business.bettingOnWheels.dto.out.BettingOnWheelsOutDto;
 import com.game.business.bettingOnWheels.dto.out.BettingOnWheelsWinningOutDto;
 import com.game.business.bettingOnWheels.dto.out.LotteryOutDto;
 import com.game.business.bettingOnWheels.mapper.BettingOnWheelsMapper;
+import com.game.business.freeSpins.dto.FreeRecordOutDto;
 import com.game.business.getActivities.GetActivitiesService;
 import com.game.business.verificationOfWithdrawalLog.service.VerificationOfWithdrawalLogService;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
@@ -28,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -66,72 +70,81 @@ public class BettingOnWheelsServiceImpl implements BettingOnWheelsService {
     public BettingOnWheelsWinningOutDto bettingOnWheelsLottery(Long agentId) {
         BettingOnWheelsWinningOutDto bettingOnWheelsWinningOutDto = new BettingOnWheelsWinningOutDto();
         BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(BaseConstants.CAROUSE_TYPE_BETTING_ON_WHEELS, agentId, 1);
-        Long playerId = ThreadLocalUserData.getUser().getPlayerId();
-        //获取可摇奖次数
-        Integer drawsNumber = bettingOnWheelsMapper.getBettingRecordsLog(agentId, playerId);
-        if (drawsNumber == null || drawsNumber < 1) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1098);
-        }
-        List<Map<String, String>> mapList = JSON.parseObject(JSON.toJSONString(JSONArray.parseArray(brazilGameCarouseInfo.getParams())), new TypeReference<List<Map<String, String>>>() {
-        });
-        List<ProbabilityRandomOutDto> probabilityOfWinningList = new ArrayList<>();
-        for (Map<String, String> map : mapList) {
-            //奖励类型
-            Integer rewardType = 1;
-            List<Map<String, String>> paramMapList = JSON.parseObject(JSON.toJSONString(JSONArray.parseArray(map.get("paramList"))), new TypeReference<List<Map<String, String>>>() {
-            });
-
-            //中奖区间
-            BigDecimal probabilityOfWinning = BigDecimal.ZERO;
-            for (Map<String, String> paramMap : paramMapList) {
-                //打码倍数
-                BigDecimal betAmountLimit = new BigDecimal(paramMap.get("betAmountLimit"));
-                //中奖概率
-                BigDecimal probabilityOfWinningFilter = probabilityOfWinning.add(new BigDecimal(paramMap.get("probabilityOfWinning")));
-                //中奖金额
-                BigDecimal rewardMoney = new BigDecimal(paramMap.get("minRewardMoney"));
-                //过滤概率为零的选项
-                if (probabilityOfWinningFilter.compareTo(probabilityOfWinning) > 0) {
-                    probabilityOfWinning = probabilityOfWinningFilter;
-                    ProbabilityRandomOutDto prize = new ProbabilityRandomOutDto(rewardMoney, probabilityOfWinning, rewardType, betAmountLimit);
-                    probabilityOfWinningList.add(prize);
-                }
-                rewardType++;
+        if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
+            Long playerId = ThreadLocalUserData.getUser().getPlayerId();
+            //获取可摇奖次数
+            Integer drawsNumber = bettingOnWheelsMapper.getBettingRecordsLog(agentId, playerId);
+            if (drawsNumber == null || drawsNumber < 1) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1098);
             }
-        }
-        //摇奖
-        ProbabilityRandomOutDto prize = RandomUtil.lottery(probabilityOfWinningList);
-        bettingOnWheelsWinningOutDto.setRewardType(prize.getRewardType());
-        bettingOnWheelsWinningOutDto.setRewardAmount(prize.getRewardAmount());
-        drawsNumber = drawsNumber - 1;
-        if (drawsNumber > 0) {
-            bettingOnWheelsWinningOutDto.setDrawsNumber(drawsNumber);
-        }
-        bettingOnWheelsMapper.updateBettingRecordsLog(agentId, playerId);
-        //设置订单id
-        String txId = MD5Util.MD5Encode(playerId + ":" + new Date().getTime(), "utf8");
-        OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
-        opPlayerBalanceInDto.setTransactionId(txId);
-        opPlayerBalanceInDto.setPlayerId(playerId);
-        opPlayerBalanceInDto.setAgentId(agentId);
-        opPlayerBalanceInDto.setOpAmount(prize.getRewardAmount());
-        opPlayerBalanceInDto.setCarouseId(brazilGameCarouseInfo.getId());
-        opPlayerBalanceInDto.setCarouseType(brazilGameCarouseInfo.getActivityType());
-        opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_CAROUSE_TYPE_BETTING_ON_WHEELS);
-        opPlayerBalanceInDto.setOperator("Betting On Wheels");
-        opPlayerBalanceInDto.setOperateSource("Betting On Wheels Reward Amount" + prize.getRewardAmount());
-        //金币 福利日志 修改余额
-        playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
-        if (prize.getBetAmountLimit().compareTo(BigDecimal.ZERO) > 0) {
-            //增加打码
-            verificationOfWithdrawalLogService.upVerificationOfWithdrawal(
-                    agentId,
-                    playerId,
+            List<Map<String, String>> mapList = JSON.parseObject(JSON.toJSONString(JSONArray.parseArray(brazilGameCarouseInfo.getParams())), new TypeReference<List<Map<String, String>>>() {
+            });
+            List<ProbabilityRandomOutDto> probabilityOfWinningList = new ArrayList<>();
+            for (Map<String, String> map : mapList) {
+                //奖励类型
+                Integer rewardType = 1;
+                List<Map<String, String>> paramMapList = JSON.parseObject(JSON.toJSONString(JSONArray.parseArray(map.get("paramList"))), new TypeReference<List<Map<String, String>>>() {
+                });
+
+                //中奖区间
+                BigDecimal probabilityOfWinning = BigDecimal.ZERO;
+                for (Map<String, String> paramMap : paramMapList) {
+                    //打码倍数
+                    BigDecimal betAmountLimit = new BigDecimal(paramMap.get("betAmountLimit"));
+                    //中奖概率
+                    BigDecimal probabilityOfWinningFilter = probabilityOfWinning.add(new BigDecimal(paramMap.get("probabilityOfWinning")));
+                    //中奖金额
+                    BigDecimal rewardMoney = new BigDecimal(paramMap.get("minRewardMoney"));
+                    //过滤概率为零的选项
+                    if (probabilityOfWinningFilter.compareTo(probabilityOfWinning) > 0) {
+                        probabilityOfWinning = probabilityOfWinningFilter;
+                        ProbabilityRandomOutDto prize = new ProbabilityRandomOutDto(rewardMoney, probabilityOfWinning, rewardType, betAmountLimit);
+                        probabilityOfWinningList.add(prize);
+                    }
+                    rewardType++;
+                }
+            }
+            //摇奖
+            ProbabilityRandomOutDto prize = RandomUtil.lottery(probabilityOfWinningList);
+            bettingOnWheelsWinningOutDto.setRewardType(prize.getRewardType());
+            bettingOnWheelsWinningOutDto.setRewardAmount(prize.getRewardAmount());
+            drawsNumber = drawsNumber - 1;
+            if (drawsNumber > 0) {
+                bettingOnWheelsWinningOutDto.setDrawsNumber(drawsNumber);
+            }
+            bettingOnWheelsMapper.updateBettingRecordsLog(agentId, playerId);
+            //设置订单id
+            String txId = MD5Util.MD5Encode(playerId + ":" + new Date().getTime(), "utf8");
+            OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
+            opPlayerBalanceInDto.setTransactionId(txId);
+            opPlayerBalanceInDto.setPlayerId(playerId);
+            opPlayerBalanceInDto.setAgentId(agentId);
+            opPlayerBalanceInDto.setOpAmount(prize.getRewardAmount());
+            opPlayerBalanceInDto.setCarouseId(brazilGameCarouseInfo.getId());
+            opPlayerBalanceInDto.setCarouseType(brazilGameCarouseInfo.getActivityType());
+            opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_CAROUSE_TYPE_BETTING_ON_WHEELS);
+            opPlayerBalanceInDto.setOperator("Betting On Wheels");
+            opPlayerBalanceInDto.setOperateSource("Betting On Wheels Reward Amount" + prize.getRewardAmount());
+            //金币 福利日志 修改余额
+            playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
+            if (prize.getBetAmountLimit().compareTo(BigDecimal.ZERO) > 0) {
+                //增加打码
+                verificationOfWithdrawalLogService.upVerificationOfWithdrawal(
+                        agentId,
+                        playerId,
+                        prize.getRewardAmount(),
+                        BigDecimal.ZERO,
+                        prize.getBetAmountLimit(),
+                        WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_FREE_SPINS,
+                        false);
+            }
+            LocalDateTime lotteryTime = LocalDateTime.now();
+            //添加摇奖记录
+            bettingOnWheelsMapper.setPlayerDrawsNumber(agentId, playerId,
+                    ThreadLocalUserData.getUser().getCustId(),
                     prize.getRewardAmount(),
-                    BigDecimal.ZERO,
-                    prize.getBetAmountLimit(),
-                    WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_FREE_SPINS,
-                    false);
+                    prize.getRewardAmount().compareTo(BigDecimal.ZERO) > 0 ? 1 : 0,
+                    lotteryTime);
         }
         return bettingOnWheelsWinningOutDto;
     }
@@ -158,6 +171,16 @@ public class BettingOnWheelsServiceImpl implements BettingOnWheelsService {
                 bettingOnWheelsMapper.setBettingRecordsLog(agentId, playerId, Integer.valueOf(betMapList.get(activityType - 1).get("rewardsNumber")));
             }
         }
+    }
+
+    @Override
+    public IPage<FreeRecordOutDto> getLotteryRecord(Long agentId, Integer pageNo, Integer pageSize) {
+        return bettingOnWheelsMapper.getLotteryRecord(new Page<>(pageNo, pageSize), agentId, ThreadLocalUserData.getUser().getPlayerId());
+    }
+
+    @Override
+    public IPage<FreeRecordOutDto> getWinningRecord(Long agentId, Integer pageNo, Integer pageSize) {
+        return bettingOnWheelsMapper.getLotteryRecord(new Page<>(pageNo, pageSize), agentId, null);
     }
 
     private void bettingOnWheelsJson(BettingOnWheelsOutDto bettingOnWheelsOutDto, BrazilGameCarouseInfo brazilGameCarouseInfo, Long agentId, Long playerId) {
