@@ -277,7 +277,16 @@ public class WithdrawalServiceImpl implements WithdrawalService {
     private QueryDwDetailInfoOutDto createBankWithdrawalOrder(WithdrawalInDto dto, BrazilPlayerInfo player, BrazilPlayerVipInfo brazilPlayerVipInfo, OpPlayerBalanceOutDto outDto, String txid) {
         Date reqDate = new Date();
         // 获取校验玩家的银行卡信息
-        BrazilPlayerAttachBankInfo playerAttachBankInfo = brazilPlayerAttachBankInfoMapper.selectById(dto.getPayId());
+        BrazilPlayerAttachBankInfo playerAttachBankInfo=null;
+        if (StringUtils.isNotBlank(dto.getPayId())&&!dto.getPayId().equals("0")){
+            playerAttachBankInfo = brazilPlayerAttachBankInfoMapper.selectById(dto.getPayId());
+        }else{
+            playerAttachBankInfo= brazilPlayerAttachBankInfoMapper.selectOne(
+                    new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
+                            .eq(BrazilPlayerAttachBankInfo::getPlayerId,player.getId())
+                            .last(" limit 1 ")
+            );
+        }
         if (playerAttachBankInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1041);
         }
