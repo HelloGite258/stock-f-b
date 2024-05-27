@@ -9,9 +9,9 @@ import java.math.BigDecimal;
 @Mapper
 public interface ChangePlayerInfoMapper {
 
-    ChangePlayerOutDto queryChangePlayerInfoCount(@Param("playerId") Long playerId, @Param("carouseType") Integer carouseType, @Param("referralPlayerBetNum") BigDecimal referralPlayerBetNum,@Param("sumDate") String sumDate);
+    ChangePlayerOutDto queryChangePlayerInfoCount(@Param("playerId") Long playerId, @Param("carouseType") Integer carouseType, @Param("referralPlayerBetNum") BigDecimal referralPlayerBetNum);
 
-    Integer invitePlayerValidCount(@Param("playerId") Long playerId, @Param("referralPlayerBetNum") BigDecimal referralPlayerBetNum, @Param("sumDate") String sumDate);
+    Integer invitePlayerValidCount(@Param("playerId") Long playerId, @Param("referralPlayerBetNum") BigDecimal referralPlayerBetNum);
 
 
     /**
@@ -21,9 +21,9 @@ public interface ChangePlayerInfoMapper {
      * @param rewardLevel
      * @return
      */
-    Integer isClickReward(@Param("playerId") Long playerId, @Param("carouseType") Integer carouseType, @Param("rewardLevel") Integer rewardLevel, @Param("statisticalDate") String statisticalDate);
+    Integer isClickReward(@Param("playerId") Long playerId, @Param("carouseType") Integer carouseType, @Param("rewardLevel") Integer rewardLevel);
 
 
-    Integer isClickFroIp(@Param("carouseType") Integer carouseType, @Param("rewardLevel") Integer rewardLevel, @Param("ip") String ip, @Param("statisticalDate") String statisticalDate);
+    Integer isClickFroIp(@Param("carouseType") Integer carouseType, @Param("rewardLevel") Integer rewardLevel, @Param("ip") String ip);
 
 }

@@ -91,7 +91,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
 
             PlayerRedisEntity playerRedisEntity = ThreadLocalUserData.getUser();
             //不存在查询数据库
-            outDto = changePlayerInfoMapper.queryChangePlayerInfoCount(playerRedisEntity.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE, configDto.getBetWater(), TimeQueryUtil.timeQuery(1).getStartTime());
+            outDto = changePlayerInfoMapper.queryChangePlayerInfoCount(playerRedisEntity.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE, configDto.getBetWater());
             return outDto;
         } catch (Exception e) {
             outDto = new ChangePlayerOutDto();
@@ -158,7 +158,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
             //获取该玩家的领取记录-2
             welfareList = welfareDeliveryLogsMapper.queryInviteWelfareList(player.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE);
             //总计邀请玩家-达成该活动目标的玩家数
-            Integer count = changePlayerInfoMapper.invitePlayerValidCount(player.getPlayerId(), outDto.getBetWater(), TimeQueryUtil.timeQuery(1).getStartTime());
+            Integer count = changePlayerInfoMapper.invitePlayerValidCount(player.getPlayerId(), outDto.getBetWater());
 
             dataList.forEach(dto -> {
                 //判断该等级奖励的状态
@@ -209,7 +209,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         outDto.setDepositCount(param.getInteger("depositCount"));
         outDto.setDepositSum(param.getBigDecimal("depositSum"));
         //判断是否邀请总人数是否达标
-        Integer invitePlayerValidCount = changePlayerInfoMapper.invitePlayerValidCount(player.getPlayerId(), outDto.getBetWater(), TimeQueryUtil.timeQuery(1).getStartTime());
+        Integer invitePlayerValidCount = changePlayerInfoMapper.invitePlayerValidCount(player.getPlayerId(), outDto.getBetWater() );
         if (inviteLevel > invitePlayerValidCount) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1072);
         }
@@ -228,7 +228,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1074);
                 }
                 //判断是否已领取
-                if (changePlayerInfoMapper.isClickReward(player.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE, inviteNum, TimeQueryUtil.timeQuery(1).getStartTime()) > 0) {
+                if (changePlayerInfoMapper.isClickReward(player.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE, inviteNum) > 0) {
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1031);
                 }
                 //判断同ip是否领取
@@ -236,7 +236,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
                 if (StringUtils.isBlank(ip)) {
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1058);
                 }
-                Integer clickIPNum = changePlayerInfoMapper.isClickFroIp(BaseConstants.CAROUSE_TYPE_INVITE, inviteNum, ip, TimeQueryUtil.timeQuery(1).getStartTime());
+                Integer clickIPNum = changePlayerInfoMapper.isClickFroIp(BaseConstants.CAROUSE_TYPE_INVITE, inviteNum, ip);
                 //设置订单id
                 String txid = MD5Util.MD5Encode(player.getPlayerId() + ":" + new Date().getTime(), "utf8");
                 if (clickIPNum == 0) {
