@@ -19,12 +19,12 @@ public interface WelfareDeliveryLogsMapper extends BaseMapper<BrazilWelfareDeliv
                                                          @Param("playerId") Long playerId,@Param("startTime") String startTime,@Param("endTime") String endTime);
 
     /**
-     * 查询玩家指定活动的领取记录list
+     * 查询玩家指定活动的领取记录list2
      * @param playerId
      * @param welfareType
      * @return
      */
-    List<BrazilWelfareDeliveryLogsEntity> queryInviteWelfareList(Long playerId,Integer welfareType,String statisticalDate);
+    List<BrazilWelfareDeliveryLogsEntity> queryInviteWelfareList(Long playerId,Integer welfareType);
 
 
     /**
