@@ -155,8 +155,8 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         }
         try {
             PlayerRedisEntity player = ThreadLocalUserData.getUser();
-            //获取该玩家的领取记录
-            welfareList = welfareDeliveryLogsMapper.queryInviteWelfareList(player.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE, TimeQueryUtil.timeQuery(1).getStartTime());
+            //获取该玩家的领取记录-2
+            welfareList = welfareDeliveryLogsMapper.queryInviteWelfareList(player.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE);
             //总计邀请玩家-达成该活动目标的玩家数
             Integer count = changePlayerInfoMapper.invitePlayerValidCount(player.getPlayerId(), outDto.getBetWater(), TimeQueryUtil.timeQuery(1).getStartTime());
 
