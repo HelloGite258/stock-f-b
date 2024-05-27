@@ -6,19 +6,16 @@
                 select  count(1) as changePlayerInfoCount,
                         ifnull(sum( case when ri.avail_flag = true and ri.deduct_status=false then 1 else 0 end ),0) as effectivePlayerCount,
                          ifnull(sum(
-                            case when ici.is_join_invite_num=1 and pi.bet_sum_value>=${referralPlayerBetNum} then 1 else 0 end
+                            case when ici.is_join_invite_num=1 and pi.bet_sum_value>=#{referralPlayerBetNum} then 1 else 0 end
                          ),0) as carouseInvalidCount,
                          (
                              select ifnull(sum(operate_amount),0) from game_oc_welfare_distribution_log
-                             where player_id = ${playerId} and welfare_type = ${carouseType} and statistical_date =#{sumDate}
+                             where player_id = #{playerId} and welfare_type = #{carouseType}
                              ) as rewardMoneySum
                 from    GAME_OC_PLAYER_REFERRAL_INFO as ri
                 left join GAME_OC_INVITE_CHEST_INFO as ici on ici.player_id = ri.player_id
                 left join GAME_OC_PLAYER_INFO as pi on pi.id = ri.player_id
-                where ri.parent_player_id = ${playerId}
-                  and ici.sum_date = #{sumDate}
-
-
+                where ri.parent_player_id = #{playerId}
     </select>
 
     <select id="invitePlayerValidCount" resultType="int">
@@ -31,7 +28,7 @@
           and ri.deduct_status = false
           and ici.is_join_invite_num = 1
           and ici.sum_date = #{sumDate}
-          and pi.bet_sum_value >= ${referralPlayerBetNum}
+          and pi.bet_sum_value >= #{referralPlayerBetNum}
     </select>
 
     <select id="isClickReward" resultType="int">
