@@ -115,9 +115,6 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         if (playerInfo.getMobile() == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1052);
         }
-        if (playerInfo.getTotalin() == null || playerInfo.getTotalin().compareTo(BigDecimal.ZERO) < 1) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1077);
-        }
         // 提现金额校验
         if (dto.getWithdrawalAmount().compareTo(BigDecimal.ZERO) <= 0) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1049);
@@ -170,6 +167,10 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         }
         //博主玩家不校验打码
         if(playerInfo.getPlayerRole()==null||playerInfo.getPlayerRole()!=3){
+            //必须充值校验
+            if (playerInfo.getTotalin() == null || playerInfo.getTotalin().compareTo(BigDecimal.ZERO) < 1) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1077);
+            }
             // 校验打码值
             VerificationOfWithdrawalValueMapOutDto verificationOfWithdrawalValue = verificationOfWithdrawalLogMapper.getVerificationOfWithdrawalValue(playerInfo.getId(), player.getAgentId());
             if (verificationOfWithdrawalValue.getTotal().compareTo(BigDecimal.ZERO) > 0) {
