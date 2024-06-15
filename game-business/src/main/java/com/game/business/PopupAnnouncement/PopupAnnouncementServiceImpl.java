@@ -28,6 +28,8 @@ public class PopupAnnouncementServiceImpl implements PopupAnnouncementService{
                         Announcement::getActivityType,
                         Announcement::getAnnouncementContent,
                         Announcement::getAttrType)
-                .eq(Announcement::getAgentId,agentId));
+                .eq(Announcement::getAgentId,agentId)
+                .orderByAsc(Announcement::getActivitySort)
+        );
     }
 }
