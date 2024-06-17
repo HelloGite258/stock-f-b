@@ -662,9 +662,11 @@ public class GameServiceImpl implements GameService {
     public Map<Integer, List<GameOrBrandDtoOut>> queryHomeHotGameList() {
         //获取品牌列表
         List<GameBrandOutDto> brand = gameBrandService.getBrandList(ThreadLocalUserData.getAgent().getId());
-        Map<Integer, List<GameOrBrandDtoOut>> map = new HashMap<>();
+        Map<Integer, List<GameOrBrandDtoOut>> map = new LinkedHashMap<>();
         Long agentId = ThreadLocalUserData.getAgent().getId();
         if (brand != null && brand.size() > 0) {
+            //添加热门游戏
+            map.put(0, getHotGameList(agentId));
             //代理游戏列表
             List<AgentGameEntity> agentGameList = gameListService.agentGameList(agentId);
             for (GameBrandOutDto gameBrandOutDto : brand) {
@@ -687,8 +689,6 @@ public class GameServiceImpl implements GameService {
                 }
             }
         }
-        //添加热门游戏
-        map.put(0, getHotGameList(agentId));
         return map;
     }
 
