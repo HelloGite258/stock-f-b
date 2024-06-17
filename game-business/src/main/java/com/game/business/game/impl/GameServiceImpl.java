@@ -725,8 +725,9 @@ public class GameServiceImpl implements GameService {
                     }
                     GameHomeHotGameOutDto outDto1=new GameHomeHotGameOutDto();
                     outDto1.setGameBrand(brandId);
-                    outDto.setSort(gameBrandOutDto.getBrandOrder());
+                    outDto1.setSort(gameBrandOutDto.getBrandOrder());
                     outDto1.setDtos(dtos);
+                    outList.add(outDto1);
                 }
             }
         }
