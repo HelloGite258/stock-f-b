@@ -3,6 +3,8 @@ package com.game.business.game.dto;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * @author Yu
  * date 2023-10-17 17:25
@@ -20,6 +22,8 @@ public class GameBrandOutDto {
     private String icon;
     @ApiModelProperty(value = "类型")
     private Integer type;
+    @ApiModelProperty(value = "排序")
+    private Integer brandOrder;
 
     @ApiModelProperty(value = "游戏类型")
     private String gameCategory;

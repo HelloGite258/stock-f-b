@@ -100,6 +100,13 @@ public class GameController {
     }
 
     @PassToken
+    @ApiOperation(value = "新-获取首页热门游戏分类及其游戏列表-有序", notes = "新-获取首页热门游戏分类及其游戏列表-有序")
+    @GetMapping("queryHomeHotGameList2")
+    public ProResult<List<GameHomeHotGameOutDto>> queryHomeHotGameList2() {
+        return ProResult.success(gameService.queryHomeHotGameList2());
+    }
+
+    @PassToken
     @ApiOperation(value = "新-游戏列表搜索、所有游戏列表", notes = "新-游戏列表搜索、所有游戏列表")
     @GetMapping("searchGameList")
     public ProResult<IPage<GameOrBrandDtoOut>> searchGameList(QueryAllGameInDto dto) {

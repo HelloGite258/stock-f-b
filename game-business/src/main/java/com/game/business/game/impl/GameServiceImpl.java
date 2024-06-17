@@ -693,6 +693,48 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
+    public List<GameHomeHotGameOutDto> queryHomeHotGameList2() {
+        //获取品牌列表
+        List<GameBrandOutDto> brand = gameBrandService.getBrandList(ThreadLocalUserData.getAgent().getId());
+        Long agentId = ThreadLocalUserData.getAgent().getId();
+        List<GameHomeHotGameOutDto> outList=new ArrayList<>();
+        if (brand != null && brand.size() > 0) {
+            //添加热门游戏
+            GameHomeHotGameOutDto outDto=new GameHomeHotGameOutDto();
+            outDto.setGameBrand(0);
+            outDto.setSort(0);
+            outDto.setDtos(getHotGameList(agentId));
+            outList.add(outDto);
+            //代理游戏列表
+            List<AgentGameEntity> agentGameList = gameListService.agentGameList(agentId);
+            for (GameBrandOutDto gameBrandOutDto : brand) {
+                //只获取热门的分类
+                Integer brandId = gameBrandOutDto.getId();
+                if (gameBrandOutDto.getIsHot()) {
+                    List<GameInfoEntity> gameList = gameListService.gameList(agentId,brandId);
+                    List<GameOrBrandDtoOut> dtos = new ArrayList<>();
+                    for (GameInfoEntity gameInfoEntity : gameList) {
+                        for (AgentGameEntity agentGameEntity : agentGameList) {
+                            if (agentGameEntity.getGameRealId().equals(gameInfoEntity.getId()) && agentGameEntity.getIsHot()) {
+                                GameOrBrandDtoOut dto = new GameOrBrandDtoOut(gameInfoEntity);
+                                dto.setIsHot(agentGameEntity.getIsHot());
+                                dtos.add(dto);
+                            }
+
+                        }
+                    }
+                    GameHomeHotGameOutDto outDto1=new GameHomeHotGameOutDto();
+                    outDto1.setGameBrand(brandId);
+                    outDto.setSort(gameBrandOutDto.getBrandOrder());
+                    outDto1.setDtos(dtos);
+                }
+            }
+        }
+        outList.sort(Comparator.comparing(GameHomeHotGameOutDto::getSort));
+        return outList;
+    }
+
+    @Override
     public GameRtpConfigOutDto queryGameRtpConfig(Long agentId) {
         if (agentId == null) {
             return null;

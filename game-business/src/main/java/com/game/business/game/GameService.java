@@ -46,6 +46,14 @@ public interface GameService {
      */
     Map<Integer,List<GameOrBrandDtoOut>> queryHomeHotGameList();
 
+
+    /**
+     * 首页-热门游戏、热门分类游戏列表
+     * 有序
+     * @return
+     */
+    List<GameHomeHotGameOutDto> queryHomeHotGameList2();
+
     /**
      * 查询网站rtp配置信息
      * @param agentId
