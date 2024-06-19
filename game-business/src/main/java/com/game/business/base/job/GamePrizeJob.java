@@ -44,8 +44,11 @@ public class GamePrizeJob{
             BigDecimal gamePrizePoolAmount=obj==null?new BigDecimal(RandomUtils.getRandomNum(1000000*odds,10000000*odds)):new BigDecimal(obj.toString());
             //判断增减
             Integer addOrdebut=RandomUtils.getRandomNum(1,10);
-            if((addOrdebut<=5)&&randomNum.compareTo(gamePrizePoolAmount)==-1){
-                gamePrizePoolAmount=gamePrizePoolAmount.subtract(randomNum);
+            if((addOrdebut<=1)&&randomNum.compareTo(gamePrizePoolAmount)==-1){
+                gamePrizePoolAmount=gamePrizePoolAmount.subtract(randomNum.multiply(new BigDecimal(3)));
+                if(gamePrizePoolAmount.compareTo(BigDecimal.ZERO)<1){
+                    gamePrizePoolAmount=BigDecimal.ZERO;
+                }
             }else{
                 gamePrizePoolAmount=gamePrizePoolAmount.add(randomNum);
             }
