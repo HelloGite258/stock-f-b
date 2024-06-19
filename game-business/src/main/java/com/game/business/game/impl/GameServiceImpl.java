@@ -521,6 +521,7 @@ public class GameServiceImpl implements GameService {
         JSONObject reqDto = new JSONObject();
         reqDto.put("portfolio", dto.getGameCode());
         reqDto.put("lang", dto.getLanguage());
+        reqDto.put("device", dto.getIngress().equals("1")?"d":"m");
         RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), JSONObject.toJSONString(reqDto));
         Request request = new Request.Builder()
                 .url(reqUrl)
