@@ -520,6 +520,7 @@ public class GameServiceImpl implements GameService {
                         .callTimeout(300, TimeUnit.SECONDS);
         JSONObject reqDto = new JSONObject();
         reqDto.put("portfolio", dto.getGameCode());
+        reqDto.put("gameId", dto.getGameId());
         reqDto.put("lang", dto.getLanguage());
         reqDto.put("device", dto.getIngress().equals("1")?"d":"m");
         RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), JSONObject.toJSONString(reqDto));
