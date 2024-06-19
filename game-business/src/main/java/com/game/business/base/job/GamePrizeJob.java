@@ -44,14 +44,12 @@ public class GamePrizeJob{
             BigDecimal gamePrizePoolAmount=obj==null?new BigDecimal(RandomUtils.getRandomNum(1000000*odds,10000000*odds)):new BigDecimal(obj.toString());
             //判断增减
             Integer addOrdebut=RandomUtils.getRandomNum(1,10);
-            if((addOrdebut<=3)&&randomNum.compareTo(gamePrizePoolAmount)==-1){
+            if((addOrdebut<=5)&&randomNum.compareTo(gamePrizePoolAmount)==-1){
                 gamePrizePoolAmount=gamePrizePoolAmount.subtract(randomNum);
             }else{
                 gamePrizePoolAmount=gamePrizePoolAmount.add(randomNum);
             }
             redisUtil.set(gamePrizePoolKey+":"+key,gamePrizePoolAmount);
         }
-
-
     }
 }
