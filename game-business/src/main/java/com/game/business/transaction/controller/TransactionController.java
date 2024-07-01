@@ -12,6 +12,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import java.util.Map;
 
 /**
@@ -41,8 +42,8 @@ public class TransactionController {
      */
     @ApiOperation(value = "玩家充值", notes = "玩家充值")
     @PostMapping("submitDeposit")
-    public ProResult<QueryDwDetailInfoOutDto> submitDeposit(@RequestBody @Validated DepositInDto deposit) {
-        return ProResult.success(depositService.submitDeposit(deposit));
+    public ProResult<QueryDwDetailInfoOutDto> submitDeposit(@RequestBody @Validated DepositInDto deposit, HttpServletRequest request) {
+        return ProResult.success(depositService.submitDeposit(deposit,request));
     }
 
     /**

@@ -38,6 +38,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Date;
@@ -86,7 +87,7 @@ public class DepositServiceImpl implements DepositService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public QueryDwDetailInfoOutDto submitDeposit(DepositInDto dto) {
+    public QueryDwDetailInfoOutDto submitDeposit(DepositInDto dto,HttpServletRequest request) {
         // 获取玩家信息
         BrazilPlayerInfo player = ThreadLocalUserData.getUser().getPlayerInfo();
         if (player == null) {
@@ -127,12 +128,12 @@ public class DepositServiceImpl implements DepositService {
             } else if (dto.getChannelType().equals("PAY")
                     || dto.getChannelType().equals("QRIS")
                     || dto.getChannelType().contains("VNPAY1")) {
-                outDto = createIdaDepositOrder(dto, player);
+                outDto = createIdaDepositOrder(dto, player,request);
             } else if (dto.getChannelType().equals("PAY2")
                     || dto.getChannelType().equals("PAY2-QRIS")) {
-                outDto = createIdaDepositOrder2(dto, player);
+                outDto = createIdaDepositOrder2(dto, player,request);
             } else if (dto.getChannelType().indexOf("PAY3")!=-1) {
-                outDto = createIdaPayDepositOrder3(dto, player);
+                outDto = createIdaPayDepositOrder3(dto, player,request);
             } else {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1041);
             }
@@ -317,7 +318,7 @@ public class DepositServiceImpl implements DepositService {
         }
     }
 
-    private QueryDwDetailInfoOutDto createIdaPayDepositOrder3(DepositInDto dto, BrazilPlayerInfo player) {
+    private QueryDwDetailInfoOutDto createIdaPayDepositOrder3(DepositInDto dto, BrazilPlayerInfo player,HttpServletRequest request) {
         String reqUrl = idaPay3BaseUrl + "/createOrder";
         HttpHeaders headers = new HttpHeaders();
         headers.add(StaticConstant.X_ACCESS_TOKEN, ThreadLocalUserData.getUser().getToken());
@@ -325,6 +326,7 @@ public class DepositServiceImpl implements DepositService {
         reqData.put("depositAmount", dto.getDepositAmount().setScale(2, BigDecimal.ROUND_UP));
         reqData.put("joinCarouse", dto.getJoinCarouse());
         reqData.put("playerIp", ThreadLocalUserData.getUserIp());
+        reqData.put("deviceId", request.getHeader("did"));
         reqData.put("businessType", dto.getChannelType().replace("PAY3-",""));
         reqData.put("name", player.getCustId().replaceAll("_",""));
         HttpEntity<JSONObject> httpEntity = new HttpEntity<JSONObject>(reqData, headers);
@@ -356,7 +358,7 @@ public class DepositServiceImpl implements DepositService {
         }
     }
 
-    private QueryDwDetailInfoOutDto createIdaDepositOrder(DepositInDto dto, BrazilPlayerInfo player) {
+    private QueryDwDetailInfoOutDto createIdaDepositOrder(DepositInDto dto, BrazilPlayerInfo player, HttpServletRequest request) {
         String reqUrl = idaPayBaseUrl + "/createPayInOrder";
         HttpHeaders headers = new HttpHeaders();
         headers.add(StaticConstant.X_ACCESS_TOKEN, ThreadLocalUserData.getUser().getToken());
@@ -364,6 +366,7 @@ public class DepositServiceImpl implements DepositService {
         reqData.put("depositAmount", dto.getDepositAmount().setScale(2, BigDecimal.ROUND_UP));
         reqData.put("joinCarouse", dto.getJoinCarouse());
         reqData.put("playerIp", ThreadLocalUserData.getUserIp());
+        reqData.put("deviceId", request.getHeader("did"));
         reqData.put("homeUrl", dto.getHomeUrl());
         reqData.put("payChannel", dto.getChannelType());
         reqData.put("payType", dto.getChannelType().contains("VNPAY1")?2:1);
@@ -396,7 +399,7 @@ public class DepositServiceImpl implements DepositService {
         }
     }
 
-    private QueryDwDetailInfoOutDto createIdaDepositOrder2(DepositInDto dto, BrazilPlayerInfo player) {
+    private QueryDwDetailInfoOutDto createIdaDepositOrder2(DepositInDto dto, BrazilPlayerInfo player,HttpServletRequest request) {
         String reqUrl = idaPay2BaseUrl + "/createPayInOrder";
         HttpHeaders headers = new HttpHeaders();
         headers.add(StaticConstant.X_ACCESS_TOKEN, ThreadLocalUserData.getUser().getToken());
@@ -404,6 +407,7 @@ public class DepositServiceImpl implements DepositService {
         reqData.put("depositAmount", dto.getDepositAmount().setScale(2, BigDecimal.ROUND_UP));
         reqData.put("joinCarouse", dto.getJoinCarouse());
         reqData.put("playerIp", ThreadLocalUserData.getUserIp());
+        reqData.put("deviceId", request.getHeader("did"));
         reqData.put("homeUrl", dto.getHomeUrl());
         reqData.put("payChannel", dto.getChannelType().equals("PAY2") ? "104001" : "104004");
         HttpEntity<JSONObject> httpEntity = new HttpEntity<JSONObject>(reqData, headers);
