@@ -111,6 +111,8 @@ public class GameServiceImpl implements GameService {
     String pg2BaeUrl;
     @Value("${game.liveGameBaseUrl}")
     String liveGameBaseUrl;
+    @Value("${game.wcasinoGameBaseUrl}")
+    String wcasinoGameBaseUrl;
 
     //TODO PROD!!!!!!!
     @Value("${prod-game.pgBaseUrl}")
@@ -135,6 +137,8 @@ public class GameServiceImpl implements GameService {
     String pg2ProdGameBaseUrl;
     @Value("${prod-game.liveProdGameBaseUrl}")
     String liveProdGameBaseUrl;
+    @Value("${prod-game.wcasinoProdGameBaseUrl}")
+    String wcasinoProdGameBaseUrl;
     @Autowired(required = false) // 这个可以解决idea报错
     @Qualifier("restTemplate") // 表示根据名称来找bean
     private RestTemplate restTemplate;
@@ -346,6 +350,10 @@ public class GameServiceImpl implements GameService {
                 case 12:
                     String liveUrl = (isTest ? liveGameBaseUrl : liveProdGameBaseUrl) + "/getGameLogin";
                     url = getLiveGameUrl(liveUrl, player, dto);
+                    break;
+                case 13:
+                    String wcasinoUrl = (isTest ? wcasinoGameBaseUrl : wcasinoProdGameBaseUrl) + "/gameLogin";
+                    url = getWcasinoGameUrl(wcasinoUrl, player, dto);
                     break;
                 default:
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1051);
@@ -572,6 +580,24 @@ public class GameServiceImpl implements GameService {
         reqDto.put("playerId", player.getPlayerId());
         reqDto.put("ip", ThreadLocalUserData.getUserIp());
         reqDto.put("currency", player.getCurrency());
+        HttpHeaders httpHeaders = new HttpHeaders();
+        httpHeaders.add(StaticConstant.X_ACCESS_TOKEN, player.getToken());
+        //添加
+        HttpEntity entity = new HttpEntity(reqDto, httpHeaders);
+        ResponseEntity<JSONObject> response = restTemplate.postForEntity(reqUrl, entity, JSONObject.class);
+        JSONObject result = response.getBody();
+        if (!result.getBoolean("success")) {
+            throw new ServiceException(result.getString("message"));
+        }
+        return result.getString("result");
+    }
+
+    private String getWcasinoGameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto){
+        JSONObject reqDto = new JSONObject();
+        reqDto.put("device", dto.getIngress());
+        reqDto.put("returnUrl", dto.getReturnUrl());
+        reqDto.put("gameCode", dto.getGameCode());
+
         HttpHeaders httpHeaders = new HttpHeaders();
         httpHeaders.add(StaticConstant.X_ACCESS_TOKEN, player.getToken());
         //添加

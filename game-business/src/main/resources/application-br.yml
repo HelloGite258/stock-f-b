@@ -37,6 +37,7 @@ game:
   bpGameBaseUrl: http://172.31.43.207:8013/brbpg
   pg2GameBaseUrl: http://172.31.43.207:8013/pg2
   liveGameBaseUrl: http://172.31.43.207:8013/live22
+  wcasinoGameBaseUrl: http://172.31.43.207:8013/wcasino
 prod-game:
   pgBaseUrl: http://172.31.43.207:8012/pg
   t1GameBaseUrl: http://172.31.43.207:8012/t1game
@@ -49,6 +50,7 @@ prod-game:
   bpGameBaseUrl: http://172.31.43.207:8012/brbpg
   pg2ProdGameBaseUrl: http://172.31.43.207:8012/pg2
   liveProdGameBaseUrl: http://172.31.43.207:8012/live22
+  wcasinoProdGameBaseUrl: http://172.31.43.207:8012/wcasino
 
 mybatis-plus:
   configuration:
