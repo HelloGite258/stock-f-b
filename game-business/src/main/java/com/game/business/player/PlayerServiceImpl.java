@@ -319,6 +319,8 @@ public class PlayerServiceImpl implements PlayerService {
         BeanUtils.copyProperties(dto.getDeviceInfo(), loginLog);
         loginLog.setUserSystem(dto.getDeviceInfo().getSystem());
         brazilPlayerLoginLogInfoMapper.insert(loginLog);
+        //更新玩家最后登录信息
+        brazilPlayerInfoMapper.updatePlayerLastLoginInfo(playerInfo.getId(),new Date(),ThreadLocalUserData.getUserIp(),ThreadLocalUserData.getUserOrigin());
         return outDto;
     }
 
