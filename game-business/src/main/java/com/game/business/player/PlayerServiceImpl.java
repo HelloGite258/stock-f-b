@@ -320,7 +320,7 @@ public class PlayerServiceImpl implements PlayerService {
         loginLog.setUserSystem(dto.getDeviceInfo().getSystem());
         brazilPlayerLoginLogInfoMapper.insert(loginLog);
         //更新玩家最后登录信息
-        brazilPlayerInfoMapper.updatePlayerLastLoginInfo(playerInfo.getId(),new Date(),ThreadLocalUserData.getUserIp(),ThreadLocalUserData.getUserOrigin());
+        brazilPlayerInfoMapper.updatePlayerLastLoginInfo(playerInfo.getId(),new Date(),ThreadLocalUserData.getUserIp(),loginLog.getDeviceId(),ThreadLocalUserData.getUserOrigin());
         return outDto;
     }
 
