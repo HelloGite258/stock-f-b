@@ -7,6 +7,6 @@ import javax.servlet.http.HttpServletRequest;
 
 public interface DepositService {
 
-    QueryDwDetailInfoOutDto submitDeposit(DepositInDto depositInDto, HttpServletRequest request);
+    QueryDwDetailInfoOutDto submitDeposit(DepositInDto depositInDto);
 
 }

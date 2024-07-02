@@ -196,7 +196,7 @@ public class RedMoneyServiceImpl implements RedMoneyService{
             dto.setOperator("SYSTEM");
             dto.setCarouseId(outDto.getCarouseId());
             dto.setClickIp(IpUtils.getIpAddr(request));
-            dto.setDeviceId(request.getHeader("did"));
+            dto.setDeviceId(ThreadLocalUserData.getUser().getDeviceInfo().getDeviceId());
             dto.setCarouseType(BaseConstants.CAROUSE_TYPE_RED_MONEY_REWARD);
             dto.setRewardLevel(Integer.valueOf(outDto.getTiggerTime().replaceAll(":","")));
             brazilPlayerWalletInfoService.opPlayerBalance(dto);

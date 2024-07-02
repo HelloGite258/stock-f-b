@@ -42,8 +42,8 @@ public class TransactionController {
      */
     @ApiOperation(value = "玩家充值", notes = "玩家充值")
     @PostMapping("submitDeposit")
-    public ProResult<QueryDwDetailInfoOutDto> submitDeposit(@RequestBody @Validated DepositInDto deposit, HttpServletRequest request) {
-        return ProResult.success(depositService.submitDeposit(deposit,request));
+    public ProResult<QueryDwDetailInfoOutDto> submitDeposit(@RequestBody @Validated DepositInDto deposit) {
+        return ProResult.success(depositService.submitDeposit(deposit));
     }
 
     /**
