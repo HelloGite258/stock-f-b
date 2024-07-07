@@ -12,6 +12,7 @@ import com.game.business.referral.mapper.ChangePlayerInfoMapper;
 import com.game.business.referral.mapper.ReferralBenefitMapper;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.business.welfareDeliveryLogs.mapper.WelfareDeliveryLogsMapper;
+import com.game.err.ServiceException;
 import com.game.utils.TimeQueryUtil;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
@@ -20,6 +21,7 @@ import com.game.err.ServiceBaseException;
 import com.game.utils.IpUtils;
 import com.game.utils.MD5Util;
 import com.game.utils.RedisUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.dto.InvitationReportOutDto;
@@ -39,6 +41,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
+@Slf4j
 public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
 
     @Resource
@@ -142,36 +145,71 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
         outDto.setDepositCount(param.getInteger("depositCount"));
         outDto.setDepositSum(param.getBigDecimal("depositSum"));
         List<BrazilWelfareDeliveryLogsEntity> welfareList;
-        //获取领取奖励历史
+        //是否单一奖励
+        Boolean isSingle=param.containsKey("isSingle")?param.getBoolean("isSingle"):false;
         List<InviteParamConfigDto> dataList = new ArrayList<>();
-        for (int i = 0; i < paramList.size(); i++) {
-            JSONObject jsonObject = paramList.getJSONObject(i);
-            InviteParamConfigDto dto = new InviteParamConfigDto();
-            dto.setInviteNum(jsonObject.getInteger("inviteNum"));
-            dto.setRewardMoney(jsonObject.getBigDecimal("rewardMoney"));
-            dto.setDepositSum(jsonObject.getBigDecimal("depositSum"));
-            dto.setRewardStatus(0);
-            dataList.add(dto);
-        }
+        //获取领取奖励历史
         try {
-            PlayerRedisEntity player = ThreadLocalUserData.getUser();
-            //获取该玩家的领取记录-2
-            welfareList = welfareDeliveryLogsMapper.queryInviteWelfareList(player.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE);
-            //总计邀请玩家-达成该活动目标的玩家数
-            Integer count = changePlayerInfoMapper.invitePlayerValidCount(player.getPlayerId(), outDto.getBetWater());
+            //获取领取奖励历史
+            if(isSingle!=null && isSingle){
+                JSONObject jsonObject = paramList.getJSONObject(0);
+                //默认增加一个不可领取的宝箱
+                InviteParamConfigDto dto = new InviteParamConfigDto();
+                dto.setInviteNum(0);
+                dto.setRewardMoney(BigDecimal.ZERO);
+                dto.setDepositSum(jsonObject.getBigDecimal("depositSum"));
+                dto.setRewardStatus(0);
+                dataList.add(dto);
 
-            dataList.forEach(dto -> {
-                //判断该等级奖励的状态
-                int rewardStatus = count >= dto.getInviteNum() ? 1 : 0;
-                for (BrazilWelfareDeliveryLogsEntity welfare : welfareList) {
-                    Integer level = welfare.getRewardLevel();
-                    if (Objects.equals(level, dto.getInviteNum())) {
-                        rewardStatus = 2;
-                        break;
-                    }
+                PlayerRedisEntity player = ThreadLocalUserData.getUser();
+                //获取该玩家的领取记录-2
+                welfareList = welfareDeliveryLogsMapper.queryInviteWelfareList(player.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE);
+                //总计邀请玩家-达成该活动目标的玩家数
+                Integer count = changePlayerInfoMapper.invitePlayerValidCount(player.getPlayerId(), outDto.getBetWater());
+                //计算出剩余待领取的宝箱数
+                Integer clickCount=welfareList.size();
+                Integer canClickCount=count-clickCount;
+                if(canClickCount>0){
+                    dataList=new ArrayList<>();
+                    InviteParamConfigDto inviteParamConfigDto = new InviteParamConfigDto();
+                    inviteParamConfigDto.setInviteNum(canClickCount);
+                    BigDecimal reward=jsonObject.getBigDecimal("rewardMoney");
+                    inviteParamConfigDto.setRewardMoney(reward.multiply(new BigDecimal(canClickCount)).setScale(2,BigDecimal.ROUND_HALF_DOWN));
+                    inviteParamConfigDto.setDepositSum(jsonObject.getBigDecimal("depositSum"));
+                    inviteParamConfigDto.setRewardStatus(1);
+                    dataList.add(inviteParamConfigDto);
                 }
-                dto.setRewardStatus(rewardStatus);
-            });
+            }else{
+                for (int i = 0; i < paramList.size(); i++) {
+                    JSONObject jsonObject = paramList.getJSONObject(i);
+                    InviteParamConfigDto dto = new InviteParamConfigDto();
+                    dto.setInviteNum(jsonObject.getInteger("inviteNum"));
+                    dto.setRewardMoney(jsonObject.getBigDecimal("rewardMoney"));
+                    dto.setDepositSum(jsonObject.getBigDecimal("depositSum"));
+                    dto.setRewardStatus(0);
+                    dataList.add(dto);
+                }
+
+                PlayerRedisEntity player = ThreadLocalUserData.getUser();
+                //获取该玩家的领取记录-2
+                welfareList = welfareDeliveryLogsMapper.queryInviteWelfareList(player.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE);
+                //总计邀请玩家-达成该活动目标的玩家数
+                Integer count = changePlayerInfoMapper.invitePlayerValidCount(player.getPlayerId(), outDto.getBetWater());
+                dataList.forEach(dto -> {
+                    //判断该等级奖励的状态
+                    int rewardStatus = count >= dto.getInviteNum() ? 1 : 0;
+                    for (BrazilWelfareDeliveryLogsEntity welfare : welfareList) {
+                        Integer level = welfare.getRewardLevel();
+                        if (Objects.equals(level, dto.getInviteNum())) {
+                            rewardStatus = 2;
+                            break;
+                        }
+                    }
+                    dto.setRewardStatus(rewardStatus);
+                });
+            }
+
+
         } catch (ServiceBaseException e) {
             if (!e.getErrorId().equals(ServiceErrorCode.ERROR4013.errorCode)) {
                 throw new ServiceBaseException(e.errorId, e.message);
@@ -187,92 +225,166 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void getInviteCarouseReward(Integer inviteLevel, HttpServletRequest request) {
+        // 获取当前活动配置信息
+        AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        if(agentInfo.getId()!=player.getAgentId()){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1001);
+        }
+        Boolean isLock = false;
+        // 缓存锁
+        String taskExecuteCacheKey = "FB:PROCESS:INVITE:REWARD:" + player.getPlayerId();
+        String taskExecuteCacheVal = "Locking...";
+        try {
+            // redis加锁-5分钟
+            isLock = redisUtil.tryLock(taskExecuteCacheKey, taskExecuteCacheVal, 60 * 5);
+            if (!isLock) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1060);
+            }
+            //判断该目标是否存在奖励
+            BrazilGameCarouseInfo info = gameCarouseInfoMapper.selectOne(
+                    new LambdaQueryWrapper<BrazilGameCarouseInfo>()
+                            .eq(BrazilGameCarouseInfo::getAgentId, agentInfo.getId())
+                            .eq(BrazilGameCarouseInfo::getActivityType, BaseConstants.CAROUSE_TYPE_INVITE)
+                            .last(" limit 1 ")
+            );
+            if (info == null) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1030);
+            }
+            List<JSONObject> parmList = JSONObject.parseArray(info.getParams()).toJavaList(JSONObject.class);
+            if (parmList == null || parmList.isEmpty()) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1030);
+            }
+            JSONObject param = parmList.get(0);
+            InviteConfigDto outDto = new InviteConfigDto();
+            outDto.setBetWater(param.getBigDecimal("betWater"));
+            outDto.setDepositCount(param.getInteger("depositCount"));
+            outDto.setDepositSum(param.getBigDecimal("depositSum"));
+            //是否单一奖励
+            Boolean isSingle=param.containsKey("isSingle")?param.getBoolean("isSingle"):false;
 
-        //判断该目标是否存在奖励
-        BrazilGameCarouseInfo info = gameCarouseInfoMapper.selectOne(
-                new LambdaQueryWrapper<BrazilGameCarouseInfo>()
-                        .eq(BrazilGameCarouseInfo::getAgentId, player.getAgentId())
-                        .eq(BrazilGameCarouseInfo::getActivityType, BaseConstants.CAROUSE_TYPE_INVITE)
-                        .last(" limit 1 ")
-        );
-        if (info == null) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1030);
-        }
-        List<JSONObject> parmList = JSONObject.parseArray(info.getParams()).toJavaList(JSONObject.class);
-        if (parmList == null || parmList.isEmpty()) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1030);
-        }
-        JSONObject param = parmList.get(0);
-        InviteConfigDto outDto = new InviteConfigDto();
-        outDto.setBetWater(param.getBigDecimal("betWater"));
-        outDto.setDepositCount(param.getInteger("depositCount"));
-        outDto.setDepositSum(param.getBigDecimal("depositSum"));
-        //判断是否邀请总人数是否达标
-        Integer invitePlayerValidCount = changePlayerInfoMapper.invitePlayerValidCount(player.getPlayerId(), outDto.getBetWater() );
-        if (inviteLevel > invitePlayerValidCount) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1072);
-        }
-        JSONArray paramList = param.getJSONArray("paramList");
-        for (int i = 0; i < paramList.size(); i++) {
-            JSONObject jsonObject = paramList.getJSONObject(i);
-            Integer inviteNum = jsonObject.getInteger("inviteNum");
-            //奖励金额
-            BigDecimal rewardMoney = jsonObject.getBigDecimal("rewardMoney");
-            //需要达标的充值金额
-            BigDecimal depositSum = jsonObject.getBigDecimal("depositSum");
-            if (Objects.equals(inviteNum, inviteLevel)) {
+            if(isSingle!=null && isSingle){
 
-                //判断充值金额 是否达标
-                if (player.getPlayerInfo().getTotalin().compareTo(depositSum) == -1) {
-                    throw new ServiceBaseException(ServiceErrorCode.ERROR1074);
-                }
-                //判断是否已领取
-                if (changePlayerInfoMapper.isClickReward(player.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE, inviteNum) > 0) {
-                    throw new ServiceBaseException(ServiceErrorCode.ERROR1031);
-                }
-                //判断同ip是否领取
-                String ip = IpUtils.getIpAddr(request);
-                if (StringUtils.isBlank(ip)) {
-                    throw new ServiceBaseException(ServiceErrorCode.ERROR1058);
-                }
-                Integer clickIPNum = changePlayerInfoMapper.isClickFroIp(BaseConstants.CAROUSE_TYPE_INVITE, inviteNum, ip);
-                //设置订单id
-                String txid = MD5Util.MD5Encode(player.getPlayerId() + ":" + new Date().getTime(), "utf8");
-                if (clickIPNum == 0) {
-                    //发送对应奖励
-                    OpPlayerBalanceInDto dto = new OpPlayerBalanceInDto();
-                    dto.setTransactionId(txid);
-                    dto.setPlayerId(player.getPlayerId());
-                    dto.setAgentId(player.getAgentId());
-                    dto.setOpAmount(rewardMoney);
-                    dto.setOperateType(BaseConstants.WALLET_LOG_INVITE_NUM_REWARD);
-                    dto.setOperateSource("INVITE NUM REWARD");
-                    dto.setCarouseId(info.getId());
-                    dto.setCarouseType(BaseConstants.CAROUSE_TYPE_INVITE);
-                    dto.setRewardLevel(inviteNum);
-                    dto.setClickIp(ip);
-                    brazilPlayerWalletInfoService.opPlayerBalance(dto);
-                } else {
-                    BrazilWelfareDeliveryLogsEntity deliveryLog = new BrazilWelfareDeliveryLogsEntity();
-                    deliveryLog.setPlayerId(player.getPlayerId());
-                    deliveryLog.setAgentId(player.getAgentId());
-                    deliveryLog.setWelfareType(BaseConstants.CAROUSE_TYPE_INVITE);
-                    deliveryLog.setOperateAmount(rewardMoney);
-                    deliveryLog.setStatisticalDate(LocalDate.now());
-                    deliveryLog.setStatisticalTime(LocalDateTime.now());
-                    deliveryLog.setClickTime(LocalDateTime.now());
-                    deliveryLog.setStatus(2);
-                    deliveryLog.setTxid(txid);
-                    deliveryLog.setClickIp(ip);
-                    deliveryLog.setRewardLevel(inviteNum);
-                    welfareDeliveryLogsMapper.insert(deliveryLog);
+                //获取该玩家的领取记录-2
+                List<BrazilWelfareDeliveryLogsEntity> welfareList = welfareDeliveryLogsMapper.queryInviteWelfareList(player.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE);
+                //总计邀请玩家-达成该活动目标的玩家数
+                Integer count = changePlayerInfoMapper.invitePlayerValidCount(player.getPlayerId(), outDto.getBetWater());
+                //计算出剩余待领取的宝箱数
+                Integer clickCount=welfareList.size();
+                Integer canClickCount=count-clickCount;
+                if(canClickCount>0){
+                    InviteParamConfigDto dto = new InviteParamConfigDto();
+                    dto.setInviteNum(canClickCount);
+
+                    JSONArray paramList = param.getJSONArray("paramList");
+                    JSONObject jsonObject = paramList.getJSONObject(0);
+                    //奖励金额
+                    BigDecimal reward=jsonObject.getBigDecimal("rewardMoney");
+                    //需要达标的充值金额
+                    BigDecimal depositSum = jsonObject.getBigDecimal("depositSum");
+                    //判断充值金额 是否达标
+                    if (player.getPlayerInfo().getTotalin().compareTo(depositSum) == -1) {
+                        throw new ServiceBaseException(ServiceErrorCode.ERROR1074);
+                    }
+                    for (int i = 0; i < canClickCount; i++) {
+                        //设置订单id
+                        String txid = MD5Util.MD5Encode(player.getPlayerId() + ":" + new Date().getTime(), "utf8");
+                        //发送对应奖励
+                        OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
+                        opPlayerBalanceInDto.setTransactionId(txid);
+                        opPlayerBalanceInDto.setPlayerId(player.getPlayerId());
+                        opPlayerBalanceInDto.setAgentId(player.getAgentId());
+                        opPlayerBalanceInDto.setOpAmount(reward);
+                        opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_INVITE_NUM_REWARD);
+                        opPlayerBalanceInDto.setOperateSource("INVITE NUM REWARD");
+                        opPlayerBalanceInDto.setCarouseId(info.getId());
+                        opPlayerBalanceInDto.setCarouseType(BaseConstants.CAROUSE_TYPE_INVITE);
+                        opPlayerBalanceInDto.setRewardLevel(clickCount+1);
+                        opPlayerBalanceInDto.setClickIp(ThreadLocalUserData.getUserIp());
+                        brazilPlayerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
+                        clickCount++;
+                    }
+
                 }
                 return;
+            }else {
+                //判断是否邀请总人数是否达标
+                Integer invitePlayerValidCount = changePlayerInfoMapper.invitePlayerValidCount(player.getPlayerId(), outDto.getBetWater() );
+                if (inviteLevel > invitePlayerValidCount) {
+                    throw new ServiceBaseException(ServiceErrorCode.ERROR1072);
+                }
+                JSONArray paramList = param.getJSONArray("paramList");
+                for (int i = 0; i < paramList.size(); i++) {
+                    JSONObject jsonObject = paramList.getJSONObject(i);
+                    Integer inviteNum = jsonObject.getInteger("inviteNum");
+                    //奖励金额
+                    BigDecimal rewardMoney = jsonObject.getBigDecimal("rewardMoney");
+                    //需要达标的充值金额
+                    BigDecimal depositSum = jsonObject.getBigDecimal("depositSum");
+                    if (Objects.equals(inviteNum, inviteLevel)) {
+
+                        //判断充值金额 是否达标
+                        if (player.getPlayerInfo().getTotalin().compareTo(depositSum) == -1) {
+                            throw new ServiceBaseException(ServiceErrorCode.ERROR1074);
+                        }
+                        //判断是否已领取
+                        if (changePlayerInfoMapper.isClickReward(player.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE, inviteNum) > 0) {
+                            throw new ServiceBaseException(ServiceErrorCode.ERROR1031);
+                        }
+                        //判断同ip是否领取
+                        String ip = IpUtils.getIpAddr(request);
+                        if (StringUtils.isBlank(ip)) {
+                            throw new ServiceBaseException(ServiceErrorCode.ERROR1058);
+                        }
+                        Integer clickIPNum = changePlayerInfoMapper.isClickFroIp(BaseConstants.CAROUSE_TYPE_INVITE, inviteNum, ip);
+                        //设置订单id
+                        String txid = MD5Util.MD5Encode(player.getPlayerId() + ":" + new Date().getTime(), "utf8");
+                        if (clickIPNum == 0) {
+                            //发送对应奖励
+                            OpPlayerBalanceInDto dto = new OpPlayerBalanceInDto();
+                            dto.setTransactionId(txid);
+                            dto.setPlayerId(player.getPlayerId());
+                            dto.setAgentId(player.getAgentId());
+                            dto.setOpAmount(rewardMoney);
+                            dto.setOperateType(BaseConstants.WALLET_LOG_INVITE_NUM_REWARD);
+                            dto.setOperateSource("INVITE NUM REWARD");
+                            dto.setCarouseId(info.getId());
+                            dto.setCarouseType(BaseConstants.CAROUSE_TYPE_INVITE);
+                            dto.setRewardLevel(inviteNum);
+                            dto.setClickIp(ip);
+                            brazilPlayerWalletInfoService.opPlayerBalance(dto);
+                        } else {
+                            BrazilWelfareDeliveryLogsEntity deliveryLog = new BrazilWelfareDeliveryLogsEntity();
+                            deliveryLog.setPlayerId(player.getPlayerId());
+                            deliveryLog.setAgentId(player.getAgentId());
+                            deliveryLog.setWelfareType(BaseConstants.CAROUSE_TYPE_INVITE);
+                            deliveryLog.setOperateAmount(rewardMoney);
+                            deliveryLog.setStatisticalDate(LocalDate.now());
+                            deliveryLog.setStatisticalTime(LocalDateTime.now());
+                            deliveryLog.setClickTime(LocalDateTime.now());
+                            deliveryLog.setStatus(2);
+                            deliveryLog.setTxid(txid);
+                            deliveryLog.setClickIp(ip);
+                            deliveryLog.setRewardLevel(inviteNum);
+                            welfareDeliveryLogsMapper.insert(deliveryLog);
+                        }
+                        return;
+                    }
+                }
+            }
+            //奖励不存在
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1030);
+
+        }catch (Exception e) {
+            log.error(e.getMessage(), e);
+            throw new ServiceException(e.getMessage());
+        } finally {
+            //解锁
+            if (isLock) {
+                redisUtil.unlock(taskExecuteCacheKey, taskExecuteCacheVal);
             }
         }
-        //奖励不存在
-        throw new ServiceBaseException(ServiceErrorCode.ERROR1030);
+
     }
 
     @Override
