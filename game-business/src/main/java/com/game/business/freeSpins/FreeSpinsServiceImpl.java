@@ -106,28 +106,28 @@ public class FreeSpinsServiceImpl implements FreeSpinsService {
                 }
                 rewardType++;
             }
-
             ProbabilityRandomOutDto prize = RandomUtil.lottery(probabilityOfWinningList);
             LocalDateTime lotteryTime = LocalDateTime.now();
             LocalDateTime lotteryTimes = lotteryTime.plusHours(cycleTime);
-            freeTurntableRewardsOutDto.setRequiredAmount(prize.getRewardAmount());
-            freeTurntableRewardsOutDto.setRewardType(prize.getRewardType());
-            freeTurntableRewardsOutDto.setNextLotteryTime(ChronoUnit.SECONDS.between(lotteryTime, lotteryTimes));
-
-            //设置订单id
-            String txId = MD5Util.MD5Encode(playerId + ":" + new Date().getTime(), "utf8");
-            OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
-            opPlayerBalanceInDto.setTransactionId(txId);
-            opPlayerBalanceInDto.setPlayerId(playerId);
-            opPlayerBalanceInDto.setAgentId(agentId);
-            opPlayerBalanceInDto.setOpAmount(prize.getRewardAmount());
-            opPlayerBalanceInDto.setCarouseId(brazilGameCarouseInfo.getId());
-            opPlayerBalanceInDto.setCarouseType(brazilGameCarouseInfo.getActivityType());
-            opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_CAROUSE_TYPE_FREE_SPINS);
-            opPlayerBalanceInDto.setOperator("Free Spins");
-            opPlayerBalanceInDto.setOperateSource("Free Spins Reward Amount" + prize.getRewardAmount());
-            //金币 福利日志 修改余额
-            playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
+            if (prize.getRewardAmount().compareTo(BigDecimal.ZERO) > 0) {
+                freeTurntableRewardsOutDto.setRequiredAmount(prize.getRewardAmount());
+                freeTurntableRewardsOutDto.setRewardType(prize.getRewardType());
+                freeTurntableRewardsOutDto.setNextLotteryTime(ChronoUnit.SECONDS.between(lotteryTime, lotteryTimes));
+                //设置订单id
+                String txId = MD5Util.MD5Encode(playerId + ":" + new Date().getTime(), "utf8");
+                OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
+                opPlayerBalanceInDto.setTransactionId(txId);
+                opPlayerBalanceInDto.setPlayerId(playerId);
+                opPlayerBalanceInDto.setAgentId(agentId);
+                opPlayerBalanceInDto.setOpAmount(prize.getRewardAmount());
+                opPlayerBalanceInDto.setCarouseId(brazilGameCarouseInfo.getId());
+                opPlayerBalanceInDto.setCarouseType(brazilGameCarouseInfo.getActivityType());
+                opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_CAROUSE_TYPE_FREE_SPINS);
+                opPlayerBalanceInDto.setOperator("Free Spins");
+                opPlayerBalanceInDto.setOperateSource("Free Spins Reward Amount" + prize.getRewardAmount());
+                //金币 福利日志 修改余额
+                playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
+            }
             if (prize.getBetAmountLimit().compareTo(BigDecimal.ZERO) > 0) {
                 //增加打码
                 verificationOfWithdrawalLogService.upVerificationOfWithdrawal(
