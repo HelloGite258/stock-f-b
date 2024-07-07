@@ -129,8 +129,7 @@ public class DepositServiceImpl implements DepositService {
                     || dto.getChannelType().equals("QRIS")
                     || dto.getChannelType().contains("VNPAY1")) {
                 outDto = createIdaDepositOrder(dto, player);
-            } else if (dto.getChannelType().equals("PAY2")
-                    || dto.getChannelType().equals("PAY2-QRIS")) {
+            } else if (dto.getChannelType().indexOf("PAY2")!=-1) {
                 outDto = createIdaDepositOrder2(dto, player);
             } else if (dto.getChannelType().indexOf("PAY3")!=-1) {
                 outDto = createIdaPayDepositOrder3(dto, player);
@@ -409,7 +408,25 @@ public class DepositServiceImpl implements DepositService {
         reqData.put("playerIp", ThreadLocalUserData.getUserIp());
         reqData.put("deviceId", ThreadLocalUserData.getUser().getDeviceInfo().getDeviceId());
         reqData.put("homeUrl", dto.getHomeUrl());
-        reqData.put("payChannel", dto.getChannelType().equals("PAY2") ? "104001" : "104004");
+        String channel="104001";
+        switch ( dto.getChannelType()){
+            case "PAY2":
+                channel="104001";
+                break;
+            case "PAY2-QRIS":
+                channel="104004";
+                break;
+            case "PAY2-BLD":
+                channel="104002";
+                break;
+            case "PAY2-DANA":
+                channel="104003";
+                break;
+            default:
+                channel="104001";
+                break;
+        }
+        reqData.put("payChannel", channel);
         HttpEntity<JSONObject> httpEntity = new HttpEntity<JSONObject>(reqData, headers);
         try {
             ResponseEntity<JSONObject> rsp = restTemplateOfServe.exchange(reqUrl, HttpMethod.POST, httpEntity, JSONObject.class);
