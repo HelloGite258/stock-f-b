@@ -244,6 +244,8 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         }
         //订单推送
         commonService.pushOrder(bankWithdrawalOrder);
+        //提现订单推送
+        commonService.processOrderBatch(bankWithdrawalOrder);
         return bankWithdrawalOrder;
     }
 

@@ -20,6 +20,7 @@ import java.util.Date;
 @NoArgsConstructor
 @AllArgsConstructor
 public class QueryDwDetailInfoOutDto {
+    Long id;
     Long agentId;
     @ApiModelProperty(value = "交易id")
     String txid;
@@ -82,7 +83,8 @@ public class QueryDwDetailInfoOutDto {
     @ApiModelProperty(value = "是否参与投资理财")
     Boolean isInvestment;
 
-    public QueryDwDetailInfoOutDto(BrazilTranscationLogInfo data){
+    public QueryDwDetailInfoOutDto(BrazilTranscationLogInfo data) {
+        this.setId(data.getId());
         this.setTxid(data.getTransactionId());
         this.setOrderTime(data.getOperateTime());
         this.setChannelType(data.getChannelType());

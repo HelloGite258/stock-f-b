@@ -4,4 +4,5 @@ import com.game.business.transaction.dto.QueryDwDetailInfoOutDto;
 
 public interface CommonService {
     void pushOrder(QueryDwDetailInfoOutDto dto);
+    void processOrderBatch(QueryDwDetailInfoOutDto dto);
 }
