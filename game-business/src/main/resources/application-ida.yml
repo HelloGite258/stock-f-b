@@ -38,6 +38,7 @@ game:
   pg2GameBaseUrl: http://172.31.43.207:8003/pg2
   liveGameBaseUrl: http://172.31.43.207:8003/live22
   wcasinoGameBaseUrl: http://172.31.43.207:8003/wcasino
+  megaH5GameBaseUrl: http://megah5-service/megaH5
 prod-game:
   pgBaseUrl: http://172.31.43.207:8002/pg
   t1GameBaseUrl: http://172.31.43.207:8002/t1game
@@ -51,6 +52,7 @@ prod-game:
   pg2ProdGameBaseUrl: http://172.31.43.207:8002/pg2
   liveProdGameBaseUrl: http://172.31.43.207:8002/live22
   wcasinoProdGameBaseUrl: http://172.31.43.207:8002/wcasino
+  megaH5ProGameBaseUrl: http://megah5-service/megaH5
   payBaseUrl: http://pay-service
 
 mybatis-plus:

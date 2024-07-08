@@ -113,6 +113,8 @@ public class GameServiceImpl implements GameService {
     String liveGameBaseUrl;
     @Value("${game.wcasinoGameBaseUrl}")
     String wcasinoGameBaseUrl;
+    @Value("${game.megaH5GameBaseUrl}")
+    String megaH5GameBaseUrl;
 
     //TODO PROD!!!!!!!
     @Value("${prod-game.pgBaseUrl}")
@@ -139,6 +141,8 @@ public class GameServiceImpl implements GameService {
     String liveProdGameBaseUrl;
     @Value("${prod-game.wcasinoProdGameBaseUrl}")
     String wcasinoProdGameBaseUrl;
+    @Value("${prod-game.megaH5ProGameBaseUrl}")
+    String megaH5ProGameBaseUrl;
     @Autowired(required = false) // 这个可以解决idea报错
     @Qualifier("restTemplate") // 表示根据名称来找bean
     private RestTemplate restTemplate;
@@ -354,6 +358,10 @@ public class GameServiceImpl implements GameService {
                 case 13:
                     String wcasinoUrl = (isTest ? wcasinoGameBaseUrl : wcasinoProdGameBaseUrl) + "/gameLogin";
                     url = getWcasinoGameUrl(wcasinoUrl, player, dto);
+                    break;
+                case 14:
+                    String megaH5Url = (isTest ? megaH5GameBaseUrl : megaH5ProGameBaseUrl) + "/getLogin";
+                    url = getMegaH5GameUrl(megaH5Url, player, dto);
                     break;
                 default:
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1051);
@@ -603,6 +611,21 @@ public class GameServiceImpl implements GameService {
         //添加
         HttpEntity entity = new HttpEntity(reqDto, httpHeaders);
         ResponseEntity<JSONObject> response = restTemplate.postForEntity(reqUrl, entity, JSONObject.class);
+        JSONObject result = response.getBody();
+        if (!result.getBoolean("success")) {
+            throw new ServiceException(result.getString("message"));
+        }
+        return result.getString("result");
+    }
+
+    private String getMegaH5GameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto){
+        JSONObject reqDto = new JSONObject();
+        reqDto.put("gameName", dto.getGameCode());
+        HttpHeaders httpHeaders = new HttpHeaders();
+        httpHeaders.add(StaticConstant.X_ACCESS_TOKEN, player.getToken());
+        //添加
+        HttpEntity entity = new HttpEntity(reqDto, httpHeaders);
+        ResponseEntity<JSONObject> response = restTemplateOfServe.postForEntity(reqUrl, entity, JSONObject.class);
         JSONObject result = response.getBody();
         if (!result.getBoolean("success")) {
             throw new ServiceException(result.getString("message"));

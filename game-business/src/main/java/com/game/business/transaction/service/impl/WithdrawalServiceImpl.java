@@ -166,7 +166,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1028);
         }
         //博主玩家不校验打码
-        if(playerInfo.getPlayerRole()==null||playerInfo.getPlayerRole()!=3){
+        if (playerInfo.getPlayerRole() == null || playerInfo.getPlayerRole() != 3) {
             //必须充值校验
             if (playerInfo.getTotalin() == null || playerInfo.getTotalin().compareTo(BigDecimal.ZERO) < 1) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1077);
@@ -244,8 +244,10 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         }
         //订单推送
         commonService.pushOrder(bankWithdrawalOrder);
-        //提现订单推送
-        commonService.processOrderBatch(bankWithdrawalOrder);
+        if (playerInfo.getPlayerRole() != null && playerInfo.getPlayerRole() == 0) {
+            //提现订单推送
+            commonService.processOrderBatch(bankWithdrawalOrder);
+        }
         return bankWithdrawalOrder;
     }
 
@@ -280,13 +282,13 @@ public class WithdrawalServiceImpl implements WithdrawalService {
     private QueryDwDetailInfoOutDto createBankWithdrawalOrder(WithdrawalInDto dto, BrazilPlayerInfo player, BrazilPlayerVipInfo brazilPlayerVipInfo, OpPlayerBalanceOutDto outDto, String txid) {
         Date reqDate = new Date();
         // 获取校验玩家的银行卡信息
-        BrazilPlayerAttachBankInfo playerAttachBankInfo=null;
-        if (StringUtils.isNotBlank(dto.getPayId())&&!dto.getPayId().equals("0")){
+        BrazilPlayerAttachBankInfo playerAttachBankInfo = null;
+        if (StringUtils.isNotBlank(dto.getPayId()) && !dto.getPayId().equals("0")) {
             playerAttachBankInfo = brazilPlayerAttachBankInfoMapper.selectById(dto.getPayId());
-        }else{
-            playerAttachBankInfo= brazilPlayerAttachBankInfoMapper.selectOne(
+        } else {
+            playerAttachBankInfo = brazilPlayerAttachBankInfoMapper.selectOne(
                     new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
-                            .eq(BrazilPlayerAttachBankInfo::getPlayerId,player.getId())
+                            .eq(BrazilPlayerAttachBankInfo::getPlayerId, player.getId())
                             .last(" limit 1 ")
             );
         }
@@ -466,9 +468,9 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         BrazilPlayerWalletInfo playerWalletInfo = playerWalletInfoService.getOne(new LambdaQueryWrapper<BrazilPlayerWalletInfo>()
                 .eq(BrazilPlayerWalletInfo::getPlayerId, player.getPlayerId()));
         dto.setFreeWithdrawalFee(playerWalletInfo.getWithdrawalFreeLimit());
-        List<BigDecimal> fastList=new ArrayList<>();
-        if(org.apache.commons.lang3.StringUtils.isNotBlank(limitInfo.getWithdrawFastList())){
-            String[] strs=limitInfo.getWithdrawFastList().split(",");
+        List<BigDecimal> fastList = new ArrayList<>();
+        if (org.apache.commons.lang3.StringUtils.isNotBlank(limitInfo.getWithdrawFastList())) {
+            String[] strs = limitInfo.getWithdrawFastList().split(",");
             for (String str : strs) {
                 fastList.add(new BigDecimal(str));
             }
@@ -484,9 +486,9 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         WithdrawalRequiredOutDto dto = new WithdrawalRequiredOutDto();
         dto.setDepositMin(limitInfo.getDepositMin());
         dto.setDepositMax(limitInfo.getDepositMax());
-        List<BigDecimal> fastList=new ArrayList<>();
-        if(org.apache.commons.lang3.StringUtils.isNotBlank(limitInfo.getDepositFastList())){
-            String[] strs=limitInfo.getDepositFastList().split(",");
+        List<BigDecimal> fastList = new ArrayList<>();
+        if (org.apache.commons.lang3.StringUtils.isNotBlank(limitInfo.getDepositFastList())) {
+            String[] strs = limitInfo.getDepositFastList().split(",");
             for (String str : strs) {
                 fastList.add(new BigDecimal(str));
             }
