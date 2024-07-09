@@ -552,7 +552,7 @@ public class PlayerServiceImpl implements PlayerService {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1080);
             }
             //判断原渠道是否等于要修改的银行卡渠道
-            if (data.getChannelType().equals(bankInfo.getChannelType())) {
+            if (!data.getChannelType().equals(bankInfo.getChannelType())) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1080);
             }
             //格式校验
