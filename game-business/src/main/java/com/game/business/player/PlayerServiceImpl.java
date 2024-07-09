@@ -562,7 +562,7 @@ public class PlayerServiceImpl implements PlayerService {
             bankInfo.setBankName(data.getBankName().replaceAll(" ", ""));
             bankInfo.setPix(data.getPix().replaceAll(" ", ""));
             bankInfo.setBankAddress(data.getBankAddress());
-            bankInfo.setRealName(data.getRealName().replaceAll(" ", ""));
+            bankInfo.setRealName(data.getRealName());
 
             // 根据代理判断PIX唯一性
             if (brazilPlayerAttachBankInfoMapper.selectCount(
