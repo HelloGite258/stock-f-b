@@ -3,7 +3,7 @@ package com.game.business.player.dto.in;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
-import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 
 /**
  * @author 13676
@@ -12,6 +12,6 @@ import javax.validation.constraints.NotBlank;
 @Data
 public class PlayerReviseBankAttachInDto extends PlayerAddBankAttachInDto {
     @ApiModelProperty("银行卡ID")
-    @NotBlank
+    @NotNull
     private Long id;
 }
