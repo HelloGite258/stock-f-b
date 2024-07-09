@@ -136,4 +136,10 @@ public interface PlayerService {
 
     void bindingPlayerInfo(PlayerBindInDto playerBindInDto);
 
+    /**
+     * 修改改银行卡信息
+     *
+     * @param data 修改改银行卡信息data
+     */
+    void revisePlayerBankInfo(PlayerReviseBankAttachInDto data);
 }

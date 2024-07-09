@@ -27,7 +27,6 @@ import com.game.utils.PlayerLoginUtils;
 import com.game.utils.RedisUtil;
 import com.game.utils.StringUtils;
 import com.game.utils.login.dto.PlayerLoginInDto;
-import org.jeecg.modules.brazil.base.utils.TimeUtils;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
 import org.jeecg.modules.system.entity.brazil.*;
@@ -48,7 +47,6 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.text.DateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Date;
@@ -534,6 +532,61 @@ public class PlayerServiceImpl implements PlayerService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1017);
         }
         brazilPlayerAttachBankInfoMapper.insert(bankInfo);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void revisePlayerBankInfo(PlayerReviseBankAttachInDto data) {
+        if (data.getChannelType().equals("PIX")) {
+            PlayerRedisEntity player = ThreadLocalUserData.getUser();
+            BrazilPlayerInfo playerInfo = player.getPlayerInfo();
+            if (playerInfo == null) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
+            }
+            BrazilPlayerAttachBankInfo bankInfo = brazilPlayerAttachBankInfoMapper.selectById(data.getId());
+            if (bankInfo == null) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1041);
+            }
+            //判断修改银行卡是否属于当前玩家
+            if (!playerInfo.getId().equals(bankInfo.getPlayerId())) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1080);
+            }
+            //判断原渠道是否等于要修改的银行卡渠道
+            if (data.getChannelType().equals(bankInfo.getChannelType())) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1080);
+            }
+            //格式校验
+            PixInfoValidUtil.pixValid(data);
+
+            bankInfo.setBankCode(data.getBankCode().replaceAll(" ", ""));
+            bankInfo.setBankName(data.getBankName().replaceAll(" ", ""));
+            bankInfo.setPix(data.getPix().replaceAll(" ", ""));
+            bankInfo.setBankAddress(data.getBankAddress().replaceAll(" ", ""));
+            bankInfo.setRealName(data.getRealName().replaceAll(" ", ""));
+
+            // 根据代理判断PIX唯一性
+            if (brazilPlayerAttachBankInfoMapper.selectCount(
+                    new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
+                            .eq(BrazilPlayerAttachBankInfo::getPix, bankInfo.getPix())
+                            .eq(BrazilPlayerAttachBankInfo::getAgentId, bankInfo.getAgentId())
+                            .ne(BrazilPlayerAttachBankInfo::getId, bankInfo.getId())
+            ) > 0) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1079);
+            }
+
+            //根据代理查询是否存在相同卡号
+            if (brazilPlayerAttachBankInfoMapper.selectCount(
+                    new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
+                            .eq(BrazilPlayerAttachBankInfo::getBankCode, bankInfo.getBankCode())
+                            .eq(BrazilPlayerAttachBankInfo::getAgentId, bankInfo.getAgentId())
+                            .ne(BrazilPlayerAttachBankInfo::getId, bankInfo.getId())
+            ) > 0) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1017);
+            }
+            brazilPlayerAttachBankInfoMapper.updateById(bankInfo);
+        }else{
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1104);
+        }
     }
 
     @Override

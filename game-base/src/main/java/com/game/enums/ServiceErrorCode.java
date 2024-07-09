@@ -413,6 +413,10 @@ public enum ServiceErrorCode {
      */
     ERROR1103("1103","Please bind personal information!"),
     /**
+     * 此渠道暂不支持修改银行卡，请联系客服修改
+     */
+    ERROR1104("1104","This channel does not currently support bank card modification. Please contact customer service to modify it!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),
@@ -431,7 +435,7 @@ public enum ServiceErrorCode {
     /**
      * 支付渠道信息未配置
      */
-    ERROR4014("4014", "Pay channel info no config!")
+    ERROR4014("4014", "Pay channel info no config!"),
     ;
 
     public final String errorCode;

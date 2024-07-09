@@ -110,6 +110,13 @@ public class PlayerController {
         return ProResult.success();
     }
 
+    @PostMapping("revisePlayerBankInfo")
+    @ApiOperation(value = "修改银行卡", notes = "修改银行卡")
+    public ProResult<?> revisePlayerBankInfo(@RequestBody @Validated PlayerReviseBankAttachInDto data) {
+        playerService.revisePlayerBankInfo(data);
+        return ProResult.success();
+    }
+
     @PostMapping("addPlayerVirtualInfo")
     @ApiOperation(value = "添加虚拟钱包地址", notes = "添加虚拟钱包地址")
     public ProResult<?> addPlayerVirtualInfo(@RequestBody @Validated PlayerAddVirtualAttachInDto data) {
