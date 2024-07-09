@@ -235,7 +235,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
             //判断手机号是否为空
             if (dto.getChannelType().indexOf("PAY3") != -1) {
                 if (StringUtils.isBlank(player.getPlayerInfo().getMobile()) || player.getPlayerInfo().getMobile().length() < 10) {
-                    throw new ServiceBaseException(ServiceErrorCode.ERROR1103);
+                    throw new ServiceBaseException(ServiceErrorCode.ERROR1102);
                 }
             }
             bankWithdrawalOrder = createBankWithdrawalOrder(dto, playerInfo, brazilPlayerVipInfo, outDto, txId);
