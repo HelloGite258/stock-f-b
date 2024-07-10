@@ -389,18 +389,6 @@ public class PlayerServiceImpl implements PlayerService {
         return num;
     }
 
-    public static void main(String[] args) {
-        String name = "41231231";
-        Pattern pattern = Pattern.compile("^[a-zA-Z0-9_]+[?![0-9~@*()_]+$]");
-        Matcher matcher = pattern.matcher(name);
-        boolean usernameValid = matcher.matches();
-        if (!usernameValid) {
-            log.info("no");
-        } else {
-            log.info("yes");
-        }
-    }
-
     public void checkPlayerAccount(String playerAccount, Long agentId) {
         //用户名正则表达式-大小写英文、数字、下划线且6-15位
         Pattern pattern = Pattern.compile("\\w{6,15}");
@@ -699,6 +687,15 @@ public class PlayerServiceImpl implements PlayerService {
         String url = "account=" + playerInfo.getAccountId() + "&password=" + password + "&salt" + playerInfo.getSalt();
         playerInfo.setSecurityPassword(MD5Util.MD5Encode(url, "utf8"));
         brazilPlayerInfoMapper.updateById(playerInfo);
+    }
+
+    public static void main(String[] args) {
+        String accountId="br06a043d8";
+        String password="123456";
+        String salt="JufBoaUG";
+        String url = "account=" + accountId + "&password=" + password + "&salt" + salt;
+        String pwd=MD5Util.MD5Encode(url, "utf8");
+        log.info(pwd);
     }
 
     @Override
