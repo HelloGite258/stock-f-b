@@ -38,6 +38,7 @@ game:
   bpGameBaseUrl: http://bpg-service/bpg
   pg2GameBaseUrl: http://pg2-service/pg
   liveGameBaseUrl: http://live22-service/live22
+  megaH5GameBaseUrl: http://megah5-service/megaH5
   wcasinoGameBaseUrl: http://wcasino-service/wcasino
 prod-game:
   pgBaseUrl: http://127.0.0.1:8101/pg
@@ -52,4 +53,5 @@ prod-game:
   pg2ProdGameBaseUrl: http://pg2-service/pg
   liveProdGameBaseUrl: http://live22-service/live22
   wcasinoProdGameBaseUrl: http://wcasino-service/wcasino
+  megaH5ProGameBaseUrl: http://megah5-service/megaH5
   payBaseUrl: http://pay-service

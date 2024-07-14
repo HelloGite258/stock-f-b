@@ -88,12 +88,20 @@ public class RegistrationConfigurationServiceImpl implements RegistrationConfigu
         if(configMap.containsKey(WebConfigConstants.REGISTER_CONFIG_BANK_INFO)){
             RegistrationConfigurationOutDto config=configMap.get(WebConfigConstants.REGISTER_CONFIG_BANK_INFO);
             if(config.getDisplayOrNot()&&config.getIsItMandatory()
-                    && StringUtils.isEmpty(dto.getRealName())
-                    && StringUtils.isEmpty(dto.getBankName())
-                    && StringUtils.isEmpty(dto.getBankCode())
-                    && StringUtils.isEmpty(dto.getBankAddress())
+                    && (StringUtils.isEmpty(dto.getBankName())
+                    || StringUtils.isEmpty(dto.getBankCode())
+                    )
             ){
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1056);
+            }
+        }
+        //银行信息
+        if(configMap.containsKey(WebConfigConstants.REGISTER_CONFIG_REAL_NAME)){
+            RegistrationConfigurationOutDto config=configMap.get(WebConfigConstants.REGISTER_CONFIG_REAL_NAME);
+            if(config.getDisplayOrNot()&&config.getIsItMandatory()
+                    && StringUtils.isEmpty(dto.getRealName())
+            ){
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1082);
             }
         }
         //推荐人
