@@ -193,6 +193,9 @@ public class TranscationServiceImpl implements TranscationService {
             case 10://BPG
                 dto.setViewName("game_log_10");
                 break;
+            case 12://Live22
+                dto.setViewName("game_log_12");
+                break;
             default:
                 //throw new ServiceBaseException(ServiceErrorCode.ERROR1026);
                 return null;
