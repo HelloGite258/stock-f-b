@@ -3,6 +3,7 @@ package com.game.business.freeSpins.dto;
 
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+
 import java.math.BigDecimal;
 
 
@@ -15,8 +16,8 @@ public class FreeTurntableRewardsOutDto {
     private Long nextLotteryTime;
 
     @ApiModelProperty(value = "中奖金额")
-    private BigDecimal requiredAmount;
+    private BigDecimal requiredAmount = BigDecimal.ZERO;
 
     @ApiModelProperty(value = "奖励类型")
-    private Integer rewardType;
+    private Integer rewardType = -1;
 }

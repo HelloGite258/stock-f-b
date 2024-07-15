@@ -109,10 +109,8 @@ public class FreeSpinsServiceImpl implements FreeSpinsService {
             ProbabilityRandomOutDto prize = RandomUtil.lottery(probabilityOfWinningList);
             LocalDateTime lotteryTime = LocalDateTime.now();
             LocalDateTime lotteryTimes = lotteryTime.plusHours(cycleTime);
+
             if (prize.getRewardAmount().compareTo(BigDecimal.ZERO) > 0) {
-                freeTurntableRewardsOutDto.setRequiredAmount(prize.getRewardAmount());
-                freeTurntableRewardsOutDto.setRewardType(prize.getRewardType());
-                freeTurntableRewardsOutDto.setNextLotteryTime(ChronoUnit.SECONDS.between(lotteryTime, lotteryTimes));
                 //设置订单id
                 String txId = MD5Util.MD5Encode(playerId + ":" + new Date().getTime(), "utf8");
                 OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
@@ -127,17 +125,17 @@ public class FreeSpinsServiceImpl implements FreeSpinsService {
                 opPlayerBalanceInDto.setOperateSource("Free Spins Reward Amount" + prize.getRewardAmount());
                 //金币 福利日志 修改余额
                 playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
-            }
-            if (prize.getBetAmountLimit().compareTo(BigDecimal.ZERO) > 0) {
-                //增加打码
-                verificationOfWithdrawalLogService.upVerificationOfWithdrawal(
-                        agentId,
-                        playerId,
-                        prize.getRewardAmount(),
-                        BigDecimal.ZERO,
-                        prize.getBetAmountLimit(),
-                        WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_FREE_SPINS,
-                        false);
+                if (prize.getBetAmountLimit().compareTo(BigDecimal.ZERO) > 0) {
+                    //增加打码
+                    verificationOfWithdrawalLogService.upVerificationOfWithdrawal(
+                            agentId,
+                            playerId,
+                            prize.getRewardAmount(),
+                            BigDecimal.ZERO,
+                            prize.getBetAmountLimit(),
+                            WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_FREE_SPINS,
+                            false);
+                }
             }
             //添加摇奖记录
             freeSpinsMapper.setPlayerDrawsNumber(agentId, playerId,
@@ -146,6 +144,9 @@ public class FreeSpinsServiceImpl implements FreeSpinsService {
                     prize.getRewardAmount().compareTo(BigDecimal.ZERO) > 0 ? 1 : 0,
                     lotteryTimes,
                     lotteryTime);
+            freeTurntableRewardsOutDto.setRequiredAmount(prize.getRewardAmount());
+            freeTurntableRewardsOutDto.setRewardType(prize.getRewardType());
+            freeTurntableRewardsOutDto.setNextLotteryTime(ChronoUnit.SECONDS.between(lotteryTime, lotteryTimes));
         }
         return freeTurntableRewardsOutDto;
     }
