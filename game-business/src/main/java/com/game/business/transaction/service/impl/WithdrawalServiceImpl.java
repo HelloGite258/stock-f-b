@@ -133,6 +133,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         // 获取玩家vip等级
         BrazilPlayerVipInfo brazilPlayerVipInfo = brazilPlayerVipInfoMapper.selectOne(new LambdaQueryWrapper<BrazilPlayerVipInfo>()
                 .le(BrazilPlayerVipInfo::getLevelUpDepositAmount, playerInfo.getGrowthValue())
+                .eq(BrazilPlayerVipInfo::getAgentId,player.getAgentId())
                 .orderByDesc(BrazilPlayerVipInfo::getLevelUpDepositAmount).last(" LIMIT 1"));
         if (brazilPlayerVipInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1048);
