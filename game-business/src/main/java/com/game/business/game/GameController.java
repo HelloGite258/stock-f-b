@@ -1,10 +1,12 @@
 package com.game.business.game;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.game.business.base.job.GamePrizeJob;
 import com.game.business.game.brand.GameBrandService;
 import com.game.business.game.dto.*;
 import com.game.common.annotation.token.PassToken;
 import com.game.config.ThreadLocalUserData;
+import com.game.utils.RedisUtil;
 import com.game.utils.StringUtils;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
@@ -127,5 +129,18 @@ public class GameController {
     public ProResult<List<GameRtpGameInfoOutDto>> queryRtpGameList() {
         return ProResult.success(gameService.queryRtpGameList(ThreadLocalUserData.getAgent().getId()));
     }
+
+
+    @Resource
+    private RedisUtil redisUtil;
+
+    @PassToken
+    @ApiOperation(value = "JACKPOT-设置扣减奖池概率", notes = "JACKPOT-设置扣减奖池概率")
+    @GetMapping("setJackpotRate")
+    public ProResult<?> setJackpotRate(@RequestParam Integer rate) {
+        redisUtil.set(GamePrizeJob.gamePrizePoolKey_debutOdd,rate);
+        return ProResult.success();
+    }
+
 
 }

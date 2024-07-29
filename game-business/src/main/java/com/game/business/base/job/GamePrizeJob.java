@@ -27,6 +27,10 @@ public class GamePrizeJob{
 
     public static String gamePrizePoolKey="GAME:FB:PRIZE_POOL";
 
+
+    //随机扣除奖金池概率key
+    public static String gamePrizePoolKey_debutOdd="GAME:FB:PRIZE_POOL_debutOdd";
+
     @Scheduled(cron = "0/5 * * * * *")
     public void executeErrorTransferInOrder()  {
         Map<String,Integer> cMap=new HashMap<String,Integer>(){
@@ -44,7 +48,9 @@ public class GamePrizeJob{
             BigDecimal gamePrizePoolAmount=obj==null?new BigDecimal(RandomUtils.getRandomNum(1000000*odds,10000000*odds)):new BigDecimal(obj.toString());
             //判断增减
             Integer addOrdebut=RandomUtils.getRandomNum(1,10);
-            if((addOrdebut<=4)&&randomNum.compareTo(gamePrizePoolAmount)==-1){
+            Object debutObj=redisUtil.get(gamePrizePoolKey_debutOdd);
+            Integer debutVal=debutObj==null?5:Integer.valueOf(debutObj.toString());
+            if((addOrdebut<=debutVal)&&randomNum.compareTo(gamePrizePoolAmount)==-1){
                 gamePrizePoolAmount=gamePrizePoolAmount.subtract(randomNum.multiply(new BigDecimal(3)));
                 if(gamePrizePoolAmount.compareTo(BigDecimal.ZERO)<1){
                     gamePrizePoolAmount=BigDecimal.ZERO;
