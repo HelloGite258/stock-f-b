@@ -72,7 +72,9 @@ public class RedMoneyServiceImpl implements RedMoneyService{
         RedMoneyParamDto paramDto = JSONArray.parseArray(outDto.getParams(), RedMoneyParamDto.class).get(0);
         dto.setParamDto(paramDto);
         dto.setCarouseId(outDto.getId());
-        List<String> times=paramDto.getTriggerTime();
+        String  timestr=paramDto.getTriggerTime();
+        String[] pathArr = (timestr.substring(1, timestr.length() - 1)).split(",");
+        List<String> times=Arrays.asList(pathArr);
         //今日日期
         String nowDate=TimeUtils.getNowTime();
         Long avgTime=null;//差值
