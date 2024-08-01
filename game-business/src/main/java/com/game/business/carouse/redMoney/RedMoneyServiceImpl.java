@@ -82,7 +82,7 @@ public class RedMoneyServiceImpl implements RedMoneyService{
         //遍历时间集合-排序
         List<Long> dateList=new ArrayList<>();
         for (String time : times) {
-            String formatTime=nowDate+" "+time+":00";
+            String formatTime=nowDate+" "+time.replaceAll("\"","")+":00";
             Date configDate= TimeUtils.strToDate2(formatTime);
             dateList.add(configDate.getTime());
         }
