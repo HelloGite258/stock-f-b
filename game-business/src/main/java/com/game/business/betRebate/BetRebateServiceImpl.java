@@ -15,7 +15,7 @@ import com.game.err.ServiceBaseException;
 import com.game.utils.MD5Util;
 import com.game.utils.StringUtils;
 import com.game.utils.TimeQueryUtil;
-import org.jeecg.modules.brazil.carouse.dto.rewardParam.depositBonus.DepositBonusParametersDto;
+import org.jeecg.modules.brazil.carouse.dto.rewardParam.betReward.BetBonusParametersDto;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
 import org.jeecg.modules.system.entity.brazil.BrazilGameCarouseInfo;
@@ -70,15 +70,15 @@ public class BetRebateServiceImpl implements BetRebateService {
         TimeQueryUtil.TimeQuery timeQuery = TimeQueryUtil.timeQuery(1);
         BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_BET_REBATE, agentId, 1);
         //参数列表
-        List<DepositBonusParametersDto> parmList = JSONArray.parseArray(brazilGameCarouseInfo.getParams(), DepositBonusParametersDto.class);
-        DepositBonusParametersDto dto = parmList.get(betRebateInDto.getRewardLevel() - 1);
+        List<BetBonusParametersDto> parmList = JSONArray.parseArray(brazilGameCarouseInfo.getParams(), BetBonusParametersDto.class);
+        BetBonusParametersDto dto = parmList.get(betRebateInDto.getRewardLevel() - 1);
         if (dto == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1030);
         }
         QueryPlayerPageListOutDto queryPlayerPageListOutDto = ThreadLocalUserData.getUser().getPlayerInfo();
         //当日投注
         BigDecimal bettingToday = betRebateMapper.getBettingToday(agentId, queryPlayerPageListOutDto.getId(), timeQuery.getStartTime());
-        if (bettingToday.compareTo(dto.getDepositAmountLimit()) > -1) {
+        if (bettingToday.compareTo(dto.getBetLimit()) > -1) {
             //判断玩家领取次数
             Integer clickNum = brazilWelfareDeliveryLogsMapper.queryClickNumByCarouse(brazilGameCarouseInfo.getActivityType(), betRebateInDto.getRewardLevel(), queryPlayerPageListOutDto.getId(), timeQuery.getStartTime());
             if (clickNum > 0) {
@@ -100,7 +100,7 @@ public class BetRebateServiceImpl implements BetRebateService {
             opPlayerBalanceInDto.setCarouseType(brazilGameCarouseInfo.getActivityType());
             opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_CAROUSE_TYPE_BET_REBATE);
             opPlayerBalanceInDto.setOperator("Daily Player Bet Rebate Activity");
-            opPlayerBalanceInDto.setOperateSource("Total bets " + dto.getDepositAmountLimit());
+            opPlayerBalanceInDto.setOperateSource("Total bets " + dto.getBetLimit());
             opPlayerBalanceInDto.setRewardLevel(betRebateInDto.getRewardLevel());
             opPlayerBalanceInDto.setTransactionId(txId);
             opPlayerBalanceInDto.setClickIp(ThreadLocalUserData.getUserIp());
