@@ -206,6 +206,7 @@ public class DepositServiceImpl implements DepositService {
         log.setJoinDepositCarouse(dto.getJoinCarouse());
         log.setPlayerIp(ThreadLocalUserData.getUserIp());
         log.setDeviceId(ThreadLocalUserData.getUser().getDeviceInfo().getDeviceId());
+        log.setOperateSource(dto.getOperateSource());
         brazilTranscationLogInfoMapper.insert(log);
         //返回dto
         return new QueryDwDetailInfoOutDto(log);
@@ -288,6 +289,7 @@ public class DepositServiceImpl implements DepositService {
         reqData.put("playerIp", ThreadLocalUserData.getUserIp());
         reqData.put("homeUrl", dto.getHomeUrl());
         reqData.put("payChannel","18002");
+        reqData.put("operateSource",dto.getOperateSource());
         HttpEntity<JSONObject> httpEntity = new HttpEntity<JSONObject>(reqData, headers);
         try {
             ResponseEntity<JSONObject> rsp = restTemplate.exchange(reqUrl, HttpMethod.POST, httpEntity, JSONObject.class);
@@ -328,6 +330,7 @@ public class DepositServiceImpl implements DepositService {
         reqData.put("deviceId", ThreadLocalUserData.getUser().getDeviceInfo().getDeviceId());
         reqData.put("businessType", dto.getChannelType().replace("PAY3-",""));
         reqData.put("name", player.getCustId().replaceAll("_",""));
+        reqData.put("operateSource",dto.getOperateSource());
         HttpEntity<JSONObject> httpEntity = new HttpEntity<JSONObject>(reqData, headers);
         try {
             ResponseEntity<JSONObject> rsp = restTemplateOfServe.exchange(reqUrl, HttpMethod.POST, httpEntity, JSONObject.class);
@@ -369,6 +372,7 @@ public class DepositServiceImpl implements DepositService {
         reqData.put("homeUrl", dto.getHomeUrl());
         reqData.put("payChannel", dto.getChannelType());
         reqData.put("payType", dto.getChannelType().contains("VNPAY1")?2:1);
+        reqData.put("operateSource",dto.getOperateSource());
         HttpEntity<JSONObject> httpEntity = new HttpEntity<JSONObject>(reqData, headers);
         try {
             ResponseEntity<JSONObject> rsp = restTemplateOfServe.exchange(reqUrl, HttpMethod.POST, httpEntity, JSONObject.class);
@@ -408,6 +412,7 @@ public class DepositServiceImpl implements DepositService {
         reqData.put("playerIp", ThreadLocalUserData.getUserIp());
         reqData.put("deviceId", ThreadLocalUserData.getUser().getDeviceInfo().getDeviceId());
         reqData.put("homeUrl", dto.getHomeUrl());
+        reqData.put("operateSource",dto.getOperateSource());
         String channel="104001";
         switch ( dto.getChannelType()){
             case "PAY2":

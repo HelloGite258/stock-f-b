@@ -39,6 +39,9 @@ public class DepositInDto {
     @ApiModelProperty(value = "玩家游玩网站")
     String homeUrl;
 
+    @ApiModelProperty(value = "操作来源")
+    Integer operateSource;
+
     public String getChannelType() {
         return StringUtils.isNotBlank(channelType)?channelType.toUpperCase(Locale.ROOT).replaceAll(" ",""):channelType;
     }
