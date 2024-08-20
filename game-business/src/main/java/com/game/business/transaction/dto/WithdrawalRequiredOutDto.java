@@ -12,13 +12,13 @@ public class WithdrawalRequiredOutDto {
     /**
      * 打码要求总量
      */
-/*    @ApiModelProperty(value = "打码要求总量")
+    @ApiModelProperty(value = "打码要求总量")
     private BigDecimal total;
-    *//**
+    /**
      * 打码要求剩余量
-     *//*
+     */
     @ApiModelProperty(value = "打码要求剩余量")
-    private BigDecimal remainder;*/
+    private BigDecimal remainder;
     /**
      * 提现金额最低
      */
