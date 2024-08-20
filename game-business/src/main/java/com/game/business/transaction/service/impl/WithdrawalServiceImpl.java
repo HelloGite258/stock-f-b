@@ -465,7 +465,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         dto.setWithdrawalMax(limitInfo.getWithdrawMax());
         VerificationOfWithdrawalValueMapOutDto verificationOfWithdrawalValue = verificationOfWithdrawalLogMapper.getVerificationOfWithdrawalValue(player.getPlayerId(), agent.getId());
         dto.setTotal(verificationOfWithdrawalValue.getTotal());
-        dto.setRemainder(verificationOfWithdrawalValue.getRemainder());
+//        dto.setRemainder(verificationOfWithdrawalValue.getRemainder());
         BrazilPlayerWalletInfo playerWalletInfo = playerWalletInfoService.getOne(new LambdaQueryWrapper<BrazilPlayerWalletInfo>()
                 .eq(BrazilPlayerWalletInfo::getPlayerId, player.getPlayerId()));
         dto.setFreeWithdrawalFee(playerWalletInfo.getWithdrawalFreeLimit());
