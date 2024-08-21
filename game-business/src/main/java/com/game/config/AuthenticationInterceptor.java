@@ -13,7 +13,6 @@ import com.game.utils.PlayerLoginUtils;
 import com.game.utils.RedisUtil;
 import com.game.utils.StringUtils;
 import com.game.utils.login.dto.PlayerRedisEntity;
-import org.jeecg.modules.brazil.config.BrazilMaintainConfigService;
 import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
 import org.jeecg.modules.system.mapper.brazil.BrazilAgentGameDomainNameBaseMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
@@ -50,8 +49,6 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
     @Resource
     private BrazilPlayerInfoMapper brazilPlayerInfoMapper;
 
-    @Resource
-    private BrazilMaintainConfigService brazilMaintainConfigService;
 
     @Resource
     RedisUtil redisUtil;
@@ -75,6 +72,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         response.setHeader("Access-Control-Max-Age", "3600");
         response.setHeader("Access-Control-Allow-Headers", "Origin,X-Requested-With,Content-Type,X-T,Authorization");
         response.setHeader("Access-Control-Allow-Credentials", "true");
+        String url=request.getRequestURI();
         log.info("origin:{} ----> url:{} -- ip:{} -- getIP:{}", origin, request.getRequestURI(), ip,ThreadLocalUserData.getUserIp());
         if ("OPTIONS".equals(request.getMethod())) {
             response.setStatus(HttpServletResponse.SC_OK);
@@ -96,7 +94,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         Object object=redisUtil.get(maintainCacheKey);
         if(object!=null){
             MaintainConfigOutDto data=JSONObject.parseObject(object.toString(),MaintainConfigOutDto.class);
-            if(data!=null&&data.getIsMaintain()){
+            if(data!=null&&data.getIsMaintain()&&!url.contains("MaintainData")){
                 throw new ServiceBaseException(ServiceErrorCode.ERROR999);
             }
         }
