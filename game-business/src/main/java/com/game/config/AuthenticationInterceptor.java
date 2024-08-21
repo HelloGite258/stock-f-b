@@ -2,6 +2,7 @@ package com.game.config;
 
 
 import com.alibaba.fastjson.JSONObject;
+import com.game.business.webConfig.dto.out.MaintainConfigOutDto;
 import com.game.common.annotation.token.PassToken;
 import com.game.common.constant.StaticConstant;
 import com.game.enums.ServiceErrorCode;
@@ -12,6 +13,7 @@ import com.game.utils.PlayerLoginUtils;
 import com.game.utils.RedisUtil;
 import com.game.utils.StringUtils;
 import com.game.utils.login.dto.PlayerRedisEntity;
+import org.jeecg.modules.brazil.config.BrazilMaintainConfigService;
 import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
 import org.jeecg.modules.system.mapper.brazil.BrazilAgentGameDomainNameBaseMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
@@ -47,6 +49,9 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
     BrazilAgentGameDomainNameBaseMapper brazilAgentGameDomainNameBaseMapper;
     @Resource
     private BrazilPlayerInfoMapper brazilPlayerInfoMapper;
+
+    @Resource
+    private BrazilMaintainConfigService brazilMaintainConfigService;
 
     @Resource
     RedisUtil redisUtil;
@@ -85,6 +90,15 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         // 如果不是映射到方法直接通过
         if (!(handler instanceof HandlerMethod)) {
             return true;
+        }
+        //维护信息查询
+        final  String maintainCacheKey="FB:MAINTAIN";
+        Object object=redisUtil.get(maintainCacheKey);
+        if(object!=null){
+            MaintainConfigOutDto data=JSONObject.parseObject(object.toString(),MaintainConfigOutDto.class);
+            if(data!=null&&data.getIsMaintain()){
+                throw new ServiceBaseException(ServiceErrorCode.ERROR999);
+            }
         }
         if (origin != null && !origin.isEmpty()) {
             AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(origin);

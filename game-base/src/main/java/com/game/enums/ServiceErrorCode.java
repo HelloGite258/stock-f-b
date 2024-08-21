@@ -421,6 +421,10 @@ public enum ServiceErrorCode {
      */
     ERROR500("500", "System error!"),
     /**
+     * 系统维护中，请稍后
+     */
+    ERROR999("999", "The system is under maintenance, please wait!"),
+    /**
      * 未登录
      */
     ERROR4011("4011", "Not Login!"),
