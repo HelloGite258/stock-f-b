@@ -4,6 +4,7 @@ import com.YLZ.game.constants.CacheConstant;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.fasterxml.jackson.databind.util.BeanUtil;
+import com.game.business.webConfig.dto.out.MaintainConfigOutDto;
 import com.game.business.webConfig.dto.out.WebConfigOutDto;
 import com.game.business.webConfig.dto.out.WebNavigationButtonInfoOutDto;
 import com.game.business.webConfig.mapper.WebConfigMapper;
@@ -80,6 +81,23 @@ public class WebConfigServiceImpl implements WebConfigService{
             }
         }
         return outList;
+    }
+
+    final  String maintainCacheKey="FB:MAINTAIN";
+
+    @Override
+    public MaintainConfigOutDto queryMaintainData() {
+        Object object=redisUtil.get(maintainCacheKey);
+        MaintainConfigOutDto data=new MaintainConfigOutDto();
+        if(object!=null){
+            data=JSONObject.parseObject(object.toString(),MaintainConfigOutDto.class);
+        }
+        return data;
+    }
+
+    @Override
+    public void changeMaintainData(MaintainConfigOutDto data) {
+        redisUtil.set(maintainCacheKey,JSONObject.toJSONString(data));
     }
 
 }

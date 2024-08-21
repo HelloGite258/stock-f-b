@@ -2,6 +2,7 @@ package com.game.business.webConfig;
 
 import com.game.business.registration.RegistrationConfigurationService;
 import com.game.business.registration.dto.out.RegistrationConfigurationOutDto;
+import com.game.business.webConfig.dto.out.MaintainConfigOutDto;
 import com.game.business.webConfig.dto.out.WebConfigOutDto;
 import com.game.business.webConfig.dto.out.WebNavigationButtonInfoOutDto;
 import com.game.common.annotation.token.PassToken;
@@ -12,9 +13,8 @@ import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
 import javax.annotation.Resource;
 import java.util.HashMap;
 import java.util.List;
@@ -74,5 +74,20 @@ public class WebConfigController {
     public ProResult<List<WebNavigationButtonInfoOutDto>> queryWebNavigationButtonInfo() {
         return ProResult.success(webConfigService.queryWebNavigationButtonInfo());
     }
+
+    @PassToken
+    @GetMapping("/queryMaintainData")
+    @ApiOperation(value = "网站维护配置", notes = "网站维护配置")
+    public ProResult<MaintainConfigOutDto> queryMaintainData() {
+        return ProResult.success(webConfigService.queryMaintainData());
+    }
+    @PassToken
+    @PostMapping("/changeMaintainData")
+    @ApiOperation(value = "网站维护配置", notes = "网站维护配置")
+    public ProResult<?> changeMaintainData(@RequestBody MaintainConfigOutDto data) {
+        webConfigService.changeMaintainData(data);
+        return ProResult.success();
+    }
+
 
 }
