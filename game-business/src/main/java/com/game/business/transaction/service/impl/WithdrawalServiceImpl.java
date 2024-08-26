@@ -133,7 +133,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         // 获取玩家vip等级
         BrazilPlayerVipInfo brazilPlayerVipInfo = brazilPlayerVipInfoMapper.selectOne(new LambdaQueryWrapper<BrazilPlayerVipInfo>()
                 .le(BrazilPlayerVipInfo::getLevelUpDepositAmount, playerInfo.getGrowthValue())
-                .eq(BrazilPlayerVipInfo::getAgentId,player.getAgentId())
+                .eq(BrazilPlayerVipInfo::getAgentId, player.getAgentId())
                 .orderByDesc(BrazilPlayerVipInfo::getLevelUpDepositAmount).last(" LIMIT 1"));
         if (brazilPlayerVipInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1048);
@@ -304,6 +304,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         if (!bankInfoService.queryWithdrawAvailable(player.getAgentId(), playerAttachBankInfo.getBankName())) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1037);
         }
+
         // 生成订单信息
         BrazilTranscationLogInfo log = new BrazilTranscationLogInfo();
         log.setOperateTime(reqDate);
@@ -323,6 +324,18 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         log.setTargetSourceBankAccountPix(playerAttachBankInfo.getPix());
         log.setTransactionId(txid);
         log.setProcessGroupIdx(player.getPlayerGroup());
+
+        BigDecimal totalIn = BigDecimal.ZERO;
+        BigDecimal totalOut = dto.getWithdrawalAmount();
+        if (player.getTotalin() != null) {
+            totalIn = totalIn.add(player.getTotalin());
+        }
+
+        if (player.getTotalout() != null) {
+            totalOut = totalOut.add(player.getTotalout());
+        }
+
+        log.setRiskOrder(totalOut.compareTo(totalIn.multiply(new BigDecimal(3))) > -1);
 
         // 设置提现手续费
         BigDecimal withdrawFree = dto.getWithdrawalAmount().multiply(brazilPlayerVipInfo.getCommission()
