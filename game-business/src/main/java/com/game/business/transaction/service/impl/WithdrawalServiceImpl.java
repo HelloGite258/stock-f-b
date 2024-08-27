@@ -167,7 +167,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1028);
         }
         //博主玩家不校验打码
-        if (playerInfo.getPlayerRole() == null || playerInfo.getPlayerRole() != 3) {
+        //if (playerInfo.getPlayerRole() == null || playerInfo.getPlayerRole() != 3) {
             //必须充值校验
             if (playerInfo.getTotalin() == null || playerInfo.getTotalin().compareTo(BigDecimal.ZERO) < 1) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1077);
@@ -197,7 +197,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
                 BigDecimal num = verificationOfWithdrawalLogService.buildWithdrawVerifyLog(playerInfo);
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1029.toString(), num.toString());
             }
-        }
+        //}
 
 
         // 设置订单id
