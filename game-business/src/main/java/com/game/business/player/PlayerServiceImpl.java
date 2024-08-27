@@ -184,6 +184,10 @@ public class PlayerServiceImpl implements PlayerService {
         playerInfoData.setLockFlag(0);
         playerInfoData.setStatus(StaticConstant.STATUS_NORMAL);
         playerInfoData.setDelFlag(0);
+        playerInfoData.setTelegram(dto.getTelegram());
+        playerInfoData.setWhatsApp(dto.getWhatsapp());
+        playerInfoData.setFacebook(dto.getFacebook());
+        playerInfoData.setInstagram(dto.getInstagram());
         //playerInfoData.setRegisterTime(TimeUtils.dateToStr(new Date()));
         if (StringUtils.isNotBlank(dto.getRealName())) {
             playerInfoData.setRealName(dto.getRealName());
