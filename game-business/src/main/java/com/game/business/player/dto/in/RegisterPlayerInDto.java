@@ -30,6 +30,11 @@ public class RegisterPlayerInDto extends org.jeecg.modules.system.dto.RegisterPl
 
     LoginDeviceInfo loginDeviceInfo;
 
+    String telegram;
+    String facebook;
+    String instagram;
+    String whatsapp;
+
 
     public Integer getVerificationType() {
         return verificationType==null?0:verificationType;

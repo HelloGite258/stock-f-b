@@ -183,8 +183,10 @@ public class RedMoneyServiceImpl implements RedMoneyService{
             //获取活动配置
             RedMoneyParamDto paramDto=outDto.getParamDto();
             //随机奖励金额
-            rewardMoney= RandomUtils.makeRandom(Float.parseFloat(paramDto.getMinReward().toString()),Float.parseFloat(paramDto.getMaxReward().toString()),0);
-
+            rewardMoney= RandomUtils.makeRandom(Float.parseFloat(paramDto.getMinReward().toString()),Float.parseFloat(paramDto.getMaxReward().toString()),2);
+            if(rewardMoney.compareTo(BigDecimal.ZERO)==0){
+                return BigDecimal.ZERO;
+            }
             //操作玩家余额
             OpPlayerBalanceInDto dto=new OpPlayerBalanceInDto();
             //设置订单id

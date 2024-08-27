@@ -49,6 +49,34 @@ public class RegistrationConfigurationServiceImpl implements RegistrationConfigu
         if (configMap==null||configMap.size()==0){
             return;
         }
+        //telegram验证
+        if(configMap.containsKey(WebConfigConstants.REGISTER_CONFIG_TELEGRAM)){
+            RegistrationConfigurationOutDto config=configMap.get(WebConfigConstants.REGISTER_CONFIG_TELEGRAM);
+            if(config.getDisplayOrNot()&&config.getIsItMandatory()&& StringUtils.isEmpty(dto.getTelegram())){
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1054);
+            }
+        }
+        //facebook验证
+        if(configMap.containsKey(WebConfigConstants.REGISTER_CONFIG_FACEBOOK)){
+            RegistrationConfigurationOutDto config=configMap.get(WebConfigConstants.REGISTER_CONFIG_FACEBOOK);
+            if(config.getDisplayOrNot()&&config.getIsItMandatory()&& StringUtils.isEmpty(dto.getFacebook())){
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1054);
+            }
+        }
+        //instagram验证
+        if(configMap.containsKey(WebConfigConstants.REGISTER_CONFIG_INSTAGRAM)){
+            RegistrationConfigurationOutDto config=configMap.get(WebConfigConstants.REGISTER_CONFIG_INSTAGRAM);
+            if(config.getDisplayOrNot()&&config.getIsItMandatory()&& StringUtils.isEmpty(dto.getInstagram())){
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1054);
+            }
+        }
+        //whatsapp验证
+        if(configMap.containsKey(WebConfigConstants.REGISTER_CONFIG_WHATSAPP)){
+            RegistrationConfigurationOutDto config=configMap.get(WebConfigConstants.REGISTER_CONFIG_WHATSAPP);
+            if(config.getDisplayOrNot()&&config.getIsItMandatory()&& StringUtils.isEmpty(dto.getWhatsapp())){
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1054);
+            }
+        }
         //手机验证
         if(configMap.containsKey(WebConfigConstants.REGISTER_CONFIG_MOBILE)){
             RegistrationConfigurationOutDto config=configMap.get(WebConfigConstants.REGISTER_CONFIG_MOBILE);
