@@ -8,4 +8,20 @@
         where agent_id=${agentId} and available = true
         order by sort asc
     </select>
+
+    <select id="queryInvitePlayerTotalDeposit" resultType="decimal">
+        select ifnull(sum(gopi.totalin),0)
+        from game_oc_player_info as gopi
+        right join game_oc_player_referral_info as gopri on gopri.player_id = gopi.id
+        where gopri.parent_player_id = ${playerId}
+        for update
+    </select>
+
+    <select id="queryTotalRewardAmountByCarouse" resultType="com.game.business.carouse.dto.out.InviteDepositRewardDto">
+        select  ifnull(sum(operate_amount),0) as receivedRewardAmount,ifnull(sum(total_deposit_amount),0) as receiveDepositAmount
+        from game_oc_welfare_distribution_log
+        where player_id=${playerId} and welfare_type=${carouseType} and `status`=1
+        for update
+    </select>
+
 </mapper>

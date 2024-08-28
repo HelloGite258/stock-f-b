@@ -100,6 +100,7 @@ public class BrazilPlayerWalletInfoServiceImpl extends ServiceImpl<BrazilPlayerW
             deliveryLog.setRewardLevel(dto.getRewardLevel());
             deliveryLog.setClickIp(dto.getClickIp());
             deliveryLog.setDeviceId(dto.getDeviceId());
+            deliveryLog.setTotalDepositAmount(dto.getDepositAmount());
             welfareDeliveryLogsMapper.insert(deliveryLog);
             outDto.setId(deliveryLog.getId());
         }
