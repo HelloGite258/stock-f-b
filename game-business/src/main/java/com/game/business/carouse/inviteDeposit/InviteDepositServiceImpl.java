@@ -83,15 +83,19 @@ public class InviteDepositServiceImpl implements InviteDepositService{
             return dto;
         }
         try {
+            BigDecimal accumulatedAmount=BigDecimal.ZERO;
+            if(param.getAccumulatedAmount()!=null){
+                accumulatedAmount=param.getAccumulatedAmount();
+            }
             Long playerId=ThreadLocalUserData.getUser().getPlayerId();
-            BigDecimal totalDepoitAmount = gameCarouseInfoMapper.queryInvitePlayerTotalDeposit(playerId);
+            BigDecimal totalDepoitAmount = gameCarouseInfoMapper.queryInvitePlayerTotalDeposit(playerId,accumulatedAmount);
             InviteDepositRewardDto rewardDto = gameCarouseInfoMapper.queryTotalRewardAmountByCarouse(BaseConstants.CAROUSE_TYPE_INVITE_DEPOSIT,playerId);
             //计算可领取的奖励金额
-            if(totalDepoitAmount.compareTo(BigDecimal.ZERO)==1&& param.getRewardMoneyRate().compareTo(BigDecimal.ZERO)==1){
+            if(totalDepoitAmount.compareTo(BigDecimal.ZERO) > 0 && param.getRewardMoneyRate().compareTo(BigDecimal.ZERO) > 0){
                 //累充-已领取的充值金额
                 BigDecimal depositAmount=totalDepoitAmount.subtract(rewardDto.getReceiveDepositAmount());
                 dto.setDepositAmount(depositAmount);
-                if(depositAmount.compareTo(BigDecimal.ZERO)==1){
+                if(depositAmount.compareTo(BigDecimal.ZERO) > 0){
                     BigDecimal rewardAmount=depositAmount.multiply(param.getRewardMoneyRate().divide(new BigDecimal(100),2,BigDecimal.ROUND_HALF_DOWN));
                     dto.setRewardAmount(rewardAmount);
                 }
@@ -100,6 +104,8 @@ public class InviteDepositServiceImpl implements InviteDepositService{
             dto.setReceivedRewardAmount(rewardDto.getReceivedRewardAmount());
             dto.setCarouseId(carouseInfo.getId());
             dto.setBetAmountLimit(param.getBetAmountLimit());
+            dto.setAccumulatedAmount(param.getAccumulatedAmount());
+            dto.setRewardMoneyRate(param.getRewardMoneyRate());
             return dto;
         }catch (ServiceBaseException e){
             if(!e.getErrorId().equals(ServiceErrorCode.ERROR4013.toString())){
