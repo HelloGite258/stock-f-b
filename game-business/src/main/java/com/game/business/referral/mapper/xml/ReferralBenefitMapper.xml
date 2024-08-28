@@ -27,7 +27,7 @@
                (totalRevenue - lowerLevelBenefits)            as otherIncome
         from ((SELECT count(1) as changePlayerInfoCount
                FROM game_oc_player_referral_info
-               where json_contains(path -> '$[*]', cast(concat('[', #{playerId}, ']') as json))
+               where parent_player_id = #{playerId}
                  and player_id != #{playerId}
                  and deduct_status = false) as changePlayerInfoCount,
             (SELECT count(1) as effectivePlayerCount
@@ -65,7 +65,7 @@
                 and gopri.parent_player_id = #{playerId}
             </if>
             <if test="agentId!=null">
-                and gosbhl.agent_id = ${agentId}
+                and gosbhl.agent_id = #{agentId}
             </if>
         </where>
         ) as alltb
@@ -172,20 +172,21 @@
     <select id="getPlayersSubordinateSummary"
             resultType="com.game.business.referral.dto.ContributingUsersOutDtoSummary">
         select
-        sum(if(parent_player_info_pkid = #{playerId},1,0)) as directSubordinates,
-        sum(if(parent_player_info_pkid = #{playerId},0,1)) as otherSubordinates,
-        sum(if(parent_player_info_pkid = #{playerId},referral_amount,0)) as directSubordinatesContribution,
-        sum(if(parent_player_info_pkid = #{playerId},amount,0)) as directSubordinatesBetting,
-        sum(if(parent_player_info_pkid = #{playerId},0,referral_amount)) as otherSubordinatesContribution,
-        sum(if(parent_player_info_pkid = #{playerId},0,amount)) as otherSubordinatesBetting
+        ifnull(sum(if(parent_player_id = #{playerId},1,0)),0) as directSubordinates,
+        ifnull(sum(if(parent_player_id = #{playerId},referral_amount,0)),0) as directSubordinatesContribution,
+        ifnull(sum(if(parent_player_id = #{playerId},amount,0)),0) as directSubordinatesBetting,
+        ifnull(sum(if(parent_player_id = #{playerId},0,1)),0) as otherSubordinates,
+        ifnull(sum(if(parent_player_id = #{playerId},0,referral_amount)),0) as otherSubordinatesContribution,
+        ifnull(sum(if(parent_player_id = #{playerId},0,amount)),0) as otherSubordinatesBetting
         from(select
-        gorb.parent_player_info_pkid,
+        gopri.parent_player_id,
         gorb.player_info_pkid,
         ifnull(sum(gopi.bet_sum_value),0) as amount,
         ifnull(sum(gorb.referral_amount),0) as referral_amount
         from
         game_oc_referral_benefit_info gorb
         left join game_oc_player_info gopi on gopi.id = gorb.player_info_pkid
+        left join game_oc_player_referral_info gopri on gorb.player_info_pkid=gopri.player_id
         <where>
             gorb.parent_player_info_pkid = #{playerId}
             <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
@@ -194,7 +195,7 @@
             and gopi.register_time between concat(#{playerInDto.startTime},' 00:00:00') and
             concat(#{playerInDto.endTime},' 23:59:59')
         </where>
-        group by gorb.parent_player_info_pkid,gorb.player_info_pkid)tablea
+        group by gopri.parent_player_id,gorb.player_info_pkid)tablea
     </select>
 
     <select id="getPlayerSubordinate" resultType="com.game.business.referral.dto.PlayerSubordinateOutDto">
@@ -208,7 +209,7 @@
         left join game_oc_player_info gopi on gopi.id = gopri.player_id
         <where>
             gopri.deduct_status = false
-            and json_contains(gopri.path -> '$[*]',cast( concat('[',#{playerId},']') as json ))
+            and gopri.parent_player_id = #{playerId}
             and gopri.player_id != #{playerId}
             <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
                 and gopi.cust_id = #{playerInDto.playerId}
@@ -237,7 +238,7 @@
             gopri.deduct_status = false
             and gotl.operate_status = 1
             and gotl.order_type = 1
-            and json_contains(gopri.path -> '$[*]',cast( concat('[',#{playerId},']') as json ))
+            and gopri.parent_player_id = #{playerId}
             and gopri.player_id != #{playerId}
             <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
                 and gopi.cust_id = #{playerInDto.playerId}
@@ -284,7 +285,7 @@
         left join game_oc_player_info gopi on gopi.id = gopri.player_id
         <where>
             gopri.deduct_status = false
-            and json_contains(gopri.path -> '$[*]',cast( concat('[',#{playerId},']') as json ))
+            and gopri.parent_player_id = #{playerId}
             and gopri.player_id != #{playerId}
             <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
                 and gopi.cust_id = #{playerInDto.playerId}
@@ -315,7 +316,7 @@
             <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
                 and gopi.cust_id = #{playerInDto.playerId}
             </if>
-            and sum_date between #{playerInDto.startTime} and #{playerInDto.endTime}
+            and gosbhl.sum_date between #{playerInDto.startTime} and #{playerInDto.endTime}
         </where>
         group by gopi.cust_id,gopi.id,gopi.status
         ) as alltb
@@ -347,7 +348,7 @@
         <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
             and gopi.cust_id = #{playerInDto.playerId}
         </if>
-        and sum_date between #{playerInDto.startTime} and #{playerInDto.endTime}) as combined_column,
+        and gosbhl.sum_date between #{playerInDto.startTime} and #{playerInDto.endTime}) as combined_column,
         ifnull(sum(bet_in_amount),0) - ifnull(sum(bet_in_amount_cancel),0) AS totalBetting,
         ifnull(sum(bet_out_amount),0) - ifnull(sum(bet_in_amount),0) - ifnull(sum(bet_in_amount_cancel),0) AS
         totalWinLose
@@ -355,11 +356,11 @@
         left join game_oc_player_referral_info gopri on gosbhl.player_id = gopri.player_id
         left join game_oc_player_info gopi on gopi.id = gopri.player_id
         where gopri.deduct_status = false
-        and json_contains(path -> '$[*]',cast( concat('[',#{playerId},']') as json ))
+        and gopri.parent_player_id = #{playerId}
         <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
             and gopi.cust_id = #{playerInDto.playerId}
         </if>
-        and sum_date between #{playerInDto.startTime} and #{playerInDto.endTime}
+        and gosbhl.sum_date between #{playerInDto.startTime} and #{playerInDto.endTime}
         )tableb)tablec
     </select>
 
