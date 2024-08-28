@@ -19,4 +19,6 @@ public class InviteDepositOutDto {
     Long carouseId;
     @JsonIgnore
     BigDecimal betAmountLimit;
+    @JsonIgnore
+    BigDecimal depositAmount=BigDecimal.ZERO;
 }

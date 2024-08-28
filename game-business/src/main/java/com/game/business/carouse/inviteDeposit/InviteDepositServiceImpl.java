@@ -90,8 +90,11 @@ public class InviteDepositServiceImpl implements InviteDepositService{
             if(totalDepoitAmount.compareTo(BigDecimal.ZERO)==1&& param.getRewardMoneyRate().compareTo(BigDecimal.ZERO)==1){
                 //累充-已领取的充值金额
                 BigDecimal depositAmount=totalDepoitAmount.subtract(rewardDto.getReceiveDepositAmount());
-                BigDecimal rewardAmount=depositAmount.multiply(param.getRewardMoneyRate().divide(new BigDecimal(100),2,BigDecimal.ROUND_HALF_DOWN));
-                dto.setRewardAmount(rewardAmount);
+                dto.setDepositAmount(depositAmount);
+                if(depositAmount.compareTo(BigDecimal.ZERO)==1){
+                    BigDecimal rewardAmount=depositAmount.multiply(param.getRewardMoneyRate().divide(new BigDecimal(100),2,BigDecimal.ROUND_HALF_DOWN));
+                    dto.setRewardAmount(rewardAmount);
+                }
             }
             dto.setTotalDepoitAmount(totalDepoitAmount);
             dto.setReceivedRewardAmount(rewardDto.getReceivedRewardAmount());
@@ -148,7 +151,8 @@ public class InviteDepositServiceImpl implements InviteDepositService{
             dto.setClickIp(IpUtils.getIpAddr(request));
             dto.setDeviceId(ThreadLocalUserData.getUser().getDeviceInfo().getDeviceId());
             dto.setCarouseType(BaseConstants.CAROUSE_TYPE_INVITE_DEPOSIT);
-            dto.setDepositAmount(outDto.getTotalDepoitAmount());
+            BigDecimal depositAmount=outDto.getDepositAmount();
+            dto.setDepositAmount(depositAmount);
             brazilPlayerWalletInfoService.opPlayerBalance(dto);
             //判断打码
             if(outDto.getBetAmountLimit().compareTo(BigDecimal.ZERO)==1){
