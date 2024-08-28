@@ -127,7 +127,8 @@ public class DepositServiceImpl implements DepositService {
                 outDto = createPixDepositOrder(dto, player);
             } else if (dto.getChannelType().equals("PAY")
                     || dto.getChannelType().equals("QRIS")
-                    || dto.getChannelType().contains("VNPAY1")) {
+                    || dto.getChannelType().contains("VNPAY1")
+                    || dto.getChannelType().contains("PAY1-PIX")) {
                 outDto = createIdaDepositOrder(dto, player);
             } else if (dto.getChannelType().indexOf("PAY2")!=-1) {
                 outDto = createIdaDepositOrder2(dto, player);
