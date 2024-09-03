@@ -219,7 +219,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
             OpPlayerBalanceOutDto outDto = playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
             bankWithdrawalOrder = createVirtualWithdrawalOrder(dto, playerInfo, brazilPlayerVipInfo, outDto, txId);
         } else if (dto.getChannelType().equals("BANK")
-                || dto.getChannelType().equals("PIX")
+                || dto.getChannelType().contains("PIX")
                 || dto.getChannelType().equals("PAY")
                 || dto.getChannelType().contains("VNPAY1")
                 || dto.getChannelType().equals("PAY2")
