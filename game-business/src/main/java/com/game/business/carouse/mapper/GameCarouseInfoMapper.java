@@ -15,7 +15,7 @@ public interface GameCarouseInfoMapper extends BaseMapper<BrazilGameCarouseInfo>
 
     List<GameCarouseInfoOutDto> gameCarouseInfoList(@Param("agentId")Long agentId);
 
-    BigDecimal queryInvitePlayerTotalDeposit(@Param("playerId") Long playerId);
+    BigDecimal queryInvitePlayerTotalDeposit(@Param("playerId") Long playerId,@Param("accumulatedAmount") BigDecimal accumulatedAmount);
 
     InviteDepositRewardDto queryTotalRewardAmountByCarouse(@Param("carouseType") Integer carouseType, @Param("playerId") Long playerId);
 

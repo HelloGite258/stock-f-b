@@ -14,6 +14,10 @@ public class InviteDepositOutDto {
     BigDecimal rewardAmount=BigDecimal.ZERO;
     @ApiModelProperty(value = "已领取奖励金额")
     BigDecimal receivedRewardAmount=BigDecimal.ZERO;
+    @ApiModelProperty(value = "要求累充金额")
+    BigDecimal accumulatedAmount;
+    @ApiModelProperty(value = "赠送奖励比例")
+    BigDecimal rewardMoneyRate;
 
     @JsonIgnore
     Long carouseId;
@@ -21,4 +25,5 @@ public class InviteDepositOutDto {
     BigDecimal betAmountLimit;
     @JsonIgnore
     BigDecimal depositAmount=BigDecimal.ZERO;
+
 }
