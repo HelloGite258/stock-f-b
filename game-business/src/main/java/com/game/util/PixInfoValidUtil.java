@@ -3,9 +3,11 @@ package com.game.util;
 import com.game.business.player.dto.in.PlayerAddBankAttachInDto;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.regex.Pattern;
 
+@Slf4j
 public class PixInfoValidUtil {
 
 
@@ -39,9 +41,11 @@ public class PixInfoValidUtil {
         return false;
     }
 
+
+
     public static boolean isValidNum(String num) {
         if ((num != null) && (!num.isEmpty())) {
-            return Pattern.matches("^\\d{11}$", num);
+            return Pattern.matches("^\\d{10,11}$", num);
         }
         return false;
     }
