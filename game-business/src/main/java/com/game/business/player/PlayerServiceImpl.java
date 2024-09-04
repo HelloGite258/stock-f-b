@@ -363,7 +363,8 @@ public class PlayerServiceImpl implements PlayerService {
             Map<String, WebConfigOutDto> webConfigOutDtoMap = webConfigService.webConfigList(user.getAgentId());
             BigDecimal addAmount = new BigDecimal("10000");
             if(webConfigOutDtoMap.containsKey("TEST_PLAYER_BALANCE")){
-                addAmount=BigDecimal.valueOf(Long.parseLong(webConfigOutDtoMap.get("TEST_PLAYER_BALANCE").toString()));
+                WebConfigOutDto dto=webConfigOutDtoMap.get("TEST_PLAYER_BALANCE");;
+                addAmount=BigDecimal.valueOf(Long.parseLong(dto.getValue().toString()));
             }
             if (player.getCurrencyCode().equals("IDR")) {
                 addAmount = addAmount.multiply(new BigDecimal("1000"));
