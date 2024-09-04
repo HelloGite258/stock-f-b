@@ -15,6 +15,8 @@ import com.game.business.playerVip.PlayerVipService;
 import com.game.business.registration.RegistrationConfigurationService;
 import com.game.business.verify.SmsVerifyService;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
+import com.game.business.webConfig.WebConfigService;
+import com.game.business.webConfig.dto.out.WebConfigOutDto;
 import com.game.business.welfareDeliveryLogs.mapper.WelfareDeliveryLogsMapper;
 import com.game.common.constant.StaticConstant;
 import com.game.util.PixInfoValidUtil;
@@ -49,10 +51,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Date;
+import java.util.*;
 import java.util.List;
-import java.util.Locale;
-import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -95,6 +95,9 @@ public class PlayerServiceImpl implements PlayerService {
 
     @Resource
     private WelfareDeliveryLogsMapper welfareDeliveryLogsMapper;
+
+    @Resource
+    private WebConfigService webConfigService;
 
     @Resource
     SmsVerifyService smsVerifyService;
@@ -356,7 +359,12 @@ public class PlayerServiceImpl implements PlayerService {
         }
         //测试玩家-余额不足时自动加钱
         if (player.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST)) {
+            //获取网站配置-测试玩家额度
+            Map<String, WebConfigOutDto> webConfigOutDtoMap = webConfigService.webConfigList(user.getAgentId());
             BigDecimal addAmount = new BigDecimal("10000");
+            if(webConfigOutDtoMap.containsKey("TEST_PLAYER_BALANCE")){
+                addAmount=BigDecimal.valueOf(Long.parseLong(webConfigOutDtoMap.get("TEST_PLAYER_BALANCE").toString()));
+            }
             if (player.getCurrencyCode().equals("IDR")) {
                 addAmount = addAmount.multiply(new BigDecimal("1000"));
             }
