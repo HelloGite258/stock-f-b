@@ -703,12 +703,15 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     public static void main(String[] args) {
-        String accountId="br06a043d8";
+        String accountId="br8bdd7248";
         String password="123456";
-        String salt="JufBoaUG";
+        String salt="KF4QdqIf";
         String url = "account=" + accountId + "&password=" + password + "&salt" + salt;
-        String pwd=MD5Util.MD5Encode(url, "utf8");
-        log.info(pwd);
+        String paypwd=MD5Util.MD5Encode(url, "utf8");
+        String pwdurl = "password=" +password + "&salt" + salt;
+        String login=MD5Util.MD5Encode(pwdurl, "utf8");
+        log.info("支付密码："+paypwd);
+        log.info("登录密码："+login);
     }
 
     @Override
