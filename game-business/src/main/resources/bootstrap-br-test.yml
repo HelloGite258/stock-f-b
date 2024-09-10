@@ -1,0 +1,12 @@
+spring:
+  cloud:
+    nacos:
+      config:
+        server-addr: 172.31.43.207:8848
+        namespace: f5976008-24ce-40cb-bc6b-cada424bfbfb
+      discovery:
+        server-addr: 172.31.43.207:8848
+        namespace: f5976008-24ce-40cb-bc6b-cada424bfbfb
+feign:
+  sentinel:
+    enabled: true
