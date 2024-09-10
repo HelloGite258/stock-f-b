@@ -3,10 +3,10 @@ spring:
     nacos:
       config:
         server-addr: 172.31.43.207:8848
-        namespace: f5976008-24ce-40cb-bc6b-cada424bfbfb
+        namespace: 36262aeb-2647-4350-99fb-d0edfd1411dc
       discovery:
         server-addr: 172.31.43.207:8848
-        namespace: f5976008-24ce-40cb-bc6b-cada424bfbfb
+        namespace: 36262aeb-2647-4350-99fb-d0edfd1411dc
 feign:
   sentinel:
     enabled: true
