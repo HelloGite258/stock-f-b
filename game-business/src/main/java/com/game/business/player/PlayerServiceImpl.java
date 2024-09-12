@@ -330,6 +330,57 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     @Override
+    public PlayerLoginOutDto playerLoginByFastLogin(PlayerLoginInDto dto) {
+        String loginToken=dto.getToken();
+        Object object=redisUtil.get("FAST_LOGIN:TOKEN:"+loginToken);
+        if(object==null){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1001);
+        }
+        Long playerId=Long.valueOf(object.toString());
+
+        // 代理账号状态校验
+        AgentInfo agentInfo = ThreadLocalUserData.getAgent();
+        PlayerLoginUtils.verifyAgentStatus(agentInfo);
+        //获取玩家
+        BrazilPlayerInfo playerInfo = brazilPlayerInfoMapper.queryBytId(playerId);
+        if (playerInfo == null) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
+        }
+        //玩家账号状态校验
+        PlayerLoginUtils.verifyPlayerStatus(playerInfo);
+        //记录玩家登录信息
+        BrazilPlayerLoginLogInfo loginLog = new BrazilPlayerLoginLogInfo();
+        loginLog.setPlayerId(playerInfo.getId());
+        loginLog.setLoginTime(LocalDateTime.now());
+        loginLog.setLoginIp(ThreadLocalUserData.getUserIp());
+        loginLog.setPlayerAccount(playerInfo.getCustId());
+        loginLog.setAgentId(playerInfo.getAgentId());
+        //生成玩家token
+        String token = PlayerLoginUtils.attachPlayerInfo(dto, playerInfo, redisUtil, brazilPlayerInfoMapper);
+        //返回对象
+        PlayerLoginOutDto outDto = new PlayerLoginOutDto(playerInfo);
+        outDto.setToken(token);
+        getPlayerDownloadStatus(outDto, playerInfo);
+        //获取下级vip配置
+        BrazilPlayerVipInfo playerVipInfo = playerVipService.queryNextLevelInfo(playerInfo);
+        if (playerVipInfo != null) {
+            outDto.setLevelUpGrowthValue(playerVipInfo.getLevelUpDepositAmount());
+            BigDecimal playerGrowPercentage = outDto.getPlayerGrowthValue().divide(outDto.getLevelUpGrowthValue(), 4, RoundingMode.HALF_UP);
+            outDto.setPlayerGrowPercentage(playerGrowPercentage);
+        } else {
+            outDto.setLevelUpGrowthValue(BigDecimal.ZERO);
+            outDto.setPlayerGrowPercentage(new BigDecimal(100));
+        }
+        loginLog.setLoginDomain(ThreadLocalUserData.getUserOrigin());
+        BeanUtils.copyProperties(dto.getDeviceInfo(), loginLog);
+        loginLog.setUserSystem(dto.getDeviceInfo().getSystem());
+        brazilPlayerLoginLogInfoMapper.insert(loginLog);
+        //更新玩家最后登录信息
+        brazilPlayerInfoMapper.updatePlayerLastLoginInfo(playerInfo.getId(),new Date(),ThreadLocalUserData.getUserIp(),loginLog.getDeviceId(),ThreadLocalUserData.getUserOrigin());
+        return outDto;
+    }
+
+    @Override
     public void playerLoginOut() {
         BrazilPlayerInfo player = brazilPlayerInfoMapper.queryByVcustId(ThreadLocalUserData.getUser().getVCustId());
         PlayerLoginUtils.deleteUserCache(player.getVCustId(), player.getAgentId(), redisUtil);

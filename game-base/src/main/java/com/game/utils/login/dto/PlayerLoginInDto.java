@@ -22,6 +22,8 @@ public class PlayerLoginInDto {
 
     Boolean isSystemLogin=false;
 
+    String token;
+
     public LoginDeviceInfo getDeviceInfo() {
         return deviceInfo==null?new LoginDeviceInfo():deviceInfo;
     }

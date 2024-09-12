@@ -38,6 +38,17 @@ public interface PlayerService {
      */
     PlayerLoginOutDto playerLogin(PlayerLoginInDto dto);
 
+
+
+    /**
+     * 玩家登录
+     *
+     * @param dto 登录信息
+     * @return 用户登录dto
+     */
+    PlayerLoginOutDto playerLoginByFastLogin(PlayerLoginInDto dto);
+
+
     /**
      * 玩家退出登录
      */

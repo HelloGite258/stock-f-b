@@ -64,6 +64,13 @@ public class PlayerController {
         return ProResult.success(playerService.playerLogin(dto));
     }
 
+    @PassToken
+    @PostMapping("fastlogin")
+    @ApiOperation(value = "玩家快捷登录", notes = "玩家快捷登录")
+    public ProResult<PlayerLoginOutDto> fastlogin(@RequestBody PlayerLoginInDto dto) {
+        return ProResult.success(playerService.playerLoginByFastLogin(dto));
+    }
+
     @GetMapping("loginOut")
     @ApiOperation(value = "退出登录", notes = "退出登录")
     public ProResult<?> loginOut() {
