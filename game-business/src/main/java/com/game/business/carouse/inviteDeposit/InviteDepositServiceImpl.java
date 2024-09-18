@@ -34,6 +34,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
 import java.text.ParseException;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
@@ -82,7 +83,30 @@ public class InviteDepositServiceImpl implements InviteDepositService{
         if(param==null){
             return dto;
         }
+        dto.setCarouseId(carouseInfo.getId());
+        dto.setParam(param);
+        dto.setBetAmountLimit(param.getBetAmountLimit());
+        dto.setAccumulatedAmount(param.getAccumulatedAmount());
+        dto.setRewardMoneyRate(param.getRewardMoneyRate());
+        dto.setAccumulatedAmount(param.getAccumulatedAmount());
         try {
+            PlayerRedisEntity player=ThreadLocalUserData.getUser();
+            //判断操作类型
+            if(param.getOperateType()==1){//指定玩家角色
+                Integer playerRole=param.getPlayerRole();
+                if(playerRole==null || !player.getPlayerInfo().getPlayerRole().equals(playerRole)){
+                    return dto;
+                }
+            }else if(param.getOperateType()==2){//指定玩家id集合
+                if(StringUtils.isBlank(param.getPlayerIds())){
+                    return dto;
+                }
+                String ids=param.getPlayerIds().replaceAll("，",",");
+                List<String> idList= Arrays.asList(ids.split(","));
+                if(idList==null||idList.size()==0||!idList.contains(player.getPlayerId().toString())){
+                    return dto;
+                }
+            }
             BigDecimal accumulatedAmount=BigDecimal.ZERO;
             if(param.getAccumulatedAmount()!=null){
                 accumulatedAmount=param.getAccumulatedAmount();
@@ -102,10 +126,6 @@ public class InviteDepositServiceImpl implements InviteDepositService{
             }
             dto.setTotalDepoitAmount(totalDepoitAmount);
             dto.setReceivedRewardAmount(rewardDto.getReceivedRewardAmount());
-            dto.setCarouseId(carouseInfo.getId());
-            dto.setBetAmountLimit(param.getBetAmountLimit());
-            dto.setAccumulatedAmount(param.getAccumulatedAmount());
-            dto.setRewardMoneyRate(param.getRewardMoneyRate());
             return dto;
         }catch (ServiceBaseException e){
             if(!e.getErrorId().equals(ServiceErrorCode.ERROR4013.toString())){
@@ -117,6 +137,8 @@ public class InviteDepositServiceImpl implements InviteDepositService{
             return dto;
         }
     }
+
+
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -138,6 +160,24 @@ public class InviteDepositServiceImpl implements InviteDepositService{
             if(outDto==null){
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1081);
             }
+            InviteDepositRewardParam param=outDto.getParam();
+            //判断操作类型
+            if(param.getOperateType()==1){//指定玩家角色
+                Integer playerRole=param.getPlayerRole();
+                if(playerRole==null || !player.getPlayerInfo().getPlayerRole().equals(playerRole)){
+                    return BigDecimal.ZERO;
+                }
+            }else if(param.getOperateType()==2){//指定玩家id集合
+                if(StringUtils.isBlank(param.getPlayerIds())){
+                    return BigDecimal.ZERO;
+                }
+                String ids=param.getPlayerIds().replaceAll("，",",");
+                List<String> idList= Arrays.asList(ids.split(","));
+                if(idList==null||idList.size()==0||!idList.contains(player.getPlayerId().toString())){
+                    return BigDecimal.ZERO;
+                }
+            }
+            //获取奖励金额
             rewardMoney=outDto.getRewardAmount();
             if(rewardMoney.compareTo(BigDecimal.ZERO)!=1){
                 return BigDecimal.ZERO;

@@ -3,6 +3,7 @@ package com.game.business.carouse.dto.out;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import org.jeecg.modules.brazil.carouse.dto.rewardParam.inviteDeposit.InviteDepositRewardParam;
 
 import java.math.BigDecimal;
 
@@ -15,9 +16,9 @@ public class InviteDepositOutDto {
     @ApiModelProperty(value = "已领取奖励金额")
     BigDecimal receivedRewardAmount=BigDecimal.ZERO;
     @ApiModelProperty(value = "要求累充金额")
-    BigDecimal accumulatedAmount;
+    BigDecimal accumulatedAmount=BigDecimal.ZERO;
     @ApiModelProperty(value = "赠送奖励比例")
-    BigDecimal rewardMoneyRate;
+    BigDecimal rewardMoneyRate=BigDecimal.ZERO;
 
     @JsonIgnore
     Long carouseId;
@@ -25,5 +26,8 @@ public class InviteDepositOutDto {
     BigDecimal betAmountLimit;
     @JsonIgnore
     BigDecimal depositAmount=BigDecimal.ZERO;
+
+    @JsonIgnore
+    InviteDepositRewardParam param;
 
 }
