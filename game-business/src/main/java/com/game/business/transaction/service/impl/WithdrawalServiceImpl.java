@@ -244,6 +244,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1016);
         }
         //订单推送
+        bankWithdrawalOrder.setAgentId(player.getAgentId());
         commonService.pushOrder(bankWithdrawalOrder);
         if (playerInfo.getPlayerRole() != null && playerInfo.getPlayerRole() == 0) {
             //提现订单推送
