@@ -246,10 +246,10 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         //订单推送
         bankWithdrawalOrder.setAgentId(player.getAgentId());
         commonService.pushOrder(bankWithdrawalOrder);
-        if (playerInfo.getPlayerRole() != null && playerInfo.getPlayerRole() == 0) {
+/*        if (playerInfo.getPlayerRole() != null && playerInfo.getPlayerRole() == 0) {
             //提现订单推送
             commonService.processOrderBatch(bankWithdrawalOrder);
-        }
+        }*/
         return bankWithdrawalOrder;
     }
 
