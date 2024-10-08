@@ -287,7 +287,18 @@ public class PlayerServiceImpl implements PlayerService {
         String playerAccount = dto.getAccount().replaceAll(" ", "").toLowerCase(Locale.ROOT);
         BrazilPlayerInfo playerInfo = brazilPlayerInfoMapper.queryByVcustId(agentInfo.getId() + "_" + playerAccount);
         if (playerInfo == null) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
+            //获取配置区号
+            Map<String,WebConfigOutDto> map=webConfigService.webConfigList(agentInfo.getId());
+            if(map==null||!map.containsKey("WEB_PHONE_PREFIX")){
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
+            }
+            String areaCode=map.get("WEB_PHONE_PREFIX").getValue();
+            //查询id或者手机号获取玩家
+            playerInfo=brazilPlayerInfoMapper.queryByIdOrPhone(playerAccount,areaCode);
+            if(playerInfo==null){
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
+            }
+
         }
         String url = "password=" + dto.getPassword() + "&salt" + playerInfo.getSalt();
         //密码校验
