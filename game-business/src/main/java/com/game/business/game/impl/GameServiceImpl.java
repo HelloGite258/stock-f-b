@@ -778,6 +778,7 @@ public class GameServiceImpl implements GameService {
                     outDto1.setGameBrand(brandId);
                     outDto1.setSort(gameBrandOutDto.getBrandOrder());
                     outDto1.setDtos(dtos);
+                    outDto1.setBrandImg(gameBrandOutDto.getImage());
                     outList.add(outDto1);
                 }
             }

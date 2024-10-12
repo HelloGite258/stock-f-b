@@ -7,6 +7,7 @@ import java.util.List;
 public class GameHomeHotGameOutDto {
     Integer gameBrand;
     Integer sort;
+    String brandImg;
 
     List<GameOrBrandDtoOut> dtos;
 }
