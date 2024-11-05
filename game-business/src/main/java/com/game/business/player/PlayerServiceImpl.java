@@ -764,7 +764,7 @@ public class PlayerServiceImpl implements PlayerService {
         brazilPlayerInfoMapper.updateById(playerInfo);
     }
 
-    public static void main(String[] args) {
+/*    public static void main(String[] args) {
         String accountId="br8bdd7248";
         String password="123456";
         String salt="KF4QdqIf";
@@ -774,7 +774,7 @@ public class PlayerServiceImpl implements PlayerService {
         String login=MD5Util.MD5Encode(pwdurl, "utf8");
         log.info("支付密码："+paypwd);
         log.info("登录密码："+login);
-    }
+    }*/
 
     @Override
     public void changeSecurityPwd(ChangePwdInDto dto) {
@@ -858,5 +858,11 @@ public class PlayerServiceImpl implements PlayerService {
                 outDto.setDownloadStatus(true);
             }
         }
+    }
+
+    public static void main(String[] args) {
+        String pwd="123456";
+        String md5=MD5Util.MD5Encode(MD5Util.MD5Encode(pwd,"utf8").substring(0,12)+pwd,"utf8");
+        log.info(md5);
     }
 }
