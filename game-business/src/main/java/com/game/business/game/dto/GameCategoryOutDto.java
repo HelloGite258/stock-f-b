@@ -16,4 +16,6 @@ public class GameCategoryOutDto {
     private String name;
     @ApiModelProperty(value = "图片")
     private String image;
+    @ApiModelProperty(value = "首页热门图片")
+    private String image2;
 }
