@@ -12,4 +12,7 @@ public interface GameCategoryGameMapper extends BaseMapper<GameCategoryEntity> {
 
     List<GameCategoryOutDto> getGameCategoryList(Long agentId);
 
+
+
+
 }

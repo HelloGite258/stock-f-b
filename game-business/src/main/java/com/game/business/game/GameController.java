@@ -44,6 +44,13 @@ public class GameController {
     }
 
     @PassToken
+    @ApiOperation(value = "获取首页排版风格-分类包含热门品牌", notes = "获取首页排版风格 分类包含热门品牌")
+    @GetMapping("getHomeGameCatetroyAndBrand")
+    public ProResult<List<GameCategoryOutDto>> getHomeGameCatetroyAndBrand() {
+        return ProResult.success(gameService.getHomeGameCatetroyAndBrand());
+    }
+
+    @PassToken
     @ApiOperation(value = "获取游戏第二级 游戏品牌", notes = "获取游戏第二级 游戏品牌")
     @GetMapping("getBrandList")
     public ProResult<List<GameBrandOutDto>> getBrandList(@ApiParam("游戏分类id") Integer categoryId) {

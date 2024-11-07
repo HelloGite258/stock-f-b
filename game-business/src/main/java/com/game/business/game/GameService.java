@@ -13,6 +13,8 @@ public interface GameService {
 
     List<GameCategoryOutDto> getGameCategoryList();
 
+    List<GameCategoryOutDto> getHomeGameCatetroyAndBrand();
+
     List<GameOrBrandDtoOut> getGameList(Long agentId,Integer categoryId, Integer brandId,String cacheKey);
 
     List<GameOrBrandDtoOut> getHotGameList(Long agentId);

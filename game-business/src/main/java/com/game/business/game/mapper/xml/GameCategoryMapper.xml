@@ -11,4 +11,5 @@
         where available=true
         ORDER BY category_order
     </select>
+
 </mapper>

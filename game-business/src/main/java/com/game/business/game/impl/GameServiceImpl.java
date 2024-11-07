@@ -159,6 +159,35 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
+    public List<GameCategoryOutDto> getHomeGameCatetroyAndBrand() {
+        AgentInfo agent = ThreadLocalUserData.getAgent();
+        List<GameCategoryOutDto> dataList=new ArrayList<>();
+        List<GameCategoryOutDto> list=gameCategoryGameMapper.getGameCategoryList(agent.getId());
+        List<GameBrandOutDto> bradlist = gameBrandService.getBrandList(ThreadLocalUserData.getAgent().getId());
+        for (GameCategoryOutDto gameCategoryOutDto : list) {
+            List<GameBrandOutDto> cList=new ArrayList<>();
+            for (GameBrandOutDto gameBrandOutDto : bradlist) {
+                if(!gameBrandOutDto.getIsHot()){
+                    continue;
+                }
+                String category = gameBrandOutDto.getGameCategory().replaceAll(" ", "");
+                if (com.game.utils.StringUtils.isNotBlank(category)) {
+                    String[] categorys = category.split(",");
+                    List<String> cs = Arrays.asList(categorys);
+                    if (cs.contains(gameCategoryOutDto.getId().toString())) {
+                        cList.add(gameBrandOutDto);
+                    }
+                }
+            }
+            if(cList.size()>0){
+                gameCategoryOutDto.setHotBrandList(cList);
+                dataList.add(gameCategoryOutDto);
+            }
+        }
+        return dataList;
+    }
+
+    @Override
     public List<GameOrBrandDtoOut> getGameList(Long agentId, Integer categoryId, Integer brandId, String cacheKey) {
         List<GameOrBrandDtoOut> list = new ArrayList<>();
         if (categoryId == 0 && brandId == 0) {

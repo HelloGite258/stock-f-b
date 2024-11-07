@@ -3,6 +3,8 @@ package com.game.business.game.dto;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * @author Yu
  * date 2023-10-17 17:25
@@ -18,4 +20,7 @@ public class GameCategoryOutDto {
     private String image;
     @ApiModelProperty(value = "首页热门图片")
     private String image2;
+
+    @ApiModelProperty(value = "首页热门分类下的品牌")
+    List<GameBrandOutDto> hotBrandList;
 }
