@@ -428,6 +428,9 @@ public class DepositServiceImpl implements DepositService {
             case "PAY2-DANA":
                 channel="104003";
                 break;
+            case "PAY2-PIX":
+                channel="106001";
+                break;
             default:
                 channel="104001";
                 break;
