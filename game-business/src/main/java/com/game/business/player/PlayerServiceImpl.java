@@ -157,10 +157,15 @@ public class PlayerServiceImpl implements PlayerService {
             String cacheKey="Register:initReferralCode:"+ip;
             Object obj=redisUtil.get(cacheKey);
             if(obj!=null){
-                dto.setReferralCode(Long.parseLong(obj.toString()));
+                Long referralCode = Long.parseLong(obj.toString());
+                //获取推荐人信息
+                parentPlayer = brazilPlayerInfoMapper.selectOne(
+                        new LambdaQueryWrapper<BrazilPlayerInfo>()
+                                .eq(BrazilPlayerInfo::getId, referralCode)
+                                .eq(BrazilPlayerInfo::getAgentId, agentInfo.getId())
+                );
             }
-        }
-        if (dto.getReferralCode() != null) {
+        }else{
             // 判断转介账号是否是自己
             Long referralCode = dto.getReferralCode();
             //获取推荐人信息
