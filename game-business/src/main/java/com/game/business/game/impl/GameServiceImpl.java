@@ -155,19 +155,19 @@ public class GameServiceImpl implements GameService {
     //@Cacheable(value = CacheConstant.API_GAME_CATEGORY_LIST_CACHE, key = "1", unless = "#result == null or #result.size()==0 ")
     public List<GameCategoryOutDto> getGameCategoryList() {
         AgentInfo agent = ThreadLocalUserData.getAgent();
-        return gameCategoryGameMapper.getGameCategoryList(agent.getId() );
+        return gameCategoryGameMapper.getGameCategoryList(agent.getId());
     }
 
     @Override
     public List<GameCategoryOutDto> getHomeGameCatetroyAndBrand() {
         AgentInfo agent = ThreadLocalUserData.getAgent();
-        List<GameCategoryOutDto> dataList=new ArrayList<>();
-        List<GameCategoryOutDto> list=gameCategoryGameMapper.getGameCategoryList(agent.getId());
+        List<GameCategoryOutDto> dataList = new ArrayList<>();
+        List<GameCategoryOutDto> list = gameCategoryGameMapper.getGameCategoryList(agent.getId());
         List<GameBrandOutDto> bradlist = gameBrandService.getBrandList(ThreadLocalUserData.getAgent().getId());
         for (GameCategoryOutDto gameCategoryOutDto : list) {
-            List<GameBrandOutDto> cList=new ArrayList<>();
+            List<GameBrandOutDto> cList = new ArrayList<>();
             for (GameBrandOutDto gameBrandOutDto : bradlist) {
-                if(!gameBrandOutDto.getIsHot()){
+                if (!gameBrandOutDto.getIsHot()) {
                     continue;
                 }
                 String category = gameBrandOutDto.getGameCategory().replaceAll(" ", "");
@@ -179,7 +179,7 @@ public class GameServiceImpl implements GameService {
                     }
                 }
             }
-            if(cList.size()>0){
+            if (cList.size() > 0) {
                 gameCategoryOutDto.setHotBrandList(cList);
                 dataList.add(gameCategoryOutDto);
             }
@@ -193,7 +193,7 @@ public class GameServiceImpl implements GameService {
         if (categoryId == 0 && brandId == 0) {
             list = getHotGameList(agentId);
         } else {
-            List<GameInfoEntity> gameList = gameListService.gameList(agentId,brandId);
+            List<GameInfoEntity> gameList = gameListService.gameList(agentId, brandId);
             List<AgentGameEntity> agentGameList = gameListService.agentGameList(agentId);
             for (GameInfoEntity gameInfoEntity : gameList) {
                 if (gameInfoEntity.getGameCategory().equals(categoryId)) {
@@ -339,18 +339,24 @@ public class GameServiceImpl implements GameService {
                     break;
                 //获取pg游戏链接
                 case 2:
-                    Boolean isNotGame = this.queryGameSwitchingInfo(ThreadLocalUserData.getAgent().getId(), dto.getGameId(), dto.getGameBrand());
-                    if (isNotGame) {
+                    GameInfoSwitchingEntity gameInfoSwitchingEntity = this.queryGameSwitchingInfo(ThreadLocalUserData.getAgent().getId(), dto.getGameId(), dto.getGameBrand());
+                    if (gameInfoSwitchingEntity != null) {
                         String pg2Url = (isTest ? pg2BaeUrl : pg2ProdGameBaseUrl) + "/getPgLaunchUrl";
-                        url = getPg2GameUrl(pg2Url, player, dto);
+                        url = getPg2GameUrl(pg2Url, player, dto, gameInfoSwitchingEntity);
                     } else {
                         String pgUrl = (isTest ? pgBaeUrl : pgProdBaeUrl) + "/url/getNewPgUrl";
                         url = getPgGameUrl(pgUrl, player, dto, request);
                     }
                     break;
                 case 3:
-                    String ppUrl = (isTest ? ppGameBaseUrl : ppProdGameBaseUrl) + "/getPpUrl";
-                    url = getPpGameUrl(ppUrl, player, dto, request);
+                    GameInfoSwitchingEntity gameInfoSwitchingPp = this.queryGameSwitchingInfo(ThreadLocalUserData.getAgent().getId(), dto.getGameId(), dto.getGameBrand());
+                    if (gameInfoSwitchingPp != null) {
+                        String pg2Url = (isTest ? pg2BaeUrl : pg2ProdGameBaseUrl) + "/getPgLaunchUrl";
+                        url = getPg2GameUrl(pg2Url, player, dto, gameInfoSwitchingPp);
+                    } else {
+                        String ppUrl = (isTest ? ppGameBaseUrl : ppProdGameBaseUrl) + "/getPpUrl";
+                        url = getPpGameUrl(ppUrl, player, dto, request);
+                    }
                     break;
                 case 4:
                     String t1Url = (isTest ? t1GameBaseUrl : t1ProdGameBaseUrl) + "/gameLogin";
@@ -567,7 +573,7 @@ public class GameServiceImpl implements GameService {
         reqDto.put("portfolio", dto.getGameCode());
         reqDto.put("gameId", dto.getGameId());
         reqDto.put("lang", dto.getLanguage());
-        reqDto.put("device", dto.getIngress().equals("1")?"d":"m");
+        reqDto.put("device", dto.getIngress().equals("1") ? "d" : "m");
         RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), JSONObject.toJSONString(reqDto));
         Request request = new Request.Builder()
                 .url(reqUrl)
@@ -610,7 +616,7 @@ public class GameServiceImpl implements GameService {
         return result.getString("result");
     }
 
-    private String getLiveGameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto){
+    private String getLiveGameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto) {
         JSONObject reqDto = new JSONObject();
         reqDto.put("lang", dto.getLanguage());
         reqDto.put("gameCode", dto.getGameId());
@@ -629,7 +635,7 @@ public class GameServiceImpl implements GameService {
         return result.getString("result");
     }
 
-    private String getWcasinoGameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto){
+    private String getWcasinoGameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto) {
         JSONObject reqDto = new JSONObject();
         reqDto.put("device", dto.getIngress());
         reqDto.put("returnUrl", dto.getReturnUrl());
@@ -647,7 +653,7 @@ public class GameServiceImpl implements GameService {
         return result.getString("result");
     }
 
-    private String getMegaH5GameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto){
+    private String getMegaH5GameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto) {
         JSONObject reqDto = new JSONObject();
         reqDto.put("gameName", dto.getGameCode());
         HttpHeaders httpHeaders = new HttpHeaders();
@@ -682,13 +688,13 @@ public class GameServiceImpl implements GameService {
         return result.getString("result");
     }
 
-    private String getPg2GameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto) {
+    private String getPg2GameUrl(String reqUrl, PlayerRedisEntity player, GetGameLinkInDto dto, GameInfoSwitchingEntity gameInfoSwitchingEntity) {
         JSONObject jsonObject = new JSONObject();
         jsonObject.put("userId", player.getPlayerId());
         jsonObject.put("userName", player.getCustId());
         jsonObject.put("currency", player.getCurrency());
         jsonObject.put("language", dto.getLanguage());
-        jsonObject.put("gameCode", dto.getGameCode());
+        jsonObject.put("gameCode", gameInfoSwitchingEntity.getPId());
         HttpHeaders headers = new HttpHeaders();
         headers.add(StaticConstant.X_ACCESS_TOKEN, player.getToken());
         //添加
@@ -753,7 +759,7 @@ public class GameServiceImpl implements GameService {
                 //只获取热门的分类
                 Integer brandId = gameBrandOutDto.getId();
                 if (gameBrandOutDto.getIsHot()) {
-                    List<GameInfoEntity> gameList = gameListService.gameList(agentId,brandId);
+                    List<GameInfoEntity> gameList = gameListService.gameList(agentId, brandId);
                     List<GameOrBrandDtoOut> dtos = new ArrayList<>();
                     for (GameInfoEntity gameInfoEntity : gameList) {
                         for (AgentGameEntity agentGameEntity : agentGameList) {
@@ -777,10 +783,10 @@ public class GameServiceImpl implements GameService {
         //获取品牌列表
         List<GameBrandOutDto> brand = gameBrandService.getBrandList(ThreadLocalUserData.getAgent().getId());
         Long agentId = ThreadLocalUserData.getAgent().getId();
-        List<GameHomeHotGameOutDto> outList=new ArrayList<>();
+        List<GameHomeHotGameOutDto> outList = new ArrayList<>();
         if (brand != null && brand.size() > 0) {
             //添加热门游戏
-            GameHomeHotGameOutDto outDto=new GameHomeHotGameOutDto();
+            GameHomeHotGameOutDto outDto = new GameHomeHotGameOutDto();
             outDto.setGameBrand(0);
             outDto.setSort(0);
             outDto.setDtos(getHotGameList(agentId));
@@ -791,7 +797,7 @@ public class GameServiceImpl implements GameService {
                 //只获取热门的分类
                 Integer brandId = gameBrandOutDto.getId();
                 if (gameBrandOutDto.getIsHot()) {
-                    List<GameInfoEntity> gameList = gameListService.gameList(agentId,brandId);
+                    List<GameInfoEntity> gameList = gameListService.gameList(agentId, brandId);
                     List<GameOrBrandDtoOut> dtos = new ArrayList<>();
                     for (GameInfoEntity gameInfoEntity : gameList) {
                         for (AgentGameEntity agentGameEntity : agentGameList) {
@@ -803,7 +809,7 @@ public class GameServiceImpl implements GameService {
 
                         }
                     }
-                    GameHomeHotGameOutDto outDto1=new GameHomeHotGameOutDto();
+                    GameHomeHotGameOutDto outDto1 = new GameHomeHotGameOutDto();
                     outDto1.setGameBrand(brandId);
                     outDto1.setSort(gameBrandOutDto.getBrandOrder());
                     outDto1.setDtos(dtos);
@@ -868,7 +874,9 @@ public class GameServiceImpl implements GameService {
         return list;
     }
 
-    private Boolean queryGameSwitchingInfo(Long agentId, String gameId, Integer gameBrand) {
+    private GameInfoSwitchingEntity queryGameSwitchingInfo(Long agentId, String gameId, Integer gameBrand) {
+
+        //品牌KEK
         String brandKey = CacheConstant.BRAZIL_GAME_CONVERSION_BRAND_CONFIGURATION + agentId;
         Object obj = redisUtil.get(brandKey);
         List<GameBrandSwitchingEntity> gameBrandSwitchingEntityList;
@@ -880,8 +888,9 @@ public class GameServiceImpl implements GameService {
         }
 
         if (CollectionUtils.isEmpty(gameBrandSwitchingEntityList)) {
-            return false;
+            return null;
         }
+
         GameBrandSwitchingEntity gameBrandSwitchingEntity = null;
         for (GameBrandSwitchingEntity item : gameBrandSwitchingEntityList) {
             if (item.getRealBrandId().equals(gameBrand) && item.getAvailable()) {
@@ -889,28 +898,28 @@ public class GameServiceImpl implements GameService {
             }
         }
         if (ObjectUtils.isEmpty(gameBrandSwitchingEntity)) {
-            return false;
+            return null;
         }
 
-        String cacheKey = CacheConstant.BRAZIL_GAME_CONVERSION_CONFIGURATION + agentId;
+        //游戏KEK
+        String cacheKey = CacheConstant.BRAZIL_GAME_CONVERSION_CONFIGURATION + agentId + ":" + gameBrandSwitchingEntity.getBrandId();
         Object objs = redisUtil.get(cacheKey);
         List<GameInfoSwitchingEntity> gameInfoSwitchingEntityList;
+
         if (objs != null) {
             gameInfoSwitchingEntityList = JSONArray.parseArray(objs.toString(), GameInfoSwitchingEntity.class);
         } else {
-            gameInfoSwitchingEntityList = gameInfoSwitchingMapper.queryList(agentId, gameBrand);
-            redisUtil.set(brandKey, JSONObject.toJSONString(gameInfoSwitchingEntityList));
+            gameInfoSwitchingEntityList = gameInfoSwitchingMapper.queryList(agentId, gameBrandSwitchingEntity.getBrandId());
+            redisUtil.set(cacheKey, JSONObject.toJSONString(gameInfoSwitchingEntityList));
         }
+
         GameInfoSwitchingEntity gameInfoSwitchingEntity = null;
         for (GameInfoSwitchingEntity item : gameInfoSwitchingEntityList) {
-            if (item.getGameBrand().equals(gameBrandSwitchingEntity.getId()) && item.getRealGameId().equals(gameId) && item.getAvailable() && !item.getIsMaintain()) {
+            if (item.getGameBrand().equals(gameBrandSwitchingEntity.getBrandId()) && item.getRealGameId().equals(gameId) && item.getAvailable() && !item.getIsMaintain()) {
                 gameInfoSwitchingEntity = item;
             }
         }
-        if (ObjectUtils.isEmpty(gameInfoSwitchingEntity)) {
-            return false;
-        }
-        return true;
+        return gameInfoSwitchingEntity;
     }
 
 }
