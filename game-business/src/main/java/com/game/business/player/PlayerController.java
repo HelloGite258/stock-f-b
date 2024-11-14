@@ -168,10 +168,10 @@ public class PlayerController {
     }
 
 
-    @PostMapping("setRegisterPlayerInitReferralCode")
+    @GetMapping("setRegisterPlayerInitReferralCode")
     @PassToken
     @ApiOperation(value = "解决玩家丢失邀请码问题", notes = "解决玩家丢失邀请码问题")
-    public ProResult<?> setRegisterPlayerInitReferralCode(@RequestBody @Validated String code, HttpServletRequest request) {
+    public ProResult<?> setRegisterPlayerInitReferralCode(String code, HttpServletRequest request) {
         playerService.setRegisterPlayerInitReferralCode(code,request);
         return ProResult.success();
     }
