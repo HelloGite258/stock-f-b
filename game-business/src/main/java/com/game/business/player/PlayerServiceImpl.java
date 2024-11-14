@@ -552,49 +552,83 @@ public class PlayerServiceImpl implements PlayerService {
 
     @Override
     public void addPlayerBankInfo(PlayerAddBankAttachInDto data) {
-        BrazilPlayerAttachBankInfo bankInfo = new BrazilPlayerAttachBankInfo();
-        BeanUtils.copyProperties(data, bankInfo);
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        BrazilPlayerAttachBankInfo bankInfo = brazilPlayerAttachBankInfoMapper.selectOne(
+                new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
+                        .eq(BrazilPlayerAttachBankInfo::getPlayerId,player.getPlayerId())
+                        .last(" limit 1 ")
+        );
         BrazilPlayerInfo playerInfo = player.getPlayerInfo();
         if (playerInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
         }
-
-        bankInfo.setBankCode(bankInfo.getBankCode().replaceAll(" ", ""));
-        bankInfo.setAgentId(playerInfo.getAgentId());
-        bankInfo.setPlayerId(playerInfo.getId());
-        bankInfo.setRealName(StringUtils.isNotBlank(playerInfo.getRealName()) ? playerInfo.getRealName() : data.getRealName());
-        if (data.getChannelType().equals("PIX")) {
-            //格式校验
-            PixInfoValidUtil.pixValid(data);
-            // 判断PIX唯一性
+        if(bankInfo!=null){
+            bankInfo.setBankCode(bankInfo.getBankCode().replaceAll(" ", ""));
+            bankInfo.setRealName(StringUtils.isNotBlank(playerInfo.getRealName()) ? playerInfo.getRealName() : data.getRealName());
+            bankInfo.setPix(data.getPix());
+            if (data.getChannelType().equals("PIX")) {
+                //格式校验
+                PixInfoValidUtil.pixValid(data);
+                // 判断PIX唯一性
+                if (brazilPlayerAttachBankInfoMapper.selectCount(
+                        new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
+                                .eq(BrazilPlayerAttachBankInfo::getAgentId, bankInfo.getAgentId())
+                                .eq(BrazilPlayerAttachBankInfo::getPix, bankInfo.getPix())
+                                .ne(BrazilPlayerAttachBankInfo::getPlayerId, player.getPlayerId())
+                ) > 0) {
+                    throw new ServiceBaseException(ServiceErrorCode.ERROR1079);
+                }
+                // 判断PIX是否存在
+                BrazilPlayerAttachBankInfo brazilPlayerAttachBankInfo = brazilPlayerAttachBankInfoMapper.selectOne(
+                        new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
+                                .eq(BrazilPlayerAttachBankInfo::getAgentId, bankInfo.getAgentId())
+                                .eq(BrazilPlayerAttachBankInfo::getPix, bankInfo.getPix())
+                );
+                if (brazilPlayerAttachBankInfo != null && (!brazilPlayerAttachBankInfo.getPix().equals(bankInfo.getPix()) || !brazilPlayerAttachBankInfo.getRealName().equals(bankInfo.getRealName()))) {
+                    throw new ServiceBaseException(ServiceErrorCode.ERROR1080);
+                }
+            }
+            brazilPlayerAttachBankInfoMapper.updateById(bankInfo);
+        }else{
+            bankInfo=new BrazilPlayerAttachBankInfo();
+            BeanUtils.copyProperties(data, bankInfo);
+            bankInfo.setBankCode(bankInfo.getBankCode().replaceAll(" ", ""));
+            bankInfo.setAgentId(playerInfo.getAgentId());
+            bankInfo.setPlayerId(playerInfo.getId());
+            bankInfo.setRealName(StringUtils.isNotBlank(playerInfo.getRealName()) ? playerInfo.getRealName() : data.getRealName());
+            if (data.getChannelType().equals("PIX")) {
+                //格式校验
+                PixInfoValidUtil.pixValid(data);
+                // 判断PIX唯一性
+                if (brazilPlayerAttachBankInfoMapper.selectCount(
+                        new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
+                                .eq(BrazilPlayerAttachBankInfo::getAgentId, bankInfo.getAgentId())
+                                .eq(BrazilPlayerAttachBankInfo::getPix, bankInfo.getPix())
+                                .ne(BrazilPlayerAttachBankInfo::getPlayerId, player.getPlayerId())
+                ) > 0) {
+                    throw new ServiceBaseException(ServiceErrorCode.ERROR1079);
+                }
+                // 判断PIX是否存在
+                BrazilPlayerAttachBankInfo brazilPlayerAttachBankInfo = brazilPlayerAttachBankInfoMapper.selectOne(
+                        new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
+                                .eq(BrazilPlayerAttachBankInfo::getAgentId, bankInfo.getAgentId())
+                                .eq(BrazilPlayerAttachBankInfo::getPix, bankInfo.getPix())
+                );
+                if (brazilPlayerAttachBankInfo != null && (!brazilPlayerAttachBankInfo.getPix().equals(bankInfo.getPix()) || !brazilPlayerAttachBankInfo.getRealName().equals(bankInfo.getRealName()))) {
+                    throw new ServiceBaseException(ServiceErrorCode.ERROR1080);
+                }
+            }
+            //根据代理查询是否存在相同卡号
             if (brazilPlayerAttachBankInfoMapper.selectCount(
                     new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
                             .eq(BrazilPlayerAttachBankInfo::getAgentId, bankInfo.getAgentId())
-                            .eq(BrazilPlayerAttachBankInfo::getPix, bankInfo.getPix())
-                            .ne(BrazilPlayerAttachBankInfo::getPlayerId, player.getPlayerId())
+                            .eq(BrazilPlayerAttachBankInfo::getBankCode, bankInfo.getBankCode())
             ) > 0) {
-                throw new ServiceBaseException(ServiceErrorCode.ERROR1079);
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1017);
             }
-            // 判断PIX是否存在
-            BrazilPlayerAttachBankInfo brazilPlayerAttachBankInfo = brazilPlayerAttachBankInfoMapper.selectOne(
-                    new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
-                            .eq(BrazilPlayerAttachBankInfo::getAgentId, bankInfo.getAgentId())
-                            .eq(BrazilPlayerAttachBankInfo::getPix, bankInfo.getPix())
-            );
-            if (brazilPlayerAttachBankInfo != null && (!brazilPlayerAttachBankInfo.getPix().equals(bankInfo.getPix()) || !brazilPlayerAttachBankInfo.getRealName().equals(bankInfo.getRealName()))) {
-                throw new ServiceBaseException(ServiceErrorCode.ERROR1080);
-            }
+            brazilPlayerAttachBankInfoMapper.insert(bankInfo);
         }
-        //根据代理查询是否存在相同卡号
-        if (brazilPlayerAttachBankInfoMapper.selectCount(
-                new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
-                        .eq(BrazilPlayerAttachBankInfo::getAgentId, bankInfo.getAgentId())
-                        .eq(BrazilPlayerAttachBankInfo::getBankCode, bankInfo.getBankCode())
-        ) > 0) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1017);
-        }
-        brazilPlayerAttachBankInfoMapper.insert(bankInfo);
+
     }
 
     @Override
