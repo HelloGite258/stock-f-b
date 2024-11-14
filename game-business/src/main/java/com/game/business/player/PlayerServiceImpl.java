@@ -566,6 +566,7 @@ public class PlayerServiceImpl implements PlayerService {
             bankInfo.setBankCode(bankInfo.getBankCode().replaceAll(" ", ""));
             bankInfo.setRealName(StringUtils.isNotBlank(playerInfo.getRealName()) ? playerInfo.getRealName() : data.getRealName());
             bankInfo.setPix(data.getPix());
+            bankInfo.setBankName(data.getBankName());
             if (data.getChannelType().equals("PIX")) {
                 //格式校验
                 PixInfoValidUtil.pixValid(data);
