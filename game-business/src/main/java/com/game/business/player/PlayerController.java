@@ -15,6 +15,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
@@ -53,8 +54,8 @@ public class PlayerController {
     @PassToken
     @PostMapping("register")
     @ApiOperation(value = "玩家注册", notes = "玩家注册")
-    public ProResult<?> register(@RequestBody @Validated RegisterPlayerInDto dto) {
-        return ProResult.success(playerService.registerPlayer(dto,"1"));
+    public ProResult<?> register(@RequestBody @Validated RegisterPlayerInDto dto,HttpServletRequest request) {
+        return ProResult.success(playerService.registerPlayer(dto,"1",request));
     }
 
     @PassToken
@@ -163,6 +164,15 @@ public class PlayerController {
     @ApiOperation(value = "修改支付密码", notes = "修改支付密码")
     public ProResult<?> changeSecurityPwd(@RequestBody @Validated ChangePwdInDto data) {
         playerService.changeSecurityPwd(data);
+        return ProResult.success();
+    }
+
+
+    @PostMapping("setRegisterPlayerInitReferralCode")
+    @PassToken
+    @ApiOperation(value = "解决玩家丢失邀请码问题", notes = "解决玩家丢失邀请码问题")
+    public ProResult<?> setRegisterPlayerInitReferralCode(@RequestBody @Validated String code, HttpServletRequest request) {
+        playerService.setRegisterPlayerInitReferralCode(code,request);
         return ProResult.success();
     }
 

@@ -208,9 +208,9 @@ public class ChangePlayerInfoController {
 
     @PostMapping("getNominatedJournalist")
     @ApiOperation(value = "登记者提名", notes = "登记者提名")
-    public ProResult<?> getNominatedJournalist(@RequestBody @Validated RegisterPlayerInDto dto) {
+    public ProResult<?> getNominatedJournalist(@RequestBody @Validated RegisterPlayerInDto dto,HttpServletRequest request) {
         dto.setReferralCode(ThreadLocalUserData.getUser().getPlayerId());
-        playerService.registerPlayer(dto,"2");
+        playerService.registerPlayer(dto,"2",request);
         return ProResult.success();
     }
 }

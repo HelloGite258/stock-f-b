@@ -8,6 +8,7 @@ import org.apache.ibatis.annotations.Param;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachBankInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerAttachVirtualInfo;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
@@ -28,7 +29,7 @@ public interface PlayerService {
      * @param dto 注册信息
      * @param registrationType 注册类型
      */
-    PlayerLoginOutDto registerPlayer(RegisterPlayerInDto dto,String registrationType);
+    PlayerLoginOutDto registerPlayer(RegisterPlayerInDto dto,String registrationType,HttpServletRequest request);
 
     /**
      * 玩家登录
@@ -153,4 +154,12 @@ public interface PlayerService {
      * @param data 修改改银行卡信息data
      */
     void revisePlayerBankInfo(PlayerReviseBankAttachInDto data);
+
+    /**
+     * 解决玩家丢失邀请码问题，后端通过redis缓存记录第一次进入的邀请码
+     * redis有效期为30min
+     * @param code
+     * @param request
+     */
+    void setRegisterPlayerInitReferralCode(String code, HttpServletRequest request);
 }

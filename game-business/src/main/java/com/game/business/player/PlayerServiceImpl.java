@@ -20,14 +20,11 @@ import com.game.business.webConfig.dto.out.WebConfigOutDto;
 import com.game.business.welfareDeliveryLogs.mapper.WelfareDeliveryLogsMapper;
 import com.game.common.constant.StaticConstant;
 import com.game.util.PixInfoValidUtil;
+import com.game.utils.*;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
-import com.game.utils.MD5Util;
-import com.game.utils.PlayerLoginUtils;
-import com.game.utils.RedisUtil;
-import com.game.utils.StringUtils;
 import com.game.utils.login.dto.PlayerLoginInDto;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
@@ -43,6 +40,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import javax.imageio.ImageIO;
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -119,7 +117,7 @@ public class PlayerServiceImpl implements PlayerService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public PlayerLoginOutDto registerPlayer(RegisterPlayerInDto dto, String registrationType) {
+    public PlayerLoginOutDto registerPlayer(RegisterPlayerInDto dto, String registrationType,HttpServletRequest request) {
         log.info("register,dto {}", JSONObject.toJSONString(dto));
         if (dto.getPassword().length() < 6 || dto.getPassword().length() > 20) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1087);
@@ -153,6 +151,15 @@ public class PlayerServiceImpl implements PlayerService {
         }
         //判断上级账号是否存在
         BrazilPlayerInfo parentPlayer = null;
+        //如果邀请码为空-则获取redis缓存 判断是否存在第一次进入时的邀请码
+        if(dto.getReferralCode()==null){
+            String ip= IpUtils.getIpAddr(request);
+            String cacheKey="Register:initReferralCode:"+ip;
+            Object obj=redisUtil.get(cacheKey);
+            if(obj!=null){
+                dto.setReferralCode(Long.parseLong(obj.toString()));
+            }
+        }
         if (dto.getReferralCode() != null) {
             // 判断转介账号是否是自己
             Long referralCode = dto.getReferralCode();
@@ -687,6 +694,16 @@ public class PlayerServiceImpl implements PlayerService {
         }
     }
 
+    @Override
+    public void setRegisterPlayerInitReferralCode(String code, HttpServletRequest request) {
+        if(StringUtils.isBlank(code)){
+            return;
+        }
+        String ip= IpUtils.getIpAddr(request);
+        String cacheKey="Register:initReferralCode:"+ip;
+        redisUtil.set(cacheKey,code,1800);
+
+    }
     @Override
     public void addPlayerVirtualInfo(PlayerAddVirtualAttachInDto data) {
         BrazilPlayerAttachVirtualInfo virtualInfo = new BrazilPlayerAttachVirtualInfo();
