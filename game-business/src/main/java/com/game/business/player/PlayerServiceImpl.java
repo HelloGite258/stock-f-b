@@ -221,6 +221,7 @@ public class PlayerServiceImpl implements PlayerService {
             long bankCodeCount = brazilPlayerAttachBankInfoMapper.selectCount(
                     new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
                             .eq(BrazilPlayerAttachBankInfo::getBankCode, bankCode)
+                            .eq(BrazilPlayerAttachBankInfo::getAgentId, agentInfo.getId())
             );
             if (bankCodeCount > 0) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1009);
