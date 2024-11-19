@@ -15,4 +15,6 @@ public class WebNavigationButtonInfoOutDto {
     String btnLink;
     @ApiModelProperty(value = "按钮排序")
     Integer btnOrder;
+    @ApiModelProperty(value = "角标文本")
+    String tip;
 }
