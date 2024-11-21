@@ -3,6 +3,7 @@ package com.game.business.welfareDeliveryLogs;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.game.business.welfareDeliveryLogs.dto.WelfareDeliveryLogsInDto;
 import com.game.business.welfareDeliveryLogs.dto.WelfareDeliveryLogsOutDto;
+import com.game.common.annotation.token.PassToken;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -22,6 +23,7 @@ public class WelfareDeliveryLogsController {
 
     @PostMapping("getMyWelfareReceive")
     @ApiOperation(value = "获取我的奖励列表", notes = "获取我的奖励列表")
+    @PassToken
     public ProResult<IPage<WelfareDeliveryLogsOutDto>> getMyWelfareReceive(@RequestBody WelfareDeliveryLogsInDto welfareDeliveryLogsInDto) {
         return ProResult.success(welfareDeliveryLogsService.getMyWelfareReceive(welfareDeliveryLogsInDto));
     }

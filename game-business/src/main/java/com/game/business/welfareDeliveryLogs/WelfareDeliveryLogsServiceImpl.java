@@ -27,7 +27,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
-import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -53,9 +52,12 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
 
     @Override
     public IPage<WelfareDeliveryLogsOutDto> getMyWelfareReceive(WelfareDeliveryLogsInDto welfareDeliveryLogsInDto) {
-        TimeQueryUtil.TimeQuery timeQuery = TimeQueryUtil.timeQuery(welfareDeliveryLogsInDto.getSearchDay());
-        return welfareDeliveryLogsMapper.getMyWelfareReceive(new Page<>(welfareDeliveryLogsInDto.getPageNo(),
-                welfareDeliveryLogsInDto.getPageSize()), welfareDeliveryLogsInDto, ThreadLocalUserData.getUser().getPlayerId(), timeQuery.getStartTime(), timeQuery.getEndTime());
+        try {
+            TimeQueryUtil.TimeQuery timeQuery = TimeQueryUtil.timeQuery(welfareDeliveryLogsInDto.getSearchDay());
+            return welfareDeliveryLogsMapper.getMyWelfareReceive(new Page<>(welfareDeliveryLogsInDto.getPageNo(), welfareDeliveryLogsInDto.getPageSize()), welfareDeliveryLogsInDto, ThreadLocalUserData.getUser().getPlayerId(), timeQuery.getStartTime(), timeQuery.getEndTime());
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     @Override
@@ -142,7 +144,7 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void welfareDeliveryInvaild(BrazilWelfareDeliveryLogsEntity brazilWelfareDeliveryLogsEntity){
+    public void welfareDeliveryInvaild(BrazilWelfareDeliveryLogsEntity brazilWelfareDeliveryLogsEntity) {
         // 如果同ip领取则将奖励直接过期
         brazilWelfareDeliveryLogsEntity.setStatus(2);
         welfareDeliveryLogsMapper.updateById(brazilWelfareDeliveryLogsEntity);
