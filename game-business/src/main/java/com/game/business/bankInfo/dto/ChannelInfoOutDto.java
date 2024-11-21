@@ -15,4 +15,7 @@ public class ChannelInfoOutDto {
 
     @ApiModelProperty("渠道图片")
     private String channelImg;
+
+    @ApiModelProperty("是否绑定cpf信息")
+    private Boolean bindBankInfo;
 }
