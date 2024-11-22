@@ -123,23 +123,27 @@ public class BindRewardsServiceImpl implements BindRewardsService {
     @Transactional(rollbackFor = Exception.class)
     public void appDownloadReward() {
         PlayerRedisEntity playerRedisEntity = ThreadLocalUserData.getUser();
-        Long agentId = ThreadLocalUserData.getAgent().getId();
-        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CHECK_IN_BINDING, agentId, 1);
-        if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
-            JSONArray jsonArray = JSONArray.parseArray(brazilGameCarouseInfo.getParams());
-            for (Object object : jsonArray) {
-                Map<String, Object> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, Object>>() {
-                });
-                String signInDay = map.get("signInDay").toString();
-                if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_BANK_DOWNLOAD.equals(signInDay)) {
-                    Integer rewardLevel = Integer.valueOf(signInDay);
-                    String bindingType = "App Download Reward";
-                    appLogTable(rewardLevel, playerRedisEntity.getPlayerId(), agentId,
-                            playerRedisEntity.getAccountId(), brazilGameCarouseInfo.getActivityType(),
-                            map.get("rewardMoney").toString(), bindingType, brazilGameCarouseInfo.getId(),
-                            signInDay, map.get("betAmountLimit").toString(), ThreadLocalUserData.getUserIp());
+        if (playerRedisEntity.getPlayerInfo().getTotalin() != null && playerRedisEntity.getPlayerInfo().getTotalin().compareTo(new BigDecimal("0")) > 0) {
+            Long agentId = ThreadLocalUserData.getAgent().getId();
+            BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CHECK_IN_BINDING, agentId, 1);
+            if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
+                JSONArray jsonArray = JSONArray.parseArray(brazilGameCarouseInfo.getParams());
+                for (Object object : jsonArray) {
+                    Map<String, Object> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, Object>>() {
+                    });
+                    String signInDay = map.get("signInDay").toString();
+                    if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_BANK_DOWNLOAD.equals(signInDay)) {
+                        Integer rewardLevel = Integer.valueOf(signInDay);
+                        String bindingType = "App Download Reward";
+                        appLogTable(rewardLevel, playerRedisEntity.getPlayerId(), agentId,
+                                playerRedisEntity.getAccountId(), brazilGameCarouseInfo.getActivityType(),
+                                map.get("rewardMoney").toString(), bindingType, brazilGameCarouseInfo.getId(),
+                                signInDay, map.get("betAmountLimit").toString(), ThreadLocalUserData.getUserIp());
+                    }
                 }
             }
+        } else {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1074);
         }
     }
 
