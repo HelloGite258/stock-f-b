@@ -103,6 +103,13 @@ public interface PlayerService {
     void addPlayerBankInfo(PlayerAddBankAttachInDto data);
 
     /**
+     * 校验cpf信息是否存在
+     * @param cpf
+     * @return
+     */
+    Boolean checkCpfInfo(String cpf);
+
+    /**
      * 添加账户虚拟钱包信息
      *
      * @param data 虚拟钱包信息

@@ -646,6 +646,18 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     @Override
+    public Boolean checkCpfInfo(String cpf) {
+        cpf=cpf.replaceAll(" ","");
+        // 判断PIX是否存在
+        BrazilPlayerAttachBankInfo brazilPlayerAttachBankInfo = brazilPlayerAttachBankInfoMapper.selectOne(
+                new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
+                        .eq(BrazilPlayerAttachBankInfo::getAgentId, ThreadLocalUserData.getAgent().getId())
+                        .eq(BrazilPlayerAttachBankInfo::getBankCode, cpf)
+        );
+        return brazilPlayerAttachBankInfo!=null;
+    }
+
+    @Override
     @Transactional(rollbackFor = Exception.class)
     public void revisePlayerBankInfo(PlayerReviseBankAttachInDto data) {
         if (data.getChannelType().equals("PIX")) {

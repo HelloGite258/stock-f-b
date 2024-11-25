@@ -176,5 +176,11 @@ public class PlayerController {
         return ProResult.success();
     }
 
+    @GetMapping("checkCpfInfo")
+    @PassToken
+    @ApiOperation(value = "校验cpf信息是否存在", notes = "校验cpf信息是否存在")
+    public ProResult<Boolean> checkCpfInfo(String cpf, HttpServletRequest request) {
+        return ProResult.success(playerService.checkCpfInfo(cpf));
+    }
 
 }
