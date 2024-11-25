@@ -183,4 +183,10 @@ public class PlayerController {
         return ProResult.success(playerService.checkCpfInfo(cpf));
     }
 
+    @GetMapping("getVipUpgrade")
+    @PassToken
+    @ApiOperation(value = "获取vip成长值配置", notes = "获取vip成长值配置")
+    public ProResult<Integer> getVipUpgrade( HttpServletRequest request) {
+        return ProResult.success(playerService.getVipUpgrade());
+    }
 }

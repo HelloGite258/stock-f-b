@@ -169,4 +169,10 @@ public interface PlayerService {
      * @param request
      */
     void setRegisterPlayerInitReferralCode(String code, HttpServletRequest request);
+
+    /**
+     * 获取vip成长值配置
+     * @return
+     */
+    Integer getVipUpgrade();
 }

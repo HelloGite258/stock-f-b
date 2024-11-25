@@ -32,6 +32,7 @@ import org.jeecg.modules.system.entity.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.area.constants.BrazilConstants;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
+import org.jeecg.modules.system.mapper.brazil.area.entity.AgentVipConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -99,6 +100,9 @@ public class PlayerServiceImpl implements PlayerService {
 
     @Resource
     SmsVerifyService smsVerifyService;
+
+    @Resource
+    BrazilAgentVipConfigMapper brazilAgentVipConfigMapper;
 
     @Override
     public Boolean playerAccountValid(String playerAccount) {
@@ -722,6 +726,20 @@ public class PlayerServiceImpl implements PlayerService {
         redisUtil.set(cacheKey,code,1800);
 
     }
+
+    @Override
+    public Integer getVipUpgrade() {
+        AgentVipConfig vipConfig=brazilAgentVipConfigMapper.selectOne(
+                new LambdaQueryWrapper<AgentVipConfig>()
+                        .eq(AgentVipConfig::getAgentId,ThreadLocalUserData.getAgent().getId())
+        );
+        Integer type=2;
+        if(vipConfig!=null&&vipConfig.getUpgrade()!=null){
+            type=vipConfig.getUpgrade();
+        }
+        return type;
+    }
+
     @Override
     public void addPlayerVirtualInfo(PlayerAddVirtualAttachInDto data) {
         BrazilPlayerAttachVirtualInfo virtualInfo = new BrazilPlayerAttachVirtualInfo();
