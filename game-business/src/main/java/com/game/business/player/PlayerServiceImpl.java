@@ -126,6 +126,9 @@ public class PlayerServiceImpl implements PlayerService {
         if (dto.getPassword().length() < 6 || dto.getPassword().length() > 20) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1087);
         }
+        if(StringUtils.isBlank(dto.getPlayerAccount())){
+            dto.setPlayerAccount(dto.getPhone());
+        }
         //设置代理信息
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         //代理账号状态校验
