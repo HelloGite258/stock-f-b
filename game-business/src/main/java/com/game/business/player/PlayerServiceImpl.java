@@ -127,7 +127,9 @@ public class PlayerServiceImpl implements PlayerService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1087);
         }
         if(StringUtils.isBlank(dto.getPlayerAccount())){
-            dto.setPlayerAccount(dto.getPhone());
+            if(StringUtils.isNotBlank(dto.getPhone())){
+                dto.setPlayerAccount(dto.getPhone().replace("+55",""));
+            }
         }
         //设置代理信息
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
