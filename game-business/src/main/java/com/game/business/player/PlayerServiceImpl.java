@@ -487,19 +487,28 @@ public class PlayerServiceImpl implements PlayerService {
     }
 
     public void checkPlayerAccount(String playerAccount, Long agentId) {
+        log.info(playerAccount);
         //用户名正则表达式-大小写英文、数字、下划线且6-15位
         Pattern pattern = Pattern.compile("\\w{6,15}");
 
         Pattern patternTo = Pattern.compile(".*[a-zA-Z].*");
 
+        //纯数字
+        Pattern patternNum = Pattern.compile("[0-9]+");
+
         Matcher matcher = pattern.matcher(playerAccount);
 
         Matcher matcherTo = patternTo.matcher(playerAccount);
 
+        Matcher matcherNum = patternNum.matcher(playerAccount);
+
         boolean usernameValid = matcher.matches();
 
         boolean usernameValidTo = matcherTo.matches();
-        if (!usernameValid || !usernameValidTo) {
+
+        boolean usernameValidNum = matcherNum.matches();
+
+        if (!usernameValid || (!usernameValidTo&&!usernameValidNum)) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1015);
         }
         String vcustId = agentId + "_" + playerAccount.toLowerCase(Locale.ROOT);
@@ -953,9 +962,4 @@ public class PlayerServiceImpl implements PlayerService {
         }
     }
 
-    public static void main(String[] args) {
-        String pwd="123456";
-        String md5=MD5Util.MD5Encode(MD5Util.MD5Encode(pwd,"utf8").substring(0,12)+pwd,"utf8");
-        log.info(md5);
-    }
 }
