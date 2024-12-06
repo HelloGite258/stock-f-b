@@ -274,12 +274,12 @@ public class PlayerServiceImpl implements PlayerService {
         dto.getDeviceInfo().setUserSystem(dto.getDeviceInfo().getSystem());
         brazilPlayerRegisterInfoMapper.insert(dto.getDeviceInfo());
         //注册奖金
-        try {
+/*        try {
             String ip = ThreadLocalUserData.getUserIp();
             gameCarouseInfoService.registerReward(playerInfoData.getAgentId(), data, ip);
         } catch (Exception e) {
             log.error(e.getMessage(), e);
-        }
+        }*/
 
         PlayerLoginInDto loginInDto=new PlayerLoginInDto();
         loginInDto.setAccount(dto.getPlayerAccount());
