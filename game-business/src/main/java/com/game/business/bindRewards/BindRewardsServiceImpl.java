@@ -98,9 +98,7 @@ public class BindRewardsServiceImpl implements BindRewardsService {
                             bindingType = "Telegram";
                             break;
                         case BrazilConstants.BIND_REWARDS_TYPE_BANK_CARD:
-                            Long integer = brazilPlayerAttachBankInfoMapper.selectCount(new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
-                                    .eq(BrazilPlayerAttachBankInfo::getAgentId, bindRewardsInDto.getAgentId())
-                                    .eq(BrazilPlayerAttachBankInfo::getPlayerId, brazilPlayerInfo.getId()));
+                            Long integer = brazilPlayerAttachBankInfoMapper.selectCount(new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>().eq(BrazilPlayerAttachBankInfo::getAgentId, bindRewardsInDto.getAgentId()).eq(BrazilPlayerAttachBankInfo::getPlayerId, brazilPlayerInfo.getId()));
                             if (integer <= 0L) {
                                 throw new ServiceBaseException(ServiceErrorCode.ERROR1072);
                             }
@@ -109,10 +107,7 @@ public class BindRewardsServiceImpl implements BindRewardsService {
                         default:
                             continue;
                     }
-                    appLogTable(rewardLevel, brazilPlayerInfo.getId(), bindRewardsInDto.getAgentId(),
-                            brazilPlayerInfo.getAccountId(),
-                            brazilGameCarouseInfo.getActivityType(), map.get("rewardMoney").toString(),
-                            bindingType, brazilGameCarouseInfo.getId(), signInDay, map.get("betAmountLimit").toString(), ThreadLocalUserData.getUserIp());
+                    appLogTable(rewardLevel, brazilPlayerInfo.getId(), bindRewardsInDto.getAgentId(), brazilPlayerInfo.getAccountId(), brazilGameCarouseInfo.getActivityType(), map.get("rewardMoney").toString(), bindingType, brazilGameCarouseInfo.getId(), signInDay, map.get("betAmountLimit").toString(), ThreadLocalUserData.getUserIp());
                 }
             }
         }
@@ -125,21 +120,18 @@ public class BindRewardsServiceImpl implements BindRewardsService {
         PlayerRedisEntity playerRedisEntity = ThreadLocalUserData.getUser();
         if (playerRedisEntity.getPlayerInfo().getTotalin() != null && playerRedisEntity.getPlayerInfo().getTotalin().compareTo(new BigDecimal("0")) > 0) {
             Long agentId = ThreadLocalUserData.getAgent().getId();
-            BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(WelfareConstants.WELFARE_TYPE_CHECK_IN_BINDING, agentId, 1);
+            BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(BaseConstants.CAROUSE_TYPE_REGISTER_REWARD, agentId, 1);
             if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
                 JSONArray jsonArray = JSONArray.parseArray(brazilGameCarouseInfo.getParams());
                 for (Object object : jsonArray) {
                     Map<String, Object> map = JSON.parseObject(JSON.toJSONString(object), new TypeReference<Map<String, Object>>() {
                     });
-                    String signInDay = map.get("signInDay").toString();
-                    if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_BANK_DOWNLOAD.equals(signInDay)) {
-                        Integer rewardLevel = Integer.valueOf(signInDay);
-                        String bindingType = "App Download Reward";
-                        appLogTable(rewardLevel, playerRedisEntity.getPlayerId(), agentId,
-                                playerRedisEntity.getAccountId(), brazilGameCarouseInfo.getActivityType(),
-                                map.get("rewardMoney").toString(), bindingType, brazilGameCarouseInfo.getId(),
-                                signInDay, map.get("betAmountLimit").toString(), ThreadLocalUserData.getUserIp());
-                    }
+//                    String signInDay = map.get("signInDay").toString();
+//                    if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_BANK_DOWNLOAD.equals(signInDay)) {
+//                    Integer rewardLevel = Integer.valueOf(signInDay);
+                    String bindingType = "App Download Reward";
+                    appLogTable(5, playerRedisEntity.getPlayerId(), agentId, playerRedisEntity.getAccountId(), WelfareConstants.WELFARE_TYPE_CHECK_IN_BINDING, map.get("rewardAmount").toString(), bindingType, brazilGameCarouseInfo.getId(), BrazilConstants.BIND_REWARDS_TYPE_BANK_DOWNLOAD, map.get("withdrawLimitOdd").toString(), ThreadLocalUserData.getUserIp());
+//                    }
                 }
             }
         } else {
@@ -159,25 +151,14 @@ public class BindRewardsServiceImpl implements BindRewardsService {
      * @param signInDay               具体操作
      * @param betAmountLimit          打码倍数
      */
-    private void appLogTable(Integer rewardLevel, Long playerId, Long agentId, String accountId, Integer activityType, String rewardMoney,
-                             String bindingType, Long brazilGameCarouseInfoId, String signInDay, String betAmountLimit, String ip) {
+    private void appLogTable(Integer rewardLevel, Long playerId, Long agentId, String accountId, Integer activityType, String rewardMoney, String bindingType, Long brazilGameCarouseInfoId, String signInDay, String betAmountLimit, String ip) {
         //同IP限制
-        Long ipCount = welfareDeliveryLogsMapper.selectCount(new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
-                .eq(BrazilWelfareDeliveryLogsEntity::getRewardLevel, rewardLevel)
-                .eq(BrazilWelfareDeliveryLogsEntity::getClickIp, ip)
-                .eq(BrazilWelfareDeliveryLogsEntity::getAgentId, agentId)
-                .eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, activityType)
-                .eq(BrazilWelfareDeliveryLogsEntity::getStatus, BrazilConstants.ES_CLAIM_STATUS_IS));
+        Long ipCount = welfareDeliveryLogsMapper.selectCount(new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>().eq(BrazilWelfareDeliveryLogsEntity::getRewardLevel, rewardLevel).eq(BrazilWelfareDeliveryLogsEntity::getClickIp, ip).eq(BrazilWelfareDeliveryLogsEntity::getAgentId, agentId).eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, activityType).eq(BrazilWelfareDeliveryLogsEntity::getStatus, BrazilConstants.ES_CLAIM_STATUS_IS));
         if (ipCount > 0) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1004);
         } else {
             //判断是否已经领取
-            ipCount = welfareDeliveryLogsMapper.selectCount(new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
-                    .eq(BrazilWelfareDeliveryLogsEntity::getRewardLevel, rewardLevel)
-                    .eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, playerId)
-                    .eq(BrazilWelfareDeliveryLogsEntity::getAgentId, agentId)
-                    .eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, activityType)
-                    .eq(BrazilWelfareDeliveryLogsEntity::getStatus, BrazilConstants.ES_CLAIM_STATUS_IS));
+            ipCount = welfareDeliveryLogsMapper.selectCount(new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>().eq(BrazilWelfareDeliveryLogsEntity::getRewardLevel, rewardLevel).eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, playerId).eq(BrazilWelfareDeliveryLogsEntity::getAgentId, agentId).eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, activityType).eq(BrazilWelfareDeliveryLogsEntity::getStatus, BrazilConstants.ES_CLAIM_STATUS_IS));
             if (ipCount > 0) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1004);
             }
@@ -198,14 +179,7 @@ public class BindRewardsServiceImpl implements BindRewardsService {
         //金币 福利日志 修改余额
         brazilPlayerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
         //增加打码
-        verificationOfWithdrawalLogService.upVerificationOfWithdrawal(
-                agentId,
-                playerId,
-                rewardAmount,
-                BigDecimal.ZERO,
-                new BigDecimal(betAmountLimit),
-                activityType,
-                false);
+        verificationOfWithdrawalLogService.upVerificationOfWithdrawal(agentId, playerId, rewardAmount, BigDecimal.ZERO, new BigDecimal(betAmountLimit), activityType, false);
     }
 
     private void bindRewardsJson(BindRewardsOutDto bindRewardsOutDto, Long agentId, BrazilPlayerInfo brazilPlayerInfo) {
@@ -225,22 +199,12 @@ public class BindRewardsServiceImpl implements BindRewardsService {
                 if (brazilPlayerInfo != null) {
                     Integer rewardLevel = Integer.valueOf(signInDay);
                     //同IP领取次数
-                    Long claimStatus = welfareDeliveryLogsMapper.selectCount(new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
-                            .eq(BrazilWelfareDeliveryLogsEntity::getRewardLevel, rewardLevel)
-                            .eq(BrazilWelfareDeliveryLogsEntity::getClickIp, ThreadLocalUserData.getUserIp())
-                            .eq(BrazilWelfareDeliveryLogsEntity::getAgentId, agentId)
-                            .eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, brazilGameCarouseInfo.getActivityType())
-                            .eq(BrazilWelfareDeliveryLogsEntity::getStatus, BrazilConstants.ES_CLAIM_STATUS_IS));
+                    Long claimStatus = welfareDeliveryLogsMapper.selectCount(new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>().eq(BrazilWelfareDeliveryLogsEntity::getRewardLevel, rewardLevel).eq(BrazilWelfareDeliveryLogsEntity::getClickIp, ThreadLocalUserData.getUserIp()).eq(BrazilWelfareDeliveryLogsEntity::getAgentId, agentId).eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, brazilGameCarouseInfo.getActivityType()).eq(BrazilWelfareDeliveryLogsEntity::getStatus, BrazilConstants.ES_CLAIM_STATUS_IS));
                     if (claimStatus > 0) {
                         bindReward.setClaimStatus(true);
                     } else {
                         //玩家领取次数
-                        claimStatus = welfareDeliveryLogsMapper.selectCount(new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
-                                .eq(BrazilWelfareDeliveryLogsEntity::getRewardLevel, rewardLevel)
-                                .eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, brazilPlayerInfo.getId())
-                                .eq(BrazilWelfareDeliveryLogsEntity::getAgentId, agentId)
-                                .eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, brazilGameCarouseInfo.getActivityType())
-                                .eq(BrazilWelfareDeliveryLogsEntity::getStatus, BrazilConstants.ES_CLAIM_STATUS_IS));
+                        claimStatus = welfareDeliveryLogsMapper.selectCount(new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>().eq(BrazilWelfareDeliveryLogsEntity::getRewardLevel, rewardLevel).eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, brazilPlayerInfo.getId()).eq(BrazilWelfareDeliveryLogsEntity::getAgentId, agentId).eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, brazilGameCarouseInfo.getActivityType()).eq(BrazilWelfareDeliveryLogsEntity::getStatus, BrazilConstants.ES_CLAIM_STATUS_IS));
                         if (claimStatus > 0) {
                             bindReward.setClaimStatus(true);
                         }
@@ -265,9 +229,7 @@ public class BindRewardsServiceImpl implements BindRewardsService {
                     }
                     //判断银行卡绑定状态
                     else if (StringUtils.isNotBlank(signInDay) && BrazilConstants.BIND_REWARDS_TYPE_BANK_CARD.equals(signInDay)) {
-                        Long integer = brazilPlayerAttachBankInfoMapper.selectCount(new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
-                                .eq(BrazilPlayerAttachBankInfo::getAgentId, agentId)
-                                .eq(BrazilPlayerAttachBankInfo::getPlayerId, brazilPlayerInfo.getId()));
+                        Long integer = brazilPlayerAttachBankInfoMapper.selectCount(new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>().eq(BrazilPlayerAttachBankInfo::getAgentId, agentId).eq(BrazilPlayerAttachBankInfo::getPlayerId, brazilPlayerInfo.getId()));
                         if (integer > 0L) {
                             bindReward.setBindingStatus(true);
                         }
