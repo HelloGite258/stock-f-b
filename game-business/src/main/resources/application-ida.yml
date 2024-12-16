@@ -30,15 +30,16 @@ game:
   pixPayBaseUrl: http://127.0.0.1:8003/pixPay
   jiliGameBaseUrl: http://127.0.0.1:8003/jili
   sboGameBaseUrl: http://127.0.0.1:8003/sbo
-  idaPayBaseUrl: http://ida-pay-service/idaPay
-  idaPay2BaseUrl: http://ida-pay2-service/idaPay
-  idaPay3BaseUrl: http://ida-pay3-service/idaPay
   cq9GameBaseUrl: http://127.0.0.1:8003/cq9
   bpGameBaseUrl: http://127.0.0.1:8003/bpg
   pg2GameBaseUrl: http://127.0.0.1:8003/pg2
   liveGameBaseUrl: http://127.0.0.1:8003/live22
   wcasinoGameBaseUrl: http://127.0.0.1:8003/wcasino
   megaH5GameBaseUrl: http://megah5-service/megaH5
+  idaPayBaseUrl: http://ida-pay-service/idaPay
+  idaPay2BaseUrl: http://ida-pay2-service/idaPay
+  idaPay3BaseUrl: http://ida-pay3-service/idaPay
+  idaPaySmileBaseUrl: http://ida-paySmile-service/idaPaySmile
 prod-game:
   pgBaseUrl: http://127.0.0.1:8002/pg
   t1GameBaseUrl: http://127.0.0.1:8002/t1game

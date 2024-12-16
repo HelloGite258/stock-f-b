@@ -34,6 +34,7 @@ game:
   idaPayBaseUrl: http://ida-pay-service/idaPay
   idaPay2BaseUrl: http://ida-pay2-service/idaPay
   idaPay3BaseUrl: http://ida-pay3-service/idaPay
+  idaPaySmileBaseUrl: http://ida-paySmile-service/idaPaySmile
   cq9GameBaseUrl: http://cq9-service/cq9
   bpGameBaseUrl: http://bpg-service/bpg
   pg2GameBaseUrl: http://pg2-service/pg
