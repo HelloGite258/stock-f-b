@@ -224,7 +224,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
                 || dto.getChannelType().contains("VNPAY1")
                 || dto.getChannelType().equals("PAY2")
                 || dto.getChannelType().indexOf("PAY3") != -1
-                || dto.getChannelType().equals("Ida-PaySmile")) {
+                || dto.getChannelType().equals("PAY4-PaySmile")) {
             //提现金额取整操作
             opPlayerBalanceInDto.setOpAmount(opPlayerBalanceInDto.getOpAmount().setScale(2, BigDecimal.ROUND_DOWN));
             opPlayerBalanceInDto.setOperateSource("Player Withdraw");
