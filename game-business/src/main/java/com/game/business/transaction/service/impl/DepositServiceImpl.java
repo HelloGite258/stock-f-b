@@ -136,7 +136,7 @@ public class DepositServiceImpl implements DepositService {
                 outDto = createIdaDepositOrder2(dto, player);
             } else if (dto.getChannelType().indexOf("PAY3")!=-1) {
                 outDto = createIdaPayDepositOrder3(dto, player);
-            }else if (dto.getChannelType().equals("PAY4-PaySmile")) {
+            }else if (dto.getChannelType().equals("PAY4-PaySmile".toUpperCase())) {
                 outDto = createIdaPaySmileDepositOrder(dto, player);
             } else {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1041);
