@@ -139,7 +139,8 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
             return null;
         }
         JSONObject param = parmList.get(0);
-        JSONArray paramList = parmList.get(0).getJSONArray("paramList");
+        JSONObject paramDto = parmList.get(0).getJSONObject("paramList");
+        JSONArray paramList=paramDto.getJSONArray("player");//默认获取玩家的
         InviteConfigDto outDto = new InviteConfigDto();
         outDto.setBetWater(param.getBigDecimal("betWater"));
         outDto.setDepositCount(param.getInteger("depositCount"));
@@ -159,9 +160,15 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
                 dto.setRewardMoney(BigDecimal.ZERO);
                 dto.setDepositSum(jsonObject.getBigDecimal("depositSum"));
                 dto.setRewardStatus(0);
-                dataList.add(dto);
 
                 PlayerRedisEntity player = ThreadLocalUserData.getUser();
+                //获取博主类型奖励配置
+                if(player.getPlayerInfo().getPlayerRole()==3){
+                    paramList=paramDto.getJSONArray("blogger");
+                    jsonObject = paramList.getJSONObject(0);
+                    dto.setDepositSum(jsonObject.getBigDecimal("depositSum"));
+                }
+                dataList.add(dto);
                 //获取该玩家的领取记录-2
                 welfareList = welfareDeliveryLogsMapper.queryInviteWelfareList(player.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE);
                 //总计邀请玩家-达成该活动目标的玩家数
@@ -191,6 +198,19 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
                 }
 
                 PlayerRedisEntity player = ThreadLocalUserData.getUser();
+                if(player.getPlayerInfo().getPlayerRole()==3){
+                    dataList=new ArrayList<>();
+                    paramList=paramDto.getJSONArray("blogger");
+                    for (int i = 0; i < paramList.size(); i++) {
+                        JSONObject jsonObject = paramList.getJSONObject(i);
+                        InviteParamConfigDto dto = new InviteParamConfigDto();
+                        dto.setInviteNum(jsonObject.getInteger("inviteNum"));
+                        dto.setRewardMoney(jsonObject.getBigDecimal("rewardMoney"));
+                        dto.setDepositSum(jsonObject.getBigDecimal("depositSum"));
+                        dto.setRewardStatus(0);
+                        dataList.add(dto);
+                    }
+                }
                 //获取该玩家的领取记录-2
                 welfareList = welfareDeliveryLogsMapper.queryInviteWelfareList(player.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE);
                 //总计邀请玩家-达成该活动目标的玩家数
@@ -276,7 +296,8 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
                     InviteParamConfigDto dto = new InviteParamConfigDto();
                     dto.setInviteNum(canClickCount);
 
-                    JSONArray paramList = param.getJSONArray("paramList");
+                    JSONObject object=param.getJSONObject("paramList");
+                    JSONArray paramList = player.getPlayerInfo().getPlayerRole()==3?object.getJSONArray("blogger"):object.getJSONArray("player");
                     JSONObject jsonObject = paramList.getJSONObject(0);
                     //奖励金额
                     BigDecimal reward=jsonObject.getBigDecimal("rewardMoney");
@@ -313,7 +334,8 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
                 if (inviteLevel > invitePlayerValidCount) {
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1072);
                 }
-                JSONArray paramList = param.getJSONArray("paramList");
+                JSONObject object=param.getJSONObject("paramList");
+                JSONArray paramList = player.getPlayerInfo().getPlayerRole()==3?object.getJSONArray("blogger"):object.getJSONArray("player");
                 for (int i = 0; i < paramList.size(); i++) {
                     JSONObject jsonObject = paramList.getJSONObject(i);
                     Integer inviteNum = jsonObject.getInteger("inviteNum");
