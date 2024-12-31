@@ -310,10 +310,13 @@ public class PlayerServiceImpl implements PlayerService {
             );
             if(info!=null){
                 String url=info.getRegisterUrl();
-                JSONObject param=new JSONObject();
-                param.put("playerId",playerId);
-                param.put("playerAccount",playerAccount);
-                ResponseEntity<JSONObject> response = restTemplate.postForEntity(url, param, JSONObject.class);
+                if(StringUtils.isNotBlank(url)){
+                    JSONObject param=new JSONObject();
+                    param.put("playerId",playerId);
+                    param.put("playerAccount",playerAccount);
+                    ResponseEntity<JSONObject> response = restTemplate.postForEntity(url, param, JSONObject.class);
+                }
+
             }
         }catch (Exception e){
             log.error("发送注册通知失败");
