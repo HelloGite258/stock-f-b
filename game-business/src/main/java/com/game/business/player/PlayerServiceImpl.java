@@ -36,8 +36,12 @@ import org.jeecg.modules.system.mapper.brazil.area.entity.AgentVipConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
 import javax.imageio.ImageIO;
@@ -103,6 +107,13 @@ public class PlayerServiceImpl implements PlayerService {
 
     @Resource
     BrazilAgentVipConfigMapper brazilAgentVipConfigMapper;
+
+    @Resource
+    BrazilAgentNotifyInfoMapper brazilAgentNotifyInfoMapper;
+
+    @Autowired(required = false) // 这个可以解决idea报错
+    @Qualifier("restTemplate") // 表示根据名称来找bean
+    private RestTemplate restTemplate;
 
     @Override
     public Boolean playerAccountValid(String playerAccount) {
@@ -280,6 +291,7 @@ public class PlayerServiceImpl implements PlayerService {
         } catch (Exception e) {
             log.error(e.getMessage(), e);
         }*/
+        this.sendToNotify(agentInfo.getId(), playerInfoData.getId(),playerAccount);
 
         PlayerLoginInDto loginInDto=new PlayerLoginInDto();
         loginInDto.setAccount(dto.getPlayerAccount());
@@ -288,6 +300,25 @@ public class PlayerServiceImpl implements PlayerService {
         loginInDto.setDeviceInfo(dto.getLoginDeviceInfo());
         PlayerLoginOutDto outDto=this.playerLogin(loginInDto);
         return outDto;
+    }
+
+    private void sendToNotify(Long agentId,Long playerId,String playerAccount){
+        try {
+            BrazilAgentNotifyInfo info=brazilAgentNotifyInfoMapper.selectOne(
+                    new LambdaQueryWrapper<BrazilAgentNotifyInfo>()
+                            .eq(BrazilAgentNotifyInfo::getAgentId,agentId)
+            );
+            if(info!=null){
+                String url=info.getRegisterUrl();
+                JSONObject param=new JSONObject();
+                param.put("playerId",playerId);
+                param.put("playerAccount",playerAccount);
+                ResponseEntity<JSONObject> response = restTemplate.postForEntity(url, param, JSONObject.class);
+            }
+        }catch (Exception e){
+            log.error("发送注册通知失败");
+        }
+
     }
 
     @Override
