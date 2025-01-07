@@ -144,6 +144,10 @@ public class PlayerServiceImpl implements PlayerService {
         }
         //设置代理信息
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
+        //判断是否维护
+        if(agentInfo.getMaintain()!=null && agentInfo.getMaintain()){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR999);
+        }
         //代理账号状态校验
         PlayerLoginUtils.verifyAgentStatus(agentInfo);
         dto.setAgentId(agentInfo.getId());
