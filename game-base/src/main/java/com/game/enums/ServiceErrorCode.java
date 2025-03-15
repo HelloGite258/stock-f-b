@@ -417,6 +417,10 @@ public enum ServiceErrorCode {
      */
     ERROR1104("1104","This channel does not currently support bank card modification. Please contact customer service to modify it!"),
     /**
+     * 未到开放时间，敬请期待
+     */
+    ERROR1105("1105","Opening time has not yet arrived, please stay tuned!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),
