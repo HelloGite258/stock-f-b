@@ -74,6 +74,7 @@ public class QueryDwDetailInfoOutDto {
 
     @ApiModelProperty(value = "付款二维码地址")
     String codeUrl;
+
     @ApiModelProperty(value = "二维码")
     String qrCode;
 
@@ -105,7 +106,8 @@ public class QueryDwDetailInfoOutDto {
         this.setCodeUrl(data.getThirdTransactionUrl());
         this.setIsInvestment(data.getIsInvestment());
     }
-    public QueryDwDetailInfoOutDto(BrazilVirtualExchangeLogInfo data){
+
+    public QueryDwDetailInfoOutDto(BrazilVirtualExchangeLogInfo data) {
         this.setTxid(data.getTransactionId());
         this.setOrderTime(data.getOperateTime());
         this.setChannelType("USDT");

@@ -1,0 +1,37 @@
+package com.game.brazil.son;
+
+import com.game.brazil.game.UserGameService;
+import com.game.brazil.son.dto.UserSonOutDto;
+import com.game.brazil.son.dto.UserSonTypeOutDto;
+import com.game.utils.formatting.ProResult;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
+
+
+@RestController
+@RequestMapping("/user")
+public class UserSonController {
+
+    @Resource
+    private UserSonService userSonService;
+
+    @GetMapping("/userSon")
+    @ApiOperation(value = "玩家邀请数据", notes = "玩家邀请数据")
+    public ProResult<UserSonOutDto> getUserSon() {
+        return ProResult.success(userSonService.getUserSon());
+    }
+
+    @GetMapping("/userSon/{type}")
+    @ApiOperation(value = "玩家邀请数据", notes = "玩家邀请数据")
+    public ProResult<UserSonTypeOutDto> getUserTypeSon(@PathVariable Integer type) {
+        return ProResult.success(userSonService.getUserTypeSon(type));
+    }
+
+    @PutMapping("/userSon/{type}")
+    @ApiOperation(value = "玩家邀请数据", notes = "玩家邀请数据")
+    public ProResult<?> putUserTypeSon(@PathVariable String type) {
+        return ProResult.success();
+    }
+}

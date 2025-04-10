@@ -1,4 +1,4 @@
-package com.game.brazil.player.dto;
+package com.game.brazil.user.dto;
 
 import lombok.Data;
 
@@ -11,7 +11,7 @@ import java.util.List;
  * @date 2025/4/5
  */
 @Data
-public class PlayerLeverDto {
+public class UserLeverDto {
     private BigDecimal need_game;
     private List<LeverDto> lever_list = new ArrayList<>();
     private LeverDto next_lever;

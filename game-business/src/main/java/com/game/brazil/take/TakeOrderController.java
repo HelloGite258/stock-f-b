@@ -1,0 +1,41 @@
+package com.game.brazil.take;
+
+import com.game.brazil.take.dto.OrderOutDto;
+import com.game.brazil.take.dto.TakeOrderInDto;
+import com.game.brazil.take.dto.TakeOrderOutDto;
+import com.game.brazil.take.dto.TakeWithdrawalOrderInDto;
+import com.game.utils.formatting.ProResult;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
+import java.util.List;
+
+@RestController
+@RequestMapping("/user")
+public class TakeOrderController {
+
+    @Resource
+    private TakeOrderService takeOrderService;
+
+    @GetMapping("/takeGameAddHistory")
+    @ApiOperation(value = "投注打码任务", notes = "投注打码任务")
+    public ProResult<List<TakeOrderOutDto>> takeGameAddHistory() {
+        return ProResult.success(takeOrderService.takeGameAddHistory());
+    }
+
+    @PostMapping("/OrderHistory")
+    @ApiOperation(value = "充值提现记录", notes = "充值提现记录")
+    public ProResult<OrderOutDto> orderHistory(@Validated @RequestBody TakeOrderInDto takeOrderInDto) {
+        return ProResult.success(takeOrderService.orderHistory(takeOrderInDto));
+    }
+
+    @PostMapping("/takeOrder")
+    @ApiOperation(value = "提现申请", notes = "提现申请")
+    public ProResult<?> takeOrder(@Validated @RequestBody TakeWithdrawalOrderInDto takeWithdrawalOrderInDto) {
+        takeOrderService.takeOrder(takeWithdrawalOrderInDto);
+        return ProResult.success();
+    }
+
+}

@@ -1,0 +1,330 @@
+package com.game.brazil.take;
+
+
+import com.YLZ.game.constants.BaseConstants;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.game.brazil.take.dto.*;
+import com.game.business.bankInfo.BankInfoService;
+import com.game.business.base.job.common.CommonService;
+import com.game.business.transaction.dto.QueryDwDetailInfoOutDto;
+import com.game.business.verificationOfWithdrawalLog.service.VerificationOfWithdrawalLogService;
+import com.game.business.wallet.BrazilPlayerWalletInfoService;
+import com.game.config.ThreadLocalUserData;
+import com.game.enums.ServiceErrorCode;
+import com.game.err.ServiceBaseException;
+import com.game.utils.MD5Util;
+import com.game.utils.StringUtils;
+import com.game.utils.TimeQueryUtil;
+import com.game.utils.login.dto.PlayerRedisEntity;
+import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
+import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceOutDto;
+import org.jeecg.modules.system.dto.VerificationOfWithdrawalValueMapOutDto;
+import org.jeecg.modules.system.entity.brazil.*;
+import org.jeecg.modules.system.mapper.brazil.*;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.annotation.Resource;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+@Service
+public class TakeOrderServiceImpl implements TakeOrderService {
+
+    @Resource
+    private BrazilVerificationOfWithdrawalLogMapper brazilVerificationOfWithdrawalLogMapper;
+
+    @Resource
+    private BrazilVerificationOfWithdrawalLogMapper verificationOfWithdrawalLogMapper;
+
+    @Resource
+    private BrazilTranscationLogInfoMapper brazilTranscationLogInfoMapper;
+
+    @Resource
+    private BrazilPlayerVipInfoMapper brazilPlayerVipInfoMapper;
+
+    @Resource
+    private BankInfoService bankInfoService;
+
+    @Resource
+    private BrazilVerificationOfWithdrawalConfigMapper brazilVerificationOfWithdrawalConfigMapper;
+
+    @Resource
+    private VerificationOfWithdrawalLogService verificationOfWithdrawalLogService;
+
+    @Resource
+    private BrazilPlayerWalletInfoService playerWalletInfoService;
+
+    @Resource
+    private BrazilPlayerAffiliateInfoMapper brazilPlayerAffiliateInfoMapper;
+
+    @Resource
+    private CommonService commonService;
+
+    @Resource
+    private BrazilPlayerAttachBankInfoMapper brazilPlayerAttachBankInfoMapper;
+
+    @Override
+    public List<TakeOrderOutDto> takeGameAddHistory() {
+        List<TakeOrderOutDto> list = new ArrayList<>();
+        List<BrazilVerificationOfWithdrawalLog> brazilVerificationOfWithdrawalLogs = brazilVerificationOfWithdrawalLogMapper.selectList(new LambdaQueryWrapper<BrazilVerificationOfWithdrawalLog>()
+                .eq(BrazilVerificationOfWithdrawalLog::getPlayerId, ThreadLocalUserData.getUser().getPlayerId())
+                .eq(BrazilVerificationOfWithdrawalLog::getIsWithdrawDisabledStatus, false));
+        VerificationOfWithdrawalValueMapOutDto verificationOfWithdrawalValue = verificationOfWithdrawalLogMapper.getVerificationOfWithdrawalValue(ThreadLocalUserData.getUser().getPlayerId(), null);
+        brazilVerificationOfWithdrawalLogs.forEach(brazilVerificationOfWithdrawalLog -> {
+            TakeOrderOutDto takeOrderOutDto = new TakeOrderOutDto();
+            takeOrderOutDto.setTask_name("add_money");
+            takeOrderOutDto.setBefore_take_game(brazilVerificationOfWithdrawalLog.getVerificationValue());
+            takeOrderOutDto.setNew_take_game(verificationOfWithdrawalValue.getTotal());
+            list.add(takeOrderOutDto);
+        });
+        return list;
+    }
+
+    @Override
+    public OrderOutDto orderHistory(TakeOrderInDto takeOrderInDto) {
+        OrderOutDto orderOutDto = new OrderOutDto();
+        TimeQueryUtil.TimeQuery timeQuery = TimeQueryUtil.timeQuery(takeOrderInDto.getTime());
+        List<BrazilTranscationLogInfo> list = brazilTranscationLogInfoMapper.selectList(new LambdaQueryWrapper<BrazilTranscationLogInfo>()
+                .eq(BrazilTranscationLogInfo::getPlayerId, ThreadLocalUserData.getUser().getPlayerId())
+                .eq(BrazilTranscationLogInfo::getOrderType, takeOrderInDto.getType())
+                .between(BrazilTranscationLogInfo::getOperateTime, timeQuery.getStartTime() + " 00:00:00", timeQuery.getEndTime() + " 23:59:59")
+        );
+        list.forEach(brazilTranscationLogInfo -> {
+            OrderHistoryOutDto orderHistoryOutDto = new OrderHistoryOutDto();
+            orderHistoryOutDto.setCreate_time(brazilTranscationLogInfo.getOperateTime());
+            orderHistoryOutDto.setMoney(brazilTranscationLogInfo.getOperateAmount());
+            orderHistoryOutDto.setAdd_order(brazilTranscationLogInfo.getTransactionId());
+
+            orderHistoryOutDto.setTake_order(brazilTranscationLogInfo.getThirdTransactionId());
+            orderHistoryOutDto.setTrue_money(brazilTranscationLogInfo.getOperateRealAmount());
+            orderHistoryOutDto.setStatus(brazilTranscationLogInfo.getOperateStatus());
+            orderHistoryOutDto.setCard(brazilTranscationLogInfo.getTargetSourceBankAccountNum());
+            orderOutDto.setTake_total(orderOutDto.getTake_total().add(brazilTranscationLogInfo.getOperateAmount()));
+            orderOutDto.setTotal_add(orderOutDto.getTake_total().add(brazilTranscationLogInfo.getOperateAmount()));
+        });
+        return orderOutDto;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void takeOrder(TakeWithdrawalOrderInDto takeWithdrawalOrderInDto) {
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        BrazilPlayerInfo playerInfo = ThreadLocalUserData.getUser().getPlayerInfo();
+        if (player == null) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
+        }
+        if (playerInfo.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST)) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1088);
+        }
+        // 提现金额校验
+        if (takeWithdrawalOrderInDto.getTake_money().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1049);
+        }
+        String url = "account=" + playerInfo.getAccountId() + "&password=" + takeWithdrawalOrderInDto.getTake_password() + "&salt" + playerInfo.getSalt();
+        String securityPassword = MD5Util.MD5Encode(url, "utf8");
+        // 校验安全密码
+        if (StringUtils.isNotEmpty(takeWithdrawalOrderInDto.getTake_password())) {
+            if (StringUtils.isEmpty(playerInfo.getSecurityPassword())) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1070);
+            }
+            if (!securityPassword.equals(playerInfo.getSecurityPassword())) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1071);
+            }
+        }
+        // 获取玩家vip等级
+        BrazilPlayerVipInfo brazilPlayerVipInfo = brazilPlayerVipInfoMapper.selectOne(new LambdaQueryWrapper<BrazilPlayerVipInfo>()
+                .le(BrazilPlayerVipInfo::getLevelUpDepositAmount, playerInfo.getGrowthValue())
+                .eq(BrazilPlayerVipInfo::getAgentId, player.getAgentId())
+                .orderByDesc(BrazilPlayerVipInfo::getLevelUpDepositAmount).last(" LIMIT 1"));
+        if (brazilPlayerVipInfo == null) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1048);
+        }
+
+        // 判断是否存在下分订单
+        QueryDwDetailInfoOutDto processingOrder = this.queryProcessingOrder();
+        if (processingOrder != null) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1043);
+        }
+
+        // 校验提现时间是否允许
+        BrazilPayBankLimitInfo limitInfo = bankInfoService.queryBankLimit(playerInfo.getAgentId(), 1);
+        LocalTime now = LocalTime.now();
+        DateTimeFormatter localTimeFormat = DateTimeFormatter.ofPattern("HH:mm:ss");
+        if (limitInfo.getWithdrawStartTime() != null) {
+            LocalTime start = LocalTime.parse(limitInfo.getWithdrawStartTime(), localTimeFormat);
+            if (start.isAfter(now)) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1027);
+            }
+        }
+        if (limitInfo.getWithdrawEndTime() != null) {
+            LocalTime end = LocalTime.parse(limitInfo.getWithdrawEndTime(), localTimeFormat);
+            if (end.isBefore(now)) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1027);
+            }
+        }
+        // 限额判断
+        if (limitInfo.getWithdrawMin().compareTo(takeWithdrawalOrderInDto.getTake_money()) > 0) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1028);
+        }
+        if (limitInfo.getWithdrawMax().compareTo(takeWithdrawalOrderInDto.getTake_money()) < 0) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1028);
+        }
+
+        // 校验打码值
+        VerificationOfWithdrawalValueMapOutDto verificationOfWithdrawalValue = verificationOfWithdrawalLogMapper.getVerificationOfWithdrawalValue(playerInfo.getId(), player.getAgentId());
+        if (verificationOfWithdrawalValue.getTotal().compareTo(BigDecimal.ZERO) > 0) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1029.toString(), verificationOfWithdrawalValue.getTotal().toString());
+        }
+
+        //判断是否开启了提现打码限制-如果开启则会一直生成打码需求 无法提现
+        BrazilVerificationOfWithdrawalConfig withdrawalConfig = brazilVerificationOfWithdrawalConfigMapper.selectOne(
+                new LambdaQueryWrapper<BrazilVerificationOfWithdrawalConfig>()
+                        .eq(BrazilVerificationOfWithdrawalConfig::getAgentId, playerInfo.getAgentId())
+        );
+        if (withdrawalConfig != null && withdrawalConfig.getWithdrawDisabledStatus()) {
+            //随机生成一个打码任务单
+            BigDecimal num = verificationOfWithdrawalLogService.buildWithdrawVerifyLog(playerInfo);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1029.toString(), num.toString());
+        }
+        //个人打码限制
+        BrazilPlayerAffiliateInfo playerAffiliateInfo = brazilPlayerAffiliateInfoMapper.selectOne(
+                new LambdaQueryWrapper<BrazilPlayerAffiliateInfo>()
+                        .eq(BrazilPlayerAffiliateInfo::getPlayerId, playerInfo.getId())
+        );
+        if (playerAffiliateInfo != null && playerAffiliateInfo.getWithdrawDisabledStatus()) {
+            //随机生成一个打码任务单
+            BigDecimal num = verificationOfWithdrawalLogService.buildWithdrawVerifyLog(playerInfo);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1029.toString(), num.toString());
+        }
+
+
+        // 设置订单id
+        String txId = MD5Util.MD5Encode(player.getPlayerId() + ":" + new Date().getTime(), "utf8");
+        if (txId.length() >= 30) {
+            txId = txId.substring(0, 29);
+        }
+        // 更新钱包数据-下分
+        OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
+        opPlayerBalanceInDto.setTransactionId(txId);
+        opPlayerBalanceInDto.setPlayerId(player.getPlayerId());
+        opPlayerBalanceInDto.setAgentId(player.getAgentId());
+        opPlayerBalanceInDto.setOpAmount(takeWithdrawalOrderInDto.getTake_money().negate());
+        opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_WITHDRAW);
+        //提现金额取整操作
+        opPlayerBalanceInDto.setOpAmount(opPlayerBalanceInDto.getOpAmount().setScale(2, BigDecimal.ROUND_DOWN));
+        opPlayerBalanceInDto.setOperateSource("Player Withdraw");
+        OpPlayerBalanceOutDto outDto = playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
+        QueryDwDetailInfoOutDto bankWithdrawalOrder = createBankWithdrawalOrder(takeWithdrawalOrderInDto, playerInfo, brazilPlayerVipInfo, outDto, txId);
+        //订单推送
+        bankWithdrawalOrder.setAgentId(player.getAgentId());
+        commonService.pushOrder(bankWithdrawalOrder);
+    }
+
+    private QueryDwDetailInfoOutDto queryProcessingOrder() {
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        // 查询银行交易记录
+        BrazilTranscationLogInfo logInfo = brazilTranscationLogInfoMapper.selectOne(
+                new LambdaQueryWrapper<BrazilTranscationLogInfo>()
+                        .eq(BrazilTranscationLogInfo::getAgentId, player.getAgentId())
+                        .eq(BrazilTranscationLogInfo::getPlayerId, player.getPlayerId())
+                        .eq(BrazilTranscationLogInfo::getOrderType, BaseConstants.DW_COMMON_WITHDRAW)
+                        .eq(BrazilTranscationLogInfo::getOperateStatus, BaseConstants.COMMON_ORDER_STATUS_WAIT)
+        );
+        if (logInfo != null) {
+            return new QueryDwDetailInfoOutDto(logInfo);
+        }
+        return null;
+    }
+
+    private QueryDwDetailInfoOutDto createBankWithdrawalOrder(TakeWithdrawalOrderInDto takeWithdrawalOrderInDto, BrazilPlayerInfo player, BrazilPlayerVipInfo brazilPlayerVipInfo, OpPlayerBalanceOutDto outDto, String txid) {
+        Date reqDate = new Date();
+        // 获取校验玩家的银行卡信息
+        BrazilPlayerAttachBankInfo playerAttachBankInfo = brazilPlayerAttachBankInfoMapper.selectOne(
+                new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
+                        .eq(BrazilPlayerAttachBankInfo::getPlayerId, player.getId())
+                        .eq(BrazilPlayerAttachBankInfo::getDefaultWithdrawal, true)
+                        .last(" limit 1 "));
+        if (playerAttachBankInfo == null) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1041);
+        }
+
+        // 校验对应提现银行是否可用
+        if (!bankInfoService.queryWithdrawAvailable(player.getAgentId(), playerAttachBankInfo.getBankName())) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1037);
+        }
+
+        // 生成订单信息
+        BrazilTranscationLogInfo log = new BrazilTranscationLogInfo();
+        log.setOperateTime(reqDate);
+        log.setPlayerId(player.getId());
+        log.setAgentId(player.getAgentId());
+        log.setPlayerAccount(player.getCustId());
+        log.setCurrency(player.getCurrencyCode());
+        log.setOrderType(BaseConstants.DW_COMMON_WITHDRAW);
+        log.setOperateAfterBalance(outDto.getAfterBalance());
+        log.setOperateBeforeBalance(outDto.getBeforeBalance());
+        log.setChannelType(playerAttachBankInfo.getChannelType());
+        log.setOperateStatus(BaseConstants.COMMON_ORDER_STATUS_WAIT);
+        // 玩家银行信息
+        log.setTargetSourceBank(playerAttachBankInfo.getBankName());
+        log.setTargetSourceBankAccountName(playerAttachBankInfo.getRealName());
+        log.setTargetSourceBankAccountNum(playerAttachBankInfo.getBankCode());
+        log.setTargetSourceBankAccountPix(playerAttachBankInfo.getPix());
+        log.setTransactionId(txid);
+        log.setProcessGroupIdx(player.getPlayerGroup());
+
+        BigDecimal totalIn = BigDecimal.ZERO;
+        BigDecimal totalOut = takeWithdrawalOrderInDto.getTake_money();
+        if (player.getTotalin() != null) {
+            totalIn = totalIn.add(player.getTotalin());
+        }
+
+        if (player.getTotalout() != null) {
+            totalOut = totalOut.add(player.getTotalout());
+        }
+
+        log.setRiskOrder(totalOut.compareTo(totalIn.multiply(new BigDecimal(3))) > -1);
+
+        // 设置提现手续费
+        BigDecimal withdrawFree = takeWithdrawalOrderInDto.getTake_money().multiply(brazilPlayerVipInfo.getCommission()
+                .divide(new BigDecimal(100), 4, RoundingMode.UNNECESSARY));
+        if (withdrawFree.compareTo(BigDecimal.ZERO) == 1) {
+            BrazilPlayerWalletInfo playerWalletInfo = playerWalletInfoService.getOne(new LambdaQueryWrapper<BrazilPlayerWalletInfo>()
+                    .eq(BrazilPlayerWalletInfo::getPlayerId, player.getId())
+                    .last(" FOR UPDATE"));
+
+            // 如果手续费大于提现手续费免费额度
+            if (withdrawFree.compareTo(playerWalletInfo.getWithdrawalFreeLimit()) == 1) {
+                if (playerWalletInfo.getWithdrawalFreeLimit().compareTo(BigDecimal.ZERO) == 1) {
+                    log.setExchangeDeductionFee(playerWalletInfo.getWithdrawalFreeLimit());
+                    playerWalletInfo.setWithdrawalFreeLimit(BigDecimal.ZERO);
+                    playerWalletInfoService.updateById(playerWalletInfo);
+                }
+
+            } else {
+                // 手续费小于提现手续费免费额度
+                log.setExchangeDeductionFee(withdrawFree);
+                playerWalletInfo.setWithdrawalFreeLimit(playerWalletInfo.getWithdrawalFreeLimit().subtract(withdrawFree));
+                playerWalletInfoService.updateById(playerWalletInfo);
+            }
+        }
+
+
+        log.setExchangeFee(withdrawFree);
+        log.setExchangeFeeOdd(brazilPlayerVipInfo.getCommission());
+        // 实际金额 - 提现手续费
+        log.setOperateRealAmount(takeWithdrawalOrderInDto.getTake_money().subtract(withdrawFree));
+        // 实际金额 - 提现手续费
+        log.setOperateAmount(takeWithdrawalOrderInDto.getTake_money());
+        log.setPlayerIp(ThreadLocalUserData.getUserIp());
+        log.setDeviceId(ThreadLocalUserData.getUser().getDeviceInfo().getDeviceId());
+        brazilTranscationLogInfoMapper.insert(log);
+        return new QueryDwDetailInfoOutDto(log);
+    }
+}

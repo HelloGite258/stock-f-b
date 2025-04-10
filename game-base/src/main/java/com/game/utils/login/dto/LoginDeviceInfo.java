@@ -10,10 +10,15 @@ public class LoginDeviceInfo {
      * UNI APP 信息
      */
     String appId;
+
     String appLanguage;
+
     String appName;
+
     String appVersion;
+
     String appVersionCode;
+
     String uniCompileVersion;
 
     /**

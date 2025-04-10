@@ -44,19 +44,19 @@ public class GameListServiceImpl implements GameListService {
     RedisUtil redisUtil;
 
     @Override
-    public List<GameInfoEntity> gameList(Long agentId,Integer brandId) {
-        String cacheKey=CacheConstant.API_GAME_LIST_CACHE+agentId+":"+brandId;
-        List<GameInfoEntity> list=new ArrayList<>();
-        if(redisUtil.hasKey(cacheKey)){
-            Object obj=redisUtil.get(cacheKey);
-            if(obj!=null){
-                list= JSONArray.parseArray(obj.toString(),GameInfoEntity.class);
+    public List<GameInfoEntity> gameList(Long agentId, Integer brandId) {
+        String cacheKey = CacheConstant.API_GAME_LIST_CACHE + agentId + ":" + brandId;
+        List<GameInfoEntity> list = new ArrayList<>();
+        if (redisUtil.hasKey(cacheKey)) {
+            Object obj = redisUtil.get(cacheKey);
+            if (obj != null) {
+                list = JSONArray.parseArray(obj.toString(), GameInfoEntity.class);
                 return list;
             }
         }
-        if(list==null||list.size()==0){
-            list=gameInfoMapper.queryGameList(brandId,agentId);
-            if(list!=null&&list.size()>0){
+        if (list == null || list.size() == 0) {
+            list = gameInfoMapper.queryGameList(brandId, agentId);
+            if (list != null && list.size() > 0) {
                 redisUtil.set(cacheKey, JSONObject.toJSONString(list));
             }
         }
@@ -65,18 +65,18 @@ public class GameListServiceImpl implements GameListService {
 
     @Override
     public List<AgentGameEntity> agentGameList(Long agentId) {
-        String cacheKey=CacheConstant.API_GAME_AGENT_LIST_CACHE+agentId;
-        List<AgentGameEntity> list=new ArrayList<>();
-        if(redisUtil.hasKey(cacheKey)){
-            Object obj=redisUtil.get(cacheKey);
-            if(obj!=null){
-                list= JSONArray.parseArray(obj.toString(),AgentGameEntity.class);
+        String cacheKey = CacheConstant.API_GAME_AGENT_LIST_CACHE + agentId;
+        List<AgentGameEntity> list = new ArrayList<>();
+        if (redisUtil.hasKey(cacheKey)) {
+            Object obj = redisUtil.get(cacheKey);
+            if (obj != null) {
+                list = JSONArray.parseArray(obj.toString(), AgentGameEntity.class);
                 return list;
             }
         }
-        if(list==null||list.size()==0){
-             list=agentGameMapper.queryAgentGameList(agentId);
-            if(list!=null&&list.size()>0){
+        if (list == null || list.size() == 0) {
+            list = agentGameMapper.queryAgentGameList(agentId);
+            if (list != null && list.size() > 0) {
                 redisUtil.set(cacheKey, JSONObject.toJSONString(list));
             }
         }
@@ -85,18 +85,18 @@ public class GameListServiceImpl implements GameListService {
 
     @Override
     public IPage<GameOrBrandDtoOut> queryGameListForAll(QueryAllGameInDto dto) {
-        AgentGameQueryInDto agentGameQueryInDto=new AgentGameQueryInDto();
+        AgentGameQueryInDto agentGameQueryInDto = new AgentGameQueryInDto();
         agentGameQueryInDto.setAgentId(ThreadLocalUserData.getAgent().getId());
-        agentGameQueryInDto.setGameName(dto.getGameName().replaceAll(" ","").toLowerCase(Locale.ROOT));
+        agentGameQueryInDto.setGameName(dto.getGameName().replaceAll(" ", "").toLowerCase(Locale.ROOT));
         agentGameQueryInDto.setIsHot(dto.getIsHot());
         agentGameQueryInDto.setGameBrand(dto.getGameBrand());
         agentGameQueryInDto.setGameCategory(dto.getGameCategory());
-        IPage<AgentGameEntity> pagelist=agentGameMapper.getAgentGamePageList(new Page<AgentGameEntity>(dto.getPageNo(),dto.getPageSize()),agentGameQueryInDto);
-        IPage<GameOrBrandDtoOut> outList=new Page<>();
-        BeanUtils.copyProperties(pagelist,outList);
-        List<GameOrBrandDtoOut> list=new ArrayList<>();
+        IPage<AgentGameEntity> pagelist = agentGameMapper.getAgentGamePageList(new Page<AgentGameEntity>(dto.getPageNo(), dto.getPageSize()), agentGameQueryInDto);
+        IPage<GameOrBrandDtoOut> outList = new Page<>();
+        BeanUtils.copyProperties(pagelist, outList);
+        List<GameOrBrandDtoOut> list = new ArrayList<>();
         for (AgentGameEntity record : pagelist.getRecords()) {
-            GameOrBrandDtoOut out=new GameOrBrandDtoOut(record);
+            GameOrBrandDtoOut out = new GameOrBrandDtoOut(record);
             list.add(out);
         }
         outList.setRecords(list);

@@ -22,8 +22,9 @@ public class TimeQueryUtil {
         String endTime;
     }
 
-    private static Integer YESTERDAY_TYPE = 2;
-    private static Integer DAYS_TYPE = 3;
+    private static Integer YESTERDAY_TYPE = 1;
+    private static Integer DAYS_TYPE = 2;
+    private static Integer FIFTEEN_DAYS_TYPE = 3;
     private static Integer THIRTY_DAYS_TYPE = 4;
 
     /**
@@ -48,6 +49,12 @@ public class TimeQueryUtil {
         } else if (DAYS_TYPE.equals(searchDay)) {
             //获取7天时间
             calendarStartTime.add(Calendar.DATE, -6);
+            startTime = sdf.format(calendarStartTime.getTime());
+            endTime = sdf.format(calendarEndTime.getTime());
+            return new TimeQuery(startTime, endTime);
+        } else if (FIFTEEN_DAYS_TYPE.equals(searchDay)) {
+            //获取15时间
+            calendarStartTime.add(Calendar.DATE, -14);
             startTime = sdf.format(calendarStartTime.getTime());
             endTime = sdf.format(calendarEndTime.getTime());
             return new TimeQuery(startTime, endTime);

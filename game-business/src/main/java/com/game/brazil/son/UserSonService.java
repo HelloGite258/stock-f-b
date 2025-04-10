@@ -1,0 +1,11 @@
+package com.game.brazil.son;
+
+import com.game.brazil.son.dto.UserSonOutDto;
+import com.game.brazil.son.dto.UserSonTypeOutDto;
+
+public interface UserSonService {
+
+    UserSonOutDto getUserSon();
+
+    UserSonTypeOutDto getUserTypeSon(Integer type);
+}

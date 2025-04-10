@@ -3,15 +3,13 @@ package com.game.config;
 
 import com.alibaba.fastjson.JSONObject;
 import com.game.business.webConfig.dto.out.MaintainConfigOutDto;
+import com.game.common.annotation.token.PassOrigin;
 import com.game.common.annotation.token.PassToken;
 import com.game.common.constant.StaticConstant;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.NoLoginException;
 import com.game.err.ServiceBaseException;
-import com.game.utils.IpUtils;
-import com.game.utils.PlayerLoginUtils;
-import com.game.utils.RedisUtil;
-import com.game.utils.StringUtils;
+import com.game.utils.*;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
 import org.jeecg.modules.system.mapper.brazil.BrazilAgentGameDomainNameBaseMapper;
@@ -58,6 +56,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
     private static final Map<String, String> releaseUrl = new HashMap<String, String>() {{
         put("/doc.html", "");
         put("/error", "");
+        put("/temp", "");
     }};
 
     @Override
@@ -72,8 +71,9 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         response.setHeader("Access-Control-Max-Age", "3600");
         response.setHeader("Access-Control-Allow-Headers", "Origin,X-Requested-With,Content-Type,X-T,Authorization");
         response.setHeader("Access-Control-Allow-Credentials", "true");
-        String url=request.getRequestURI();
-        log.info("origin:{} ----> url:{} -- ip:{} -- getIP:{}", origin, request.getRequestURI(), ip,ThreadLocalUserData.getUserIp());
+        String url = request.getRequestURI();
+        log.info("url----------{}", url);
+        log.info("origin:{} ----> url:{} -- ip:{} -- getIP:{}", origin, request.getRequestURI(), ip, ThreadLocalUserData.getUserIp());
         if ("OPTIONS".equals(request.getMethod())) {
             response.setStatus(HttpServletResponse.SC_OK);
             return true;
@@ -81,61 +81,50 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         if (releaseUrl.containsKey(request.getRequestURI())) {
             return true;
         }
-//        MultiReadHttpServletRequestWrapper requestWrapper = new MultiReadHttpServletRequestWrapper(request);
-//        if (requestWrapper.getBody()!=null && !requestWrapper.getBody().isEmpty()) {
-//            requestWrapper.setBody(EAD.decrypt(requestWrapper.getBody()));
-//        }
+
         // 如果不是映射到方法直接通过
         if (!(handler instanceof HandlerMethod)) {
             return true;
         }
         //维护信息查询
-        final  String maintainCacheKey="FB:MAINTAIN";
-        Object object=redisUtil.get(maintainCacheKey);
-        if(object!=null){
-            MaintainConfigOutDto data=JSONObject.parseObject(object.toString(),MaintainConfigOutDto.class);
-            if(data!=null&&data.getIsMaintain()&&!url.contains("MaintainData")){
+        final String maintainCacheKey = "FB:MAINTAIN";
+        Object object = redisUtil.get(maintainCacheKey);
+        if (object != null) {
+            MaintainConfigOutDto data = JSONObject.parseObject(object.toString(), MaintainConfigOutDto.class);
+            if (data != null && data.getIsMaintain() && !url.contains("MaintainData")) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR999);
             }
         }
+        HandlerMethod handlerMethod = (HandlerMethod) handler;
+        Method method = handlerMethod.getMethod();
+        if (method.isAnnotationPresent(PassOrigin.class)) {
+            return true;
+        }
+
         if (origin != null && !origin.isEmpty()) {
             AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(origin);
             if (agentInfo == null) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
             }
+            ThreadLocalUserData.setOrigin(origin);
             ThreadLocalUserData.setAgent(agentInfo);
         } else {
-            if (StringUtils.isNotBlank(active) && "dev".equals(active)) {
-                AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain("http://127.0.0.1:801");
-                if (agentInfo == null) {
-                    throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
-                }
-                ThreadLocalUserData.setAgent(agentInfo);
-            }
-            if (StringUtils.isNotBlank(active) && "test".equals(active)) {
-                AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain("https://test.lmybet777.com");
-                if (agentInfo == null) {
-                    throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
-                }
-                ThreadLocalUserData.setAgent(agentInfo);
-            }
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
         }
-        ThreadLocalUserData.setOrigin(origin);
-        String token = request.getHeader("X-T");
-        HandlerMethod handlerMethod = (HandlerMethod) handler;
-        Method method = handlerMethod.getMethod();
+
+        String token = request.getHeader("Authorization");
         //检查是否有passToken注释，有则跳过认证
-        if (method.isAnnotationPresent(PassToken.class) ) {
+        if (method.isAnnotationPresent(PassToken.class)) {
             PassToken passToken = method.getAnnotation(PassToken.class);
             if (passToken.required()) {
                 //如果token不为空则进行相应的处理
                 try {
-                    if(StringUtils.isNotBlank(token)){
+                    if (StringUtils.isNotBlank(token)) {
                         //校验token时，登录用户相关的操作
                         this.userOperate(token);
                     }
-                }catch (Exception e){
-                    log.error(e.getMessage(),e);
+                } catch (Exception e) {
+                    log.error(e.getMessage(), e);
                 }
                 return true;
             }
@@ -148,7 +137,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
     /**
      * 校验token时，登录用户相关的操作
      */
-    private void userOperate(String token){
+    private void userOperate(String token) {
         //检查token是否为空
         if (StringUtils.isEmpty(token)) {
             throw new NoLoginException("Not Login!");
@@ -178,7 +167,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
 //            throw new NoLoginException("Login expires!");
 //        }
         // 刷新token
-        PlayerLoginUtils.flushedLapseTime(token, playerRedisEntity, redisUtil);
+        UserLoginUtils.flushedLapseTime(token, playerRedisEntity, redisUtil);
         ThreadLocalUserData.setUser(playerRedisEntity);
     }
 

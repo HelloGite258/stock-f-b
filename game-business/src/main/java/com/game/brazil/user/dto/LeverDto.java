@@ -1,4 +1,4 @@
-package com.game.brazil.player.dto;
+package com.game.brazil.user.dto;
 
 import lombok.Data;
 

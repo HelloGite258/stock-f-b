@@ -1,0 +1,48 @@
+package com.game.brazil.game;
+
+import com.game.brazil.game.dto.GameInfoDto;
+import com.game.brazil.game.dto.GiftOutDto;
+import com.game.common.annotation.token.PassToken;
+import com.game.utils.formatting.ProResult;
+import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+
+import javax.annotation.Resource;
+import java.util.List;
+
+@Slf4j
+@RestController
+@RequestMapping("/image")
+public class UserGameController {
+
+    @Resource
+    private UserGameService gameService;
+
+    @GetMapping("/pg")
+    @ApiOperation(value = "获取首页游戏列表", notes = "获取首页游戏列表")
+    @PassToken
+    public ProResult<List<GameInfoDto>> getGameSlotList() {
+        return ProResult.success(gameService.getGameSlotList());
+    }
+
+    @GetMapping("/ng")
+    @ApiOperation(value = "获取首页游戏列表", notes = "获取首页游戏列表")
+    @PassToken
+    public ProResult<List<GameInfoDto>> getGameTypeList(@RequestParam(name = "playType") String playType) {
+        return ProResult.success(gameService.getGameTypeList(playType));
+    }
+
+    @GetMapping("/gift")
+    @ApiOperation(value = "活动图片", notes = "活动图片")
+    @PassToken
+    public ProResult<List<GiftOutDto>> getGift() {
+        return ProResult.success(gameService.getGift());
+    }
+
+
+}

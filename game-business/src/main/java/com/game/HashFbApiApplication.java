@@ -29,6 +29,7 @@ import java.util.TimeZone;
 @ComponentScan(basePackages = {"com.game.*"})
 @MapperScan(
         basePackages = {"com.game.business.*.mapper",
+                "com.game.brazil.*.mapper",
                 "org.jeecg.modules.system.mapper.brazil.area.mapper",
                 "org.jeecg.modules.system.mapper.brazil.currency.mapper",
                 "org.jeecg.modules.system.brazil.referral.mapper",

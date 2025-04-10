@@ -1,0 +1,37 @@
+package com.game.brazil.user;
+
+import com.game.brazil.game.dto.GiftOutDto;
+import com.game.brazil.user.dto.*;
+
+import java.util.List;
+
+/**
+ * @author 13676
+ * @date 2025/4/6
+ */
+public interface UserLeverService {
+
+    UserInfo getGameUser();
+
+    UserLoginOutDto login(UserLoginDto dto);
+
+    String pointsLuck();
+
+    UserLeverVipDto getLever(Long userId);
+
+    void bindSecurityPwd(UserSecurityPwdInDto userSecurityPwdInDto);
+
+    Object getTakeCard(Integer type);
+
+    Boolean putTakeCard(Integer type, String takePassword);
+
+    void postTakeCard(TakeCardAddInDto takeCardAddInDto);
+
+    List<TakeCardDto> deleteTakeCard(Long id);
+
+    UserPersonOutDto getUserPersonData();
+
+    void getUserPersonData(UserPersonInDto userPersonInDto);
+
+    void getUserPersonData(Integer type, UserPersonPutInDto userPersonInDto);
+}
