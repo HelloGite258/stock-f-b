@@ -323,6 +323,10 @@ public class GameServiceImpl implements GameService {
     public String getGameLink(GetGameLinkInDto dto, HttpServletRequest request) {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         BrazilPlayerInfo outDto = player.getPlayerInfo();
+        //禁止游戏状态
+        if(outDto.getGameStatus()!=null&&outDto.getGameStatus()){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1106);
+        }
 //        if (outDto.getDepositNum() == null || outDto.getDepositNum() <= 0) {
 //            throw new ServiceBaseException(ServiceErrorCode.ERROR1077);
 //        }
