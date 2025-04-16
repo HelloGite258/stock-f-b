@@ -421,6 +421,10 @@ public enum ServiceErrorCode {
      */
     ERROR1105("1105","Opening time has not yet arrived, please stay tuned!"),
     /**
+     * 您已被禁止游戏！
+     */
+    ERROR1106("1106","You have been banned from the game!!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),
