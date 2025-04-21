@@ -1,0 +1,31 @@
+package com.game.brazil.user.dto;
+
+import lombok.Data;
+
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
+
+@Data
+public class UserRegisDto {
+    //货币类型
+    @NotBlank
+    private String county;
+    //父级id
+    @NotNull
+    private Long father1;
+    //密码
+    @NotBlank
+    private String password;
+    //密码2
+    @NotBlank
+    private String password2;
+    //手机号
+    @NotBlank
+    private String phone;
+    //真实名称
+    @NotBlank
+    private String true_name;
+    //用户名
+    @NotBlank
+    private String user_name;
+}

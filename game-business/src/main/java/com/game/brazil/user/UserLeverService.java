@@ -34,4 +34,6 @@ public interface UserLeverService {
     void getUserPersonData(UserPersonInDto userPersonInDto);
 
     void getUserPersonData(Integer type, UserPersonPutInDto userPersonInDto);
+
+    UserLoginOutDto regis(UserRegisDto dto);
 }

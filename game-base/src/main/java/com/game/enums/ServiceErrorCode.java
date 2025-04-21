@@ -425,6 +425,10 @@ public enum ServiceErrorCode {
      */
     ERROR1106("1106","You have been banned from the game!!"),
     /**
+     * 密码不一致
+     */
+    ERROR1107("1107","Passwords do not match!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),

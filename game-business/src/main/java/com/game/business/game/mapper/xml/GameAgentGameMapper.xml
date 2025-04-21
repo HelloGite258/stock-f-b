@@ -1,56 +1,108 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.game.business.game.mapper.GameAgentGameMapper">
-
     <select id="getBrandList" resultType="com.game.business.game.dto.GameBrandOutDto">
-        select * from (
-                SELECT
-                    ifnull(child.brand_type,main.brand_type) as id ,
-                    ifnull(child.brand_name,main.brand_name) AS `name`,
-                    ifnull(child.brand_img,main.brand_img)  AS `image`,
-                    ifnull(child.brand_icon,main.brand_icon)  AS `icon`,
-                    ifnull(child.game_category,main.game_category)  AS `gameCategory`,
-                    ifnull(child.brand_order,main.brand_order) as brandOrder,
-                    ifnull(child.available,main.available) as available,
-                    1               AS `type`,
-                    ifnull(ifnull(child.is_hot,main.is_hot),false) as isHot
-                FROM game_oc_game_brand as main
-                         left join game_oc_game_brand as child on main.brand_type = child.brand_type and child.agent_id =${agentId}
-                WHERE
-                    main.agent_id=0
-                ORDER BY brandOrder
-        ) as alltb WHERE available=true
+        select *
+        from (SELECT ifnull(child.brand_type, main.brand_type)        as id,
+                     ifnull(child.brand_name, main.brand_name)        AS `name`,
+                     ifnull(child.brand_img, main.brand_img)          AS `image`,
+                     ifnull(child.brand_icon, main.brand_icon)        AS `icon`,
+                     ifnull(child.game_category, main.game_category)  AS `gameCategory`,
+                     ifnull(child.brand_order, main.brand_order)      as brandOrder,
+                     ifnull(child.available, main.available)          as available,
+                     1                                                AS `type`,
+                     ifnull(ifnull(child.is_hot, main.is_hot), false) as isHot
+              FROM game_oc_game_brand as main
+                       left join game_oc_game_brand as child
+                                 on main.brand_type = child.brand_type and child.agent_id = ${agentId}
+              WHERE main.agent_id = 0
+              ORDER BY brandOrder) as alltb
+        WHERE available = true
 
     </select>
 
     <select id="getAgentGameList" resultType="com.game.business.game.dto.GameOrBrandDtoOut">
-        select * from (
-                          SELECT goag.id,
-                                 gogi.id        AS gameRealId,
-                                 gogi.game_id   AS gameId,
-                                 gogi.game_name AS `name`,
-                                 gogi.game_code AS `gameCode`,
-                                 gogi.game_img  AS image,
-                                 2              AS `type`,
-                                 gogi.game_brand as gameBrand,
-                                 ifnull(goag.game_status,false) as cGameStatus,
-                                 ifnull(goag.game_order,999) as gameOrder
-                          FROM game_oc_game_info gogi
-                                   LEFT JOIN game_oc_agent_game goag ON goag.game_real_id = gogi.id and goag.agent_id = ${agentId}
-                          WHERE gogi.is_delete = FALSE
-                            AND gogi.is_close = FALSE
-                            AND gogi.game_category = ${categoryId}
-                            AND gogi.game_brand = ${brandId}
-        ) as alltb
-        where cGameStatus=false
-        ORDER BY gameOrder,id
+        select *
+        from (SELECT goag.id,
+                     gogi.id                         AS gameRealId,
+                     gogi.game_id                    AS gameId,
+                     gogi.game_name                  AS `name`,
+                     gogi.game_code                  AS `gameCode`,
+                     gogi.game_img                   AS image,
+                     2                               AS `type`,
+                     gogi.game_brand                 as gameBrand,
+                     ifnull(goag.game_status, false) as cGameStatus,
+                     ifnull(goag.game_order, 999)    as gameOrder
+              FROM game_oc_game_info gogi
+                       LEFT JOIN game_oc_agent_game goag ON goag.game_real_id = gogi.id and goag.agent_id = ${agentId}
+              WHERE gogi.is_delete = FALSE
+                AND gogi.is_close = FALSE
+                AND gogi.game_category = ${categoryId}
+                AND gogi.game_brand = ${brandId}) as alltb
+        where cGameStatus = false
+        ORDER BY gameOrder, id
     </select>
 
     <select id="queryBrandSelectList" resultType="com.game.business.game.dto.GameBrandSelectListOutDto">
-        select id as brandId,brankd_name as BrandName
+        select id as brandId, brankd_name as BrandName
         from game_oc_game_brand
-        WHERE
-            agent_id = ${agentId} and available = TRUE
+        WHERE agent_id = ${agentId}
+          and available = TRUE
         order by brand_order
+    </select>
+
+
+    <resultMap id="cameInfoResultMap" type="com.game.brazil.game.dto.GameInfoDto">
+        <result property="id" column="id"/>
+        <result property="game_code" column="game_id"/>
+        <result property="game_code2" column="game_code"/>
+        <result property="game_type" column="game_category"/>
+        <result property="image" column="image"/>
+        <result property="weigh" column="weigh"/>
+    </resultMap>
+
+    <select id="getBrBrandList" resultMap="cameInfoResultMap">
+        select gogi.id         as id,
+               gogi.game_id,
+               gogi.game_code,
+               gogi.game_category,
+               gogi.game_img   as image,
+               goag.game_order as weigh
+        from game_oc_game_info gogi
+                 left join game_oc_agent_game goag on gogi.id = goag.game_real_id
+                 left join game_oc_game_brand gogb on gogb.brand_type = gogi.game_brand
+                 left join game_oc_agent_game_brand goagb
+                           on goagb.brand_id = gogb.brand_type and goagb.agent_id = #{agentId}
+        where gogi.is_close = true
+          and gogi.is_maintain = false
+          and goag.game_status = true
+          and goag.is_hot = true
+          and gogb.available = true
+          and goagb.available = true
+          and goagb.available = true
+          and goag.agent_id = #{agentId}
+        order by goagb.sort desc, goag.game_order asc
+    </select>
+    <select id="getBrBrandTypeList" resultMap="cameInfoResultMap">
+        select gogi.id         as id,
+               gogi.game_id,
+               gogi.game_code,
+               gogi.game_category,
+               gogi.game_img   as image,
+               goag.game_order as weigh
+        from game_oc_game_info gogi
+                 left join game_oc_agent_game goag on gogi.id = goag.game_real_id
+                 left join game_oc_game_brand gogb on gogb.brand_type = gogi.game_brand
+                 left join game_oc_agent_game_brand goagb
+                           on goagb.brand_id = gogb.brand_type and goagb.agent_id = #{agentId}
+        where gogi.is_close = true
+          and gogi.is_maintain = false
+          and goag.game_status = true
+          and gogb.available = true
+          and goagb.available = true
+          and goagb.available = true
+          and goag.agent_id = #{agentId}
+          and gogb.brand_name = #{playType}
+        order by goagb.sort desc, goag.game_order asc
     </select>
 </mapper>

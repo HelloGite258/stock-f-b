@@ -1,6 +1,7 @@
 package com.game.business.game.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.game.brazil.game.dto.GameInfoDto;
 import com.game.business.game.dto.GameBrandOutDto;
 import com.game.business.game.dto.GameBrandSelectListOutDto;
 import com.game.business.game.dto.GameOrBrandDtoOut;
@@ -16,8 +17,12 @@ public interface GameAgentGameMapper extends BaseMapper<AgentGameEntity> {
     List<GameBrandOutDto> getBrandList(@Param("agentId") Long agentId);
 
     List<GameOrBrandDtoOut> getAgentGameList(@Param("agentId") Long agentId,
-                                           @Param("categoryId") Integer categoryId,
-                                           @Param("brandId") Integer brandId);
+                                             @Param("categoryId") Integer categoryId,
+                                             @Param("brandId") Integer brandId);
 
     List<GameBrandSelectListOutDto> queryBrandSelectList(@Param("agentId") Long agentId);
+
+    List<GameInfoDto> getBrBrandList(@Param("agentId") Long agentId);
+
+    List<GameInfoDto> getBrBrandTypeList(@Param("agentId") Long agentId, @Param("playType") String playType);
 }

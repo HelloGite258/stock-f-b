@@ -1,0 +1,61 @@
+package com.game.brazil.user;
+
+import com.game.brazil.user.dto.*;
+import com.game.common.annotation.token.PassToken;
+import com.game.utils.formatting.ProResult;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
+
+@RestController
+@RequestMapping("/user")
+public class UserInfoController {
+
+    @Resource
+    private UserLeverService playerLeverService;
+
+
+    @PassToken
+    @PostMapping("/login/login")
+    @ApiOperation(value = "玩家登录", notes = "玩家登录")
+    public ProResult<UserLoginOutDto> login(@Validated @RequestBody UserLoginDto dto) {
+        return ProResult.success(playerLeverService.login(dto));
+    }
+
+    @PassToken
+    @PostMapping("/login/regis")
+    @ApiOperation(value = "玩家注册", notes = "玩家注册")
+    public ProResult<UserLoginOutDto> regis(@Validated @RequestBody UserRegisDto dto) {
+        return ProResult.success(playerLeverService.regis(dto));
+    }
+
+    @GetMapping("/gameUser")
+    @ApiOperation(value = "玩家信息获取", notes = "玩家信息获取")
+    public ProResult<UserInfo> getGameUser() {
+        return ProResult.success(playerLeverService.getGameUser());
+    }
+
+
+    @PutMapping("/userPersonData/{type}")
+    @ApiOperation(value = "修改登录支付密码", notes = "修改登录支付密码")
+    public ProResult<?> getUserPersonData(@PathVariable Integer type, @RequestBody UserPersonPutInDto userPersonInDto) {
+        playerLeverService.getUserPersonData(type, userPersonInDto);
+        return ProResult.success();
+    }
+
+    @PostMapping("/userSet")
+    @ApiOperation(value = "绑定支付密码", notes = "绑定支付密码")
+    public ProResult<?> bindSecurityPwd(@Validated @RequestBody UserSecurityPwdInDto userSecurityPwdInDto) {
+        playerLeverService.bindSecurityPwd(userSecurityPwdInDto);
+        return ProResult.success();
+    }
+
+    @PostMapping("/takeCard")
+    @ApiOperation(value = "添加银行卡", notes = "添加银行卡")
+    public ProResult<?> postTakeCard(@Validated @RequestBody TakeCardAddInDto takeCardAddInDto) {
+        playerLeverService.postTakeCard(takeCardAddInDto);
+        return ProResult.success();
+    }
+}

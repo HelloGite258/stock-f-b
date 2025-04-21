@@ -31,6 +31,7 @@ public class BaseConfig {
     private String scroll_text;
     //首页客服链接
     private String support_link;
+    //费率
     private String take_fee;
     //Telegram
     private String telegram_server;

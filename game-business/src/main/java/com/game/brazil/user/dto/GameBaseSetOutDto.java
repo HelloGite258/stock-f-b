@@ -8,7 +8,9 @@ import java.util.List;
 
 @Data
 public class GameBaseSetOutDto {
+    //弹窗公告
     private List<GiftOutDto> image_pop = new ArrayList<>();
+    //Banner轮播图
     private List<GiftOutDto> scroll = new ArrayList<>();
     private List<GiftOutDto> image_home = new ArrayList<>();
     private ImageOther image_other = new ImageOther();

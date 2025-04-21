@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.brazil.game.dto.GiftOutDto;
 import com.game.brazil.user.dto.*;
 import com.game.config.ThreadLocalUserData;
+import com.game.utils.StringUtils;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerVipInfo;
 import org.jeecg.modules.system.entity.brazil.GameBrandEntity;
@@ -35,6 +36,7 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
 
     @Resource
     private BrazilPlayerVipInfoMapper brazilPlayerVipInfoMapper;
+
 
     @Override
     public UserLeverDto getVipLever() {
@@ -85,10 +87,22 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
             giftOutDto.setUrl(config.getActivityType());
             giftOutDto.setTitle(config.getActivityName());
             giftOutDto.setWeigh(config.getActivitySort());
+            gameBaseSetOutDto.getScroll().add(giftOutDto);
+
+        });
+        List<Announcement> announcementList = brazilAnnouncementConfigMapper.selectList(new LambdaQueryWrapper<Announcement>()
+                .eq(Announcement::getAgentId, agentId)
+                .isNotNull(Announcement::getActivityImg)
+                .eq(Announcement::getAnnouncementState, true)
+                .orderByAsc(Announcement::getActivitySort));
+        announcementList.forEach(announcement -> {
+            GiftOutDto giftOutDto = new GiftOutDto();
+            giftOutDto.setId(announcement.getId());
+            giftOutDto.setImage(announcement.getActivityImg());
+            giftOutDto.setUrl(announcement.getActivityType());
+            giftOutDto.setTitle(announcement.getActivityName());
+            giftOutDto.setWeigh(announcement.getActivitySort());
             gameBaseSetOutDto.getImage_pop().add(giftOutDto);
-            if (!config.getActivityName().equals("Eventos")) {
-                gameBaseSetOutDto.getScroll().add(giftOutDto);
-            }
         });
 
         gameBaseSetOutDto.getImage_other().setBoxButton("temp/menu1.642e743c87a6dceae024c8674c098c194224e754de6a5d51.gif");
@@ -107,6 +121,13 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
             gameBaseSetOutDto.getImage_home().add(giftOutDto);
         });
 
+        Announcement announcement = brazilAnnouncementConfigMapper.selectOne(new LambdaQueryWrapper<Announcement>()
+                .eq(Announcement::getAgentId, ThreadLocalUserData.getAgent().getId())
+                .isNotNull(Announcement::getAnnouncementContent)
+                .eq(Announcement::getAnnouncementState, true)
+                .orderByAsc(Announcement::getActivitySort)
+                .last(" limit 1"));
+
         gameBaseSetOutDto.getBase().setAdd_list("[10,20,30,40,50,60,70,80,90]");
         gameBaseSetOutDto.getBase().setAgent_cant_take_max("500");
         gameBaseSetOutDto.getBase().setBo_zhu_commission("[10,5]");
@@ -119,7 +140,7 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         gameBaseSetOutDto.getBase().setMin_take(new BigDecimal("50"));
         gameBaseSetOutDto.getBase().setMin_add(new BigDecimal("10"));
         gameBaseSetOutDto.getBase().setPoints_luck("100");
-        gameBaseSetOutDto.getBase().setScroll_text("Os usuários registrados pela primeira vez recebem 500 pontos e podem experimentar jogos de pontos e atividades de depósito de loteria!");
+        gameBaseSetOutDto.getBase().setScroll_text(announcement != null && StringUtils.isNotBlank(announcement.getAnnouncementContent()) ? announcement.getAnnouncementContent() : "");
         gameBaseSetOutDto.getBase().setTake_fee("0.05");
         gameBaseSetOutDto.getBase().setTelegram_server("https://t.me/NatalieYoung_4t");
         gameBaseSetOutDto.getBase().setVip_everyday_send("5");
@@ -133,6 +154,8 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         List<NoticeDto> noticeDtoList = new ArrayList<>();
         List<Announcement> list = brazilAnnouncementConfigMapper.selectList(new LambdaQueryWrapper<Announcement>()
                 .eq(Announcement::getAgentId, ThreadLocalUserData.getAgent().getId())
+                .isNotNull(Announcement::getAnnouncementContent)
+                .eq(Announcement::getAnnouncementState, true)
                 .orderByAsc(Announcement::getActivitySort)
         );
         list.forEach(announcement -> {

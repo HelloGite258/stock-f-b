@@ -1,26 +1,37 @@
 package com.game.brazil.game;
 
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.brazil.game.dto.GameInfoDto;
 import com.game.brazil.game.dto.GiftOutDto;
-import com.game.business.game.GameListService;
 import com.game.business.game.brand.GameBrandService;
-import com.game.business.game.dto.GameBrandOutDto;
+import com.game.common.constant.StaticConstant;
 import com.game.config.ThreadLocalUserData;
-import org.jeecg.modules.system.entity.brazil.AgentGameEntity;
-import org.jeecg.modules.system.entity.brazil.GameInfoEntity;
+import com.game.enums.ServiceErrorCode;
+import com.game.err.ServiceBaseException;
+import com.game.err.ServiceException;
+import com.game.utils.login.dto.PlayerRedisEntity;
+import lombok.extern.slf4j.Slf4j;
+import okhttp3.*;
 import org.jeecg.modules.system.mapper.brazil.area.entity.BannerChartConfig;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilBannerChartConfigMapper;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
+import java.io.IOException;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 
+@Slf4j
 @Service
 public class UserGameServiceImpl implements UserGameService {
 
-    @Resource
-    private GameListService gameListService;
+    @Value("${game.brGameBaseUrl}")
+    private String brGameBaseUrl;
 
     @Resource
     private GameBrandService gameBrandService;
@@ -30,36 +41,8 @@ public class UserGameServiceImpl implements UserGameService {
 
     @Override
     public List<GameInfoDto> getGameSlotList() {
-        List<GameInfoDto> map = new ArrayList<>();
-        //获取品牌列表
-        List<GameBrandOutDto> brand = gameBrandService.getBrandList(ThreadLocalUserData.getAgent().getId());
-        Long agentId = ThreadLocalUserData.getAgent().getId();
-        if (brand != null && brand.size() > 0) {
-            //代理游戏列表
-            List<AgentGameEntity> agentGameList = gameListService.agentGameList(agentId);
-            for (GameBrandOutDto gameBrandOutDto : brand) {
-                //只获取热门的分类
-                Integer brandId = gameBrandOutDto.getId();
-                if (gameBrandOutDto.getIsHot()) {
-                    List<GameInfoEntity> gameList = gameListService.gameList(agentId, brandId);
-                    for (GameInfoEntity gameInfoEntity : gameList) {
-                        for (AgentGameEntity agentGameEntity : agentGameList) {
-                            if (agentGameEntity.getGameRealId().equals(gameInfoEntity.getId()) && agentGameEntity.getGameStatus() && agentGameEntity.getIsHot()) {
-                                GameInfoDto dto = new GameInfoDto();
-                                dto.setId(gameInfoEntity.getId());
-                                dto.setImage(gameInfoEntity.getGameImg());
-                                dto.setGame_type(gameInfoEntity.getGameCategory());
-                                dto.setGame_code(gameInfoEntity.getGameId());
-                                dto.setGame_code2(gameInfoEntity.getGameCode());
-                                dto.setWeigh(agentGameEntity.getHotOrder());
-                                map.add(dto);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        return map;
+        //获取列表
+        return gameBrandService.getBrBrandList(ThreadLocalUserData.getAgent().getId());
     }
 
     @Override
@@ -67,37 +50,7 @@ public class UserGameServiceImpl implements UserGameService {
         if (playType.equals("Slots")) {
             return getGameSlotList();
         } else {
-            List<GameInfoDto> map = new ArrayList<>();
-            //获取品牌列表
-            List<GameBrandOutDto> brand = gameBrandService.getBrandList(ThreadLocalUserData.getAgent().getId());
-            Long agentId = ThreadLocalUserData.getAgent().getId();
-            if (brand != null && brand.size() > 0) {
-                for (GameBrandOutDto gameBrandOutDto : brand) {
-                    //品牌id
-                    Integer brandId = gameBrandOutDto.getId();
-                    if (gameBrandOutDto.getName().equals(playType)) {
-                        //代理游戏列表
-                        List<AgentGameEntity> agentGameList = gameListService.agentGameList(agentId);
-                        //游戏列表
-                        List<GameInfoEntity> gameList = gameListService.gameList(agentId, brandId);
-                        for (GameInfoEntity gameInfoEntity : gameList) {
-                            for (AgentGameEntity agentGameEntity : agentGameList) {
-                                if (agentGameEntity.getGameRealId().equals(gameInfoEntity.getId()) && agentGameEntity.getGameStatus()) {
-                                    GameInfoDto dto = new GameInfoDto();
-                                    dto.setId(gameInfoEntity.getId());
-                                    dto.setImage(gameInfoEntity.getGameImg());
-                                    dto.setGame_type(gameInfoEntity.getGameCategory());
-                                    dto.setGame_code(gameInfoEntity.getGameId());
-                                    dto.setGame_code2(gameInfoEntity.getGameCode());
-                                    dto.setWeigh(agentGameEntity.getHotOrder());
-                                    map.add(dto);
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            return map;
+            return gameBrandService.getBrBrandList(ThreadLocalUserData.getAgent().getId(), playType);
         }
     }
 
@@ -116,4 +69,45 @@ public class UserGameServiceImpl implements UserGameService {
         list.add(gift);
         return list;
     }
+
+    @Override
+    public String gameUrl(GameInfoDto gameInfoDto, HttpServletRequest httpServletRequest) throws UnknownHostException {
+        return getGameUrl(gameInfoDto, httpServletRequest);
+    }
+
+    private String getGameUrl(GameInfoDto dto, HttpServletRequest httpServletRequest) throws UnknownHostException {
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        OkHttpClient.Builder builder =
+                new OkHttpClient.Builder()
+                        .callTimeout(3000, TimeUnit.SECONDS);
+        JSONObject reqDto = new JSONObject();
+        reqDto.put("gameId", dto.getGame_code());
+        if (!ThreadLocalUserData.getUserIp().equals("0:0:0:0:0:0:0:1")) {
+            reqDto.put("ip", ThreadLocalUserData.getUserIp());
+        } else {
+            reqDto.put("ip", InetAddress.getLocalHost().getHostAddress());
+        }
+        RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), JSONObject.toJSONString(reqDto));
+        Request request = new Request.Builder()
+                .url(brGameBaseUrl + "/br/getGameLink")
+                .addHeader(StaticConstant.X_ACCESS_TOKEN, player.getToken())
+                .addHeader("Origin", httpServletRequest.getHeader("Origin"))
+                .post(body)
+                .build();
+        OkHttpClient client = builder.build();
+        JSONObject result;
+        try (Response response = client.newCall(request).execute()) {
+            String str = Objects.requireNonNull(response.body()).string();
+            log.info(str);
+            result = JSONObject.parseObject(str);
+        } catch (IOException e) {
+            log.error(e.getMessage(), e);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR500);
+        }
+        if (!result.getBoolean("success")) {
+            throw new ServiceException(result.getString("message"));
+        }
+        return result.getString("result");
+    }
+
 }

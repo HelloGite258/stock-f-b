@@ -1,30 +1,42 @@
 package com.game.brazil.user;
 
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.game.brazil.user.dto.*;
 import com.game.brazil.user.mapper.UserLeverMapper;
 import com.game.business.webConfig.WebConfigService;
 import com.game.business.webConfig.dto.out.WebConfigOutDto;
+import com.game.common.constant.StaticConstant;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
 import com.game.utils.*;
 import com.game.utils.login.dto.PlayerRedisEntity;
+import lombok.extern.slf4j.Slf4j;
 import org.jeecg.modules.system.entity.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * @author 13676
  * @date 2025/4/6
  */
+@Slf4j
 @Service
 public class UserLeverServiceImpl implements UserLeverService {
 
@@ -46,6 +58,18 @@ public class UserLeverServiceImpl implements UserLeverService {
     @Resource
     private BrazilPlayerAttachBankInfoMapper brazilPlayerAttachBankInfoMapper;
 
+    @Resource
+    private BrazilPlayerWalletInfoMapper brazilPlayerWalletInfoMapper;
+
+    @Resource
+    private BrazilPlayerReferralInfoMapper brazilPlayerReferralInfoMapper;
+
+    @Resource
+    private BrazilAgentNotifyInfoMapper brazilAgentNotifyInfoMapper;
+
+    @Autowired(required = false) // 这个可以解决idea报错
+    @Qualifier("restTemplate") // 表示根据名称来找bean
+    private RestTemplate restTemplate;
 
     @Override
     public UserInfo getGameUser() {
@@ -156,7 +180,7 @@ public class UserLeverServiceImpl implements UserLeverService {
                     .eq(BrazilPlayerAttachBankInfo::getDefaultWithdrawal, true));
             return getTakeCard(brazilPlayerAttachBankInfo);
         } else if (type.equals(2)) {
-            return getTakeCardDtos();
+            return getTakeCardDto();
         }
         return null;
     }
@@ -196,7 +220,7 @@ public class UserLeverServiceImpl implements UserLeverService {
         brazilPlayerAttachBankInfoMapper.update(null, new LambdaUpdateWrapper<BrazilPlayerAttachBankInfo>().ne(BrazilPlayerAttachBankInfo::getId, id)
                 .eq(BrazilPlayerAttachBankInfo::getPlayerId, ThreadLocalUserData.getUser().getPlayerId())
                 .set(BrazilPlayerAttachBankInfo::getDefaultWithdrawal, false));
-        return getTakeCardDtos();
+        return getTakeCardDto();
     }
 
     @Override
@@ -205,7 +229,7 @@ public class UserLeverServiceImpl implements UserLeverService {
         return new UserPersonOutDto().setUser_id(brazilPlayerInfo.getId())
                 .setFb(brazilPlayerInfo.getFacebook())
                 .setTe(brazilPlayerInfo.getTelegram())
-                .setEmail(brazilPlayerInfo.getEmail())
+                .setEmail(brazilPlayerInfo.getMailAddress())
                 .setWs(brazilPlayerInfo.getWhatsApp());
     }
 
@@ -213,7 +237,7 @@ public class UserLeverServiceImpl implements UserLeverService {
     public void getUserPersonData(UserPersonInDto userPersonInDto) {
         brazilPlayerInfoMapper.update(null, new LambdaUpdateWrapper<BrazilPlayerInfo>()
                 .eq(BrazilPlayerInfo::getId, ThreadLocalUserData.getUser().getPlayerId())
-                .set(BrazilPlayerInfo::getEmail, userPersonInDto.getEmail()));
+                .set(BrazilPlayerInfo::getMailAddress, userPersonInDto.getEmail()));
     }
 
     @Override
@@ -235,8 +259,106 @@ public class UserLeverServiceImpl implements UserLeverService {
         }
     }
 
+    @Override
+    public UserLoginOutDto regis(UserRegisDto dto) {
+        if (dto != null && StringUtils.isNotBlank(dto.getPhone())) {
+            dto.setPhone(dto.getPhone().replace(" ", ""));
+        }
+
+        if (!dto.getPassword().equals(dto.getPassword2())) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1107);
+        }
+
+        //设置代理信息
+        AgentInfo agentInfo = ThreadLocalUserData.getAgent();
+        //判断是否维护
+        if (agentInfo.getMaintain() != null && agentInfo.getMaintain()) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1105);
+        }
+        //代理账号状态校验
+        PlayerLoginUtils.verifyAgentStatus(agentInfo);
+        // 用户账号去除空格
+        dto.setUser_name(dto.getUser_name().replaceAll(" ", ""));
+        // 判断玩家账号是否重复
+        checkPlayerAccount(dto.getUser_name(), agentInfo.getId());
+        //判断上级账号是否存在
+        BrazilPlayerInfo parentPlayer = null;
+        //如果邀请码为空-则获取redis缓存 判断是否存在第一次进入时的邀请码
+        if (dto.getFather1() != null && dto.getFather1() != 0) {
+            // 判断转介账号是否是自己
+            Long referralCode = dto.getFather1();
+            //获取推荐人信息
+            parentPlayer = brazilPlayerInfoMapper.selectOne(
+                    new LambdaQueryWrapper<BrazilPlayerInfo>()
+                            .eq(BrazilPlayerInfo::getId, referralCode)
+                            .eq(BrazilPlayerInfo::getAgentId, agentInfo.getId()));
+            if (parentPlayer == null) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
+            }
+        }
+        // 生成玩家账号
+        BrazilPlayerInfo playerInfoData = new BrazilPlayerInfo();
+        playerInfoData.setAccountId((agentInfo.getAreaCode() + UUID.randomUUID().toString().replaceAll("-", "")).substring(0, 10).toLowerCase(Locale.ROOT));
+        String salt = StringUtils.randomGen(8);
+        playerInfoData.setSalt(salt);
+        String url = "password=" + dto.getPassword() + "&salt" + salt;
+        playerInfoData.setPassword(MD5Util.MD5Encode(url, "utf8"));
+        playerInfoData.setCurrencyId(agentInfo.getCurrency());
+        playerInfoData.setCurrencyCode(agentInfo.getCurrencyCode());
+        playerInfoData.setAreaId(agentInfo.getAreaId());
+        playerInfoData.setAreaCode(agentInfo.getAreaCode());
+        playerInfoData.setAgentId(agentInfo.getId());
+        playerInfoData.setRegisterIp(ThreadLocalUserData.getUserIp());
+
+        String playerAccount = dto.getUser_name();
+        playerInfoData.setCustId(playerAccount);
+        playerInfoData.setReferralId(playerAccount);
+        playerInfoData.setMobile(dto.getPhone());
+        playerInfoData.setLockFlag(0);
+        playerInfoData.setStatus(StaticConstant.STATUS_NORMAL);
+        playerInfoData.setDelFlag(0);
+        if (StringUtils.isNotBlank(dto.getTrue_name())) {
+            playerInfoData.setRealName(dto.getTrue_name());
+        }
+        brazilPlayerInfoMapper.insert(playerInfoData);
+
+
+        // 生成玩家钱包数据
+        BrazilPlayerWalletInfo data = new BrazilPlayerWalletInfo();
+        data.setPlayerId(playerInfoData.getId());
+        data.setMoney(BigDecimal.ZERO);
+        data.setRewardMoney(BigDecimal.ZERO);
+        brazilPlayerWalletInfoMapper.insert(data);
+        // 生成转介信息
+        if (parentPlayer != null) {
+            //获取推介人的邀请信息
+            BrazilPlayerReferralInfo parentReferralInfo = brazilPlayerReferralInfoMapper.selectOne(
+                    new LambdaQueryWrapper<BrazilPlayerReferralInfo>()
+                            .eq(BrazilPlayerReferralInfo::getPlayerId, parentPlayer.getId())
+            );
+            JSONArray path = new JSONArray();
+            if (parentReferralInfo == null || parentReferralInfo.getPath() == null) {
+                path.add(parentPlayer.getId());
+            } else {
+                path = parentReferralInfo.getPath();
+            }
+            path.add(playerInfoData.getId());
+            BrazilPlayerReferralInfo referralInfo = new BrazilPlayerReferralInfo();
+            referralInfo.setPlayerId(playerInfoData.getId());
+            referralInfo.setParentPlayerId(parentPlayer.getId());
+            referralInfo.setParentPlayerAccount(parentPlayer.getCustId());
+            referralInfo.setPath(path);
+            referralInfo.setAvailFlag(false);
+            referralInfo.setCreateTime(new Date());
+            brazilPlayerReferralInfoMapper.insert(referralInfo);
+        }
+        this.sendToNotify(agentInfo.getId(), playerInfoData.getId(), playerAccount);
+        //生成玩家token
+        return new UserLoginOutDto().setToken(UserLoginUtils.attachPlayerInfo(brazilPlayerInfoMapper.queryByVcustId(agentInfo.getId() + "_" + playerAccount), redisUtil, brazilPlayerInfoMapper));
+    }
+
     @NotNull
-    private List<TakeCardDto> getTakeCardDtos() {
+    private List<TakeCardDto> getTakeCardDto() {
         List<BrazilPlayerAttachBankInfo> brazilPlayerAttachBankInfos = brazilPlayerAttachBankInfoMapper.selectList(new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
                 .eq(BrazilPlayerAttachBankInfo::getPlayerId, ThreadLocalUserData.getUser().getPlayerId())
                 .orderByDesc(BrazilPlayerAttachBankInfo::getDefaultWithdrawal));
@@ -262,6 +384,64 @@ public class UserLeverServiceImpl implements UserLeverService {
         } else {
             return null;
         }
+    }
+
+    public void checkPlayerAccount(String playerAccount, Long agentId) {
+        log.info(playerAccount);
+        //用户名正则表达式-大小写英文、数字、下划线且6-15位
+        Pattern pattern = Pattern.compile("\\w{6,15}");
+
+        Pattern patternTo = Pattern.compile(".*[a-zA-Z].*");
+
+        //纯数字
+        Pattern patternNum = Pattern.compile("[0-9]+");
+
+        Matcher matcher = pattern.matcher(playerAccount);
+
+        Matcher matcherTo = patternTo.matcher(playerAccount);
+
+        Matcher matcherNum = patternNum.matcher(playerAccount);
+
+        boolean usernameValid = matcher.matches();
+
+        boolean usernameValidTo = matcherTo.matches();
+
+        boolean usernameValidNum = matcherNum.matches();
+
+        if (!usernameValid || (!usernameValidTo && !usernameValidNum)) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1015);
+        }
+        String vcustId = agentId + "_" + playerAccount.toLowerCase(Locale.ROOT);
+        //判断用户名是否已注册
+        Long count = brazilPlayerInfoMapper.selectCount(
+                new LambdaQueryWrapper<BrazilPlayerInfo>()
+                        .eq(BrazilPlayerInfo::getVCustId, vcustId)
+        );
+        if (count > 0) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1014);
+        }
+    }
+
+    private void sendToNotify(Long agentId, Long playerId, String playerAccount) {
+        try {
+            BrazilAgentNotifyInfo info = brazilAgentNotifyInfoMapper.selectOne(
+                    new LambdaQueryWrapper<BrazilAgentNotifyInfo>()
+                            .eq(BrazilAgentNotifyInfo::getAgentId, agentId)
+            );
+            if (info != null) {
+                String url = info.getRegisterUrl();
+                if (StringUtils.isNotBlank(url)) {
+                    JSONObject param = new JSONObject();
+                    param.put("playerId", playerId);
+                    param.put("playerAccount", playerAccount);
+                    ResponseEntity<JSONObject> response = restTemplate.postForEntity(url, param, JSONObject.class);
+                }
+
+            }
+        } catch (Exception e) {
+            log.error("发送注册通知失败");
+        }
+
     }
 
 }
