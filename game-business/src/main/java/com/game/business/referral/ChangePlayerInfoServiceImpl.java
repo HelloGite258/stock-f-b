@@ -169,8 +169,15 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
                     dto.setDepositSum(jsonObject.getBigDecimal("depositSum"));
                 }
                 dataList.add(dto);
+                BigDecimal totalSum = BigDecimal.ZERO;
                 //获取该玩家的领取记录-2
                 welfareList = welfareDeliveryLogsMapper.queryInviteWelfareList(player.getPlayerId(), BaseConstants.CAROUSE_TYPE_INVITE);
+                if (welfareList != null && welfareList.isEmpty()) {
+                    for (BrazilWelfareDeliveryLogsEntity item : welfareList) {
+                        totalSum = totalSum.add(item.getOperateAmount());
+                    }
+                }
+                outDto.setTotalSum(totalSum);
                 //总计邀请玩家-达成该活动目标的玩家数
                 Integer count = changePlayerInfoMapper.invitePlayerValidCount(player.getPlayerId(), outDto.getBetWater());
                 //计算出剩余待领取的宝箱数

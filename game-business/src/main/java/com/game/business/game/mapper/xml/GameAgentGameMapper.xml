@@ -84,7 +84,7 @@
         order by goagb.sort desc, goag.game_order asc
     </select>
     <select id="getBrBrandTypeList" resultMap="cameInfoResultMap">
-        select gogi.id         as id,
+        select gogb.brand_type         as id,
                gogi.game_id,
                gogi.game_code,
                gogi.game_category,
@@ -104,5 +104,20 @@
           and goag.agent_id = #{agentId}
           and gogb.brand_name = #{playType}
         order by goagb.sort desc, goag.game_order asc
+    </select>
+    <select id="queryGameSwitchingInfo"
+            resultType="org.jeecg.modules.system.entity.brazil.GameInfoSwitchingEntity">
+        select gogis.*
+        from game_oc_game_brand_switching gogbs
+                 left join game_oc_game_agent_switching gogas on gogas.brand_id=gogbs.brand_id
+                 left join game_oc_game_info_switching gogis on gogis.game_brand = gogbs.brand_id
+                 left join game_oc_game_switching gogs
+                           on gogs.game_id = gogis.game_id and gogs.game_brand = gogis.game_brand
+        where gogas.agent_id = #{agentId}
+          and gogis.is_maintain = false
+          and gogs.available = true
+          and gogas.available = true
+          and gogis.real_game_id = #{gameId}
+          and gogbs.real_brand_id = #{gameBrand}
     </select>
 </mapper>

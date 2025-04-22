@@ -4,7 +4,11 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.brazil.game.dto.GameInfoDto;
 import com.game.brazil.game.dto.GiftOutDto;
+import com.game.brazil.game.dto.UserInviteConfigDto;
+import com.game.brazil.game.dto.UserInviteParamConfigDto;
 import com.game.business.game.brand.GameBrandService;
+import com.game.business.referral.ChangePlayerInfoService;
+import com.game.business.referral.dto.InviteConfigDto;
 import com.game.common.constant.StaticConstant;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
@@ -13,6 +17,7 @@ import com.game.err.ServiceException;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.*;
+import org.jeecg.modules.system.entity.brazil.GameInfoSwitchingEntity;
 import org.jeecg.modules.system.mapper.brazil.area.entity.BannerChartConfig;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilBannerChartConfigMapper;
 import org.springframework.beans.factory.annotation.Value;
@@ -21,6 +26,7 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.*;
@@ -38,6 +44,9 @@ public class UserGameServiceImpl implements UserGameService {
 
     @Resource
     private BrazilBannerChartConfigMapper brazilBannerChartConfigMapper;
+
+    @Resource
+    private ChangePlayerInfoService changePlayerInfoService;
 
     @Override
     public List<GameInfoDto> getGameSlotList() {
@@ -72,7 +81,39 @@ public class UserGameServiceImpl implements UserGameService {
 
     @Override
     public String gameUrl(GameInfoDto gameInfoDto, HttpServletRequest httpServletRequest) throws UnknownHostException {
+        GameInfoSwitchingEntity gameInfoSwitchingEntity = gameBrandService.queryGameSwitchingInfo(ThreadLocalUserData.getAgent().getId(),
+                gameInfoDto.getGame_code(),
+                gameInfoDto.getId());
+        if (gameInfoSwitchingEntity != null) {
+            gameInfoDto.setGame_code(gameInfoSwitchingEntity.getGameId());
+        }
         return getGameUrl(gameInfoDto, httpServletRequest);
+    }
+
+    @Override
+    public UserInviteConfigDto getInvite() {
+        UserInviteConfigDto userInviteConfigDto = new UserInviteConfigDto();
+        InviteConfigDto inviteConfigDto = changePlayerInfoService.queryInviteCarouseConfigList();
+
+        if (inviteConfigDto != null) {
+            userInviteConfigDto.setDepositSum(inviteConfigDto.getDepositSum());
+
+            userInviteConfigDto.setTotalSum(inviteConfigDto.getTotalSum());
+            inviteConfigDto.getRewardList().forEach(rewardDto -> {
+                UserInviteParamConfigDto userInviteParamConfigDto = new UserInviteParamConfigDto();
+                userInviteParamConfigDto.setId(rewardDto.getInviteNum());
+                userInviteParamConfigDto.setOpen(rewardDto.getRewardStatus());
+                userInviteParamConfigDto.setPrize(rewardDto.getRewardMoney());
+                userInviteParamConfigDto.setNum(rewardDto.getInviteNum());
+                userInviteConfigDto.getData().add(userInviteParamConfigDto);
+            });
+        }
+        return userInviteConfigDto;
+    }
+
+    @Override
+    public void getInvite(Integer inviteNum, HttpServletRequest request) {
+        changePlayerInfoService.getInviteCarouseReward(inviteNum, request);
     }
 
     private String getGameUrl(GameInfoDto dto, HttpServletRequest httpServletRequest) throws UnknownHostException {

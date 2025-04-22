@@ -4,6 +4,7 @@ import com.YLZ.game.constants.CacheConstant;
 import com.game.brazil.game.dto.GameInfoDto;
 import com.game.business.game.dto.GameBrandOutDto;
 import com.game.business.game.mapper.GameAgentGameMapper;
+import org.jeecg.modules.system.entity.brazil.GameInfoSwitchingEntity;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
@@ -30,6 +31,11 @@ public class GameBrandServiceImpl implements GameBrandService {
     @Override
     public List<GameInfoDto> getBrBrandList(Long agentId, String playType) {
         return gameAgentGameMapper.getBrBrandTypeList(agentId, playType);
+    }
+
+    @Override
+    public GameInfoSwitchingEntity queryGameSwitchingInfo(Long agentId, String gameId, Integer gameBrand) {
+        return gameAgentGameMapper.queryGameSwitchingInfo(agentId, gameId, gameBrand);
     }
 
 }

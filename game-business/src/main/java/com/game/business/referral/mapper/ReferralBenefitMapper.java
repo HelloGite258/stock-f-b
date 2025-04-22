@@ -37,6 +37,8 @@ public interface ReferralBenefitMapper {
 
     IPage<RechargeStatisticsOutDto> getRechargeStatistics(Page<RechargeStatisticsOutDto> page, @Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId);
 
+    List<RechargeStatisticsOutDto> getRechargeStatisticsList(@Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId,@Param("id")Long id);
+
     IPage<BettingStatisticsOutDto> getBettingStatistics(Page<BettingStatisticsOutDto> page, @Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId);
 
     List<GameBrandTree> getGameBrandTree();
@@ -79,5 +81,12 @@ public interface ReferralBenefitMapper {
     List<ProportionalCommitteeOutDto> getProportionalCommittee(@Param("agentId") Long agentId);
 
     @Update("update game_oc_referral_benefit_info set referral_status='1' where parent_player_info_pkid = #{playerId} and referral_status='0' and sum_date <= #{timeQuery.startTime}")
-    void updateCompleteReferral(@Param("playerId") Long playerId,@Param("timeQuery") TimeQueryUtil.TimeQuery timeQuery);
+    void updateCompleteReferral(@Param("playerId") Long playerId, @Param("timeQuery") TimeQueryUtil.TimeQuery timeQuery);
+
+
+    List<Long> queryChangePlayerInfoCounts(@Param("playerId") Long playerId, @Param("path") Integer path);
+
+    UserSonDto getSonAdd(@Param("son") List<Long> son, @Param("endTime") String endTime);
+
+    BigDecimal getCommission(@Param("son") List<Long> son, @Param("playerId") Long playerId);
 }

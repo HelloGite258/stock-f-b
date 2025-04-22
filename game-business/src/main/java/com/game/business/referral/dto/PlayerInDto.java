@@ -2,6 +2,7 @@ package com.game.business.referral.dto;
 
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import lombok.experimental.Accessors;
 import org.jeecg.common.system.vo.PageListVo;
 
 import javax.validation.constraints.NotEmpty;
@@ -11,6 +12,7 @@ import javax.validation.constraints.NotEmpty;
  * @date 2023-11-27
  */
 @Data
+@Accessors(chain = true)
 public class PlayerInDto extends PageListVo {
 
     @ApiModelProperty(value = "玩家账号")

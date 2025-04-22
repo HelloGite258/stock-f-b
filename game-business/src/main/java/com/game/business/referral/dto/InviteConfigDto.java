@@ -21,6 +21,8 @@ public class InviteConfigDto {
     Integer depositCount;//需要充值次数
     @ApiModelProperty("被邀请人-需要充值金额")
     BigDecimal depositSum;//需要充值金额
+    @ApiModelProperty("邀请人-已领取的总奖励")
+    BigDecimal totalSum;//需要充值金额
 
     @ApiModelProperty("奖励列表")
     List<InviteParamConfigDto> rewardList;

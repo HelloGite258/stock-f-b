@@ -8,7 +8,7 @@ import javax.validation.constraints.NotNull;
 @Data
 public class GameInfoDto {
     @NotNull
-    private Long id;
+    private Integer id;
 
     @NotBlank
     private String game_code;

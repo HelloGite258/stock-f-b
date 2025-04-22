@@ -25,23 +25,23 @@
                totalRevenue,
                lowerLevelBenefits,
                (totalRevenue - lowerLevelBenefits)            as otherIncome
-        from ((SELECT count(1) as changePlayerInfoCount
-               FROM game_oc_player_referral_info
+        from ((select count(1) as changePlayerInfoCount
+               from game_oc_player_referral_info
                where parent_player_id = #{playerId}
                  and player_id != #{playerId}
                  and deduct_status = false) as changePlayerInfoCount,
-            (SELECT count(1) as effectivePlayerCount
-             FROM game_oc_player_referral_info
+            (select count(1) as effectivePlayerCount
+             from game_oc_player_referral_info
              where parent_player_id = #{playerId}
-               and deduct_status = false) as effectivePlayerCount,
-            (select ifnull(sum(REFERRAL_AMOUNT), 0) as totalRevenue
-             from game_oc_referral_benefit_info gopri
-             where gopri.parent_player_info_pkid = #{playerId}) as totalRevenue,
-            (select ifnull(sum(REFERRAL_AMOUNT), 0) as lowerLevelBenefits
-             from game_oc_referral_benefit_info gopri
-                      left join game_oc_player_referral_info gosbhl
-                                on gopri.player_info_pkid = gosbhl.player_id
-             where gosbhl.parent_player_id = #{playerId}) as lowerLevelBenefits
+            and deduct_status = false) as effectivePlayerCount,
+            (select ifnull(sum(referral_amount), 0) as totalRevenue
+            from game_oc_referral_benefit_info gopri
+            where gopri.parent_player_info_pkid = #{playerId}) as totalRevenue,
+            (select ifnull(sum(referral_amount), 0) as lowerLevelBenefits
+            from game_oc_referral_benefit_info gopri
+            left join game_oc_player_referral_info gosbhl
+            on gopri.player_info_pkid = gosbhl.player_id
+            where gosbhl.parent_player_id = #{playerId}) as lowerLevelBenefits
                  )
     </select>
 
@@ -225,12 +225,19 @@
         select ifnull(sum(1),0) as totalRechargeTimes,
         ifnull(sum(totalin),0) as totalRechargeAmount,
         ifnull(sum(if(parent_player_id = #{playerId},1,0)),0) as directRechargeTimes,
+        count(distinct if(is_first_charge = true,player_id,null)) as totalRechargeSum,
+        ifnull(sum(if(is_first_charge = true,totalin,0))) as directFirstRechargeAmount,
+        count(distinct player_id) as totalSum,
         ifnull(sum(if(parent_player_id = #{playerId},totalin,0)),0) as directRechargeAmount,
         ifnull(sum(if(parent_player_id = #{playerId},0,1)),0) as otherRechargeTimes,
-        ifnull(sum(if(parent_player_id = #{playerId},0,totalin)),0) as otherRechargeAmount
+        ifnull(sum(if(parent_player_id = #{playerId},0,totalin)),0) as otherRechargeAmount,
+        ifnull(sum(if(parent_player_id = #{playerId} and gotl.is_first_charge=true,totalin,0)),0) as
+        directFirstDepositAmount
         from(
         select
         gotl.operate_amount as totalin,
+        gotl.is_first_charge,
+        gotl.player_id,
         gopri.parent_player_id from game_oc_transcation_log gotl
         left join game_oc_player_info gopi on gopi.id = gotl.player_id
         left join game_oc_player_referral_info gopri on gopri.player_id = gotl.player_id
@@ -243,8 +250,10 @@
             <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
                 and gopi.cust_id = #{playerInDto.playerId}
             </if>
-            and gopi.register_time between concat(#{playerInDto.startTime},' 00:00:00') and
-            concat(#{playerInDto.endTime},' 23:59:59')
+            <if test="playerInDto.startTime!=null and playerInDto.startTime!='' and playerInDto.endTime!=null and playerInDto.endTime!=''">
+                and gopi.register_time between concat(#{playerInDto.startTime},' 00:00:00') and
+                concat(#{playerInDto.endTime},' 23:59:59')
+            </if>
         </where>
         )tablea
     </select>
@@ -620,4 +629,63 @@
         group by ogb.brand_name, ogb.id, agent_id
         order by ogb.id
     </select>
+
+    <select id="queryChangePlayerInfoCounts" resultType="java.lang.Long">
+        select count(player_id)
+        from game_oc_player_referral_info
+        where path -> '$[${path}]' = #{playerId}
+          and json_length(path) - (${path}) &lt;= 3
+          and player_id != #{playerId}
+    </select>
+
+    <select id="getSonAdd" resultType="com.game.business.referral.dto.UserSonDto">
+        select sum(operate_amount) as operate_amount,
+        sum(if(operate_date=#{endTime},operate_amount,0)) as today_amount
+        from game_oc_transcation_log
+        <where>
+            operate_status = 1
+            and order_type = 1
+            and player_id in
+            <foreach collection="son" separator="," open="(" close=")" item="id">
+                #{id}
+            </foreach>
+        </where>
+    </select>
+    <select id="getCommission" resultType="java.math.BigDecimal">
+        select sum(gowd.operate_amount) from game_oc_welfare_distribution_log gowd
+        left join game_oc_transcation_log gotl on gowd.txid=gotl.transaction_id
+        where status in(0,1)
+        and gotl.player_id in
+        <foreach collection="son" separator="," open="(" close=")" item="id">
+            #{id}
+        </foreach>
+    </select>
+    <select id="getRechargeStatisticsList"
+            resultType="com.game.business.referral.dto.RechargeStatisticsOutDto">
+        select
+        gopi.id,
+        gopi.register_time as statisticalTime,
+        gopi.deposit_num as totalOutNumber,
+        gopi.withdraw_num as totalInNumber,
+        gopi.totalin as totalRecharge,
+        gopi.totalout as totalWithdrawal,
+        gopi.cust_id as playerId,
+        pw.money as currentBalance,
+        gopi.status as level,
+        (ifnull(gopi.totalin, 0) - ifnull(gopi.totalout, 0)) as chargingDifference
+        from game_oc_player_info gopi
+        left join game_oc_player_referral_info gopri on gopi.id = gopri.player_id
+        left join game_oc_player_wallet as pw on gopi.id = pw.player_id
+        <where>
+            gopri.deduct_status = false
+            and gopri.parent_player_id = #{playerId}
+            <if test="id != null and id != ''">
+                and gopi.id = #{id}
+            </if>
+            and gopi.register_time between concat(#{playerInDto.startTime},' 00:00:00') and
+            concat(#{playerInDto.endTime},' 23:59:59')
+        </where>
+        order by gopi.register_time desc
+    </select>
+
 </mapper>

@@ -29,4 +29,16 @@ public class PlayerSubordinateSummaryOutDto {
 
     @ApiModelProperty(value = "总充值次数")
     private BigDecimal totalRechargeTimes;
+
+    @ApiModelProperty(value = "首冲人数")
+    private Integer totalRechargeSum;
+
+    @ApiModelProperty(value = "首冲金额")
+    private BigDecimal directFirstRechargeAmount;
+
+    @ApiModelProperty(value = "直接首冲金额")
+    private BigDecimal directFirstDepositAmount;
+
+    @ApiModelProperty(value = "总充值人数")
+    private Integer totalSum;
 }

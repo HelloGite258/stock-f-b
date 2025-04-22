@@ -12,6 +12,8 @@ import java.math.BigDecimal;
 @Data
 public class RechargeStatisticsOutDto {
 
+    private Long id;
+
     @ApiModelProperty(value = "玩家账号")
     private String playerId;
 

@@ -8,6 +8,7 @@ import com.game.business.game.dto.GameOrBrandDtoOut;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.jeecg.modules.system.entity.brazil.AgentGameEntity;
+import org.jeecg.modules.system.entity.brazil.GameInfoSwitchingEntity;
 
 import java.util.List;
 
@@ -25,4 +26,6 @@ public interface GameAgentGameMapper extends BaseMapper<AgentGameEntity> {
     List<GameInfoDto> getBrBrandList(@Param("agentId") Long agentId);
 
     List<GameInfoDto> getBrBrandTypeList(@Param("agentId") Long agentId, @Param("playType") String playType);
+
+    GameInfoSwitchingEntity queryGameSwitchingInfo(Long agentId, String gameId, Integer gameBrand);
 }

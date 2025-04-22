@@ -1,8 +1,8 @@
 spring:
   datasource:
-    username: brazil_office_br
+    username: brazil_office
     password: pkN6CMGP1ABw6WRJYhfo
-    url: jdbc:mysql://127.0.0.1:3306/brazil_office_br?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=America/Sao_Paulo
+    url: jdbc:mysql://127.0.0.1:3306/brazil_office?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=America/Sao_Paulo
     driver-class-name: com.mysql.cj.jdbc.Driver
   redis:
     database: 2
@@ -40,7 +40,7 @@ game:
   liveGameBaseUrl: http://172.31.43.207:8013/live22
   wcasinoGameBaseUrl: http://172.31.43.207:8013/wcasino
   megaH5GameBaseUrl: http://megah5-service/megaH5
-  brGameBaseUrl: http://104.233.201.193:8013/api
+  brGameBaseUrl: http://15.228.238.150:8013/api
 prod-game:
   pgBaseUrl: http://172.31.43.207:8012/pg
   t1GameBaseUrl: http://172.31.43.207:8012/t1game

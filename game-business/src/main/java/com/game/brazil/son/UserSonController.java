@@ -1,5 +1,6 @@
 package com.game.brazil.son;
 
+import com.game.brazil.son.dto.UserSonInDto;
 import com.game.brazil.son.dto.UserSonOutDto;
 import com.game.brazil.son.dto.UserSonTypeOutDto;
 import com.game.utils.formatting.ProResult;
@@ -28,9 +29,9 @@ public class UserSonController {
         return ProResult.success(userSonService.getUserTypeSon(type));
     }
 
-    @PutMapping("/userSon/{type}")
+    @PutMapping("/userSon/{id}")
     @ApiOperation(value = "玩家邀请数据", notes = "玩家邀请数据")
-    public ProResult<?> putUserTypeSon(@PathVariable String type) {
-        return ProResult.success();
+    public ProResult<?> putUserTypeSon(@PathVariable Long id,@RequestBody UserSonInDto userSonInDto) {
+        return ProResult.success(userSonService.getUserTypeSon(id,userSonInDto));
     }
 }
