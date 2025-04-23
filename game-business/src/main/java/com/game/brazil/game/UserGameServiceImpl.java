@@ -14,19 +14,24 @@ import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
 import com.game.err.ServiceException;
+import com.game.utils.StringUtils;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import lombok.extern.slf4j.Slf4j;
-import okhttp3.*;
 import org.jeecg.modules.system.entity.brazil.GameInfoSwitchingEntity;
 import org.jeecg.modules.system.mapper.brazil.area.entity.BannerChartConfig;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilBannerChartConfigMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
-import java.math.BigDecimal;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.*;
@@ -47,6 +52,10 @@ public class UserGameServiceImpl implements UserGameService {
 
     @Resource
     private ChangePlayerInfoService changePlayerInfoService;
+
+    @Autowired(required = false) // 这个可以解决idea报错
+    @Qualifier("restTemplateOfServe") // 表示根据名称来找bean
+    private RestTemplate restTemplateOfServe;
 
     @Override
     public List<GameInfoDto> getGameSlotList() {
@@ -80,14 +89,14 @@ public class UserGameServiceImpl implements UserGameService {
     }
 
     @Override
-    public String gameUrl(GameInfoDto gameInfoDto, HttpServletRequest httpServletRequest) throws UnknownHostException {
+    public String gameUrl(GameInfoDto gameInfoDto) throws UnknownHostException {
         GameInfoSwitchingEntity gameInfoSwitchingEntity = gameBrandService.queryGameSwitchingInfo(ThreadLocalUserData.getAgent().getId(),
                 gameInfoDto.getGame_code(),
                 gameInfoDto.getId());
         if (gameInfoSwitchingEntity != null) {
             gameInfoDto.setGame_code(gameInfoSwitchingEntity.getGameId());
         }
-        return getGameUrl(gameInfoDto, httpServletRequest);
+        return getGameUrl(gameInfoDto);
     }
 
     @Override
@@ -116,11 +125,8 @@ public class UserGameServiceImpl implements UserGameService {
         changePlayerInfoService.getInviteCarouseReward(inviteNum, request);
     }
 
-    private String getGameUrl(GameInfoDto dto, HttpServletRequest httpServletRequest) throws UnknownHostException {
+    private String getGameUrl(GameInfoDto dto) throws UnknownHostException {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
-        OkHttpClient.Builder builder =
-                new OkHttpClient.Builder()
-                        .callTimeout(3000, TimeUnit.SECONDS);
         JSONObject reqDto = new JSONObject();
         reqDto.put("gameId", dto.getGame_code());
         if (!ThreadLocalUserData.getUserIp().equals("0:0:0:0:0:0:0:1")) {
@@ -128,25 +134,17 @@ public class UserGameServiceImpl implements UserGameService {
         } else {
             reqDto.put("ip", InetAddress.getLocalHost().getHostAddress());
         }
-        RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), JSONObject.toJSONString(reqDto));
-        Request request = new Request.Builder()
-                .url(brGameBaseUrl + "/br/getGameLink")
-                .addHeader(StaticConstant.X_ACCESS_TOKEN, player.getToken())
-                .addHeader("Origin", httpServletRequest.getHeader("Origin"))
-                .post(body)
-                .build();
-        OkHttpClient client = builder.build();
-        JSONObject result;
-        try (Response response = client.newCall(request).execute()) {
-            String str = Objects.requireNonNull(response.body()).string();
-            log.info(str);
-            result = JSONObject.parseObject(str);
-        } catch (IOException e) {
-            log.error(e.getMessage(), e);
-            throw new ServiceBaseException(ServiceErrorCode.ERROR500);
-        }
+        HttpHeaders httpHeaders = new HttpHeaders();
+        httpHeaders.add(StaticConstant.X_ACCESS_TOKEN, player.getToken());
+        //添加
+        HttpEntity entity = new HttpEntity(reqDto, httpHeaders);
+        ResponseEntity<JSONObject> response = restTemplateOfServe.postForEntity(brGameBaseUrl + "/br/getGameLink", entity, JSONObject.class);
+        JSONObject result = response.getBody();
         if (!result.getBoolean("success")) {
             throw new ServiceException(result.getString("message"));
+        }
+        if (StringUtils.isEmpty(result.getString("result"))) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1108);
         }
         return result.getString("result");
     }

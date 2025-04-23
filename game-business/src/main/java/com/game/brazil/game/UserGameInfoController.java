@@ -24,8 +24,8 @@ public class UserGameInfoController {
 
     @PostMapping("/gameUrl")
     @ApiOperation(value = "获取游戏链接", notes = "获取游戏链接")
-    public ProResult<String> gameUrl(@RequestBody @Validated GameInfoDto gameInfoDto, HttpServletRequest httpServletRequest) throws UnknownHostException {
-        return ProResult.success(gameService.gameUrl(gameInfoDto, httpServletRequest));
+    public ProResult<String> gameUrl(@RequestBody @Validated GameInfoDto gameInfoDto) throws UnknownHostException {
+        return ProResult.success(gameService.gameUrl(gameInfoDto));
     }
 
     @PassToken

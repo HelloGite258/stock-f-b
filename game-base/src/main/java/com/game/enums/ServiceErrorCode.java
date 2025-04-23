@@ -429,6 +429,10 @@ public enum ServiceErrorCode {
      */
     ERROR1107("1107","Passwords do not match!"),
     /**
+     * 游戏维护中
+     */
+    ERROR1108("1108", "The game is under maintenance!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),
