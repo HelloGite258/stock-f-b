@@ -2,7 +2,9 @@ package com.game.brazil.take;
 
 
 import com.YLZ.game.constants.BaseConstants;
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.game.brazil.config.SystemConfigService;
 import com.game.brazil.take.dto.*;
 import com.game.business.bankInfo.BankInfoService;
 import com.game.business.base.job.common.CommonService;
@@ -69,6 +71,9 @@ public class TakeOrderServiceImpl implements TakeOrderService {
     @Resource
     private BrazilPlayerAttachBankInfoMapper brazilPlayerAttachBankInfoMapper;
 
+    @Resource
+    SystemConfigService systemConfigService;
+
     @Override
     public List<TakeOrderOutDto> takeGameAddHistory() {
         List<TakeOrderOutDto> list = new ArrayList<>();
@@ -123,9 +128,17 @@ public class TakeOrderServiceImpl implements TakeOrderService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1088);
         }
         // 提现金额校验
-        if (takeWithdrawalOrderInDto.getTake_money().compareTo(BigDecimal.ZERO) <= 0) {
+        if (takeWithdrawalOrderInDto.getTake_money().compareTo(BigDecimal.ZERO) < 1) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1049);
         }
+        // 限额判断
+        //获取系统配置
+        JSONObject baseConfig=systemConfigService.getSystemConfig(playerInfo.getAgentId(),"baseConfig");
+        BigDecimal minWithdrawAmount=baseConfig.getBigDecimal("min_withdraw_amount");
+        if(minWithdrawAmount!=null&&takeWithdrawalOrderInDto.getTake_money().compareTo(minWithdrawAmount) <0){
+            throw new ServiceBaseException("The withdrawal amount cannot be less than "+minWithdrawAmount);
+        }
+
         String url = "account=" + playerInfo.getAccountId() + "&password=" + takeWithdrawalOrderInDto.getTake_password() + "&salt" + playerInfo.getSalt();
         String securityPassword = MD5Util.MD5Encode(url, "utf8");
         // 校验安全密码
@@ -153,28 +166,28 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         }
 
         // 校验提现时间是否允许
-        BrazilPayBankLimitInfo limitInfo = bankInfoService.queryBankLimit(playerInfo.getAgentId(), 1);
-        LocalTime now = LocalTime.now();
-        DateTimeFormatter localTimeFormat = DateTimeFormatter.ofPattern("HH:mm:ss");
-        if (limitInfo.getWithdrawStartTime() != null) {
-            LocalTime start = LocalTime.parse(limitInfo.getWithdrawStartTime(), localTimeFormat);
-            if (start.isAfter(now)) {
-                throw new ServiceBaseException(ServiceErrorCode.ERROR1027);
-            }
-        }
-        if (limitInfo.getWithdrawEndTime() != null) {
-            LocalTime end = LocalTime.parse(limitInfo.getWithdrawEndTime(), localTimeFormat);
-            if (end.isBefore(now)) {
-                throw new ServiceBaseException(ServiceErrorCode.ERROR1027);
-            }
-        }
-        // 限额判断
-        if (limitInfo.getWithdrawMin().compareTo(takeWithdrawalOrderInDto.getTake_money()) > 0) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1028);
-        }
-        if (limitInfo.getWithdrawMax().compareTo(takeWithdrawalOrderInDto.getTake_money()) < 0) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1028);
-        }
+//        BrazilPayBankLimitInfo limitInfo = bankInfoService.queryBankLimit(playerInfo.getAgentId(), 1);
+//        LocalTime now = LocalTime.now();
+//        DateTimeFormatter localTimeFormat = DateTimeFormatter.ofPattern("HH:mm:ss");
+//        if (limitInfo.getWithdrawStartTime() != null) {
+//            LocalTime start = LocalTime.parse(limitInfo.getWithdrawStartTime(), localTimeFormat);
+//            if (start.isAfter(now)) {
+//                throw new ServiceBaseException(ServiceErrorCode.ERROR1027);
+//            }
+//        }
+//        if (limitInfo.getWithdrawEndTime() != null) {
+//            LocalTime end = LocalTime.parse(limitInfo.getWithdrawEndTime(), localTimeFormat);
+//            if (end.isBefore(now)) {
+//                throw new ServiceBaseException(ServiceErrorCode.ERROR1027);
+//            }
+//        }
+//        // 限额判断
+//        if (limitInfo.getWithdrawMin().compareTo(takeWithdrawalOrderInDto.getTake_money()) > 0) {
+//            throw new ServiceBaseException(ServiceErrorCode.ERROR1028);
+//        }
+//        if (limitInfo.getWithdrawMax().compareTo(takeWithdrawalOrderInDto.getTake_money()) < 0) {
+//            throw new ServiceBaseException(ServiceErrorCode.ERROR1028);
+//        }
 
         // 校验打码值
         VerificationOfWithdrawalValueMapOutDto verificationOfWithdrawalValue = verificationOfWithdrawalLogMapper.getVerificationOfWithdrawalValue(playerInfo.getId(), player.getAgentId());
