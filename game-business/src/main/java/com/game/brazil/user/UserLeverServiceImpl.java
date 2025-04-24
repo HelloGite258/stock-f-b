@@ -19,6 +19,7 @@ import com.game.err.ServiceBaseException;
 import com.game.utils.*;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import lombok.extern.slf4j.Slf4j;
+import org.jeecg.modules.brazil.base.utils.TimeUtils;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.entity.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.*;
@@ -375,21 +376,6 @@ public class UserLeverServiceImpl implements UserLeverService {
         dto.setUser_name(dto.getUser_name().replaceAll(" ", ""));
         // 判断玩家账号是否重复
         checkPlayerAccount(dto.getUser_name(), agentInfo.getId());
-        //判断上级账号是否存在
-        BrazilPlayerInfo parentPlayer = null;
-        //如果邀请码为空-则获取redis缓存 判断是否存在第一次进入时的邀请码
-        if (dto.getFather1() != null && dto.getFather1() != 0) {
-            // 判断转介账号是否是自己
-            Long referralCode = dto.getFather1();
-            //获取推荐人信息
-            parentPlayer = brazilPlayerInfoMapper.selectOne(
-                    new LambdaQueryWrapper<BrazilPlayerInfo>()
-                            .eq(BrazilPlayerInfo::getId, referralCode)
-                            .eq(BrazilPlayerInfo::getAgentId, agentInfo.getId()));
-            if (parentPlayer == null) {
-                throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
-            }
-        }
         // 生成玩家账号
         BrazilPlayerInfo playerInfoData = new BrazilPlayerInfo();
         playerInfoData.setAccountId((agentInfo.getAreaCode() + UUID.randomUUID().toString().replaceAll("-", "")).substring(0, 10).toLowerCase(Locale.ROOT));
@@ -423,6 +409,74 @@ public class UserLeverServiceImpl implements UserLeverService {
         data.setMoney(BigDecimal.ZERO);
         data.setRewardMoney(BigDecimal.ZERO);
         brazilPlayerWalletInfoMapper.insert(data);
+        //代理掉链接 判断
+        JSONObject agentConfig=baseConfig.getJSONObject("agentConfig");
+
+
+        //判断上级账号是否存在
+        BrazilPlayerInfo parentPlayer = null;
+        //如果邀请码为空-则获取redis缓存 判断是否存在第一次进入时的邀请码
+        if (dto.getFather1() != null && dto.getFather1() != 0) {
+            Boolean isDropLink=false;
+            //掉链接 概率
+            Integer drop_link_rate=agentConfig.getInteger("drop_link_rate");
+            //每日掉链接 人数  大于该值 不掉链接
+            Integer daily_agent_drop_link_count=agentConfig.getInteger("daily_agent_drop_link_count");
+            if(daily_agent_drop_link_count!=null&&daily_agent_drop_link_count>0){
+                //获取该上级玩家今日掉链接数量
+                String dropLinkNumKey=PLAYER_REFERRAL_DROP_LINK_NUM_CACHE+ TimeUtils.dateToStr2(new Date())+":"+dto.getFather1();
+                Object dropLinkObj=redisUtil.get(dropLinkNumKey);
+                Integer dropLinkNum=0;
+                if(dropLinkObj!=null){
+                    dropLinkNum=(Integer)dropLinkObj;
+                }
+                if(dropLinkNum<daily_agent_drop_link_count){
+                    //获取随机数  判断是否掉链接
+                    Random random = new Random();
+                    int number = random.nextInt(101);
+                    if(number<drop_link_rate){
+                        isDropLink=true;
+                        dropLinkNum++;
+                        redisUtil.set(dropLinkNumKey,dropLinkNum,(3600*24l));
+                        //添加玩家操作日志
+                        String opNotes = String.format("代理掉链接，上级id->%s",dto.getFather1());
+                        brazilOperatePlayerLogInfoService.createOperatePlayerLog(
+                                playerInfoData.getId(),
+                                "系统",
+                                opNotes,
+                                BaseConstants.OP_PLAYER_LOG_AUTO_DROP_LINK);
+                    }
+                }
+            }
+
+
+            // 判断转介账号是否是自己
+            Long referralCode = dto.getFather1();
+            if(!isDropLink){
+                //获取推荐人信息
+                parentPlayer = brazilPlayerInfoMapper.selectOne(
+                        new LambdaQueryWrapper<BrazilPlayerInfo>()
+                                .eq(BrazilPlayerInfo::getId, referralCode)
+                                .eq(BrazilPlayerInfo::getAgentId, agentInfo.getId()));
+                if (parentPlayer == null) {
+                    throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
+                }
+                //判断流水金额是否达标、充值金额是否达标--不达标 掉链接
+                BigDecimal betAmount=agentConfig.getBigDecimal("agent_effective_turnover");
+                BigDecimal depositAmount=agentConfig.getBigDecimal("agent_activation_deposit_amount");
+                if((betAmount!=null&&parentPlayer.getBetSumValue().compareTo(betAmount)==-1)||(depositAmount!=null && parentPlayer.getTotalin().compareTo(depositAmount)==-1)){
+                    parentPlayer=null;
+                    //添加玩家操作日志
+                    String opNotes = String.format("代理玩家流水或充值金额不足，已掉链接，，上级id->%s",dto.getFather1());
+                    brazilOperatePlayerLogInfoService.createOperatePlayerLog(
+                            playerInfoData.getId(),
+                            "系统",
+                            opNotes,
+                            BaseConstants.OP_PLAYER_LOG_AUTO_DROP_LINK);
+                }
+            }
+
+        }
         // 生成转介信息
         if (parentPlayer != null) {
             //获取推介人的邀请信息
@@ -445,7 +499,7 @@ public class UserLeverServiceImpl implements UserLeverService {
             referralInfo.setAvailFlag(false);
             referralInfo.setCreateTime(new Date());
             //判断同ip数量-如果大于系统设置数量-默认为暗扣状态
-            Integer inviteSameIpLimit=baseConfig.getJSONObject("agentConfig").getInteger("invite_ip_limit");
+            Integer inviteSameIpLimit=agentConfig.getInteger("invite_ip_limit");
             if(inviteSameIpLimit!=null && inviteSameIpLimit>0){
                 //查询同ip下级数量
                 Integer sameIpCount=brazilPlayerInfoMapper.queryReferralPlayerRegisterSameIp(parentPlayer.getId());
