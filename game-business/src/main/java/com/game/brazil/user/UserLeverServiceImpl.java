@@ -1,5 +1,6 @@
 package com.game.brazil.user;
 
+import com.YLZ.game.constants.BaseConstants;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -7,6 +8,7 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.game.brazil.config.SystemConfigService;
 import com.game.brazil.user.dto.*;
 import com.game.brazil.user.mapper.UserLeverMapper;
+import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.business.webConfig.WebConfigService;
 import com.game.business.webConfig.dto.out.WebConfigOutDto;
 import com.game.common.constant.StaticConstant;
@@ -16,6 +18,7 @@ import com.game.err.ServiceBaseException;
 import com.game.utils.*;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import lombok.extern.slf4j.Slf4j;
+import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.entity.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
@@ -70,6 +73,10 @@ public class UserLeverServiceImpl implements UserLeverService {
     @Resource
     private BrazilAgentNotifyInfoMapper brazilAgentNotifyInfoMapper;
 
+
+    @Resource
+    private BrazilPlayerWalletInfoService brazilPlayerWalletInfoService;
+
     @Resource
     private SystemConfigService systemConfigService;
     @Resource
@@ -92,6 +99,28 @@ public class UserLeverServiceImpl implements UserLeverService {
         userInfo.setPoints(0);
         userInfo.setVip_lever(playerInfo.getStatus());
         userInfo.setTake_password(StringUtils.isNotBlank(playerInfo.getSecurityPassword()) ? 1 : 0);
+        //测试玩家-余额不足时自动加钱
+        if (playerInfo.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST)) {
+            JSONObject baseConfig=systemConfigService.getSystemConfig(playerInfo.getAgentId(),"baseConfig");
+            BigDecimal testUserInitCoins=baseConfig.getBigDecimal("test_user_init_coins");
+            //小于测试玩家初始余额一半时 加钱
+            if (testUserInitCoins!=null&&playerInfo.getMoney().compareTo(testUserInitCoins.divide(new BigDecimal("2"),2,BigDecimal.ROUND_UP)) < 0) {
+                // 设置订单id
+                String txId = playerInfo.getAccountId() + "-" + UUID.randomUUID();
+                // 更新钱包数据-上分 1000
+                OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
+                opPlayerBalanceInDto.setTransactionId(txId);
+                opPlayerBalanceInDto.setPlayerId(playerInfo.getId());
+                opPlayerBalanceInDto.setAgentId(playerInfo.getAgentId());
+                opPlayerBalanceInDto.setOpAmount(testUserInitCoins);
+                opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_TEST_UP_1000);
+                opPlayerBalanceInDto.setOperateSource("TEST player automatic up " + testUserInitCoins.toString());
+                brazilPlayerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
+                //playerInfo.setDepositNum(playerInfo.getDepositNum() + 1);
+                //brazilPlayerInfoMapper.updateById(player);
+                userInfo.setMoney(playerInfo.getMoney().add(testUserInitCoins));
+            }
+        }
         return userInfo;
     }
 
