@@ -6,6 +6,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.game.brazil.config.SystemConfigService;
+import com.game.brazil.opPLayerLog.BrazilOperatePlayerLogInfoService;
 import com.game.brazil.user.dto.*;
 import com.game.brazil.user.mapper.UserLeverMapper;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
@@ -79,6 +80,8 @@ public class UserLeverServiceImpl implements UserLeverService {
 
     @Resource
     private SystemConfigService systemConfigService;
+    @Resource
+    BrazilOperatePlayerLogInfoService brazilOperatePlayerLogInfoService;
     @Resource
     private BrazilPlayerRegisterInfoMapper brazilPlayerRegisterInfoMapper;
 
@@ -172,8 +175,17 @@ public class UserLeverServiceImpl implements UserLeverService {
             loginErrorNum++;
             //密码输入错误-设置缓存 错误次数达到-封禁或限制登录15分钟
             if(loginErrorNum>=5&&wrongLoginConfig!=null){
-                if(wrongLoginConfig==0){//账号锁定
+                if(wrongLoginConfig==0){
+                    //账号锁定
                     brazilPlayerInfoMapper.lockPlayer(true,playerInfo.getId());
+                    //增加操作日志
+                    //添加玩家操作日志
+                    String opNotes = String.format("密码连续错误输入5次，自动封禁");
+                    brazilOperatePlayerLogInfoService.createOperatePlayerLog(
+                            playerInfo.getId(),
+                            "系统",
+                            opNotes,
+                            BaseConstants.OP_PLAYER_LOG_CHANGE_STATE);
                 }else if (wrongLoginConfig==1){//冷静15分钟
                     redisUtil.set(loginErrorLockKey,1,900);
                 }
@@ -344,8 +356,8 @@ public class UserLeverServiceImpl implements UserLeverService {
         PlayerLoginUtils.verifyAgentStatus(agentInfo);
         //注册ip最大数校验
         //获取系统配置
-        JSONObject baseConfig=systemConfigService.getSystemConfig(agentInfo.getId(),"baseConfig");
-        Integer ipRegisterLimit=baseConfig.getInteger("ip_register_limit");
+        JSONObject baseConfig=systemConfigService.getSystemConfig(agentInfo.getId());
+        Integer ipRegisterLimit=baseConfig.getJSONObject("baseConfig").getInteger("ip_register_limit");
         if(ipRegisterLimit!=null&&ipRegisterLimit>0){
             //记录下当前输入的账号已被限制、预防换ip继续注册
             String registerSameIpLimit=PLAYER_REGISTER_SameIp_Account_CACHE+dto.getUser_name();
@@ -432,6 +444,22 @@ public class UserLeverServiceImpl implements UserLeverService {
             referralInfo.setPath(path);
             referralInfo.setAvailFlag(false);
             referralInfo.setCreateTime(new Date());
+            //判断同ip数量-如果大于系统设置数量-默认为暗扣状态
+            Integer inviteSameIpLimit=baseConfig.getJSONObject("agentConfig").getInteger("invite_ip_limit");
+            if(inviteSameIpLimit!=null && inviteSameIpLimit>0){
+                //查询同ip下级数量
+                Integer sameIpCount=brazilPlayerInfoMapper.queryReferralPlayerRegisterSameIp(parentPlayer.getId());
+                if(sameIpCount>=inviteSameIpLimit){
+                    referralInfo.setDeductStatus(true);
+                    //添加玩家操作日志
+                    String opNotes = String.format("同注册IP邀请下级，自动判断为无效下级。");
+                    brazilOperatePlayerLogInfoService.createOperatePlayerLog(
+                            playerInfoData.getId(),
+                            "系统",
+                            opNotes,
+                            BaseConstants.OP_PLAYER_LOG_CHANGE_INFO);
+                }
+            }
             brazilPlayerReferralInfoMapper.insert(referralInfo);
         }
         this.sendToNotify(agentInfo.getId(), playerInfoData.getId(), playerAccount);

@@ -11,6 +11,14 @@ import javax.annotation.Resource;
 public class SystemConfigServiceImpl implements SystemConfigService{
     @Resource
     BrazilSystemConfigMapper brazilSystemConfigMapper;
+
+    @Override
+    public JSONObject getSystemConfig(Long agentId) {
+        BrazilSystemConfig brazilSystemConfig=brazilSystemConfigMapper.queryConfig(agentId);
+        JSONObject config=brazilSystemConfig.getJsonParamsAllDetail();
+        return config;
+    }
+
     @Override
     public JSONObject getSystemConfig(Long agentId, String key) {
         BrazilSystemConfig brazilSystemConfig=brazilSystemConfigMapper.queryConfig(agentId);
