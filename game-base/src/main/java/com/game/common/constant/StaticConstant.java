@@ -14,6 +14,16 @@ public class StaticConstant {
     public static final String PREFIX_USER_TOKEN = "prefix_user_token:";
 
     public static final String ONLINE_PLAYER_CACHE = "online:player:";
+
+    /**
+     * 登录密码错误次数
+     */
+    public static final String PLAYER_LOGIN_ERROR_NUM_CACHE = "player:login_error_num:";
+
+    /**
+     * 登录错误限制登录
+     */
+    public static final String PLAYER_LOGIN_ERROR_LOCK_CACHE = "player:login_error_lock:";
     /**
      * 在线IP玩家限制
      */

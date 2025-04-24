@@ -5,6 +5,11 @@ import lombok.Getter;
 public enum ServiceErrorCode {
 
     /**
+     * 通用错误
+     */
+    ERROR999("999", ""),
+
+    /**
      * 无效请求
      */
     ERROR1001("1001", "Invaild request!"),

@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.game.brazil.config.SystemConfigService;
 import com.game.brazil.user.dto.*;
 import com.game.brazil.user.mapper.UserLeverMapper;
 import com.game.business.webConfig.WebConfigService;
@@ -31,6 +32,9 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import static com.game.common.constant.StaticConstant.PLAYER_LOGIN_ERROR_LOCK_CACHE;
+import static com.game.common.constant.StaticConstant.PLAYER_LOGIN_ERROR_NUM_CACHE;
 
 /**
  * @author 13676
@@ -67,6 +71,9 @@ public class UserLeverServiceImpl implements UserLeverService {
     @Resource
     private BrazilAgentNotifyInfoMapper brazilAgentNotifyInfoMapper;
 
+    @Resource
+    private SystemConfigService systemConfigService;
+
     @Autowired(required = false) // 这个可以解决idea报错
     @Qualifier("restTemplate") // 表示根据名称来找bean
     private RestTemplate restTemplate;
@@ -88,13 +95,18 @@ public class UserLeverServiceImpl implements UserLeverService {
     }
 
     @Override
-    public UserLoginOutDto login(UserLoginDto dto) {
+    public UserLoginOutDto  login(UserLoginDto dto) {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
+        //获取系统配置
+        JSONObject baseConfig=systemConfigService.getSystemConfig(agentInfo.getId(),"baseConfig");
+        Integer wrongLoginConfig=baseConfig.getInteger("wrong_password_limit");
         // 代理账号状态校验
         UserLoginUtils.verifyAgentStatus(agentInfo);
         //获取玩家
         String playerAccount = dto.getUser_name().replaceAll(" ", "").toLowerCase(Locale.ROOT);
-        BrazilPlayerInfo playerInfo = brazilPlayerInfoMapper.queryByVcustId(agentInfo.getId() + "_" + playerAccount);
+        String account=agentInfo.getId() + "_" + playerAccount;
+
+        BrazilPlayerInfo playerInfo = brazilPlayerInfoMapper.queryByVcustId(account);
         if (playerInfo == null) {
             //获取配置区号
             Map<String, WebConfigOutDto> map = webConfigService.webConfigList(agentInfo.getId());
@@ -109,14 +121,37 @@ public class UserLeverServiceImpl implements UserLeverService {
             }
 
         }
+        //玩家账号状态校验
+        UserLoginUtils.verifyPlayerStatus(playerInfo);
+        //密码错误限制玩家登录
+        String loginErrorLockKey=PLAYER_LOGIN_ERROR_LOCK_CACHE+playerInfo.getId();
+        if(redisUtil.hasKey(loginErrorLockKey)){
+            //15分钟后在尝试登录
+            throw new ServiceBaseException("Please try to log in again after 15 minutes!");
+        }
+        String loginErrorKey=PLAYER_LOGIN_ERROR_NUM_CACHE+playerInfo.getId();
+        Object object=redisUtil.get(loginErrorKey);
+        Integer loginErrorNum=0;
+        if(object!=null){
+            loginErrorNum=(Integer)object;
+        }
         String url = "password=" + dto.getPassword() + "&salt" + playerInfo.getSalt();
         //密码校验
         String password = MD5Util.MD5Encode(url, "utf8");
         if (!password.equals(playerInfo.getPassword())) {
+            loginErrorNum++;
+            //密码输入错误-设置缓存 错误次数达到-封禁或限制登录15分钟
+            if(loginErrorNum>=5&&wrongLoginConfig!=null){
+                if(wrongLoginConfig==0){//账号锁定
+                    brazilPlayerInfoMapper.lockPlayer(true,playerInfo.getId());
+                }else if (wrongLoginConfig==1){//冷静15分钟
+                    redisUtil.set(loginErrorLockKey,1,900);
+                }
+            }
+            //设置登录失败次数
+            redisUtil.set(PLAYER_LOGIN_ERROR_NUM_CACHE,loginErrorNum,600);
             throw new ServiceBaseException(ServiceErrorCode.ERROR1013);
         }
-        //玩家账号状态校验
-        UserLoginUtils.verifyPlayerStatus(playerInfo);
         //记录玩家登录信息
         BrazilPlayerLoginLogInfo loginLog = new BrazilPlayerLoginLogInfo();
         loginLog.setPlayerId(playerInfo.getId());
