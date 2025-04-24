@@ -33,8 +33,7 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import static com.game.common.constant.StaticConstant.PLAYER_LOGIN_ERROR_LOCK_CACHE;
-import static com.game.common.constant.StaticConstant.PLAYER_LOGIN_ERROR_NUM_CACHE;
+import static com.game.common.constant.StaticConstant.*;
 
 /**
  * @author 13676
@@ -73,6 +72,8 @@ public class UserLeverServiceImpl implements UserLeverService {
 
     @Resource
     private SystemConfigService systemConfigService;
+    @Resource
+    private BrazilPlayerRegisterInfoMapper brazilPlayerRegisterInfoMapper;
 
     @Autowired(required = false) // 这个可以解决idea报错
     @Qualifier("restTemplate") // 表示根据名称来找bean
@@ -312,6 +313,23 @@ public class UserLeverServiceImpl implements UserLeverService {
         }
         //代理账号状态校验
         PlayerLoginUtils.verifyAgentStatus(agentInfo);
+        //注册ip最大数校验
+        //获取系统配置
+        JSONObject baseConfig=systemConfigService.getSystemConfig(agentInfo.getId(),"baseConfig");
+        Integer ipRegisterLimit=baseConfig.getInteger("ip_register_limit");
+        if(ipRegisterLimit!=null&&ipRegisterLimit>0){
+            //记录下当前输入的账号已被限制、预防换ip继续注册
+            String registerSameIpLimit=PLAYER_REGISTER_SameIp_Account_CACHE+dto.getUser_name();
+            if(redisUtil.hasKey(registerSameIpLimit)){
+                throw new ServiceBaseException("Your IP has registered multiple accounts!");
+            }
+            //查询已注册的ip玩家数量
+            Integer ipregisterCount=brazilPlayerInfoMapper.queryRegisterIpCount(agentInfo.getId(),ThreadLocalUserData.getUserIp());
+            if(ipregisterCount>=ipRegisterLimit){
+                redisUtil.set(registerSameIpLimit,1,3600);
+                throw new ServiceBaseException("Your IP has registered multiple accounts!");
+            }
+        }
         // 用户账号去除空格
         dto.setUser_name(dto.getUser_name().replaceAll(" ", ""));
         // 判断玩家账号是否重复

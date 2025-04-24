@@ -24,6 +24,11 @@ public class StaticConstant {
      * 登录错误限制登录
      */
     public static final String PLAYER_LOGIN_ERROR_LOCK_CACHE = "player:login_error_lock:";
+
+    /**
+     * 注册时多个ip被检测到，封禁这个账号-1小时
+     */
+    public static final String PLAYER_REGISTER_SameIp_Account_CACHE = "player:same_ip_account:";
     /**
      * 在线IP玩家限制
      */
