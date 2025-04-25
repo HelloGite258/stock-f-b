@@ -36,4 +36,11 @@ public interface UserLeverService {
     void getUserPersonData(Integer type, UserPersonPutInDto userPersonInDto);
 
     UserLoginOutDto regis(UserRegisDto dto);
+
+    /**
+     * 查询上级玩家是否掉链接-往上查3级
+     * @param playerId
+     * @return
+     */
+    Boolean queryParentIsDropLink(Long playerId,Integer num);
 }
