@@ -17,6 +17,7 @@ import com.game.err.ServiceException;
 import com.game.utils.StringUtils;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import lombok.extern.slf4j.Slf4j;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.entity.brazil.GameInfoSwitchingEntity;
 import org.jeecg.modules.system.mapper.brazil.area.entity.BannerChartConfig;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilBannerChartConfigMapper;
@@ -90,6 +91,11 @@ public class UserGameServiceImpl implements UserGameService {
 
     @Override
     public String gameUrl(GameInfoDto gameInfoDto) throws UnknownHostException {
+        //禁止游戏判断
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        if(player.getPlayerInfo().getGameStatus()){
+            throw new ServiceException("You have been banned from the game!");
+        }
         GameInfoSwitchingEntity gameInfoSwitchingEntity = gameBrandService.queryGameSwitchingInfo(ThreadLocalUserData.getAgent().getId(),
                 gameInfoDto.getGame_code(),
                 gameInfoDto.getId());
