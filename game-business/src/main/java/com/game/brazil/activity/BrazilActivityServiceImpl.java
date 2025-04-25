@@ -69,6 +69,10 @@ public class BrazilActivityServiceImpl implements BrazilActivityService{
         BigDecimal rewardAmount =logInfo.getOperateAmount().multiply(
                 firstDepositRewardPercent.divide(BigDecimal.valueOf(100), 4, BigDecimal.ROUND_HALF_DOWN)
         );
+        //判断奖励金额是否大于 最大赠送金额
+        if(rewardAmount.compareTo(maxSafeAmount)==1){
+            rewardAmount=maxSafeAmount;
+        }
 
         //增加领取日志
         BrazilWelfareDeliveryLogsEntity deliveryLog=new BrazilWelfareDeliveryLogsEntity();
