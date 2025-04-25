@@ -432,51 +432,57 @@ public class UserLeverServiceImpl implements UserLeverService {
             if (parentPlayer == null) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
             }
-            //判断该上级是否掉链接-最多查询3级
+            //掉链接 概率
+            Integer drop_link_rate=agentConfig.getInteger("drop_link_rate");
+            //每日掉链接 人数  大于该值 不掉链接
+            Integer daily_agent_drop_link_count=agentConfig.getInteger("daily_agent_drop_link_count");
+            if(daily_agent_drop_link_count!=null&&daily_agent_drop_link_count>0){
+                //获取该上级玩家今日掉链接数量
+                String dropLinkNumKey=PLAYER_REFERRAL_DROP_LINK_NUM_CACHE+ TimeUtils.dateToStr2(new Date())+":"+dto.getFather1();
+                Object dropLinkObj=redisUtil.get(dropLinkNumKey);
+                Integer dropLinkNum=0;
+                if(dropLinkObj!=null){
+                    dropLinkNum=(Integer)dropLinkObj;
+                }
+                if(dropLinkNum<daily_agent_drop_link_count){
+                    //获取随机数  判断是否掉链接
+                    Random random = new Random();
+                    int number = random.nextInt(101);
+                    if(number<drop_link_rate){
+                        parentPlayer=null;
+                        dropLinkNum++;
+                        redisUtil.set(dropLinkNumKey,dropLinkNum,(3600*24l));
+                        //添加玩家操作日志
+                        String opNotes = String.format("代理掉链接，上级id->%s",dto.getFather1());
+                        brazilOperatePlayerLogInfoService.createOperatePlayerLog(
+                                playerInfoData.getId(),
+                                "系统",
+                                opNotes,
+                                BaseConstants.OP_PLAYER_LOG_AUTO_DROP_LINK);
+                    }
+                }
+            }
+        }
+
+        // 生成转介信息
+        if (parentPlayer != null) {
+            //判断该上级是否掉绑-最多查询3级
             Boolean isDropLinkParent=queryParentIsDropLink(parentPlayer.getId(),3);
             if(!isDropLinkParent){
                 //偷人模式配置判断--包含代理、玩家的偷人配置
                 isDropLink=deductConfigService.processDeductConfigByRegister(agentInfo.getId(),parentPlayer.getId());
-                //偷人模式没掉绑 才执行系统的掉绑配置
-                if(!isDropLink){
-                    //掉链接 概率
-                    Integer drop_link_rate=agentConfig.getInteger("drop_link_rate");
-                    //每日掉链接 人数  大于该值 不掉链接
-                    Integer daily_agent_drop_link_count=agentConfig.getInteger("daily_agent_drop_link_count");
-                    if(daily_agent_drop_link_count!=null&&daily_agent_drop_link_count>0){
-                        //获取该上级玩家今日掉链接数量
-                        String dropLinkNumKey=PLAYER_REFERRAL_DROP_LINK_NUM_CACHE+ TimeUtils.dateToStr2(new Date())+":"+dto.getFather1();
-                        Object dropLinkObj=redisUtil.get(dropLinkNumKey);
-                        Integer dropLinkNum=0;
-                        if(dropLinkObj!=null){
-                            dropLinkNum=(Integer)dropLinkObj;
-                        }
-                        if(dropLinkNum<daily_agent_drop_link_count){
-                            //获取随机数  判断是否掉链接
-                            Random random = new Random();
-                            int number = random.nextInt(101);
-                            if(number<drop_link_rate){
-                                isDropLink=true;
-                                dropLinkNum++;
-                                redisUtil.set(dropLinkNumKey,dropLinkNum,(3600*24l));
-                                //添加玩家操作日志
-                                String opNotes = String.format("代理掉链接，上级id->%s",dto.getFather1());
-                                brazilOperatePlayerLogInfoService.createOperatePlayerLog(
-                                        playerInfoData.getId(),
-                                        "系统",
-                                        opNotes,
-                                        BaseConstants.OP_PLAYER_LOG_AUTO_DROP_LINK);
-                            }
-                        }
-                    }
+                //插入日志
+                if(isDropLink){
+                    //添加玩家操作日志
+                    String opNotes = String.format("代理注册掉绑配置生效，已掉绑！");
+                    brazilOperatePlayerLogInfoService.createOperatePlayerLog(
+                            playerInfoData.getId(),
+                            "系统",
+                            opNotes,
+                            BaseConstants.OP_PLAYER_LOG_AUTO_DEDUCT);
                 }
 
             }
-
-
-        }
-        // 生成转介信息
-        if (parentPlayer != null) {
             //获取推介人的邀请信息
             BrazilPlayerReferralInfo parentReferralInfo = brazilPlayerReferralInfoMapper.selectOne(
                     new LambdaQueryWrapper<BrazilPlayerReferralInfo>()
@@ -503,14 +509,14 @@ public class UserLeverServiceImpl implements UserLeverService {
                 //查询同ip下级数量
                 Integer sameIpCount=brazilPlayerInfoMapper.queryReferralPlayerRegisterSameIp(parentPlayer.getId());
                 if(sameIpCount>=inviteSameIpLimit){
-                    referralInfo.setDeductStatus(false);
+                    referralInfo.setDeductStatus(true);
                     //添加玩家操作日志
-                    String opNotes = String.format("同注册IP邀请下级，自动判断为无效下级。");
+                    String opNotes = String.format("同注册IP邀请下级，自动设定为掉绑状态。");
                     brazilOperatePlayerLogInfoService.createOperatePlayerLog(
                             playerInfoData.getId(),
                             "系统",
                             opNotes,
-                            BaseConstants.OP_PLAYER_LOG_CHANGE_INFO);
+                            BaseConstants.OP_PLAYER_LOG_AUTO_DEDUCT);
                 }
             }
             brazilPlayerReferralInfoMapper.insert(referralInfo);

@@ -6,6 +6,8 @@ import org.jeecg.modules.system.mapper.brazil.BrazilOperatePlayerLogInfoMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Date;
+
 @Service
 public class BrazilOperatePlayerLogInfoServiceImpl implements BrazilOperatePlayerLogInfoService{
     @Autowired
@@ -17,6 +19,7 @@ public class BrazilOperatePlayerLogInfoServiceImpl implements BrazilOperatePlaye
         data.setSysUserId(sysUserId);
         data.setOpNotes(operateNotes);
         data.setOpType(operateType);
+        data.setCreateTime(new Date());
         brazilOperatePlayerLogInfoMapper.insert(data);
     }
 }
