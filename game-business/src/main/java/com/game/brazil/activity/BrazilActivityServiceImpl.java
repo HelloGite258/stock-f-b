@@ -11,11 +11,9 @@ import com.game.business.welfareDeliveryLogs.mapper.WelfareDeliveryLogsMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.jeecg.modules.brazil.config.BrazilSystemConfigService;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
-import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
-import org.jeecg.modules.system.entity.brazil.BrazilSystemConfig;
-import org.jeecg.modules.system.entity.brazil.BrazilTranscationLogInfo;
-import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
+import org.jeecg.modules.system.entity.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
+import org.jeecg.modules.system.mapper.brazil.BrazilPlayerReferralInfoMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,6 +38,8 @@ public class BrazilActivityServiceImpl implements BrazilActivityService{
     VerificationOfWithdrawalLogService verificationOfWithdrawalLogService;
     @Resource
     WelfareDeliveryLogsMapper welfareDeliveryLogsMapper;
+    @Resource
+    BrazilPlayerReferralInfoMapper brazilPlayerReferralInfoMapper;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -113,5 +113,69 @@ public class BrazilActivityServiceImpl implements BrazilActivityService{
                 false);
         logInfo.setRewardAmount(rewardAmount);
 
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void agentDepositReward(BrazilTranscationLogInfo logInfo) {
+        //获取转介信息
+        BrazilPlayerReferralInfo referralInfo=brazilPlayerReferralInfoMapper.getParentPlayer(logInfo.getPlayerId());
+        //暗扣、无效 都将不返奖励
+        if(referralInfo==null||!referralInfo.getAvailFlag()||referralInfo.getDeductStatus()){
+            return;
+        }
+        //获取参数配置
+        JSONObject jsonObject=systemConfigService.getSystemConfig(logInfo.getAgentId());
+        JSONObject agentConfig=jsonObject.getJSONObject("agentConfig");
+        //玩家最低充值
+        BigDecimal agentInviteFirstDepositMin=agentConfig.getBigDecimal("agent_invite_first_deposit_min");
+        //奖励金额
+        BigDecimal firstDepositReward=agentConfig.getBigDecimal("agent_invite_first_deposit_reward");
+        //判断是否首充  金额  是否达标
+        if(!logInfo.getIsFirstCharge()||firstDepositReward.compareTo(BigDecimal.ZERO)<1||logInfo.getOperateAmount().compareTo(agentInviteFirstDepositMin)==-1){
+            return;
+        }
+        //获取代理玩家信息
+        BrazilPlayerInfo parentPlayer=brazilPlayerInfoMapper.selectById(referralInfo.getParentPlayerId());
+
+        //增加领取日志
+        BrazilWelfareDeliveryLogsEntity deliveryLog=new BrazilWelfareDeliveryLogsEntity();
+        deliveryLog.setPlayerId(parentPlayer.getId());
+        deliveryLog.setAgentId(parentPlayer.getAgentId());
+        deliveryLog.setWelfareType(WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_DEPOSIT_REFERRAL_WHEEL);
+        deliveryLog.setOperateAmount(firstDepositReward);
+        deliveryLog.setStatisticalDate(LocalDate.now());
+        deliveryLog.setStatisticalTime(LocalDateTime.now());
+        deliveryLog.setClickTime(LocalDateTime.now());
+        deliveryLog.setStatus(0);
+        deliveryLog.setTxid(logInfo.getTransactionId());
+        deliveryLog.setRewardLevel(1);
+        deliveryLog.setClickIp(parentPlayer.getRegisterIp());
+        deliveryLog.setDeviceId(parentPlayer.getLastLoginDevice());
+        deliveryLog.setTotalDepositAmount(logInfo.getOperateAmount());
+        welfareDeliveryLogsMapper.insert(deliveryLog);
+
+        OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
+        opPlayerBalanceInDto.setAgentId(parentPlayer.getAgentId());
+        opPlayerBalanceInDto.setPlayerId(parentPlayer.getId());
+        opPlayerBalanceInDto.setOpAmount(firstDepositReward);
+        opPlayerBalanceInDto.setOperateType(BaseConstants.CAROUSE_TYPE_DEPOSIT_REFERRAL_REWARD);
+        opPlayerBalanceInDto.setOperator("系统自动发放");
+        opPlayerBalanceInDto.setOperateSource("代理邀请奖励/首充上级奖励");
+        opPlayerBalanceInDto.setTransactionId(deliveryLog.getTxid());
+        //金币 修改余额
+        brazilPlayerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
+        //获取配置打码倍数
+        JSONObject damaConfig=jsonObject.getJSONObject("damaConfig");
+        //增加打码
+        verificationOfWithdrawalLogService.upVerificationOfWithdrawal(logInfo.getAgentId(),
+                logInfo.getPlayerId(),
+                logInfo.getOperateAmount(),
+                firstDepositReward,
+                BigDecimal.ZERO,
+                new BigDecimal(1),
+                WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_DEPOSIT_REFERRAL_WHEEL,
+                false);
+        //logInfo.setRewardAmount(rewardAmount);
     }
 }

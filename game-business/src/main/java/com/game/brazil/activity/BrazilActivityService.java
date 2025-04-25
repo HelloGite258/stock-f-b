@@ -9,4 +9,10 @@ public interface BrazilActivityService {
      */
     void firstDepositReward(BrazilTranscationLogInfo transcationLogInfo);
 
+    /**
+     * 代理玩家-下级首充奖励发放
+     * @param transcationLogInfo
+     */
+    void agentDepositReward(BrazilTranscationLogInfo transcationLogInfo);
+
 }

@@ -61,6 +61,28 @@ public class VerificationOfWithdrawalLogServiceImpl implements VerificationOfWit
     }
 
     @Override
+    public void upVerificationOfWithdrawal(Long agentId, Long playerId, BigDecimal operateAmount, BigDecimal rewardMoney, BigDecimal rewardMoneyRate, BigDecimal rate, Integer carouseType, Boolean isWithdrawDisabled) {
+        BrazilVerificationOfWithdrawalLog brazilVerificationOfWithdrawalLog = new BrazilVerificationOfWithdrawalLog();
+        brazilVerificationOfWithdrawalLog.setAgentId(agentId);
+        brazilVerificationOfWithdrawalLog.setPlayerId(playerId);
+        brazilVerificationOfWithdrawalLog.setOperateTime(new Date());
+        brazilVerificationOfWithdrawalLog.setOperateAmount(operateAmount);
+        brazilVerificationOfWithdrawalLog.setRewardMoney(rewardMoney);
+        brazilVerificationOfWithdrawalLog.setRewardMoneyRate(rewardMoneyRate);
+        brazilVerificationOfWithdrawalLog.setRate(rate);
+        brazilVerificationOfWithdrawalLog.setCarouseType(carouseType);
+        // 计算打码值
+        BigDecimal value=rate.compareTo(BigDecimal.ZERO)==1?rewardMoney.multiply(rate):rewardMoney;
+        brazilVerificationOfWithdrawalLog.setVerificationValue(value);
+
+        brazilVerificationOfWithdrawalLog.setIsWithdrawDisabledStatus(isWithdrawDisabled);
+
+        brazilVerificationOfWithdrawalLogMapper.insert(brazilVerificationOfWithdrawalLog);
+        //更新玩家的打码值
+        brazilPlayerWalletInfoMapper.addPlayerWithdrawLimitValue(value,playerId);
+    }
+
+    @Override
     public BrazilVerificationOfWithdrawalLog queryLastWithdrawDisabledLog(Long playerId, Long agentId) {
         Date endDate=new Date();
         Date startDate= new Date(endDate.getTime()-(3600*24*3*1000));

@@ -462,7 +462,7 @@ public class UserLeverServiceImpl implements UserLeverService {
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
                 }
                 //判断流水金额是否达标、充值金额是否达标--不达标 掉链接
-                BigDecimal betAmount=agentConfig.getBigDecimal("agent_effective_turnover");
+                /*BigDecimal betAmount=agentConfig.getBigDecimal("agent_effective_turnover");
                 BigDecimal depositAmount=agentConfig.getBigDecimal("agent_activation_deposit_amount");
                 if((betAmount!=null&&parentPlayer.getBetSumValue().compareTo(betAmount)==-1)||(depositAmount!=null && parentPlayer.getTotalin().compareTo(depositAmount)==-1)){
                     parentPlayer=null;
@@ -473,7 +473,7 @@ public class UserLeverServiceImpl implements UserLeverService {
                             "系统",
                             opNotes,
                             BaseConstants.OP_PLAYER_LOG_AUTO_DROP_LINK);
-                }
+                }*/
             }
 
         }
@@ -504,7 +504,7 @@ public class UserLeverServiceImpl implements UserLeverService {
                 //查询同ip下级数量
                 Integer sameIpCount=brazilPlayerInfoMapper.queryReferralPlayerRegisterSameIp(parentPlayer.getId());
                 if(sameIpCount>=inviteSameIpLimit){
-                    referralInfo.setDeductStatus(true);
+                    referralInfo.setDeductStatus(false);
                     //添加玩家操作日志
                     String opNotes = String.format("同注册IP邀请下级，自动判断为无效下级。");
                     brazilOperatePlayerLogInfoService.createOperatePlayerLog(
