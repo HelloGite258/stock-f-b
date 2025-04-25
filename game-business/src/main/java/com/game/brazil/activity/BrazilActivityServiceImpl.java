@@ -161,26 +161,5 @@ public class BrazilActivityServiceImpl implements BrazilActivityService{
         deliveryLog.setDeviceId(parentPlayer.getLastLoginDevice());
         deliveryLog.setTotalDepositAmount(logInfo.getOperateAmount());
         welfareDeliveryLogsMapper.insert(deliveryLog);
-
-        OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
-        opPlayerBalanceInDto.setAgentId(parentPlayer.getAgentId());
-        opPlayerBalanceInDto.setPlayerId(parentPlayer.getId());
-        opPlayerBalanceInDto.setOpAmount(firstDepositReward);
-        opPlayerBalanceInDto.setOperateType(BaseConstants.CAROUSE_TYPE_DEPOSIT_REFERRAL_REWARD);
-        opPlayerBalanceInDto.setOperator("系统自动发放");
-        opPlayerBalanceInDto.setOperateSource("代理邀请奖励/首充上级奖励");
-        opPlayerBalanceInDto.setTransactionId(deliveryLog.getTxid());
-        //金币 修改余额
-        brazilPlayerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
-        //增加打码
-        verificationOfWithdrawalLogService.upVerificationOfWithdrawal(logInfo.getAgentId(),
-                logInfo.getPlayerId(),
-                logInfo.getOperateAmount(),
-                firstDepositReward,
-                BigDecimal.ZERO,
-                new BigDecimal(1),
-                WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_DEPOSIT_REFERRAL_WHEEL,
-                false);
-        //logInfo.setRewardAmount(rewardAmount);
     }
 }
