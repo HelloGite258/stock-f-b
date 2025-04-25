@@ -18,9 +18,11 @@ import com.game.utils.MD5Util;
 import com.game.utils.StringUtils;
 import com.game.utils.TimeQueryUtil;
 import com.game.utils.login.dto.PlayerRedisEntity;
+import org.jeecg.modules.brazil.base.utils.TimeUtils;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceOutDto;
 import org.jeecg.modules.system.dto.VerificationOfWithdrawalValueMapOutDto;
+import org.jeecg.modules.system.dto.br.QueryWithdrawStaticPlayerDto;
 import org.jeecg.modules.system.entity.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.*;
 import org.springframework.stereotype.Service;
@@ -127,21 +129,9 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         if (playerInfo.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST)) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1088);
         }
-        // 提现金额校验
-        if (takeWithdrawalOrderInDto.getTake_money().compareTo(BigDecimal.ZERO) < 1) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1049);
-        }
-        // 限额判断
-        //获取系统配置
-        JSONObject baseConfig=systemConfigService.getSystemConfig(playerInfo.getAgentId(),"baseConfig");
-        BigDecimal minWithdrawAmount=baseConfig.getBigDecimal("min_withdraw_amount");
-        if(minWithdrawAmount!=null&&takeWithdrawalOrderInDto.getTake_money().compareTo(minWithdrawAmount) <0){
-            throw new ServiceBaseException("The withdrawal amount cannot be less than "+minWithdrawAmount);
-        }
-
+        // 校验安全密码
         String url = "account=" + playerInfo.getAccountId() + "&password=" + takeWithdrawalOrderInDto.getTake_password() + "&salt" + playerInfo.getSalt();
         String securityPassword = MD5Util.MD5Encode(url, "utf8");
-        // 校验安全密码
         if (StringUtils.isNotEmpty(takeWithdrawalOrderInDto.getTake_password())) {
             if (StringUtils.isEmpty(playerInfo.getSecurityPassword())) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1070);
@@ -150,19 +140,54 @@ public class TakeOrderServiceImpl implements TakeOrderService {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1071);
             }
         }
-        // 获取玩家vip等级
-        BrazilPlayerVipInfo brazilPlayerVipInfo = brazilPlayerVipInfoMapper.selectOne(new LambdaQueryWrapper<BrazilPlayerVipInfo>()
-                .le(BrazilPlayerVipInfo::getLevelUpDepositAmount, playerInfo.getGrowthValue())
-                .eq(BrazilPlayerVipInfo::getAgentId, player.getAgentId())
-                .orderByDesc(BrazilPlayerVipInfo::getLevelUpDepositAmount).last(" LIMIT 1"));
-        if (brazilPlayerVipInfo == null) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1048);
-        }
-
         // 判断是否存在下分订单
         QueryDwDetailInfoOutDto processingOrder = this.queryProcessingOrder();
         if (processingOrder != null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1043);
+        }
+        // 提现金额校验
+        if (takeWithdrawalOrderInDto.getTake_money().compareTo(BigDecimal.ZERO) < 1) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1049);
+        }
+        // 限额判断
+        //获取系统配置-最低提现
+        JSONObject baseConfig=systemConfigService.getSystemConfig(playerInfo.getAgentId(),"baseConfig");
+        BigDecimal minWithdrawAmount=baseConfig.getBigDecimal("min_withdraw_amount");
+        if(minWithdrawAmount!=null&&takeWithdrawalOrderInDto.getTake_money().compareTo(minWithdrawAmount) <0){
+            throw new ServiceBaseException("The withdrawal amount cannot be less than "+minWithdrawAmount);
+        }
+        // 获取玩家vip等级配置信息
+        BrazilPlayerVipInfo brazilPlayerVipInfo = brazilPlayerVipInfoMapper.selectOne(new LambdaQueryWrapper<BrazilPlayerVipInfo>()
+                .le(BrazilPlayerVipInfo::getVipLevel, playerInfo.getStatus())
+                .eq(BrazilPlayerVipInfo::getAgentId, player.getAgentId())
+                .last(" LIMIT 1"));
+        if (brazilPlayerVipInfo == null) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1048);
+        }
+        //判断单笔提现金额
+        if(takeWithdrawalOrderInDto.getTake_money().compareTo(brazilPlayerVipInfo.getWithdrawMaxAmountOnce())==1){
+            throw new ServiceBaseException("Withdrawal amount exceeds "+brazilPlayerVipInfo.getWithdrawMaxAmountOnce());
+        }
+        //判断总计提现金额是否超过
+        //总提现+当前提现金额
+        BigDecimal totalWithdraw=playerInfo.getTotalout().add(takeWithdrawalOrderInDto.getTake_money());
+        if(totalWithdraw.compareTo(brazilPlayerVipInfo.getWithdrawMaxAmount())==1){
+            throw new ServiceBaseException("The cumulative withdrawal amount exceeds "+brazilPlayerVipInfo.getWithdrawMaxAmount());
+        }
+        //当日提现次数判断
+        QueryWithdrawStaticPlayerDto staticPlayerDto=brazilTranscationLogInfoMapper.queryWithdrawStaticPlayerInfo(
+                playerInfo.getId(), TimeUtils.getNowTime()
+        );
+        if(staticPlayerDto!=null){
+            if(staticPlayerDto.getWithdrawNum()!=null&&staticPlayerDto.getWithdrawNum()>=brazilPlayerVipInfo.getWithdrawNum()){
+                throw new ServiceBaseException(String.format("Withdrawn %s times today", brazilPlayerVipInfo.getWithdrawNum()));
+            }
+            if(staticPlayerDto.getWithdrawAmountToday()!=null){
+                BigDecimal totalWithdrawAmount=staticPlayerDto.getWithdrawAmountToday().add(takeWithdrawalOrderInDto.getTake_money());
+                if(totalWithdrawAmount.compareTo(brazilPlayerVipInfo.getWithdrawMaxAmountDay())==1){
+                    throw new ServiceBaseException("Today cumulative withdrawal amount exceeds "+brazilPlayerVipInfo.getWithdrawMaxAmountDay());
+                }
+            }
         }
 
         // 校验提现时间是否允许
@@ -231,7 +256,7 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_WITHDRAW);
         //提现金额取整操作
         opPlayerBalanceInDto.setOpAmount(opPlayerBalanceInDto.getOpAmount().setScale(2, BigDecimal.ROUND_DOWN));
-        opPlayerBalanceInDto.setOperateSource("Player Withdraw");
+        opPlayerBalanceInDto.setOperateSource("玩家提现");
         OpPlayerBalanceOutDto outDto = playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
         QueryDwDetailInfoOutDto bankWithdrawalOrder = createBankWithdrawalOrder(takeWithdrawalOrderInDto, playerInfo, brazilPlayerVipInfo, outDto, txId);
         //订单推送
