@@ -172,8 +172,6 @@ public class BrazilActivityServiceImpl implements BrazilActivityService{
         opPlayerBalanceInDto.setTransactionId(deliveryLog.getTxid());
         //金币 修改余额
         brazilPlayerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
-        //获取配置打码倍数
-        JSONObject damaConfig=jsonObject.getJSONObject("damaConfig");
         //增加打码
         verificationOfWithdrawalLogService.upVerificationOfWithdrawal(logInfo.getAgentId(),
                 logInfo.getPlayerId(),
