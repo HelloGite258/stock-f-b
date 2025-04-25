@@ -41,6 +41,7 @@ game:
   wcasinoGameBaseUrl: http://172.31.43.207:8013/wcasino
   megaH5GameBaseUrl: http://megah5-service/megaH5
   brGameBaseUrl: http://br-service/api
+  generalPayUrl: http://general-pay-service/pay
 prod-game:
   pgBaseUrl: http://172.31.43.207:8012/pg
   t1GameBaseUrl: http://172.31.43.207:8012/t1game

@@ -6,15 +6,10 @@ import java.math.BigDecimal;
 
 @Data
 public class BaseConfig {
-    private String add_game;
     //充值快捷选择
     private String add_list;
-    private String agent_cant_take_max;
-    private String bo_zhu_commission;
     //货币LOGO
     private String coin_logo;
-    private String commission_set;
-    private String create_points;
     //Instagram
     private String ins_server;
     //最高存款
@@ -31,10 +26,6 @@ public class BaseConfig {
     private String scroll_text;
     //首页客服链接
     private String support_link;
-    //费率
-    private String take_fee;
     //Telegram
     private String telegram_server;
-    //VIP每日奖励
-    private String vip_everyday_send;
 }

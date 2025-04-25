@@ -438,13 +438,17 @@ public enum ServiceErrorCode {
      */
     ERROR1108("1108", "The game is under maintenance!"),
     /**
+     * 通道异常
+     */
+    ERROR1109("1108", "Channel abnormality!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),
-    /**
-     * 系统维护中，请稍后
-     */
-    ERROR999("999", "The system is under maintenance, please wait!"),
+//    /**
+//     * 系统维护中，请稍后
+//     */
+//    ERROR999("999", "The system is under maintenance, please wait!"),
     /**
      * 未登录
      */

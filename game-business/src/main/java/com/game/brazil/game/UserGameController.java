@@ -27,7 +27,7 @@ public class UserGameController {
     }
 
     @GetMapping("/ng")
-    @ApiOperation(value = "获取首页游戏列表", notes = "获取首页游戏列表")
+    @ApiOperation(value = "根据品牌获取游戏列表", notes = "根据品牌获取游戏列表")
     @PassToken
     public ProResult<List<GameInfoDto>> getGameTypeList(@RequestParam(name = "playType") String playType) {
         return ProResult.success(gameService.getGameTypeList(playType));

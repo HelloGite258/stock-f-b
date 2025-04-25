@@ -6,8 +6,10 @@ import com.game.brazil.user.dto.*;
 import com.game.config.ThreadLocalUserData;
 import com.game.utils.StringUtils;
 import com.game.utils.login.dto.PlayerRedisEntity;
+import org.jeecg.modules.system.entity.brazil.BrazilPayBankLimitInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerVipInfo;
 import org.jeecg.modules.system.entity.brazil.GameBrandEntity;
+import org.jeecg.modules.system.mapper.brazil.BrazilPayBankLimitMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerVipInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.GameBrandMapper;
 import org.jeecg.modules.system.mapper.brazil.area.entity.Announcement;
@@ -36,6 +38,9 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
 
     @Resource
     private BrazilPlayerVipInfoMapper brazilPlayerVipInfoMapper;
+
+    @Resource
+    private BrazilPayBankLimitMapper brazilPayBankLimitMapper;
 
 
     @Override
@@ -128,22 +133,30 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
                 .orderByAsc(Announcement::getActivitySort)
                 .last(" limit 1"));
 
-        gameBaseSetOutDto.getBase().setAdd_list("[10,20,30,40,50,60,70,80,90]");
-        gameBaseSetOutDto.getBase().setAgent_cant_take_max("500");
-        gameBaseSetOutDto.getBase().setBo_zhu_commission("[10,5]");
+        BrazilPayBankLimitInfo limitInfo = brazilPayBankLimitMapper.selectOne(
+                new LambdaQueryWrapper<BrazilPayBankLimitInfo>()
+                        .eq(BrazilPayBankLimitInfo::getAgentId, agentId)
+                        .eq(BrazilPayBankLimitInfo::getLimitType, 1));
+
+        if (limitInfo != null) {
+            gameBaseSetOutDto.getBase().setMax_add(limitInfo.getDepositMax());
+            gameBaseSetOutDto.getBase().setMin_add(limitInfo.getDepositMin());
+            gameBaseSetOutDto.getBase().setMax_take(limitInfo.getWithdrawMax());
+            gameBaseSetOutDto.getBase().setMin_take(limitInfo.getWithdrawMin());
+            gameBaseSetOutDto.getBase().setAdd_list("[" + limitInfo.getDepositFastList() + "]");
+        } else {
+            gameBaseSetOutDto.getBase().setMax_add(BigDecimal.TEN);
+            gameBaseSetOutDto.getBase().setMin_add(BigDecimal.ONE);
+            gameBaseSetOutDto.getBase().setMax_take(BigDecimal.TEN);
+            gameBaseSetOutDto.getBase().setMin_take(BigDecimal.ONE);
+            gameBaseSetOutDto.getBase().setAdd_list("[1,10,20,30,50]");
+        }
+
         gameBaseSetOutDto.getBase().setCoin_logo("PIX");
-        gameBaseSetOutDto.getBase().setCommission_set("[0.05,0.01]");
-        gameBaseSetOutDto.getBase().setCreate_points("500");
         gameBaseSetOutDto.getBase().setIns_server("https://t.me/NatalieYoung_4t");
-        gameBaseSetOutDto.getBase().setMax_add(new BigDecimal("50000"));
-        gameBaseSetOutDto.getBase().setMax_take(new BigDecimal("50000"));
-        gameBaseSetOutDto.getBase().setMin_take(new BigDecimal("50"));
-        gameBaseSetOutDto.getBase().setMin_add(new BigDecimal("10"));
-        gameBaseSetOutDto.getBase().setPoints_luck("100");
+        gameBaseSetOutDto.getBase().setPoints_luck("0");
         gameBaseSetOutDto.getBase().setScroll_text(announcement != null && StringUtils.isNotBlank(announcement.getAnnouncementContent()) ? announcement.getAnnouncementContent() : "");
-        gameBaseSetOutDto.getBase().setTake_fee("0.05");
         gameBaseSetOutDto.getBase().setTelegram_server("https://t.me/NatalieYoung_4t");
-        gameBaseSetOutDto.getBase().setVip_everyday_send("5");
         //首页客服链接
         gameBaseSetOutDto.getBase().setSupport_link("https://t.me/Pg_Pg_P");
         return gameBaseSetOutDto;

@@ -226,12 +226,12 @@
         ifnull(sum(totalin),0) as totalRechargeAmount,
         ifnull(sum(if(parent_player_id = #{playerId},1,0)),0) as directRechargeTimes,
         count(distinct if(is_first_charge = true,player_id,null)) as totalRechargeSum,
-        ifnull(sum(if(is_first_charge = true,totalin,0))) as directFirstRechargeAmount,
+        ifnull(sum(if(is_first_charge = true,totalin,0)),0) as directFirstRechargeAmount,
         count(distinct player_id) as totalSum,
         ifnull(sum(if(parent_player_id = #{playerId},totalin,0)),0) as directRechargeAmount,
         ifnull(sum(if(parent_player_id = #{playerId},0,1)),0) as otherRechargeTimes,
         ifnull(sum(if(parent_player_id = #{playerId},0,totalin)),0) as otherRechargeAmount,
-        ifnull(sum(if(parent_player_id = #{playerId} and gotl.is_first_charge=true,totalin,0)),0) as
+        ifnull(sum(if(parent_player_id = #{playerId} and is_first_charge=true,totalin,0)),0) as
         directFirstDepositAmount
         from(
         select
@@ -631,7 +631,7 @@
     </select>
 
     <select id="queryChangePlayerInfoCounts" resultType="java.lang.Long">
-        select count(player_id)
+        select player_id
         from game_oc_player_referral_info
         where path -> '$[${path}]' = #{playerId}
           and json_length(path) - (${path}) &lt;= 3

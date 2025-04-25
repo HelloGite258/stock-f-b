@@ -361,7 +361,7 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         // 实际金额 - 提现手续费
         log.setOperateAmount(takeWithdrawalOrderInDto.getTake_money());
         log.setPlayerIp(ThreadLocalUserData.getUserIp());
-        log.setDeviceId(ThreadLocalUserData.getUser().getDeviceInfo().getDeviceId());
+//        log.setDeviceId(ThreadLocalUserData.getUser().getDeviceInfo().getDeviceId());
         brazilTranscationLogInfoMapper.insert(log);
         return new QueryDwDetailInfoOutDto(log);
     }

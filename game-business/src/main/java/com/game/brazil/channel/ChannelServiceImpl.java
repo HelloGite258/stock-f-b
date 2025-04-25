@@ -51,19 +51,17 @@ public class ChannelServiceImpl implements ChannelService {
     @Resource
     private CommonService commonService;
 
-    @Value("${game.pixPayBaseUrl}")
-    private String pixPayBaseUrl;
+    @Value("${game.generalPayUrl}")
+    private String generalPayUrl;
 
     @Resource
-    @Qualifier("restTemplate")
-    private RestTemplate restTemplate;
+    @Qualifier("restTemplateOfServe")
+    private RestTemplate restTemplateOfServe;
 
     @Override
     public List<ChannelOutDto> addOrder() {
         List<ChannelOutDto> channelDtoList = new ArrayList<>();
-        List<BrazilPayChannelInfo> brazilPayChannelInfos = brazilPayChannelInfoMapper.selectList(new LambdaQueryWrapper<BrazilPayChannelInfo>()
-                .eq(BrazilPayChannelInfo::getAgentId, ThreadLocalUserData.getAgent().getId())
-                .eq(BrazilPayChannelInfo::getDepositAvailable, true));
+        List<BrazilPayChannelInfo> brazilPayChannelInfos = brazilPayChannelInfoMapper.selectList(new LambdaQueryWrapper<BrazilPayChannelInfo>().eq(BrazilPayChannelInfo::getAgentId, ThreadLocalUserData.getAgent().getId()).eq(BrazilPayChannelInfo::getDepositAvailable, true));
 
         brazilPayChannelInfos.forEach(channelInfo -> {
             ChannelOutDto channelDto = new ChannelOutDto();
@@ -114,9 +112,12 @@ public class ChannelServiceImpl implements ChannelService {
             QueryDwDetailInfoOutDto outDto = createPixDepositOrder(channelInDto, player);
             outDto.setOrderTimeStr(TimeUtils.dateToStr(outDto.getOrderTime()));
             outDto.setAgentId(player.getAgentId());
+            if (StringUtils.isBlank(outDto.getCodeUrl())) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1109);
+            }
             //订单推送到后台
             commonService.pushOrder(outDto);
-            return StringUtils.isNotBlank(outDto.getQrCode()) ? outDto.getQrCode() : "获取地址错误";
+            return outDto.getCodeUrl();
         } finally {
             //解锁
             if (isLock) {
@@ -128,25 +129,21 @@ public class ChannelServiceImpl implements ChannelService {
     private QueryDwDetailInfoOutDto createPixDepositOrder(ChannelUpInDto dto, BrazilPlayerInfo player) {
         QueryDwDetailInfoOutDto outDto = new QueryDwDetailInfoOutDto();
         try {
-            String reqUrl = pixPayBaseUrl + "/createOrder";
+            String reqUrl = generalPayUrl + "/merchant/trade/create";
             HttpHeaders headers = new HttpHeaders();
             headers.add(StaticConstant.X_ACCESS_TOKEN, ThreadLocalUserData.getUser().getToken());
             JSONObject reqData = new JSONObject();
-            reqData.put("depositAmount", dto.getMoney().setScale(2, BigDecimal.ROUND_UP));
-            reqData.put("joinCarouse", true);
-            reqData.put("playerIp", ThreadLocalUserData.getUserIp());
-            reqData.put("payChannel", "18002");
+            reqData.put("amount", dto.getMoney().multiply(new BigDecimal("100")));
+            reqData.put("currency", "BRL");
+            reqData.put("clientIp", ThreadLocalUserData.getUserIp());
             HttpEntity<JSONObject> httpEntity = new HttpEntity<>(reqData, headers);
-            ResponseEntity<JSONObject> rsp = restTemplate.exchange(reqUrl, HttpMethod.POST, httpEntity, JSONObject.class);
+            ResponseEntity<JSONObject> rsp = restTemplateOfServe.exchange(reqUrl, HttpMethod.POST, httpEntity, JSONObject.class);
             JSONObject data = rsp.getBody();
             if (!data.getInteger("code").equals(200)) {
                 log.error("代收请求失败，请求成功-返回错误,dto:{}", data);
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1083);
             }
-            JSONObject result = data.getJSONObject("result");
-            outDto.setCodeUrl(result.getString("payUrl"));
-            outDto.setQrCode(result.getString("qrCode"));
-            outDto.setTxid(result.getString("txid"));
+            outDto.setCodeUrl(data.getString("result"));
         } catch (Exception e) {
             log.error(e.getMessage(), e);
         }

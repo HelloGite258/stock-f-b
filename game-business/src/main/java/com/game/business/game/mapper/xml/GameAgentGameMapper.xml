@@ -62,7 +62,7 @@
     </resultMap>
 
     <select id="getBrBrandList" resultMap="cameInfoResultMap">
-        select gogi.id         as id,
+        select gogb.brand_type         as id,
                gogi.game_id,
                gogi.game_code,
                gogi.game_category,
