@@ -21,6 +21,7 @@ import org.jeecg.modules.system.brazil.referral.mapper.BrazilReferralBenefitMapp
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerVipInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerVipInfoMapper;
+import org.jeecg.modules.system.mapper.brazil.BrazilWelfareDeliveryLogsMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,6 +45,8 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
     VerificationOfWithdrawalLogService verificationOfWithdrawalLogService;
     @Resource
     private BrazilPlayerVipInfoMapper brazilPlayerVipInfoMapper;
+    @Resource
+    BrazilWelfareDeliveryLogsMapper brazilWelfareDeliveryLogsMapper;
 
     @Resource
     private BrazilReferralBenefitMapper brazilReferralBenefitMapper;
@@ -174,6 +177,22 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
             brazilWelfareDeliveryLogsEntity.setClickIp(ThreadLocalUserData.getUserIp());
             clickWelfareReceive(brazilWelfareDeliveryLogsEntity, rate);
         }
+    }
+
+    @Override
+    public Boolean ipIsClick(Long agentId, Long playerId, String ip, Integer carouseType) {
+        //查询注册ip是否领取
+        Integer count=brazilWelfareDeliveryLogsMapper.queryClickNumByCarouseOfIp(carouseType,ip,agentId);
+        if(count>0){
+            return true;
+        }
+        //查询玩家登录日志 同ip领取情况
+        Integer count2=brazilWelfareDeliveryLogsMapper.queryClickRewardCountByPlayerLoginLog(agentId,playerId,carouseType);
+        if(count2>0){
+            return true;
+        }
+        return false;
+
     }
 
 
