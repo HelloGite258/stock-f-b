@@ -137,7 +137,14 @@ public class BrazilActivityServiceImpl implements BrazilActivityService{
         }
         //获取代理玩家信息
         BrazilPlayerInfo parentPlayer=brazilPlayerInfoMapper.selectById(referralInfo.getParentPlayerId());
-
+        //获取代理玩家信息
+        BrazilPlayerInfo playerInfo=brazilPlayerInfoMapper.selectById(referralInfo.getPlayerId());
+        //判断用户的注册ip、登录ip是否领取过一次
+        Boolean isClick=welfareDeliveryLogsService.ipIsClick(logInfo.getAgentId(),logInfo.getPlayerId(),playerInfo.getRegisterIp(), WelfareConstants.WELFARE_TYPE_CAROUSE_TYPE_DEPOSIT_REFERRAL_WHEEL);
+        if(isClick){
+            log.error("首充奖励同ip已领取过，订单id：{}，玩家id：{}",logInfo.getId(),logInfo.getPlayerId());
+            return;
+        }
         //增加领取日志
         BrazilWelfareDeliveryLogsEntity deliveryLog=new BrazilWelfareDeliveryLogsEntity();
         deliveryLog.setPlayerId(parentPlayer.getId());
