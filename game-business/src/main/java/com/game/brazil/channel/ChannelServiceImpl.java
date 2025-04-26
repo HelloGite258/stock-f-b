@@ -139,7 +139,7 @@ public class ChannelServiceImpl implements ChannelService {
             HttpEntity<JSONObject> httpEntity = new HttpEntity<>(reqData, headers);
             ResponseEntity<JSONObject> rsp = restTemplateOfServe.exchange(reqUrl, HttpMethod.POST, httpEntity, JSONObject.class);
             JSONObject data = rsp.getBody();
-            if (!data.getInteger("code").equals(200)) {
+            if (data == null || !data.getString("code").equals("200")) {
                 log.error("代收请求失败，请求成功-返回错误,dto:{}", data);
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1083);
             }
