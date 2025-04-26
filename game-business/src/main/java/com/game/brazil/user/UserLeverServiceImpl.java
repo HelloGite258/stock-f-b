@@ -417,8 +417,6 @@ public class UserLeverServiceImpl implements UserLeverService {
 
         //判断上级账号是否存在
         BrazilPlayerInfo parentPlayer = null;
-        //掉链接标识
-        Boolean isDropLink=false;
         //如果邀请码为空-则获取redis缓存 判断是否存在第一次进入时的邀请码
         if (dto.getFather1() != null && dto.getFather1() != 0) {
 
@@ -468,11 +466,13 @@ public class UserLeverServiceImpl implements UserLeverService {
         if (parentPlayer != null) {
             //判断该上级是否掉绑-最多查询3级
             Boolean isDropLinkParent=queryParentIsDropLink(parentPlayer.getId(),3);
+            //掉榜标识
+            Boolean isDeduct=false;
             if(!isDropLinkParent){
                 //偷人模式配置判断--包含代理、玩家的偷人配置
-                isDropLink=deductConfigService.processDeductConfigByRegister(agentInfo.getId(),parentPlayer.getId());
+                isDeduct=deductConfigService.processDeductConfigByRegister(agentInfo.getId(),parentPlayer.getId());
                 //插入日志
-                if(isDropLink){
+                if(isDeduct){
                     //添加玩家操作日志
                     String opNotes = String.format("代理注册掉绑配置生效，已掉绑！");
                     brazilOperatePlayerLogInfoService.createOperatePlayerLog(
@@ -502,16 +502,21 @@ public class UserLeverServiceImpl implements UserLeverService {
             referralInfo.setPath(path);
             referralInfo.setAvailFlag(false);
             referralInfo.setCreateTime(new Date());
-            referralInfo.setDeductStatus(isDropLink);
+            referralInfo.setDeductStatus(isDeduct);
             //判断同ip数量-如果大于系统设置数量-默认为暗扣状态
             Integer inviteSameIpLimit=agentConfig.getInteger("invite_ip_limit");
-            if(!isDropLink&&inviteSameIpLimit!=null && inviteSameIpLimit>0){
-                //查询同ip下级数量
-                Integer sameIpCount=brazilPlayerInfoMapper.queryReferralPlayerRegisterSameIp(parentPlayer.getId());
-                if(sameIpCount>=inviteSameIpLimit){
+            if(!isDeduct&&inviteSameIpLimit!=null && inviteSameIpLimit>0){
+                //查询同ip注册下级数量
+                Integer sameIpCount=brazilPlayerInfoMapper.queryReferralPlayerRegisterSameIp(parentPlayer.getId(),ThreadLocalUserData.getUserIp());
+                if(ThreadLocalUserData.getUserIp().equals(parentPlayer.getRegisterIp())){
+                    sameIpCount++;
+                }
+                //查询同ip登录设备数量
+                Integer sameIpLoginCount=brazilPlayerInfoMapper.queryReferralPlayerLoginSameIp(parentPlayer.getId(),ThreadLocalUserData.getUserIp());
+                if(sameIpCount>=inviteSameIpLimit||sameIpLoginCount>=inviteSameIpLimit){
                     referralInfo.setDeductStatus(true);
                     //添加玩家操作日志
-                    String opNotes = String.format("同注册IP邀请下级，自动设定为掉绑状态。");
+                    String opNotes = String.format("同注册IP、登录IP邀请下级，自动设定为掉绑状态。");
                     brazilOperatePlayerLogInfoService.createOperatePlayerLog(
                             playerInfoData.getId(),
                             "系统",
@@ -521,7 +526,6 @@ public class UserLeverServiceImpl implements UserLeverService {
             }
             brazilPlayerReferralInfoMapper.insert(referralInfo);
         }
-        this.sendToNotify(agentInfo.getId(), playerInfoData.getId(), playerAccount);
         //生成玩家token
         return new UserLoginOutDto().setToken(UserLoginUtils.attachPlayerInfo(brazilPlayerInfoMapper.queryByVcustId(agentInfo.getId() + "_" + playerAccount), redisUtil, brazilPlayerInfoMapper));
     }

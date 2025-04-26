@@ -2,6 +2,7 @@ package com.game.brazil.deduct;
 
 import com.YLZ.game.constants.BaseConstants;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import lombok.extern.slf4j.Slf4j;
 import org.jeecg.modules.system.entity.brazil.BrazilDeductConfig;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerReferralInfo;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.util.Random;
 
+@Slf4j
 @Service
 public class DeductConfigServiceImpl implements DeductConfigService{
     @Resource
@@ -75,9 +77,12 @@ public class DeductConfigServiceImpl implements DeductConfigService{
             if(count>=registerNum){
                 if (registerConfig==1){//间隔模式-每多少人 暗扣一个
                     //取余数-余数为0 暗扣
-                    Long yuNum=count%registerDeduction;
-                    return yuNum==0;
-                }else if(count==2){//比例模式
+                    if(count>0){
+                        Long yuNum=count%(registerDeduction+1);
+                        return yuNum==0;
+                    }
+
+                }else if(registerConfig==2){//比例模式
                     //取100随机数-小于设置比例 为 暗扣
                     Random random=new Random();
                     int number = random.nextInt(100);
@@ -89,5 +94,12 @@ public class DeductConfigServiceImpl implements DeductConfigService{
         }
 
         return false;
+    }
+
+    public static void main(String[] args) {
+        Integer registerDeduction=3;
+        Long count=55l;
+        Long yuNum=count%registerDeduction;
+        log.info(( yuNum==1)+"");
     }
 }
