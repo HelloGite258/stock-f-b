@@ -27,4 +27,10 @@ public class BaseUserLeverController {
     public ProResult<Object> getLever(@PathVariable("userId") Long userId) {
         return ProResult.success(baseUserLeverService.getLever(userId));
     }
+    @GetMapping("/vipLever/create")
+    @ApiOperation(value = "玩家奖励领取", notes = "玩家奖励领取")
+    public ProResult<?> getVipReward() {
+        baseUserLeverService.getVipReward();
+        return ProResult.success();
+    }
 }

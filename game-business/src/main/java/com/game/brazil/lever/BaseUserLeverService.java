@@ -8,4 +8,9 @@ public interface BaseUserLeverService {
     UserLeverDto getVipLever();
 
     UserLeverVipDto getLever(Long userId);
+
+    /**
+     * vip奖励获取
+     */
+    void  getVipReward();
 }
