@@ -3,6 +3,7 @@ package com.game.brazil.lever;
 import com.YLZ.game.constants.BaseConstants;
 import com.YLZ.game.constants.WelfareConstants;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.game.brazil.opPLayerLog.BrazilOperatePlayerLogInfoService;
 import com.game.brazil.user.dto.LeverDto;
 import com.game.brazil.user.dto.UserInfoDto;
 import com.game.brazil.user.dto.UserLeverDto;
@@ -20,6 +21,8 @@ import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerVipInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
+import org.jeecg.modules.system.mapper.brazil.BrazilOperatePlayerLogInfoMapper;
+import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerVipInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilWelfareDeliveryLogsMapper;
 import org.springframework.stereotype.Service;
@@ -28,7 +31,10 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 @Service
@@ -49,6 +55,10 @@ public class BaseUserLeverServiceImpl implements BaseUserLeverService {
     @Resource
     VerificationOfWithdrawalLogService verificationOfWithdrawalLogService;
     @Resource
+    BrazilPlayerInfoMapper brazilPlayerInfoMapper;
+    @Resource
+    BrazilOperatePlayerLogInfoService brazilOperatePlayerLogInfoService;
+    @Resource
     RedisUtil redisUtil;
 
     @Override
@@ -64,7 +74,9 @@ public class BaseUserLeverServiceImpl implements BaseUserLeverService {
         } else {
             vipLever = 1;
         }
-        vipInfo.forEach(item -> {
+        BigDecimal needBetTotal=BigDecimal.ZERO;
+        BigDecimal needDepositTotal=BigDecimal.ZERO;
+        for (BrazilPlayerVipInfo item : vipInfo) {
             LeverDto leverDto = new LeverDto();
             leverDto.setId(item.getId());
             leverDto.setVip_lever(item.getVipLevel());
@@ -74,15 +86,21 @@ public class BaseUserLeverServiceImpl implements BaseUserLeverService {
             leverDto.setWeek_send(item.getWeeklyAmount());
             leverDto.setMonth_send(item.getMonthlyAmount());
             leverDto.setUp_bouns(item.getRewardAmount());
-            leverDto.setWithdraw_max(item.getWithdrawMaxAmount());
+            leverDto.setWithdraw_max(item.getWithdrawMaxAmountDay());
             leverDto.setLimit_num(item.getWithdrawNum());
+            needBetTotal=needBetTotal.add(item.getLevelUpBetAmount());
+            needDepositTotal=needDepositTotal.add(item.getLevelUpDepositAmount());
             if (item.getVipLevel()==vipLever) {
                 playerLeverDto.setNext_lever(leverDto);
                 playerLeverDto.setNeed_game(item.getLevelUpBetAmount());
                 playerLeverDto.setNeed_deposit(item.getLevelUpDepositAmount());
+                BigDecimal needGame=needBetTotal.subtract(player.getPlayerInfo().getBetSumValue());
+                playerLeverDto.setNeed_game_next(needGame.compareTo(BigDecimal.ZERO)==-1?BigDecimal.ZERO:needGame);
+                BigDecimal needDeposit=needDepositTotal.subtract(player.getPlayerInfo().getTotalin());
+                playerLeverDto.setNeed_deposit_next(needDeposit.compareTo(BigDecimal.ZERO)==-1?BigDecimal.ZERO:needDeposit);
             }
             playerLeverDto.getLever_list().add(leverDto);
-        });
+        }
 
         //获取7天的日期
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
@@ -221,5 +239,93 @@ public class BaseUserLeverServiceImpl implements BaseUserLeverService {
         }
 
 
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void vipLeverUp() {
+        PlayerRedisEntity playerRedisEntity=ThreadLocalUserData.getUser();
+        String taskExecuteCacheKey = "FB:PROCESS:VipLevelUp:" + playerRedisEntity.getPlayerId();
+        String taskExecuteCacheVal = "Locking...";
+        Boolean isLock=false;
+        try {
+            // redis加锁-5分钟
+            isLock = redisUtil.tryLock(taskExecuteCacheKey, taskExecuteCacheVal, 60 * 5);
+            if (!isLock) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1060);
+            }
+            //获取所有vip
+            List<BrazilPlayerVipInfo> vipInfo = brazilPlayerVipInfoMapper.selectList(
+                    new LambdaQueryWrapper<BrazilPlayerVipInfo>()
+                            .eq(BrazilPlayerVipInfo::getAgentId, playerRedisEntity.getAgentId()));
+            BigDecimal needDepositTotal=BigDecimal.ZERO;
+            BigDecimal needBetTotal=BigDecimal.ZERO;
+            Integer nextLevel=0;
+            List<BrazilWelfareDeliveryLogsEntity> list=new ArrayList<>();
+            for (BrazilPlayerVipInfo playerVipInfo : vipInfo) {
+                needDepositTotal=needDepositTotal.add(playerVipInfo.getLevelUpDepositAmount());
+                needBetTotal=needBetTotal.add(playerVipInfo.getLevelUpBetAmount());
+                //判断总计充值、投注是否达标
+                if(playerRedisEntity.getPlayerInfo().getTotalin().compareTo(needDepositTotal)>-1
+                        &&playerRedisEntity.getPlayerInfo().getBetSumValue().compareTo(needBetTotal)>-1
+                &&playerVipInfo.getVipLevel()>playerRedisEntity.getPlayerInfo().getStatus()){
+                    //玩家等级提升
+                    nextLevel=playerVipInfo.getVipLevel();
+                    //奖励日志生成
+                    if(playerVipInfo.getRewardAmount().compareTo(BigDecimal.ZERO)==1){
+                        //判断玩家是否已存在、不重复发放
+                        Long count=brazilWelfareDeliveryLogsMapper.selectCount(
+                                new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
+                                        .eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, playerRedisEntity.getPlayerId())
+                                        .eq(BrazilWelfareDeliveryLogsEntity::getWelfareType,BaseConstants.CAROUSE_TYPE_UPGRADE)
+                                        .eq(BrazilWelfareDeliveryLogsEntity::getRewardLevel,nextLevel)
+                        );
+                        if(count==0){
+                            BrazilWelfareDeliveryLogsEntity welfareDeliveryLogsEntity = new BrazilWelfareDeliveryLogsEntity();
+                            welfareDeliveryLogsEntity.setAgentId(playerRedisEntity.getAgentId());
+                            welfareDeliveryLogsEntity.setPlayerId(playerRedisEntity.getPlayerId());
+                            welfareDeliveryLogsEntity.setWelfareType(WelfareConstants.WELFARE_TYPE_UPGRADE_REWARDS);
+                            welfareDeliveryLogsEntity.setOperateAmount(playerVipInfo.getRewardAmount());
+                            welfareDeliveryLogsEntity.setStatisticalDate(LocalDate.now());
+                            welfareDeliveryLogsEntity.setStatisticalTime(LocalDateTime.now());
+                            welfareDeliveryLogsEntity.setStatus(0);
+                            welfareDeliveryLogsEntity.setRewardLevel(nextLevel);
+                            welfareDeliveryLogsEntity.setCreateTime(new Date());
+                            list.add(welfareDeliveryLogsEntity);
+                        }
+
+                    }
+
+                }
+
+            }
+            if(nextLevel>playerRedisEntity.getPlayerInfo().getStatus()){
+                //更新玩家vip等级
+                brazilPlayerInfoMapper.updatePlayerVipLevel(playerRedisEntity.getPlayerId(),nextLevel);
+                String opNotes = String.format("玩家晋升VIP%s -> VIP%s。",(playerRedisEntity.getPlayerInfo().getStatus()),nextLevel);
+                brazilOperatePlayerLogInfoService.createOperatePlayerLog(
+                        playerRedisEntity.getPlayerId(),
+                        "玩家",
+                        opNotes,
+                        BaseConstants.OP_PLAYER_LOG_CHANGE_INFO
+                );
+                //发送奖励log
+                if(list.size()>0){
+                    for (BrazilWelfareDeliveryLogsEntity entity : list) {
+                        brazilWelfareDeliveryLogsMapper.insert(entity);
+                    }
+
+                }
+            }
+        }catch (ServiceBaseException e){
+            throw new ServiceBaseException(e.getMessage());
+        }catch (Exception e){
+            throw new ServiceBaseException(e.getMessage());
+        } finally {
+            //解锁
+            if (isLock) {
+                redisUtil.unlock(taskExecuteCacheKey, taskExecuteCacheVal);
+            }
+        }
     }
 }

@@ -13,4 +13,9 @@ public interface BaseUserLeverService {
      * vip奖励获取
      */
     void  getVipReward();
+
+    /**
+     * vip升级
+     */
+    void  vipLeverUp();
 }

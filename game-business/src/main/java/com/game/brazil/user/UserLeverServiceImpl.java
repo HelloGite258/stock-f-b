@@ -93,6 +93,7 @@ public class UserLeverServiceImpl implements UserLeverService {
         userInfo.setId(redisEntity.getPlayerId());
         userInfo.setUser_name(redisEntity.getCustId());
         userInfo.setNow_game(playerInfo.getGrowthValue());
+        userInfo.setNow_deposit(playerInfo.getTotalin());
         userInfo.setMoney(playerInfo.getMoney());
         userInfo.setPoints(0);
         userInfo.setVip_lever(playerInfo.getStatus());

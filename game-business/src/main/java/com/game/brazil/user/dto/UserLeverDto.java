@@ -17,4 +17,6 @@ public class UserLeverDto {
     private BigDecimal bouns;//待领取的奖金
     private List<LeverDto> lever_list = new ArrayList<>();
     private LeverDto next_lever;
+    private BigDecimal need_game_next;
+    private BigDecimal need_deposit_next;
 }

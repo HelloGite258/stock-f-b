@@ -14,6 +14,8 @@ public class UserInfo {
     private Long agent_id;
     private BigDecimal money;
     private BigDecimal now_game;
+    private BigDecimal now_deposit;
+
     private Integer vip_lever;
     private String user_name;
     private Integer points;
