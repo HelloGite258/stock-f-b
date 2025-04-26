@@ -13,7 +13,7 @@ import java.util.List;
 @Data
 public class UserLeverDto {
     private BigDecimal need_game;
-    BigDecimal bouns;//待领取的奖金
+    private BigDecimal bouns;//待领取的奖金
     private List<LeverDto> lever_list = new ArrayList<>();
     private LeverDto next_lever;
 }
