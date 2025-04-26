@@ -31,15 +31,15 @@ public class UserSonServiceImpl implements UserSonService {
     public UserSonOutDto getUserSon() {
         UserSonOutDto userSonOutDto = new UserSonOutDto().setUser_id(ThreadLocalUserData.getUser().getPlayerId());
         TimeQueryUtil.TimeQuery timeQuery = TimeQueryUtil.timeQuery(null);
-        Integer path = brazilPlayerInfoMapper.queryPlayerPathLength(ThreadLocalUserData.getUser().getPlayerId());
-        if (path == null) {
-            path = 0;
-        } else {
-            path = path - 1;
-        }
-        List<Long> son = referralBenefitMapper.queryChangePlayerInfoCounts(ThreadLocalUserData.getUser().getPlayerId(), path);
+//        Integer path = brazilPlayerInfoMapper.queryPlayerPathLength(ThreadLocalUserData.getUser().getPlayerId());
+//        if (path == null) {
+//            path = 0;
+//        } else {
+//            path = path - 1;
+//        }
+        List<Long> son = referralBenefitMapper.queryChangePlayerInfoCounts(ThreadLocalUserData.getUser().getPlayerId(),("+"+ThreadLocalUserData.getUser().getPlayerId()), 1);
 
-        List<Long> son2 = referralBenefitMapper.queryChangePlayerInfoCounts(ThreadLocalUserData.getUser().getPlayerId(), (path + 1));
+        List<Long> son2 = referralBenefitMapper.queryChangePlayerInfoCounts(ThreadLocalUserData.getUser().getPlayerId(),("+"+ThreadLocalUserData.getUser().getPlayerId()), 2);
 
         UserSonDto sonAdd = null;
         UserSonDto sonAdd2 = null;

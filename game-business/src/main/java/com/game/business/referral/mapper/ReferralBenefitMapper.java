@@ -84,7 +84,7 @@ public interface ReferralBenefitMapper {
     void updateCompleteReferral(@Param("playerId") Long playerId, @Param("timeQuery") TimeQueryUtil.TimeQuery timeQuery);
 
 
-    List<Long> queryChangePlayerInfoCounts(@Param("playerId") Long playerId, @Param("path") Integer path);
+    List<Long> queryChangePlayerInfoCounts(@Param("playerId") Long playerId,@Param("parentMatchId")String parentMatchId, @Param("path") Integer path);
 
     UserSonDto getSonAdd(@Param("son") List<Long> son, @Param("endTime") String endTime);
 
