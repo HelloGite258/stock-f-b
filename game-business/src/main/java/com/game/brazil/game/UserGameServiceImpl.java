@@ -6,6 +6,7 @@ import com.game.brazil.game.dto.GameInfoDto;
 import com.game.brazil.game.dto.GiftOutDto;
 import com.game.brazil.game.dto.UserInviteConfigDto;
 import com.game.brazil.game.dto.UserInviteParamConfigDto;
+import com.game.business.carouse.mapper.GameCarouseInfoMapper;
 import com.game.business.game.brand.GameBrandService;
 import com.game.business.referral.ChangePlayerInfoService;
 import com.game.business.referral.dto.InviteConfigDto;
@@ -17,10 +18,8 @@ import com.game.err.ServiceException;
 import com.game.utils.StringUtils;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import lombok.extern.slf4j.Slf4j;
-import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilGameCarouseInfo;
 import org.jeecg.modules.system.entity.brazil.GameInfoSwitchingEntity;
-import org.jeecg.modules.system.mapper.brazil.area.entity.BannerChartConfig;
-import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilBannerChartConfigMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -32,11 +31,9 @@ import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
-import java.io.IOException;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.*;
-import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Service
@@ -49,7 +46,7 @@ public class UserGameServiceImpl implements UserGameService {
     private GameBrandService gameBrandService;
 
     @Resource
-    private BrazilBannerChartConfigMapper brazilBannerChartConfigMapper;
+    private GameCarouseInfoMapper gameCarouseInfoMapper;
 
     @Resource
     private ChangePlayerInfoService changePlayerInfoService;
@@ -77,15 +74,20 @@ public class UserGameServiceImpl implements UserGameService {
     public List<GiftOutDto> getGift() {
         List<GiftOutDto> list = new ArrayList<>();
         GiftOutDto gift = new GiftOutDto();
-        BannerChartConfig bannerChartConfigs = brazilBannerChartConfigMapper.selectOne(new LambdaQueryWrapper<BannerChartConfig>()
-                .eq(BannerChartConfig::getAgentId, ThreadLocalUserData.getAgent().getId())
-                .eq(BannerChartConfig::getActivityName, "Eventos"));
-        gift.setId(bannerChartConfigs.getId());
-        gift.setImage(bannerChartConfigs.getActivityImg());
-        gift.setTitle(bannerChartConfigs.getActivityName());
-        gift.setUrl(bannerChartConfigs.getActivityType());
-        gift.setWeigh(bannerChartConfigs.getActivitySort());
-        list.add(gift);
+        List<BrazilGameCarouseInfo> bannerChartConfigs = gameCarouseInfoMapper.selectList(new LambdaQueryWrapper<BrazilGameCarouseInfo>()
+                .eq(BrazilGameCarouseInfo::getAgentId, ThreadLocalUserData.getAgent().getId())
+                .eq(BrazilGameCarouseInfo::getAvailable, true)
+                .orderByAsc(BrazilGameCarouseInfo::getSort));
+        if (bannerChartConfigs != null && !bannerChartConfigs.isEmpty()) {
+            for (BrazilGameCarouseInfo bar : bannerChartConfigs) {
+                gift.setId(bar.getId());
+                gift.setImage(bar.getImgUrl());
+                gift.setTitle(bar.getActivityName());
+                gift.setUrl(bar.getDescription());
+                gift.setWeigh(bar.getSort());
+                list.add(gift);
+            }
+        }
         return list;
     }
 
@@ -93,7 +95,7 @@ public class UserGameServiceImpl implements UserGameService {
     public String gameUrl(GameInfoDto gameInfoDto) throws UnknownHostException {
         //禁止游戏判断
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
-        if(player.getPlayerInfo().getGameStatus()){
+        if (player.getPlayerInfo().getGameStatus()) {
             throw new ServiceException("You have been banned from the game!");
         }
         GameInfoSwitchingEntity gameInfoSwitchingEntity = gameBrandService.queryGameSwitchingInfo(ThreadLocalUserData.getAgent().getId(),

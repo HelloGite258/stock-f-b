@@ -5,12 +5,11 @@ import com.game.brazil.game.dto.GiftOutDto;
 import com.game.brazil.user.dto.*;
 import com.game.config.ThreadLocalUserData;
 import com.game.utils.StringUtils;
-import com.game.utils.login.dto.PlayerRedisEntity;
+import org.jeecg.modules.system.entity.brazil.BrazilCoinConfig;
 import org.jeecg.modules.system.entity.brazil.BrazilPayBankLimitInfo;
-import org.jeecg.modules.system.entity.brazil.BrazilPlayerVipInfo;
 import org.jeecg.modules.system.entity.brazil.GameBrandEntity;
+import org.jeecg.modules.system.mapper.brazil.BrazilCoinConfigMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPayBankLimitMapper;
-import org.jeecg.modules.system.mapper.brazil.BrazilPlayerVipInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.GameBrandMapper;
 import org.jeecg.modules.system.mapper.brazil.area.entity.Announcement;
 import org.jeecg.modules.system.mapper.brazil.area.entity.BannerChartConfig;
@@ -19,7 +18,6 @@ import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilBannerChartConfi
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -37,41 +35,11 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
     private BrazilAnnouncementConfigMapper brazilAnnouncementConfigMapper;
 
     @Resource
-    private BrazilPlayerVipInfoMapper brazilPlayerVipInfoMapper;
-
-    @Resource
     private BrazilPayBankLimitMapper brazilPayBankLimitMapper;
 
+    @Resource
+    private BrazilCoinConfigMapper brazilCoinConfigMapper;
 
-    @Override
-    public UserLeverDto getVipLever() {
-        UserLeverDto playerLeverDto = new UserLeverDto();
-        PlayerRedisEntity player = ThreadLocalUserData.getUser();
-        List<BrazilPlayerVipInfo> vipInfo = brazilPlayerVipInfoMapper.selectList(
-                new LambdaQueryWrapper<BrazilPlayerVipInfo>()
-                        .eq(BrazilPlayerVipInfo::getAgentId, player.getAgentId()));
-        Integer vipLever;
-        if (player.getPlayerInfo().getStatus() != null) {
-            vipLever = player.getPlayerInfo().getStatus() + 1;
-        } else {
-            vipLever = 1;
-        }
-        vipInfo.forEach(item -> {
-            LeverDto leverDto = new LeverDto();
-            leverDto.setId(item.getId());
-            leverDto.setVip_lever(item.getVipLevel());
-            leverDto.setNeed_game(item.getLevelUpDepositAmount());
-            leverDto.setWeek_send(item.getWeeklyAmount());
-            leverDto.setMonth_send(item.getMonthlyAmount());
-            if (item.getVipLevel().equals(vipLever)) {
-                playerLeverDto.setNext_lever(leverDto);
-                playerLeverDto.setNeed_game(item.getLevelUpDepositAmount());
-            }
-            playerLeverDto.getLever_list().add(leverDto);
-        });
-        return playerLeverDto;
-
-    }
 
     @Override
     public List<VipBottom> getVipBottom() {
@@ -143,15 +111,21 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
             gameBaseSetOutDto.getBase().setMin_add(limitInfo.getDepositMin());
             gameBaseSetOutDto.getBase().setMax_take(limitInfo.getWithdrawMax());
             gameBaseSetOutDto.getBase().setMin_take(limitInfo.getWithdrawMin());
-            gameBaseSetOutDto.getBase().setAdd_list("[" + limitInfo.getDepositFastList() + "]");
-        } else {
-            gameBaseSetOutDto.getBase().setMax_add(BigDecimal.TEN);
-            gameBaseSetOutDto.getBase().setMin_add(BigDecimal.ONE);
-            gameBaseSetOutDto.getBase().setMax_take(BigDecimal.TEN);
-            gameBaseSetOutDto.getBase().setMin_take(BigDecimal.ONE);
-            gameBaseSetOutDto.getBase().setAdd_list("[1,10,20,30,50]");
         }
-
+        List<BrazilCoinConfig> list = brazilCoinConfigMapper.selectList(new LambdaQueryWrapper<BrazilCoinConfig>()
+                .select(BrazilCoinConfig::getAmount)
+                .eq(BrazilCoinConfig::getAgentId, agentId)
+                .eq(BrazilCoinConfig::getOpenStatus, true)
+                .orderByAsc(BrazilCoinConfig::getAmount));
+        StringBuilder addList = new StringBuilder("[");
+        if (list != null && !list.isEmpty()) {
+            for (BrazilCoinConfig brazilCoinConfig : list) {
+                addList.append(brazilCoinConfig.getAmount()).append(",");
+            }
+            addList = new StringBuilder(addList.substring(0, addList.length() - 1));
+        }
+        addList.append("]");
+        gameBaseSetOutDto.getBase().setAdd_list(addList.toString());
         gameBaseSetOutDto.getBase().setCoin_logo("PIX");
         gameBaseSetOutDto.getBase().setIns_server("https://t.me/NatalieYoung_4t");
         gameBaseSetOutDto.getBase().setPoints_luck("0");

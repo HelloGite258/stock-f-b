@@ -1,0 +1,30 @@
+package com.game.brazil.lever;
+
+import com.game.utils.formatting.ProResult;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import javax.annotation.Resource;
+
+@RestController
+@RequestMapping("/user")
+public class BaseUserLeverController {
+
+    @Resource
+    private BaseUserLeverService baseUserLeverService;
+
+    @GetMapping("/vipLever")
+    @ApiOperation(value = "玩家VIP等级查询-默认VIP等级集合", notes = "玩家VIP等级查询-默认VIP等级集合")
+    public ProResult<Object> getVipLever() {
+        return ProResult.success(baseUserLeverService.getVipLever());
+    }
+
+    @GetMapping("/vipLever/{userId}")
+    @ApiOperation(value = "玩家奖励记录", notes = "玩家奖励记录")
+    public ProResult<Object> getLever(@PathVariable("userId") Long userId) {
+        return ProResult.success(baseUserLeverService.getLever(userId));
+    }
+}

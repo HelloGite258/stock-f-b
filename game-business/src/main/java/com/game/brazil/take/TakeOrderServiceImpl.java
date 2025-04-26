@@ -6,10 +6,8 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.brazil.config.SystemConfigService;
 import com.game.brazil.take.dto.*;
-import com.game.business.bankInfo.BankInfoService;
 import com.game.business.base.job.common.CommonService;
 import com.game.business.transaction.dto.QueryDwDetailInfoOutDto;
-import com.game.business.verificationOfWithdrawalLog.service.VerificationOfWithdrawalLogService;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
@@ -31,8 +29,6 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -53,19 +49,7 @@ public class TakeOrderServiceImpl implements TakeOrderService {
     private BrazilPlayerVipInfoMapper brazilPlayerVipInfoMapper;
 
     @Resource
-    private BankInfoService bankInfoService;
-
-    @Resource
-    private BrazilVerificationOfWithdrawalConfigMapper brazilVerificationOfWithdrawalConfigMapper;
-
-    @Resource
-    private VerificationOfWithdrawalLogService verificationOfWithdrawalLogService;
-
-    @Resource
     private BrazilPlayerWalletInfoService playerWalletInfoService;
-
-    @Resource
-    private BrazilPlayerAffiliateInfoMapper brazilPlayerAffiliateInfoMapper;
 
     @Resource
     private CommonService commonService;
@@ -165,13 +149,13 @@ public class TakeOrderServiceImpl implements TakeOrderService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1048);
         }
         //判断单笔提现金额
-        if(takeWithdrawalOrderInDto.getTake_money().compareTo(brazilPlayerVipInfo.getWithdrawMaxAmountOnce())==1){
+        if(takeWithdrawalOrderInDto.getTake_money().compareTo(brazilPlayerVipInfo.getWithdrawMaxAmountOnce()) > 0){
             throw new ServiceBaseException("Withdrawal amount exceeds "+brazilPlayerVipInfo.getWithdrawMaxAmountOnce());
         }
         //判断总计提现金额是否超过
         //总提现+当前提现金额
         BigDecimal totalWithdraw=playerInfo.getTotalout().add(takeWithdrawalOrderInDto.getTake_money());
-        if(totalWithdraw.compareTo(brazilPlayerVipInfo.getWithdrawMaxAmount())==1){
+        if(totalWithdraw.compareTo(brazilPlayerVipInfo.getWithdrawMaxAmount()) > 0){
             throw new ServiceBaseException("The cumulative withdrawal amount exceeds "+brazilPlayerVipInfo.getWithdrawMaxAmount());
         }
         //当日提现次数判断
@@ -219,28 +203,6 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         if (verificationOfWithdrawalValue.getTotal().compareTo(BigDecimal.ZERO) > 0) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1029.toString(), verificationOfWithdrawalValue.getTotal().toString());
         }
-
-        //判断是否开启了提现打码限制-如果开启则会一直生成打码需求 无法提现
-        BrazilVerificationOfWithdrawalConfig withdrawalConfig = brazilVerificationOfWithdrawalConfigMapper.selectOne(
-                new LambdaQueryWrapper<BrazilVerificationOfWithdrawalConfig>()
-                        .eq(BrazilVerificationOfWithdrawalConfig::getAgentId, playerInfo.getAgentId())
-        );
-        if (withdrawalConfig != null && withdrawalConfig.getWithdrawDisabledStatus()) {
-            //随机生成一个打码任务单
-            BigDecimal num = verificationOfWithdrawalLogService.buildWithdrawVerifyLog(playerInfo);
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1029.toString(), num.toString());
-        }
-        //个人打码限制
-        BrazilPlayerAffiliateInfo playerAffiliateInfo = brazilPlayerAffiliateInfoMapper.selectOne(
-                new LambdaQueryWrapper<BrazilPlayerAffiliateInfo>()
-                        .eq(BrazilPlayerAffiliateInfo::getPlayerId, playerInfo.getId())
-        );
-        if (playerAffiliateInfo != null && playerAffiliateInfo.getWithdrawDisabledStatus()) {
-            //随机生成一个打码任务单
-            BigDecimal num = verificationOfWithdrawalLogService.buildWithdrawVerifyLog(playerInfo);
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1029.toString(), num.toString());
-        }
-
 
         // 设置订单id
         String txId = MD5Util.MD5Encode(player.getPlayerId() + ":" + new Date().getTime(), "utf8");
@@ -291,12 +253,6 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         if (playerAttachBankInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1041);
         }
-
-        // 校验对应提现银行是否可用
-        if (!bankInfoService.queryWithdrawAvailable(player.getAgentId(), playerAttachBankInfo.getBankName())) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1037);
-        }
-
         // 生成订单信息
         BrazilTranscationLogInfo log = new BrazilTranscationLogInfo();
         log.setOperateTime(reqDate);
@@ -361,7 +317,6 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         // 实际金额 - 提现手续费
         log.setOperateAmount(takeWithdrawalOrderInDto.getTake_money());
         log.setPlayerIp(ThreadLocalUserData.getUserIp());
-//        log.setDeviceId(ThreadLocalUserData.getUser().getDeviceInfo().getDeviceId());
         brazilTranscationLogInfoMapper.insert(log);
         return new QueryDwDetailInfoOutDto(log);
     }

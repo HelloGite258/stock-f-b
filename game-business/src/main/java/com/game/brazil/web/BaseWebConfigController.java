@@ -43,12 +43,6 @@ public class BaseWebConfigController {
         return ProResult.success(webConfigService.getVipBottom());
     }
 
-    @GetMapping("/vipLever")
-    @ApiOperation(value = "玩家VIP等级查询-默认VIP等级集合", notes = "玩家VIP等级查询-默认VIP等级集合")
-    public ProResult<Object> getVipLever() {
-        return ProResult.success(webConfigService.getVipLever());
-    }
-
     @PassToken
     @GetMapping("/music")
     @ApiOperation(value = "播放音乐", notes = "播放音乐")

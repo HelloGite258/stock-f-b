@@ -1,6 +1,5 @@
 package com.game.brazil.user;
 
-import com.game.brazil.game.dto.GiftOutDto;
 import com.game.brazil.user.dto.*;
 
 import java.util.List;
@@ -16,8 +15,6 @@ public interface UserLeverService {
     UserLoginOutDto login(UserLoginDto dto);
 
     String pointsLuck();
-
-    UserLeverVipDto getLever(Long userId);
 
     void bindSecurityPwd(UserSecurityPwdInDto userSecurityPwdInDto);
 

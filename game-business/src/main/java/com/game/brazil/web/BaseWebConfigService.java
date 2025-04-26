@@ -14,5 +14,5 @@ public interface BaseWebConfigService {
 
     List<VipBottom> getVipBottom();
 
-    UserLeverDto getVipLever();
+
 }

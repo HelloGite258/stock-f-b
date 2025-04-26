@@ -9,7 +9,6 @@ import com.game.brazil.config.SystemConfigService;
 import com.game.brazil.deduct.DeductConfigService;
 import com.game.brazil.opPLayerLog.BrazilOperatePlayerLogInfoService;
 import com.game.brazil.user.dto.*;
-import com.game.brazil.user.mapper.UserLeverMapper;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.business.webConfig.WebConfigService;
 import com.game.business.webConfig.dto.out.WebConfigOutDto;
@@ -28,7 +27,6 @@ import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
@@ -62,9 +60,6 @@ public class UserLeverServiceImpl implements UserLeverService {
     private RedisUtil redisUtil;
 
     @Resource
-    private UserLeverMapper userLeverMapper;
-
-    @Resource
     private BrazilPlayerAttachBankInfoMapper brazilPlayerAttachBankInfoMapper;
 
     @Resource
@@ -72,10 +67,6 @@ public class UserLeverServiceImpl implements UserLeverService {
 
     @Resource
     private BrazilPlayerReferralInfoMapper brazilPlayerReferralInfoMapper;
-
-    @Resource
-    private BrazilAgentNotifyInfoMapper brazilAgentNotifyInfoMapper;
-
 
     @Resource
     private BrazilPlayerWalletInfoService brazilPlayerWalletInfoService;
@@ -223,20 +214,6 @@ public class UserLeverServiceImpl implements UserLeverService {
         throw new ServiceBaseException(ServiceErrorCode.ERROR1030);
     }
 
-
-    @Override
-    public UserLeverVipDto getLever(Long userId) {
-        PlayerRedisEntity player = ThreadLocalUserData.getUser();
-        List<UserInfoDto> userInfoDtoList = userLeverMapper.getLever(player.getPlayerId());
-        UserLeverVipDto userLeverVipDto = new UserLeverVipDto();
-        userLeverVipDto.setHistory(userInfoDtoList);
-        userInfoDtoList.forEach(info -> {
-            if (info.getMoney() != null) {
-                userLeverVipDto.setTotal(userLeverVipDto.getTotal().add(info.getMoney()));
-            }
-        });
-        return userLeverVipDto;
-    }
 
     @Override
     public void bindSecurityPwd(UserSecurityPwdInDto userSecurityPwdInDto) {
@@ -615,28 +592,6 @@ public class UserLeverServiceImpl implements UserLeverService {
         if (count > 0) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1014);
         }
-    }
-
-    private void sendToNotify(Long agentId, Long playerId, String playerAccount) {
-        try {
-            BrazilAgentNotifyInfo info = brazilAgentNotifyInfoMapper.selectOne(
-                    new LambdaQueryWrapper<BrazilAgentNotifyInfo>()
-                            .eq(BrazilAgentNotifyInfo::getAgentId, agentId)
-            );
-            if (info != null) {
-                String url = info.getRegisterUrl();
-                if (StringUtils.isNotBlank(url)) {
-                    JSONObject param = new JSONObject();
-                    param.put("playerId", playerId);
-                    param.put("playerAccount", playerAccount);
-                    ResponseEntity<JSONObject> response = restTemplate.postForEntity(url, param, JSONObject.class);
-                }
-
-            }
-        } catch (Exception e) {
-            log.error("发送注册通知失败");
-        }
-
     }
 
 }
