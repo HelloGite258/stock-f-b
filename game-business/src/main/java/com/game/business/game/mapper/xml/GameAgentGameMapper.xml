@@ -79,9 +79,8 @@
           and goag.is_hot = true
           and gogb.available = true
           and goagb.available = true
-          and goagb.available = true
           and goag.agent_id = #{agentId}
-        order by goagb.sort desc, goag.game_order asc
+        order by goag.game_order asc
     </select>
     <select id="getBrBrandTypeList" resultMap="cameInfoResultMap">
         select gogb.brand_type         as id,
@@ -99,7 +98,6 @@
           and gogi.is_maintain = false
           and goag.game_status = true
           and gogb.available = true
-          and goagb.available = true
           and goagb.available = true
           and goag.agent_id = #{agentId}
           and gogb.brand_name = #{playType}
