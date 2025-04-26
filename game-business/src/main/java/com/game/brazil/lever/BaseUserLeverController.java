@@ -1,5 +1,7 @@
 package com.game.brazil.lever;
 
+import com.game.brazil.user.dto.UserLeverDto;
+import com.game.brazil.user.dto.UserLeverVipDto;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,13 +20,13 @@ public class BaseUserLeverController {
 
     @GetMapping("/vipLever")
     @ApiOperation(value = "玩家VIP等级查询-默认VIP等级集合", notes = "玩家VIP等级查询-默认VIP等级集合")
-    public ProResult<Object> getVipLever() {
+    public ProResult<UserLeverDto> getVipLever() {
         return ProResult.success(baseUserLeverService.getVipLever());
     }
 
     @GetMapping("/vipLever/{userId}")
     @ApiOperation(value = "玩家奖励记录", notes = "玩家奖励记录")
-    public ProResult<Object> getLever(@PathVariable("userId") Long userId) {
+    public ProResult<UserLeverVipDto> getLever(@PathVariable("userId") Long userId) {
         return ProResult.success(baseUserLeverService.getLever(userId));
     }
     @GetMapping("/vipLever/create")

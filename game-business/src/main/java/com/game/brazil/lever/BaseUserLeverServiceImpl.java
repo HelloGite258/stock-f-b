@@ -68,12 +68,18 @@ public class BaseUserLeverServiceImpl implements BaseUserLeverService {
             LeverDto leverDto = new LeverDto();
             leverDto.setId(item.getId());
             leverDto.setVip_lever(item.getVipLevel());
-            leverDto.setNeed_game(item.getLevelUpDepositAmount());
+            leverDto.setNeed_deposit(item.getLevelUpDepositAmount());
+            leverDto.setNeed_game(item.getLevelUpBetAmount());
+            leverDto.setDay_send(item.getDaylyAmount());
             leverDto.setWeek_send(item.getWeeklyAmount());
             leverDto.setMonth_send(item.getMonthlyAmount());
-            if (item.getVipLevel().equals(vipLever)) {
+            leverDto.setUp_bouns(item.getRewardAmount());
+            leverDto.setWithdraw_max(item.getWithdrawMaxAmount());
+            leverDto.setLimit_num(item.getWithdrawNum());
+            if (item.getVipLevel()==vipLever) {
                 playerLeverDto.setNext_lever(leverDto);
-                playerLeverDto.setNeed_game(item.getLevelUpDepositAmount());
+                playerLeverDto.setNeed_game(item.getLevelUpBetAmount());
+                playerLeverDto.setNeed_deposit(item.getLevelUpDepositAmount());
             }
             playerLeverDto.getLever_list().add(leverDto);
         });
@@ -84,10 +90,10 @@ public class BaseUserLeverServiceImpl implements BaseUserLeverService {
         LocalDate today = LocalDate.now();
         String beginDate=today.format(formatter);
         String endDate=today.minusDays(7).format(formatter);
-        playerLeverDto.setBouns(brazilWelfareDeliveryLogsMapper.queryTotalVipRewardAmount(
+        /*playerLeverDto.setBouns(brazilWelfareDeliveryLogsMapper.queryTotalVipRewardAmount(
                 player.getAgentId(), player.getPlayerId(), WelfareConstants.WELFARE_TYPE_UPGRADE_REWARDS,beginDate,endDate
                 )
-        );
+        );*/
         return playerLeverDto;
 
     }
