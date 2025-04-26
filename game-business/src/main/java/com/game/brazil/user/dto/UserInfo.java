@@ -18,4 +18,5 @@ public class UserInfo {
     private String user_name;
     private Integer points;
     private Integer take_password;
+    private Integer deposit_num;
 }

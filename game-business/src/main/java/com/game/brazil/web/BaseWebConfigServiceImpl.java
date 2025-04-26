@@ -1,6 +1,8 @@
 package com.game.brazil.web;
 
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.game.brazil.config.SystemConfigService;
 import com.game.brazil.game.dto.GiftOutDto;
 import com.game.brazil.user.dto.*;
 import com.game.config.ThreadLocalUserData;
@@ -18,6 +20,7 @@ import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilBannerChartConfi
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -39,7 +42,8 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
 
     @Resource
     private BrazilCoinConfigMapper brazilCoinConfigMapper;
-
+    @Resource
+    private SystemConfigService systemConfigService;
 
     @Override
     public List<VipBottom> getVipBottom() {
@@ -113,19 +117,48 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
             gameBaseSetOutDto.getBase().setMin_take(limitInfo.getWithdrawMin());
         }
         List<BrazilCoinConfig> list = brazilCoinConfigMapper.selectList(new LambdaQueryWrapper<BrazilCoinConfig>()
-                .select(BrazilCoinConfig::getAmount)
+                .select(BrazilCoinConfig::getAmount,BrazilCoinConfig::getReward)
                 .eq(BrazilCoinConfig::getAgentId, agentId)
                 .eq(BrazilCoinConfig::getOpenStatus, true)
                 .orderByAsc(BrazilCoinConfig::getAmount));
         StringBuilder addList = new StringBuilder("[");
+        StringBuilder addRewardList = new StringBuilder("[");
+        StringBuilder addRewardFirstDepositList = new StringBuilder("[");
         if (list != null && !list.isEmpty()) {
+            //获取首充奖励配置
+            //获取参数配置
+            JSONObject depositConfig=systemConfigService.getSystemConfig(agentId,"depositConfig");
+            //最小充值金额
+            BigDecimal minDeposit=depositConfig.getBigDecimal("first_deposit_reward_limit");
+            //赠送百分比
+            BigDecimal firstDepositRewardPercent=depositConfig.getBigDecimal("first_deposit_reward_percent");
+            //最大奖励上限
+            BigDecimal maxSafeAmount=depositConfig.getBigDecimal("new_user_max_safe_amount");
             for (BrazilCoinConfig brazilCoinConfig : list) {
                 addList.append(brazilCoinConfig.getAmount()).append(",");
+                addRewardList.append(brazilCoinConfig.getReward()).append(",");
+                BigDecimal reward=BigDecimal.ZERO;
+                if(brazilCoinConfig.getAmount().compareTo(minDeposit)>-1){
+                    reward=brazilCoinConfig.getAmount().multiply(
+                            firstDepositRewardPercent.divide(BigDecimal.valueOf(100), 4, BigDecimal.ROUND_HALF_DOWN));
+                    //判断奖励金额是否大于 最大赠送金额
+                    if(reward.compareTo(maxSafeAmount)==1){
+                        reward=maxSafeAmount;
+                    }
+                }
+                addRewardFirstDepositList.append(reward).append(",");
             }
             addList = new StringBuilder(addList.substring(0, addList.length() - 1));
+            addRewardList = new StringBuilder(addRewardList.substring(0, addRewardList.length() - 1));
+            addRewardFirstDepositList = new StringBuilder(addRewardFirstDepositList.substring(0, addRewardFirstDepositList.length() - 1));
+
         }
         addList.append("]");
+        addRewardList.append("]");
+        addRewardFirstDepositList.append("]");
         gameBaseSetOutDto.getBase().setAdd_list(addList.toString());
+        gameBaseSetOutDto.getBase().setAdd_reward_list(addRewardList.toString());
+        gameBaseSetOutDto.getBase().setAdd_reward_firstDepoist_list(addRewardFirstDepositList.toString());
         gameBaseSetOutDto.getBase().setCoin_logo("PIX");
         gameBaseSetOutDto.getBase().setIns_server("https://t.me/NatalieYoung_4t");
         gameBaseSetOutDto.getBase().setPoints_luck("0");

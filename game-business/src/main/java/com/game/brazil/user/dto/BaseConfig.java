@@ -8,6 +8,10 @@ import java.math.BigDecimal;
 public class BaseConfig {
     //充值快捷选择
     private String add_list;
+    //充值快捷选择-奖励
+    private String add_reward_list;
+    //充值快捷选择-首充奖励
+    private String add_reward_firstDepoist_list;
     //货币LOGO
     private String coin_logo;
     //Instagram
