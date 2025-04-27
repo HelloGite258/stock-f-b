@@ -371,6 +371,8 @@ public class UserLeverServiceImpl implements UserLeverService {
         playerInfoData.setAreaCode(agentInfo.getAreaCode());
         playerInfoData.setAgentId(agentInfo.getId());
         playerInfoData.setRegisterIp(ThreadLocalUserData.getUserIp());
+        playerInfoData.setLastLoginIp(ThreadLocalUserData.getUserIp());
+        playerInfoData.setLastLoginTime(new Date());
 
         String playerAccount = dto.getUser_name();
         playerInfoData.setCustId(playerAccount);
