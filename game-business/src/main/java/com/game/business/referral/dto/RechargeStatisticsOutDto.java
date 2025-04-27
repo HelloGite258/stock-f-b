@@ -23,6 +23,9 @@ public class RechargeStatisticsOutDto {
     @ApiModelProperty(value = "注册时间")
     private String statisticalTime;
 
+    @ApiModelProperty(value = "登录时间")
+    private String loginTime;
+
     @ApiModelProperty(value = "总存款")
     private BigDecimal totalRecharge;
 
@@ -40,4 +43,7 @@ public class RechargeStatisticsOutDto {
 
     @ApiModelProperty(value = "当前余额")
     private BigDecimal currentBalance;
+
+    @ApiModelProperty(value = "直接下级数量")
+    private Integer childCount;
 }

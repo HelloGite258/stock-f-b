@@ -37,6 +37,8 @@ public class UserSonTotal {
         private Integer who_add_lever;
         //注册时间
         private String create_time;
+        //注册时间
+        private String login_time;
         //用户id
         private Long who_add_id;
         //佣金
@@ -45,5 +47,7 @@ public class UserSonTotal {
         private BigDecimal add_money;
         //是否首冲
         private Integer first_add;
+        //下级数量
+        private Integer child_count;
     }
 }

@@ -97,7 +97,7 @@ public class UserSonServiceImpl implements UserSonService {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         List<RechargeStatisticsOutDto> list = referralBenefitMapper.getRechargeStatisticsList(new PlayerInDto()
                 .setStartTime(sdf.format(startTime))
-                .setEndTime(sdf.format(entTime)), player.getPlayerId(), id);
+                .setEndTime(sdf.format(entTime)), player.getPlayerId(), null);
         if (list != null && !list.isEmpty()) {
             list.forEach(rechargeStatisticsOutDto -> {
                 userSonTotal.getList().add(new UserSonTotal.UserSonListDto()
@@ -106,6 +106,8 @@ public class UserSonServiceImpl implements UserSonService {
                         .setWho_add_id(rechargeStatisticsOutDto.getId())
                         .setCommission(rechargeStatisticsOutDto.getTotalRecharge())
                         .setWho_add_lever(rechargeStatisticsOutDto.getLevel())
+                                .setChild_count(rechargeStatisticsOutDto.getChildCount())
+                                .setLogin_time(rechargeStatisticsOutDto.getLoginTime())
                         .setFirst_add(rechargeStatisticsOutDto.getTotalOutNumber() != null && rechargeStatisticsOutDto.getTotalOutNumber().compareTo(BigDecimal.ZERO) > 0 ? 1 : 0));
             });
         }
