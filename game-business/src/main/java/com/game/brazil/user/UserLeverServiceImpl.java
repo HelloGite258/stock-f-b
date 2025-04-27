@@ -101,10 +101,10 @@ public class UserLeverServiceImpl implements UserLeverService {
         userInfo.setDeposit_num(playerInfo.getDepositNum());
         //测试玩家-余额不足时自动加钱
         if (playerInfo.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST)) {
-            JSONObject baseConfig=systemConfigService.getSystemConfig(playerInfo.getAgentId(),"baseConfig");
-            BigDecimal testUserInitCoins=baseConfig.getBigDecimal("test_user_init_coins");
+            JSONObject baseConfig = systemConfigService.getSystemConfig(playerInfo.getAgentId(), "baseConfig");
+            BigDecimal testUserInitCoins = baseConfig.getBigDecimal("test_user_init_coins");
             //小于测试玩家初始余额一半时 加钱
-            if (testUserInitCoins!=null&&playerInfo.getMoney().compareTo(testUserInitCoins.divide(new BigDecimal("2"),2,BigDecimal.ROUND_UP)) < 0) {
+            if (testUserInitCoins != null && playerInfo.getMoney().compareTo(testUserInitCoins.divide(new BigDecimal("2"), 2, BigDecimal.ROUND_UP)) < 0) {
                 // 设置订单id
                 String txId = playerInfo.getAccountId() + "-" + UUID.randomUUID();
                 // 更新钱包数据-上分 1000
@@ -125,16 +125,16 @@ public class UserLeverServiceImpl implements UserLeverService {
     }
 
     @Override
-    public UserLoginOutDto  login(UserLoginDto dto) {
+    public UserLoginOutDto login(UserLoginDto dto) {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         //获取系统配置
-        JSONObject baseConfig=systemConfigService.getSystemConfig(agentInfo.getId(),"baseConfig");
-        Integer wrongLoginConfig=baseConfig.getInteger("wrong_password_limit");
+        JSONObject baseConfig = systemConfigService.getSystemConfig(agentInfo.getId(), "baseConfig");
+        Integer wrongLoginConfig = baseConfig.getInteger("wrong_password_limit");
         // 代理账号状态校验
         UserLoginUtils.verifyAgentStatus(agentInfo);
         //获取玩家
         String playerAccount = dto.getUser_name().replaceAll(" ", "").toLowerCase(Locale.ROOT);
-        String account=agentInfo.getId() + "_" + playerAccount;
+        String account = agentInfo.getId() + "_" + playerAccount;
 
         BrazilPlayerInfo playerInfo = brazilPlayerInfoMapper.queryByVcustId(account);
         if (playerInfo == null) {
@@ -154,16 +154,16 @@ public class UserLeverServiceImpl implements UserLeverService {
         //玩家账号状态校验
         UserLoginUtils.verifyPlayerStatus(playerInfo);
         //密码错误限制玩家登录
-        String loginErrorLockKey=PLAYER_LOGIN_ERROR_LOCK_CACHE+playerInfo.getId();
-        if(redisUtil.hasKey(loginErrorLockKey)){
+        String loginErrorLockKey = PLAYER_LOGIN_ERROR_LOCK_CACHE + playerInfo.getId();
+        if (redisUtil.hasKey(loginErrorLockKey)) {
             //15分钟后在尝试登录
             throw new ServiceBaseException("Please try to log in again after 15 minutes!");
         }
-        String loginErrorKey=PLAYER_LOGIN_ERROR_NUM_CACHE+playerInfo.getId();
-        Object object=redisUtil.get(loginErrorKey);
-        Integer loginErrorNum=0;
-        if(object!=null){
-            loginErrorNum=(Integer)object;
+        String loginErrorKey = PLAYER_LOGIN_ERROR_NUM_CACHE + playerInfo.getId();
+        Object object = redisUtil.get(loginErrorKey);
+        Integer loginErrorNum = 0;
+        if (object != null) {
+            loginErrorNum = (Integer) object;
         }
         String url = "password=" + dto.getPassword() + "&salt" + playerInfo.getSalt();
         //密码校验
@@ -171,10 +171,10 @@ public class UserLeverServiceImpl implements UserLeverService {
         if (!password.equals(playerInfo.getPassword())) {
             loginErrorNum++;
             //密码输入错误-设置缓存 错误次数达到-封禁或限制登录15分钟
-            if(loginErrorNum>=5&&wrongLoginConfig!=null){
-                if(wrongLoginConfig==0){
+            if (loginErrorNum >= 5 && wrongLoginConfig != null) {
+                if (wrongLoginConfig == 0) {
                     //账号锁定
-                    brazilPlayerInfoMapper.lockPlayer(true,playerInfo.getId());
+                    brazilPlayerInfoMapper.lockPlayer(true, playerInfo.getId());
                     //增加操作日志
                     //添加玩家操作日志
                     String opNotes = String.format("密码连续错误输入5次，自动封禁");
@@ -183,12 +183,12 @@ public class UserLeverServiceImpl implements UserLeverService {
                             "系统",
                             opNotes,
                             BaseConstants.OP_PLAYER_LOG_CHANGE_STATE);
-                }else if (wrongLoginConfig==1){//冷静15分钟
-                    redisUtil.set(loginErrorLockKey,1,900);
+                } else if (wrongLoginConfig == 1) {//冷静15分钟
+                    redisUtil.set(loginErrorLockKey, 1, 900);
                 }
             }
             //设置登录失败次数
-            redisUtil.set(PLAYER_LOGIN_ERROR_NUM_CACHE,loginErrorNum,600);
+            redisUtil.set(PLAYER_LOGIN_ERROR_NUM_CACHE, loginErrorNum, 600);
             throw new ServiceBaseException(ServiceErrorCode.ERROR1013);
         }
         //记录玩家登录信息
@@ -260,13 +260,27 @@ public class UserLeverServiceImpl implements UserLeverService {
 
     @Override
     public void postTakeCard(TakeCardAddInDto takeCardAddInDto) {
+        Long count = brazilPlayerAttachBankInfoMapper.selectCount(new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
+                .eq(BrazilPlayerAttachBankInfo::getPlayerId, ThreadLocalUserData.getUser().getAgentId()));
+
+        if (count > 0) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1017);
+        }
+
+        Long bankCount = brazilPlayerAttachBankInfoMapper.selectCount(new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
+                .eq(BrazilPlayerAttachBankInfo::getBankCode, takeCardAddInDto.getCard())
+                .eq(BrazilPlayerAttachBankInfo::getAgentId, ThreadLocalUserData.getUser().getAgentId()));
+
+        if (bankCount > 0) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1017);
+        }
+
         BrazilPlayerAttachBankInfo bankInfo = new BrazilPlayerAttachBankInfo();
         bankInfo.setAgentId(ThreadLocalUserData.getUser().getAgentId());
         bankInfo.setPlayerId(ThreadLocalUserData.getUser().getPlayerId());
         bankInfo.setBankName(takeCardAddInDto.getType());
         bankInfo.setBankCode(takeCardAddInDto.getCard());
         bankInfo.setPix(takeCardAddInDto.getPhone());
-        bankInfo.setEmail(takeCardAddInDto.getEmail());
         bankInfo.setRealName(takeCardAddInDto.getName());
         brazilPlayerAttachBankInfoMapper.insert(bankInfo);
     }
@@ -339,18 +353,18 @@ public class UserLeverServiceImpl implements UserLeverService {
         PlayerLoginUtils.verifyAgentStatus(agentInfo);
         //注册ip最大数校验
         //获取系统配置
-        JSONObject baseConfig=systemConfigService.getSystemConfig(agentInfo.getId());
-        Integer ipRegisterLimit=baseConfig.getJSONObject("baseConfig").getInteger("ip_register_limit");
-        if(ipRegisterLimit!=null&&ipRegisterLimit>0){
+        JSONObject baseConfig = systemConfigService.getSystemConfig(agentInfo.getId());
+        Integer ipRegisterLimit = baseConfig.getJSONObject("baseConfig").getInteger("ip_register_limit");
+        if (ipRegisterLimit != null && ipRegisterLimit > 0) {
             //记录下当前输入的账号已被限制、预防换ip继续注册
-            String registerSameIpLimit=PLAYER_REGISTER_SameIp_Account_CACHE+dto.getUser_name();
-            if(redisUtil.hasKey(registerSameIpLimit)){
+            String registerSameIpLimit = PLAYER_REGISTER_SameIp_Account_CACHE + dto.getUser_name();
+            if (redisUtil.hasKey(registerSameIpLimit)) {
                 throw new ServiceBaseException("Your IP has registered multiple accounts!");
             }
             //查询已注册的ip玩家数量
-            Integer ipregisterCount=brazilPlayerInfoMapper.queryRegisterIpCount(agentInfo.getId(),ThreadLocalUserData.getUserIp());
-            if(ipregisterCount>=ipRegisterLimit){
-                redisUtil.set(registerSameIpLimit,1,3600);
+            Integer ipregisterCount = brazilPlayerInfoMapper.queryRegisterIpCount(agentInfo.getId(), ThreadLocalUserData.getUserIp());
+            if (ipregisterCount >= ipRegisterLimit) {
+                redisUtil.set(registerSameIpLimit, 1, 3600);
                 throw new ServiceBaseException("Your IP has registered multiple accounts!");
             }
         }
@@ -419,32 +433,32 @@ public class UserLeverServiceImpl implements UserLeverService {
         data.setRewardMoney(BigDecimal.ZERO);
         brazilPlayerWalletInfoMapper.insert(data);
         //代理掉链接 判断
-        JSONObject agentConfig=baseConfig.getJSONObject("agentConfig");
+        JSONObject agentConfig = baseConfig.getJSONObject("agentConfig");
 
         //如果邀请码为空-则获取redis缓存 判断是否存在第一次进入时的邀请码
         if (parentPlayer!=null) {
             //掉链接 概率
-            Integer drop_link_rate=agentConfig.getInteger("drop_link_rate");
+            Integer drop_link_rate = agentConfig.getInteger("drop_link_rate");
             //每日掉链接 人数  大于该值 不掉链接
-            Integer daily_agent_drop_link_count=agentConfig.getInteger("daily_agent_drop_link_count");
-            if(daily_agent_drop_link_count!=null&&daily_agent_drop_link_count>0){
+            Integer daily_agent_drop_link_count = agentConfig.getInteger("daily_agent_drop_link_count");
+            if (daily_agent_drop_link_count != null && daily_agent_drop_link_count > 0) {
                 //获取该上级玩家今日掉链接数量
-                String dropLinkNumKey=PLAYER_REFERRAL_DROP_LINK_NUM_CACHE+ TimeUtils.dateToStr2(new Date())+":"+dto.getFather1();
-                Object dropLinkObj=redisUtil.get(dropLinkNumKey);
-                Integer dropLinkNum=0;
-                if(dropLinkObj!=null){
-                    dropLinkNum=(Integer)dropLinkObj;
+                String dropLinkNumKey = PLAYER_REFERRAL_DROP_LINK_NUM_CACHE + TimeUtils.dateToStr2(new Date()) + ":" + dto.getFather1();
+                Object dropLinkObj = redisUtil.get(dropLinkNumKey);
+                Integer dropLinkNum = 0;
+                if (dropLinkObj != null) {
+                    dropLinkNum = (Integer) dropLinkObj;
                 }
-                if(dropLinkNum<daily_agent_drop_link_count){
+                if (dropLinkNum < daily_agent_drop_link_count) {
                     //获取随机数  判断是否掉链接
                     Random random = new Random();
                     int number = random.nextInt(101);
-                    if(number<drop_link_rate){
-                        parentPlayer=null;
+                    if (number < drop_link_rate) {
+                        parentPlayer = null;
                         dropLinkNum++;
-                        redisUtil.set(dropLinkNumKey,dropLinkNum,(3600*24l));
+                        redisUtil.set(dropLinkNumKey, dropLinkNum, (3600 * 24l));
                         //添加玩家操作日志
-                        String opNotes = String.format("代理掉链接，上级id->%s",dto.getFather1());
+                        String opNotes = String.format("代理掉链接，上级id->%s", dto.getFather1());
                         brazilOperatePlayerLogInfoService.createOperatePlayerLog(
                                 playerInfoData.getId(),
                                 "系统",
@@ -458,14 +472,14 @@ public class UserLeverServiceImpl implements UserLeverService {
         // 生成转介信息
         if (parentPlayer != null) {
             //判断该上级是否掉绑-最多查询3级
-            Boolean isDropLinkParent=queryParentIsDropLink(parentPlayer.getId(),3);
+            Boolean isDropLinkParent = queryParentIsDropLink(parentPlayer.getId(), 3);
             //掉榜标识
-            Boolean isDeduct=false;
-            if(!isDropLinkParent){
+            Boolean isDeduct = false;
+            if (!isDropLinkParent) {
                 //偷人模式配置判断--包含代理、玩家的偷人配置
-                isDeduct=deductConfigService.processDeductConfigByRegister(agentInfo.getId(),parentPlayer.getId());
+                isDeduct = deductConfigService.processDeductConfigByRegister(agentInfo.getId(), parentPlayer.getId());
                 //插入日志
-                if(isDeduct){
+                if (isDeduct) {
                     //添加玩家操作日志
                     String opNotes = String.format("代理注册掉绑配置生效，已掉绑！");
                     brazilOperatePlayerLogInfoService.createOperatePlayerLog(
@@ -497,16 +511,16 @@ public class UserLeverServiceImpl implements UserLeverService {
             referralInfo.setCreateTime(new Date());
             referralInfo.setDeductStatus(isDeduct);
             //判断同ip数量-如果大于系统设置数量-默认为暗扣状态
-            Integer inviteSameIpLimit=agentConfig.getInteger("invite_ip_limit");
-            if(!isDeduct&&inviteSameIpLimit!=null && inviteSameIpLimit>0){
+            Integer inviteSameIpLimit = agentConfig.getInteger("invite_ip_limit");
+            if (!isDeduct && inviteSameIpLimit != null && inviteSameIpLimit > 0) {
                 //查询同ip注册下级数量
-                Integer sameIpCount=brazilPlayerInfoMapper.queryReferralPlayerRegisterSameIp(parentPlayer.getId(),ThreadLocalUserData.getUserIp());
-                if(ThreadLocalUserData.getUserIp().equals(parentPlayer.getRegisterIp())){
+                Integer sameIpCount = brazilPlayerInfoMapper.queryReferralPlayerRegisterSameIp(parentPlayer.getId(), ThreadLocalUserData.getUserIp());
+                if (ThreadLocalUserData.getUserIp().equals(parentPlayer.getRegisterIp())) {
                     sameIpCount++;
                 }
                 //查询同ip登录设备数量
-                Integer sameIpLoginCount=brazilPlayerInfoMapper.queryReferralPlayerLoginSameIp(parentPlayer.getId(),ThreadLocalUserData.getUserIp());
-                if(sameIpCount>=inviteSameIpLimit||sameIpLoginCount>=inviteSameIpLimit){
+                Integer sameIpLoginCount = brazilPlayerInfoMapper.queryReferralPlayerLoginSameIp(parentPlayer.getId(), ThreadLocalUserData.getUserIp());
+                if (sameIpCount >= inviteSameIpLimit || sameIpLoginCount >= inviteSameIpLimit) {
                     referralInfo.setDeductStatus(true);
                     //添加玩家操作日志
                     String opNotes = String.format("同注册IP、登录IP邀请下级，自动设定为掉绑状态。");
@@ -524,21 +538,21 @@ public class UserLeverServiceImpl implements UserLeverService {
     }
 
     @Override
-    public Boolean queryParentIsDropLink(Long playerId,Integer num) {
-        for (int i =0;i<num;i++){
-            BrazilPlayerInfo playerInfo=brazilPlayerInfoMapper.selectById(playerId);
-            if(playerInfo==null){
+    public Boolean queryParentIsDropLink(Long playerId, Integer num) {
+        for (int i = 0; i < num; i++) {
+            BrazilPlayerInfo playerInfo = brazilPlayerInfoMapper.selectById(playerId);
+            if (playerInfo == null) {
                 return false;
             }
             //查到上级不掉绑返回true
-            if(playerInfo.getSublineDeductStatus()){
+            if (playerInfo.getSublineDeductStatus()) {
                 return true;
-            }else{
-                BrazilPlayerReferralInfo referralInfo=brazilPlayerReferralInfoMapper.getParentPlayer(playerInfo.getId());
-                if(referralInfo==null){
+            } else {
+                BrazilPlayerReferralInfo referralInfo = brazilPlayerReferralInfoMapper.getParentPlayer(playerInfo.getId());
+                if (referralInfo == null) {
                     return false;
                 }
-                playerId=referralInfo.getParentPlayerId();
+                playerId = referralInfo.getParentPlayerId();
             }
 
         }
@@ -564,7 +578,6 @@ public class UserLeverServiceImpl implements UserLeverService {
             takeCardDto.setId(bankInfo.getId());
             takeCardDto.setName(bankInfo.getRealName());
             takeCardDto.setCard(bankInfo.getBankCode());
-            takeCardDto.setEmail(bankInfo.getEmail());
             takeCardDto.setPhone(bankInfo.getPix());
             takeCardDto.setType(bankInfo.getBankName());
             takeCardDto.setUser_id(bankInfo.getPlayerId());
