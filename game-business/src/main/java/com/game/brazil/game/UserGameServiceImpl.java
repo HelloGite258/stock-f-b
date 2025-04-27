@@ -73,14 +73,14 @@ public class UserGameServiceImpl implements UserGameService {
     @Override
     public List<GiftOutDto> getGift() {
         List<GiftOutDto> list = new ArrayList<>();
-        GiftOutDto gift = new GiftOutDto();
         List<BrazilGameCarouseInfo> bannerChartConfigs = gameCarouseInfoMapper.selectList(new LambdaQueryWrapper<BrazilGameCarouseInfo>()
                 .eq(BrazilGameCarouseInfo::getAgentId, ThreadLocalUserData.getAgent().getId())
                 .eq(BrazilGameCarouseInfo::getAvailable, true)
                 .orderByAsc(BrazilGameCarouseInfo::getSort));
         if (bannerChartConfigs != null && !bannerChartConfigs.isEmpty()) {
             for (BrazilGameCarouseInfo bar : bannerChartConfigs) {
-                gift.setId(bar.getId());
+                GiftOutDto gift = new GiftOutDto();
+                gift.setId(Long.valueOf(bar.getActivityType()));
                 gift.setImage(bar.getImgUrl());
                 gift.setTitle(bar.getActivityName());
                 gift.setUrl(bar.getDescription());
