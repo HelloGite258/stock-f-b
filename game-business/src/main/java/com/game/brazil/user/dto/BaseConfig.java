@@ -14,8 +14,6 @@ public class BaseConfig {
     private String add_reward_firstDepoist_list;
     //货币LOGO
     private String coin_logo;
-    //Instagram
-    private String ins_server;
     //最高存款
     private BigDecimal max_add;
     //最高取款
@@ -32,4 +30,9 @@ public class BaseConfig {
     private String support_link;
     //Telegram
     private String telegram_server;
+    //Instagram
+    private String ins_server;
+    private String whatsapp_server;
+    private String fb_server;
+    private String livechat_server;
 }

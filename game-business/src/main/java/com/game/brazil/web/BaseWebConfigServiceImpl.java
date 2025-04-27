@@ -15,8 +15,10 @@ import org.jeecg.modules.system.mapper.brazil.BrazilPayBankLimitMapper;
 import org.jeecg.modules.system.mapper.brazil.GameBrandMapper;
 import org.jeecg.modules.system.mapper.brazil.area.entity.Announcement;
 import org.jeecg.modules.system.mapper.brazil.area.entity.BannerChartConfig;
+import org.jeecg.modules.system.mapper.brazil.area.entity.CustomerServiceConfiguration;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilAnnouncementConfigMapper;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilBannerChartConfigMapper;
+import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilCustomerServiceConfigurationMapper;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -44,6 +46,8 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
     private BrazilCoinConfigMapper brazilCoinConfigMapper;
     @Resource
     private SystemConfigService systemConfigService;
+    @Resource
+    private BrazilCustomerServiceConfigurationMapper brazilCustomerServiceConfigurationMapper;
 
     @Override
     public List<VipBottom> getVipBottom() {
@@ -124,10 +128,11 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         StringBuilder addList = new StringBuilder("[");
         StringBuilder addRewardList = new StringBuilder("[");
         StringBuilder addRewardFirstDepositList = new StringBuilder("[");
+        JSONObject config=systemConfigService.getSystemConfig(agentId);
         if (list != null && !list.isEmpty()) {
             //获取首充奖励配置
             //获取参数配置
-            JSONObject depositConfig=systemConfigService.getSystemConfig(agentId,"depositConfig");
+            JSONObject depositConfig=config.getJSONObject("depositConfig");
             //最小充值金额
             BigDecimal minDeposit=depositConfig.getBigDecimal("first_deposit_reward_limit");
             //赠送百分比
@@ -160,12 +165,30 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         gameBaseSetOutDto.getBase().setAdd_reward_list(addRewardList.toString());
         gameBaseSetOutDto.getBase().setAdd_reward_firstDepoist_list(addRewardFirstDepositList.toString());
         gameBaseSetOutDto.getBase().setCoin_logo("PIX");
-        gameBaseSetOutDto.getBase().setIns_server("https://t.me/NatalieYoung_4t");
         gameBaseSetOutDto.getBase().setPoints_luck("0");
         gameBaseSetOutDto.getBase().setScroll_text(announcement != null && StringUtils.isNotBlank(announcement.getAnnouncementContent()) ? announcement.getAnnouncementContent() : "");
-        gameBaseSetOutDto.getBase().setTelegram_server("https://t.me/NatalieYoung_4t");
-        //首页客服链接
-        gameBaseSetOutDto.getBase().setSupport_link("https://t.me/Pg_Pg_P");
+        //客服链接获取
+        List<CustomerServiceConfiguration> configurationList=brazilCustomerServiceConfigurationMapper.selectList(
+                new LambdaQueryWrapper<CustomerServiceConfiguration>()
+                        .eq(CustomerServiceConfiguration::getAgentId,agentId)
+        );
+        for (CustomerServiceConfiguration configuration : configurationList) {
+            if(configuration.getCustomerType().equals("Telegram")){
+                gameBaseSetOutDto.getBase().setTelegram_server(configuration.getAttrValue());
+            }else if(configuration.getCustomerType().equals("Instagram")){
+                gameBaseSetOutDto.getBase().setIns_server(configuration.getAttrValue());
+            }else if(configuration.getCustomerType().equals("WhatsApp")){
+                gameBaseSetOutDto.getBase().setWhatsapp_server(configuration.getAttrValue());
+            }else if(configuration.getCustomerType().equals("Facebook")){
+                gameBaseSetOutDto.getBase().setFb_server(configuration.getAttrValue());
+            }else if(configuration.getCustomerType().equals("LiveChat")){
+                gameBaseSetOutDto.getBase().setLivechat_server(configuration.getAttrValue());
+            }
+        }
+
+        JSONObject baseConfig=config.getJSONObject("baseConfig");
+        //首页tg群组链接
+        gameBaseSetOutDto.getBase().setSupport_link(baseConfig.getString("telegram_group_link"));
         return gameBaseSetOutDto;
     }
 
