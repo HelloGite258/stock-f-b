@@ -76,7 +76,7 @@ public class UserLeverServiceImpl implements UserLeverService {
     @Resource
     BrazilOperatePlayerLogInfoService brazilOperatePlayerLogInfoService;
     @Resource
-    private BrazilPlayerRegisterInfoMapper brazilPlayerRegisterInfoMapper;
+    private BrazilUserBindPlayerInfoMapper brazilUserBindPlayerInfoMapper;
     @Resource
     DeductConfigService deductConfigService;
 
@@ -354,6 +354,21 @@ public class UserLeverServiceImpl implements UserLeverService {
                 throw new ServiceBaseException("Your IP has registered multiple accounts!");
             }
         }
+        //判断上级账号是否存在
+        BrazilPlayerInfo parentPlayer = null;
+        //如果邀请码为空-则获取redis缓存 判断是否存在第一次进入时的邀请码
+        if (dto.getFather1() != null && dto.getFather1() != 0) {
+            // 判断转介账号是否是自己
+            Long referralCode = dto.getFather1();
+            //获取推荐人信息
+            parentPlayer = brazilPlayerInfoMapper.selectOne(
+                    new LambdaQueryWrapper<BrazilPlayerInfo>()
+                            .eq(BrazilPlayerInfo::getId, referralCode)
+                            .eq(BrazilPlayerInfo::getAgentId, agentInfo.getId()));
+            if (parentPlayer == null) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
+            }
+        }
         // 用户账号去除空格
         dto.setUser_name(dto.getUser_name().replaceAll(" ", ""));
         // 判断玩家账号是否重复
@@ -384,6 +399,16 @@ public class UserLeverServiceImpl implements UserLeverService {
         if (StringUtils.isNotBlank(dto.getTrue_name())) {
             playerInfoData.setRealName(dto.getTrue_name());
         }
+        //获取业务员
+        if(dto.getWorkerId()!=null){
+            BrazilUserBindPlayerInfo worker=brazilUserBindPlayerInfoMapper.selectById(dto.getWorkerId());
+            if(worker!=null){
+                playerInfoData.setWorkerId(worker.getId());
+            }
+        }else if(parentPlayer!=null){
+            //获取上级是否有绑定业务员id
+            playerInfoData.setWorkerId(parentPlayer.getWorkerId());
+        }
         brazilPlayerInfoMapper.insert(playerInfoData);
 
 
@@ -396,21 +421,8 @@ public class UserLeverServiceImpl implements UserLeverService {
         //代理掉链接 判断
         JSONObject agentConfig=baseConfig.getJSONObject("agentConfig");
 
-        //判断上级账号是否存在
-        BrazilPlayerInfo parentPlayer = null;
         //如果邀请码为空-则获取redis缓存 判断是否存在第一次进入时的邀请码
-        if (dto.getFather1() != null && dto.getFather1() != 0) {
-
-            // 判断转介账号是否是自己
-            Long referralCode = dto.getFather1();
-            //获取推荐人信息
-            parentPlayer = brazilPlayerInfoMapper.selectOne(
-                    new LambdaQueryWrapper<BrazilPlayerInfo>()
-                            .eq(BrazilPlayerInfo::getId, referralCode)
-                            .eq(BrazilPlayerInfo::getAgentId, agentInfo.getId()));
-            if (parentPlayer == null) {
-                throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
-            }
+        if (parentPlayer!=null) {
             //掉链接 概率
             Integer drop_link_rate=agentConfig.getInteger("drop_link_rate");
             //每日掉链接 人数  大于该值 不掉链接

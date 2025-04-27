@@ -13,6 +13,8 @@ public class UserRegisDto {
     //父级id
     @NotNull
     private Long father1;
+    //业务员id
+    private Long workerId;
     //密码
     @NotBlank
     private String password;
