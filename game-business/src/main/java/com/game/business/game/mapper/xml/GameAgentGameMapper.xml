@@ -111,6 +111,7 @@
                  left join game_oc_game_info_switching gogis on gogis.game_brand = gogbs.brand_id
                  left join game_oc_game_switching gogs
                            on gogs.game_id = gogis.game_id and gogs.game_brand = gogis.game_brand
+                               and gogs.agent_id=gogas.agent_id
         where gogas.agent_id = #{agentId}
           and gogis.is_maintain = false
           and gogs.available = true
