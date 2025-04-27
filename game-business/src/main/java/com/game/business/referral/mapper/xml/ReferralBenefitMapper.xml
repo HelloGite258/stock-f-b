@@ -658,13 +658,10 @@
         </where>
     </select>
     <select id="getCommission" resultType="java.math.BigDecimal">
-        select sum(gowd.operate_amount) from game_oc_welfare_distribution_log gowd
-        left join game_oc_transcation_log gotl on gowd.txid=gotl.transaction_id
-        where status in(0,1)
-        and gotl.player_id in
-        <foreach collection="son" separator="," open="(" close=")" item="id">
-            #{id}
-        </foreach>
+        select sum(operate_amount) from game_oc_welfare_distribution_log
+        where status =1 and order_status=true
+        and player_id =${playerId} and welfare_type in (1,14)
+
     </select>
     <select id="getRechargeStatisticsList"
             resultType="com.game.business.referral.dto.RechargeStatisticsOutDto">

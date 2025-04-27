@@ -71,7 +71,7 @@ public class UserSonServiceImpl implements UserSonService {
                 userSonOutDto.setSon_add(sonAdd.getOperateAmount() != null ? sonAdd.getOperateAmount() : BigDecimal.ZERO);
                 userSonOutDto.setSon_add_money(sonAdd.getTodayAmount() != null ? sonAdd.getTodayAmount() : BigDecimal.ZERO);
             }
-            BigDecimal commission = referralBenefitMapper.getCommission(son, ThreadLocalUserData.getUser().getPlayerId());
+            BigDecimal commission = referralBenefitMapper.getCommission(ThreadLocalUserData.getUser().getPlayerId());
             userSonOutDto.setCommission(commission != null ? commission : BigDecimal.ZERO);
         }
 
@@ -82,8 +82,8 @@ public class UserSonServiceImpl implements UserSonService {
                 userSonOutDto.setSon2_add(sonAdd2.getOperateAmount() != null ? sonAdd2.getOperateAmount() : BigDecimal.ZERO);
                 userSonOutDto.setSon2_add_money(sonAdd2.getTodayAmount() != null ? sonAdd2.getTodayAmount() : BigDecimal.ZERO);
             }
-            BigDecimal commission = referralBenefitMapper.getCommission(son2, ThreadLocalUserData.getUser().getPlayerId());
-            userSonOutDto.setCommission2(commission != null ? commission : BigDecimal.ZERO);
+//            BigDecimal commission = referralBenefitMapper.getCommission(son2, ThreadLocalUserData.getUser().getPlayerId());
+            userSonOutDto.setCommission2(BigDecimal.ZERO);
         }
         BigDecimal reward=brazilWelfareDeliveryLogsMapper.queryTotalAgentRewardAmount(ThreadLocalUserData.getUser().getAgentId(),ThreadLocalUserData.getUser().getPlayerId());
         userSonOutDto.setNo_get_reward(reward==null?BigDecimal.ZERO:reward);
@@ -107,7 +107,8 @@ public class UserSonServiceImpl implements UserSonService {
         dto.setSon_add_money_all(playerSubordinateSummaryOutDto.getTotalRechargeAmount());
         dto.setSon1_add_money(playerSubordinateSummaryOutDto.getDirectRechargeAmount());
         dto.setSon_1(lowerLevelTotalDataOutDto.getEffectivePlayerCount());
-        dto.setCommission(lowerLevelTotalDataOutDto.getTotalRevenue());
+        BigDecimal commission = referralBenefitMapper.getCommission(ThreadLocalUserData.getUser().getPlayerId());
+        dto.setCommission(commission==null?BigDecimal.ZERO:commission);
         return dto;
     }
 
