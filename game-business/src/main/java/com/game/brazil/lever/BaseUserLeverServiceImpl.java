@@ -36,6 +36,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class BaseUserLeverServiceImpl implements BaseUserLeverService {
@@ -108,10 +109,10 @@ public class BaseUserLeverServiceImpl implements BaseUserLeverService {
         LocalDate today = LocalDate.now();
         String beginDate=today.format(formatter);
         String endDate=today.minusDays(7).format(formatter);
-        /*playerLeverDto.setBouns(brazilWelfareDeliveryLogsMapper.queryTotalVipRewardAmount(
-                player.getAgentId(), player.getPlayerId(), WelfareConstants.WELFARE_TYPE_UPGRADE_REWARDS,beginDate,endDate
+        playerLeverDto.setBouns(brazilWelfareDeliveryLogsMapper.queryTotalVipRewardAmount(
+                player.getAgentId(), player.getPlayerId(), WelfareConstants.WELFARE_TYPE_UPGRADE_REWARDS,endDate,beginDate
                 )
-        );*/
+        );
         return playerLeverDto;
 
     }
@@ -197,6 +198,15 @@ public class BaseUserLeverServiceImpl implements BaseUserLeverService {
                             break;
 
                     }
+                    //更新为已领取
+                    item.setStatus(1);
+                    item.setClickTime(LocalDateTime.now());
+                    item.setClickIp(ThreadLocalUserData.getUserIp());
+                    item.setOrderStatus(true);
+                    //交易id
+                    String txid=MD5Util.MD5Encode("vip" + System.currentTimeMillis() + redEnvelope + playerRedisEntity.getPlayerId() + item.getRewardLevel(),"utf-8").toUpperCase(Locale.ROOT);
+                    item.setTxid(txid);
+                    brazilWelfareDeliveryLogsMapper.updateById(item);
                     //发送奖励
                     OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
                     opPlayerBalanceInDto.setAgentId(playerRedisEntity.getAgentId());
@@ -209,7 +219,7 @@ public class BaseUserLeverServiceImpl implements BaseUserLeverService {
                     opPlayerBalanceInDto.setRewardLevel(item.getRewardLevel());
                     opPlayerBalanceInDto.setClickIp(ThreadLocalUserData.getUserIp());
                     opPlayerBalanceInDto.setCarouseType(BaseConstants.CAROUSE_TYPE_UPGRADE);
-                    opPlayerBalanceInDto.setTransactionId(MD5Util.MD5Encode("vip" + System.currentTimeMillis() + redEnvelope + playerRedisEntity.getPlayerId() + item.getRewardLevel(),"utf-8"));
+                    opPlayerBalanceInDto.setTransactionId(txid);
                     //金币 福利日志 修改余额
                     brazilPlayerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
                     if (vipInfo.getRate().compareTo(BigDecimal.ZERO) > 0) {
