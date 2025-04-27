@@ -23,6 +23,13 @@ public class UserSonController {
         return ProResult.success(userSonService.getUserSon());
     }
 
+    @GetMapping("/userSon/reward")
+    @ApiOperation(value = "代理佣金领取", notes = "代理佣金领取")
+    public ProResult<?> getUserSonReward() {
+        userSonService.getAgentReward();
+        return ProResult.success();
+    }
+
     @GetMapping("/userSon/{type}")
     @ApiOperation(value = "玩家邀请数据", notes = "玩家邀请数据")
     public ProResult<UserSonTypeOutDto> getUserTypeSon(@PathVariable Integer type) {

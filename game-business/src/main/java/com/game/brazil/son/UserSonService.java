@@ -12,4 +12,6 @@ public interface UserSonService {
     UserSonTypeOutDto getUserTypeSon(Integer type);
 
     UserSonTotal getUserTypeSon(Long id, UserSonInDto userSonInDto);
+
+    void getAgentReward();
 }

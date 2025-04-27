@@ -48,4 +48,6 @@ public class UserSonOutDto {
     private BigDecimal son_game_all = BigDecimal.ZERO;
 
     private Long user_id;
+    //待领取的佣金
+    private BigDecimal no_get_reward = BigDecimal.ZERO;
 }

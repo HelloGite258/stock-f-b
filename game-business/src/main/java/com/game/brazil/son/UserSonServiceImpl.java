@@ -1,22 +1,37 @@
 package com.game.brazil.son;
 
+import com.YLZ.game.constants.BaseConstants;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.brazil.son.dto.UserSonInDto;
 import com.game.brazil.son.dto.UserSonOutDto;
 import com.game.brazil.son.dto.UserSonTotal;
 import com.game.brazil.son.dto.UserSonTypeOutDto;
 import com.game.business.referral.dto.*;
 import com.game.business.referral.mapper.ReferralBenefitMapper;
+import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.config.ThreadLocalUserData;
+import com.game.enums.ServiceErrorCode;
+import com.game.err.ServiceBaseException;
+import com.game.utils.MD5Util;
+import com.game.utils.RedisUtil;
 import com.game.utils.TimeQueryUtil;
 import com.game.utils.login.dto.PlayerRedisEntity;
+import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
+import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
+import org.jeecg.modules.system.mapper.brazil.BrazilWelfareDeliveryLogsMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
+
+import static com.YLZ.game.constants.BaseConstants.WALLET_LOG_OPERATE_REFERRAL;
 
 @Service
 public class UserSonServiceImpl implements UserSonService {
@@ -26,6 +41,12 @@ public class UserSonServiceImpl implements UserSonService {
 
     @Resource
     private BrazilPlayerInfoMapper brazilPlayerInfoMapper;
+    @Resource
+    BrazilWelfareDeliveryLogsMapper brazilWelfareDeliveryLogsMapper;
+    @Resource
+    RedisUtil redisUtil;
+    @Resource
+    BrazilPlayerWalletInfoService brazilPlayerWalletInfoService;
 
     @Override
     public UserSonOutDto getUserSon() {
@@ -64,6 +85,8 @@ public class UserSonServiceImpl implements UserSonService {
             BigDecimal commission = referralBenefitMapper.getCommission(son2, ThreadLocalUserData.getUser().getPlayerId());
             userSonOutDto.setCommission2(commission != null ? commission : BigDecimal.ZERO);
         }
+        BigDecimal reward=brazilWelfareDeliveryLogsMapper.queryTotalAgentRewardAmount(ThreadLocalUserData.getUser().getAgentId(),ThreadLocalUserData.getUser().getPlayerId());
+        userSonOutDto.setNo_get_reward(reward==null?BigDecimal.ZERO:reward);
 
         return userSonOutDto;
     }
@@ -123,5 +146,81 @@ public class UserSonServiceImpl implements UserSonService {
         userSonTotal.getTotal().setSon2_add_money(playerSubordinateSummaryOutDto.getOtherRechargeAmount());
         userSonTotal.getTotal().setSon2_first_add(playerSubordinateSummaryOutDto.getDirectFirstRechargeAmount().subtract(playerSubordinateSummaryOutDto.getDirectFirstDepositAmount()));
         return userSonTotal;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void getAgentReward() {
+        PlayerRedisEntity playerRedisEntity=ThreadLocalUserData.getUser();
+        String taskExecuteCacheKey = "FB:PROCESS:AgentReward:" + playerRedisEntity.getPlayerId();
+        String taskExecuteCacheVal = "Locking...";
+        Boolean isLock=false;
+        try {
+            // redis加锁-5分钟
+            isLock = redisUtil.tryLock(taskExecuteCacheKey, taskExecuteCacheVal, 60 * 5);
+            if (!isLock) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1060);
+            }
+            //获取代理待领取佣金记录
+            List<BrazilWelfareDeliveryLogsEntity> welfareDeliveryLogsEntityList=brazilWelfareDeliveryLogsMapper.selectList(
+                    new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
+                            .eq(BrazilWelfareDeliveryLogsEntity::getAgentId,playerRedisEntity.getAgent())
+                            .eq(BrazilWelfareDeliveryLogsEntity::getPlayerId,playerRedisEntity.getPlayerId())
+                            .eq(BrazilWelfareDeliveryLogsEntity::getStatus,0)
+                            .eq(BrazilWelfareDeliveryLogsEntity::getOrderStatus,true)
+                            .in(BrazilWelfareDeliveryLogsEntity::getWelfareType,1,14)
+            );
+            if(welfareDeliveryLogsEntityList!=null&&welfareDeliveryLogsEntityList.size()>0){
+                //领取
+                welfareDeliveryLogsEntityList.forEach(item->{
+                    //更新为已领取
+                    item.setStatus(1);
+                    item.setClickTime(LocalDateTime.now());
+                    item.setClickIp(ThreadLocalUserData.getUserIp());
+                    item.setOrderStatus(true);
+                    //交易id
+                    String txid= MD5Util.MD5Encode("agent" + System.currentTimeMillis()  + playerRedisEntity.getPlayerId() + item.getRewardLevel(),"utf-8").toUpperCase(Locale.ROOT);
+                    item.setTxid(txid);
+                    brazilWelfareDeliveryLogsMapper.updateById(item);
+                    //发送奖励
+                    OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
+                    opPlayerBalanceInDto.setAgentId(playerRedisEntity.getAgentId());
+                    opPlayerBalanceInDto.setPlayerId(playerRedisEntity.getPlayerId());
+                    opPlayerBalanceInDto.setOpAmount(item.getOperateAmount());
+                    opPlayerBalanceInDto.setOperateType(WALLET_LOG_OPERATE_REFERRAL);
+                    opPlayerBalanceInDto.setOperator("一键领取");
+                    opPlayerBalanceInDto.setCarouseId(null);
+                    opPlayerBalanceInDto.setOperateSource("代理佣金");
+                    opPlayerBalanceInDto.setRewardLevel(item.getRewardLevel());
+                    opPlayerBalanceInDto.setClickIp(ThreadLocalUserData.getUserIp());
+                    opPlayerBalanceInDto.setCarouseType(item.getWelfareType());
+                    opPlayerBalanceInDto.setTransactionId(txid);
+                    //金币 福利日志 修改余额
+                    brazilPlayerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
+//                    if (vipInfo.getRate().compareTo(BigDecimal.ZERO) > 0) {
+//                        //增加打码
+//                        verificationOfWithdrawalLogService.upVerificationOfWithdrawal(
+//                                playerRedisEntity.getAgentId(),
+//                                playerRedisEntity.getPlayerId(),
+//                                BigDecimal.ZERO,
+//                                item.getOperateAmount(),
+//                                BigDecimal.ZERO,
+//                                vipInfo.getRate(),
+//                                BaseConstants.CAROUSE_TYPE_UPGRADE,
+//                                false);
+//                    }
+                });
+
+            }
+        }catch (ServiceBaseException e){
+            throw new ServiceBaseException(e.getMessage());
+        }catch (Exception e){
+            throw new ServiceBaseException(e.getMessage());
+        } finally {
+            //解锁
+            if (isLock) {
+                redisUtil.unlock(taskExecuteCacheKey, taskExecuteCacheVal);
+            }
+        }
     }
 }
