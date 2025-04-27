@@ -533,6 +533,15 @@ public class UserLeverServiceImpl implements UserLeverService {
             }
             brazilPlayerReferralInfoMapper.insert(referralInfo);
         }
+        //记录玩家登录信息
+        BrazilPlayerLoginLogInfo loginLog = new BrazilPlayerLoginLogInfo();
+        loginLog.setPlayerId(playerInfoData.getId());
+        loginLog.setLoginTime(LocalDateTime.now());
+        loginLog.setLoginIp(ThreadLocalUserData.getUserIp());
+        loginLog.setPlayerAccount(playerAccount);
+        loginLog.setAgentId(playerInfoData.getAgentId());
+        loginLog.setLoginDomain(ThreadLocalUserData.getUserOrigin());
+        brazilPlayerLoginLogInfoMapper.insert(loginLog);
         //生成玩家token
         return new UserLoginOutDto().setToken(UserLoginUtils.attachPlayerInfo(brazilPlayerInfoMapper.queryByVcustId(agentInfo.getId() + "_" + playerAccount), redisUtil, brazilPlayerInfoMapper));
     }
