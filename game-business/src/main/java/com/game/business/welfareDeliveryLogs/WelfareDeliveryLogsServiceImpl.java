@@ -182,7 +182,7 @@ public class WelfareDeliveryLogsServiceImpl implements WelfareDeliveryLogsServic
     @Override
     public Boolean ipIsClick(Long agentId, Long playerId, String ip, Integer carouseType) {
         //查询注册ip是否领取
-        Integer count=brazilWelfareDeliveryLogsMapper.queryClickNumByCarouseOfIp(carouseType,ip,agentId);
+        Integer count=brazilWelfareDeliveryLogsMapper.queryClickNumByCarouseOfIp2(carouseType,ip,agentId);
         if(count>0){
             return true;
         }
