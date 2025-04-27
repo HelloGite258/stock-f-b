@@ -2,10 +2,7 @@ package com.game.brazil.son;
 
 import com.YLZ.game.constants.BaseConstants;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.game.brazil.son.dto.UserSonInDto;
-import com.game.brazil.son.dto.UserSonOutDto;
-import com.game.brazil.son.dto.UserSonTotal;
-import com.game.brazil.son.dto.UserSonTypeOutDto;
+import com.game.brazil.son.dto.*;
 import com.game.business.referral.dto.*;
 import com.game.business.referral.mapper.ReferralBenefitMapper;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
@@ -223,5 +220,16 @@ public class UserSonServiceImpl implements UserSonService {
                 redisUtil.unlock(taskExecuteCacheKey, taskExecuteCacheVal);
             }
         }
+    }
+
+    @Override
+    public List<UserSonDetailOutDto> querySonDetail(UserSonInDto userSonInDto) {
+        Date startTime = new Date(userSonInDto.getBegin() * 1000L);
+        Date entTime = new Date(userSonInDto.getEnd() * 1000L);
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+        String startDate=sdf.format(startTime);
+        String endDate=sdf.format(entTime);
+        List<UserSonDetailOutDto> list=referralBenefitMapper.querySonDetail(startDate,endDate, userSonInDto.getId(), ThreadLocalUserData.getUser().getPlayerId());
+        return list;
     }
 }

@@ -2,6 +2,7 @@ package com.game.business.referral.mapper;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.game.brazil.son.dto.UserSonDetailOutDto;
 import com.game.business.referral.dto.*;
 import com.game.utils.TimeQueryUtil;
 import org.apache.ibatis.annotations.Mapper;
@@ -89,4 +90,6 @@ public interface ReferralBenefitMapper {
     UserSonDto getSonAdd(@Param("son") List<Long> son, @Param("endTime") String endTime);
 
     BigDecimal getCommission(@Param("playerId") Long playerId);
+
+    List<UserSonDetailOutDto> querySonDetail(String startDate,String endDate,Long searchId,Long playerId);
 }

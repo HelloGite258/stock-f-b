@@ -1,5 +1,6 @@
 package com.game.brazil.son;
 
+import com.game.brazil.son.dto.UserSonDetailOutDto;
 import com.game.brazil.son.dto.UserSonInDto;
 import com.game.brazil.son.dto.UserSonOutDto;
 import com.game.brazil.son.dto.UserSonTypeOutDto;
@@ -8,6 +9,7 @@ import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 
 @RestController
@@ -40,5 +42,11 @@ public class UserSonController {
     @ApiOperation(value = "玩家邀请数据", notes = "玩家邀请数据")
     public ProResult<?> putUserTypeSon(@PathVariable Long id,@RequestBody UserSonInDto userSonInDto) {
         return ProResult.success(userSonService.getUserTypeSon(id,userSonInDto));
+    }
+
+    @PutMapping("/userSon/sonDetail")
+    @ApiOperation(value = "玩家邀请详情数据", notes = "玩家邀请详情数据")
+    public ProResult<List<UserSonDetailOutDto>> sonDetail(@RequestBody UserSonInDto userSonInDto) {
+        return ProResult.success(userSonService.querySonDetail(userSonInDto));
     }
 }

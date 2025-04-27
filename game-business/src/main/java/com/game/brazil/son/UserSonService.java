@@ -1,9 +1,8 @@
 package com.game.brazil.son;
 
-import com.game.brazil.son.dto.UserSonInDto;
-import com.game.brazil.son.dto.UserSonOutDto;
-import com.game.brazil.son.dto.UserSonTotal;
-import com.game.brazil.son.dto.UserSonTypeOutDto;
+import com.game.brazil.son.dto.*;
+
+import java.util.List;
 
 public interface UserSonService {
 
@@ -14,4 +13,6 @@ public interface UserSonService {
     UserSonTotal getUserTypeSon(Long id, UserSonInDto userSonInDto);
 
     void getAgentReward();
+
+    List<UserSonDetailOutDto> querySonDetail(UserSonInDto userSonInDto);
 }
