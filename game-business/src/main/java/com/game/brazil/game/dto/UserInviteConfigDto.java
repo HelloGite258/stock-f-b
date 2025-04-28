@@ -16,6 +16,8 @@ public class UserInviteConfigDto {
     @ApiModelProperty("总奖励")
     private BigDecimal totalSum;
 
+    private Long id;
+
     @ApiModelProperty("奖励列表")
     List<UserInviteParamConfigDto> data = new ArrayList<>();
 }

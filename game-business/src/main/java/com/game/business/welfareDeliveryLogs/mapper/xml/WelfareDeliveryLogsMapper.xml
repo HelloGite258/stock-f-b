@@ -28,7 +28,7 @@
     <select id="queryInviteWelfareList" resultType="org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity">
         SELECT *
         FROM game_oc_welfare_distribution_log wdl
-        WHERE player_id = ${playerId} and welfare_type=${welfareType}
+        WHERE player_id = ${playerId} and welfare_type=${welfareType} and `status`=1
 
     </select>
 
