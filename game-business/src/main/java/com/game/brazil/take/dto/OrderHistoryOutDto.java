@@ -7,7 +7,7 @@ import java.util.Date;
 
 @Data
 public class OrderHistoryOutDto {
-    private Date create_time;
+    private String create_time;
 
     private BigDecimal money;
 

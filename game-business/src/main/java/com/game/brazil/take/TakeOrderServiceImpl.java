@@ -29,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -86,9 +87,12 @@ public class TakeOrderServiceImpl implements TakeOrderService {
                 .eq(BrazilTranscationLogInfo::getOrderType, takeOrderInDto.getType())
                 .between(BrazilTranscationLogInfo::getOperateTime, timeQuery.getStartTime() + " 00:00:00", timeQuery.getEndTime() + " 23:59:59")
         );
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
         list.forEach(brazilTranscationLogInfo -> {
             OrderHistoryOutDto orderHistoryOutDto = new OrderHistoryOutDto();
-            orderHistoryOutDto.setCreate_time(brazilTranscationLogInfo.getOperateTime());
+            if (brazilTranscationLogInfo.getOperateTime() != null) {
+                orderHistoryOutDto.setCreate_time(dateFormat.format(brazilTranscationLogInfo.getOperateTime()));
+            }
             orderHistoryOutDto.setMoney(brazilTranscationLogInfo.getOperateAmount());
             orderHistoryOutDto.setAdd_order(brazilTranscationLogInfo.getTransactionId());
 
@@ -96,8 +100,12 @@ public class TakeOrderServiceImpl implements TakeOrderService {
             orderHistoryOutDto.setTrue_money(brazilTranscationLogInfo.getOperateRealAmount());
             orderHistoryOutDto.setStatus(brazilTranscationLogInfo.getOperateStatus());
             orderHistoryOutDto.setCard(brazilTranscationLogInfo.getTargetSourceBankAccountNum());
-            orderOutDto.setTake_total(orderOutDto.getTake_total().add(brazilTranscationLogInfo.getOperateAmount()));
-            orderOutDto.setTotal_add(orderOutDto.getTake_total().add(brazilTranscationLogInfo.getOperateAmount()));
+            if (takeOrderInDto.getType().equals("1")) {
+                orderOutDto.setTotal_add(orderOutDto.getTotal_add().add(brazilTranscationLogInfo.getOperateAmount()));
+            } else if (takeOrderInDto.getType().equals("2")) {
+                orderOutDto.setTake_total(orderOutDto.getTake_total().add(brazilTranscationLogInfo.getOperateAmount()));
+            }
+            orderOutDto.getList().add(orderHistoryOutDto);
         });
         return orderOutDto;
     }
@@ -135,10 +143,10 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         }
         // 限额判断
         //获取系统配置-最低提现
-        JSONObject baseConfig=systemConfigService.getSystemConfig(playerInfo.getAgentId(),"baseConfig");
-        BigDecimal minWithdrawAmount=baseConfig.getBigDecimal("min_withdraw_amount");
-        if(minWithdrawAmount!=null&&takeWithdrawalOrderInDto.getTake_money().compareTo(minWithdrawAmount) <0){
-            throw new ServiceBaseException("The withdrawal amount cannot be less than "+minWithdrawAmount);
+        JSONObject baseConfig = systemConfigService.getSystemConfig(playerInfo.getAgentId(), "baseConfig");
+        BigDecimal minWithdrawAmount = baseConfig.getBigDecimal("min_withdraw_amount");
+        if (minWithdrawAmount != null && takeWithdrawalOrderInDto.getTake_money().compareTo(minWithdrawAmount) < 0) {
+            throw new ServiceBaseException("The withdrawal amount cannot be less than " + minWithdrawAmount);
         }
         // 获取玩家vip等级配置信息
         BrazilPlayerVipInfo brazilPlayerVipInfo = brazilPlayerVipInfoMapper.selectOne(new LambdaQueryWrapper<BrazilPlayerVipInfo>()
@@ -149,27 +157,27 @@ public class TakeOrderServiceImpl implements TakeOrderService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1048);
         }
         //判断单笔提现金额
-        if(takeWithdrawalOrderInDto.getTake_money().compareTo(brazilPlayerVipInfo.getWithdrawMaxAmountOnce()) > 0){
-            throw new ServiceBaseException("Withdrawal amount exceeds "+brazilPlayerVipInfo.getWithdrawMaxAmountOnce());
+        if (takeWithdrawalOrderInDto.getTake_money().compareTo(brazilPlayerVipInfo.getWithdrawMaxAmountOnce()) > 0) {
+            throw new ServiceBaseException("Withdrawal amount exceeds " + brazilPlayerVipInfo.getWithdrawMaxAmountOnce());
         }
         //判断总计提现金额是否超过
         //总提现+当前提现金额
-        BigDecimal totalWithdraw=playerInfo.getTotalout().add(takeWithdrawalOrderInDto.getTake_money());
-        if(totalWithdraw.compareTo(brazilPlayerVipInfo.getWithdrawMaxAmount()) > 0){
-            throw new ServiceBaseException("The cumulative withdrawal amount exceeds "+brazilPlayerVipInfo.getWithdrawMaxAmount());
+        BigDecimal totalWithdraw = playerInfo.getTotalout().add(takeWithdrawalOrderInDto.getTake_money());
+        if (totalWithdraw.compareTo(brazilPlayerVipInfo.getWithdrawMaxAmount()) > 0) {
+            throw new ServiceBaseException("The cumulative withdrawal amount exceeds " + brazilPlayerVipInfo.getWithdrawMaxAmount());
         }
         //当日提现次数判断
-        QueryWithdrawStaticPlayerDto staticPlayerDto=brazilTranscationLogInfoMapper.queryWithdrawStaticPlayerInfo(
+        QueryWithdrawStaticPlayerDto staticPlayerDto = brazilTranscationLogInfoMapper.queryWithdrawStaticPlayerInfo(
                 playerInfo.getId(), TimeUtils.getNowTime()
         );
-        if(staticPlayerDto!=null){
-            if(staticPlayerDto.getWithdrawNum()!=null&&staticPlayerDto.getWithdrawNum()>=brazilPlayerVipInfo.getWithdrawNum()){
+        if (staticPlayerDto != null) {
+            if (staticPlayerDto.getWithdrawNum() != null && staticPlayerDto.getWithdrawNum() >= brazilPlayerVipInfo.getWithdrawNum()) {
                 throw new ServiceBaseException(String.format("Withdrawn %s times today", brazilPlayerVipInfo.getWithdrawNum()));
             }
-            if(staticPlayerDto.getWithdrawAmountToday()!=null){
-                BigDecimal totalWithdrawAmount=staticPlayerDto.getWithdrawAmountToday().add(takeWithdrawalOrderInDto.getTake_money());
-                if(totalWithdrawAmount.compareTo(brazilPlayerVipInfo.getWithdrawMaxAmountDay())==1){
-                    throw new ServiceBaseException("Today cumulative withdrawal amount exceeds "+brazilPlayerVipInfo.getWithdrawMaxAmountDay());
+            if (staticPlayerDto.getWithdrawAmountToday() != null) {
+                BigDecimal totalWithdrawAmount = staticPlayerDto.getWithdrawAmountToday().add(takeWithdrawalOrderInDto.getTake_money());
+                if (totalWithdrawAmount.compareTo(brazilPlayerVipInfo.getWithdrawMaxAmountDay()) == 1) {
+                    throw new ServiceBaseException("Today cumulative withdrawal amount exceeds " + brazilPlayerVipInfo.getWithdrawMaxAmountDay());
                 }
             }
         }
