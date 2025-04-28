@@ -8,9 +8,14 @@ import java.util.List;
 
 @Data
 public class OrderOutDto {
-    private List<OrderHistoryOutDto> data_list = new ArrayList();
+    private List<OrderHistoryOutDto> list = new ArrayList();
 
+    //总存款
     private BigDecimal total_add = BigDecimal.ZERO;
 
+    //总提款
     private BigDecimal take_total = BigDecimal.ZERO;
+
+    //总收益
+    private BigDecimal take_profit = BigDecimal.ZERO;
 }
