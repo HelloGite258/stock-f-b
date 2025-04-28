@@ -104,10 +104,14 @@ public class TakeOrderServiceImpl implements TakeOrderService {
                 orderHistoryOutDto.setMoney(brazilTranscationLogInfo.getOperateAmount());
                 orderHistoryOutDto.setStatus(brazilTranscationLogInfo.getOperateStatus());
                 if (takeOrderInDto.getType().equals("1")) {
-                    orderOutDto.setTotal_add(orderOutDto.getTotal_add().add(brazilTranscationLogInfo.getOperateAmount()));
+                    if (brazilTranscationLogInfo.getOperateStatus() != null && brazilTranscationLogInfo.getOperateStatus().equals(1)) {
+                        orderOutDto.setTotal_add(orderOutDto.getTotal_add().add(brazilTranscationLogInfo.getOperateAmount()));
+                    }
                 } else if (takeOrderInDto.getType().equals("2")) {
                     orderHistoryOutDto.setCard(brazilTranscationLogInfo.getTargetSourceBankAccountNum().substring(0, 4) + "****");
-                    orderOutDto.setTake_total(orderOutDto.getTake_total().add(brazilTranscationLogInfo.getOperateAmount()));
+                    if (brazilTranscationLogInfo.getOperateStatus() != null && brazilTranscationLogInfo.getOperateStatus().equals(1)) {
+                        orderOutDto.setTake_total(orderOutDto.getTake_total().add(brazilTranscationLogInfo.getOperateAmount()));
+                    }
                     orderHistoryOutDto.setTrue_money(brazilTranscationLogInfo.getOperateRealAmount());
                 }
                 orderOutDto.getList().add(orderHistoryOutDto);
