@@ -38,6 +38,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
+import static com.YLZ.game.constants.WelfareConstants.WELFARE_TYPE_UPGRADE_REWARDS;
+
 @Service
 public class BaseUserLeverServiceImpl implements BaseUserLeverService {
 
@@ -110,7 +112,7 @@ public class BaseUserLeverServiceImpl implements BaseUserLeverService {
         String beginDate=today.format(formatter);
         String endDate=today.minusDays(7).format(formatter);
         playerLeverDto.setBouns(brazilWelfareDeliveryLogsMapper.queryTotalVipRewardAmount(
-                player.getAgentId(), player.getPlayerId(), WelfareConstants.WELFARE_TYPE_UPGRADE_REWARDS,endDate,beginDate
+                player.getAgentId(), player.getPlayerId(), WELFARE_TYPE_UPGRADE_REWARDS,endDate,beginDate
                 )
         );
         return playerLeverDto;
@@ -156,6 +158,7 @@ public class BaseUserLeverServiceImpl implements BaseUserLeverService {
                             .eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, playerRedisEntity.getPlayerId())
                             .eq(BrazilWelfareDeliveryLogsEntity::getAgentId, playerRedisEntity.getAgentId())
                             .eq(BrazilWelfareDeliveryLogsEntity::getStatus, 0)
+                            .eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, WELFARE_TYPE_UPGRADE_REWARDS)
                             .between(BrazilWelfareDeliveryLogsEntity::getStatisticalDate,beginDate,endDate)
                             .last(" for update ")
             );
@@ -294,7 +297,7 @@ public class BaseUserLeverServiceImpl implements BaseUserLeverService {
                             BrazilWelfareDeliveryLogsEntity welfareDeliveryLogsEntity = new BrazilWelfareDeliveryLogsEntity();
                             welfareDeliveryLogsEntity.setAgentId(playerRedisEntity.getAgentId());
                             welfareDeliveryLogsEntity.setPlayerId(playerRedisEntity.getPlayerId());
-                            welfareDeliveryLogsEntity.setWelfareType(WelfareConstants.WELFARE_TYPE_UPGRADE_REWARDS);
+                            welfareDeliveryLogsEntity.setWelfareType(WELFARE_TYPE_UPGRADE_REWARDS);
                             welfareDeliveryLogsEntity.setOperateAmount(playerVipInfo.getRewardAmount());
                             welfareDeliveryLogsEntity.setStatisticalDate(LocalDate.now());
                             welfareDeliveryLogsEntity.setStatisticalTime(LocalDateTime.now());
