@@ -14,4 +14,6 @@ public interface TakeOrderService {
     OrderOutDto orderHistory(TakeOrderInDto takeOrderInDto);
 
     void takeOrder(TakeWithdrawalOrderInDto takeWithdrawalOrderInDto);
+
+    OrderOutDto bettingHistory(TakeOrderInDto takeOrderInDto);
 }

@@ -3,6 +3,9 @@ package com.game.utils;
 import lombok.Getter;
 
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 /**
@@ -70,5 +73,14 @@ public class TimeQueryUtil {
             endTime = sdf.format(calendarEndTime.getTime());
             return new TimeQuery(startTime, endTime);
         }
+    }
+
+    public static long getTimestampInMillis(String time) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        // 解析时间字符串
+        LocalDateTime dateTime = LocalDateTime.parse(time, formatter);
+        // 转换为Instant（时间戳）
+        long timestampInMillis = dateTime.toInstant(ZoneOffset.UTC).toEpochMilli();
+        return timestampInMillis;
     }
 }

@@ -15,4 +15,7 @@ public class OrderOutDto {
 
     //总提款
     private BigDecimal take_total = BigDecimal.ZERO;
+
+    //总收益
+    private BigDecimal take_profit = BigDecimal.ZERO;
 }

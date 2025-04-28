@@ -21,8 +21,10 @@ import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceOutDto;
 import org.jeecg.modules.system.dto.VerificationOfWithdrawalValueMapOutDto;
 import org.jeecg.modules.system.dto.br.QueryWithdrawStaticPlayerDto;
+import org.jeecg.modules.system.entity.br.BrazilPlayerGameLog;
 import org.jeecg.modules.system.entity.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.*;
+import org.jeecg.modules.system.mapper.brazil.br.BrazilPlayerGameLogMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -59,7 +61,10 @@ public class TakeOrderServiceImpl implements TakeOrderService {
     private BrazilPlayerAttachBankInfoMapper brazilPlayerAttachBankInfoMapper;
 
     @Resource
-    SystemConfigService systemConfigService;
+    private SystemConfigService systemConfigService;
+
+    @Resource
+    private BrazilPlayerGameLogMapper brazilPlayerGameLogMapper;
 
     @Override
     public List<TakeOrderOutDto> takeGameAddHistory() {
@@ -87,26 +92,27 @@ public class TakeOrderServiceImpl implements TakeOrderService {
                 .eq(BrazilTranscationLogInfo::getOrderType, takeOrderInDto.getType())
                 .between(BrazilTranscationLogInfo::getOperateTime, timeQuery.getStartTime() + " 00:00:00", timeQuery.getEndTime() + " 23:59:59")
         );
-        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-        list.forEach(brazilTranscationLogInfo -> {
-            OrderHistoryOutDto orderHistoryOutDto = new OrderHistoryOutDto();
-            if (brazilTranscationLogInfo.getOperateTime() != null) {
-                orderHistoryOutDto.setCreate_time(dateFormat.format(brazilTranscationLogInfo.getOperateTime()));
-            }
-            orderHistoryOutDto.setMoney(brazilTranscationLogInfo.getOperateAmount());
-            orderHistoryOutDto.setAdd_order(brazilTranscationLogInfo.getTransactionId());
-
-            orderHistoryOutDto.setTake_order(brazilTranscationLogInfo.getThirdTransactionId());
-            orderHistoryOutDto.setTrue_money(brazilTranscationLogInfo.getOperateRealAmount());
-            orderHistoryOutDto.setStatus(brazilTranscationLogInfo.getOperateStatus());
-            orderHistoryOutDto.setCard(brazilTranscationLogInfo.getTargetSourceBankAccountNum());
-            if (takeOrderInDto.getType().equals("1")) {
-                orderOutDto.setTotal_add(orderOutDto.getTotal_add().add(brazilTranscationLogInfo.getOperateAmount()));
-            } else if (takeOrderInDto.getType().equals("2")) {
-                orderOutDto.setTake_total(orderOutDto.getTake_total().add(brazilTranscationLogInfo.getOperateAmount()));
-            }
-            orderOutDto.getList().add(orderHistoryOutDto);
-        });
+        if (list != null && !list.isEmpty()) {
+            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+            list.forEach(brazilTranscationLogInfo -> {
+                OrderHistoryOutDto orderHistoryOutDto = new OrderHistoryOutDto();
+                if (brazilTranscationLogInfo.getOperateTime() != null) {
+                    orderHistoryOutDto.setCreate_time(dateFormat.format(brazilTranscationLogInfo.getOperateTime()));
+                }
+                orderHistoryOutDto.setAdd_order(brazilTranscationLogInfo.getTransactionId());
+                orderHistoryOutDto.setTake_order(brazilTranscationLogInfo.getThirdTransactionId());
+                orderHistoryOutDto.setMoney(brazilTranscationLogInfo.getOperateAmount());
+                orderHistoryOutDto.setStatus(brazilTranscationLogInfo.getOperateStatus());
+                if (takeOrderInDto.getType().equals("1")) {
+                    orderOutDto.setTotal_add(orderOutDto.getTotal_add().add(brazilTranscationLogInfo.getOperateAmount()));
+                } else if (takeOrderInDto.getType().equals("2")) {
+                    orderHistoryOutDto.setCard(brazilTranscationLogInfo.getTargetSourceBankAccountNum().substring(0, 4) + "****");
+                    orderOutDto.setTake_total(orderOutDto.getTake_total().add(brazilTranscationLogInfo.getOperateAmount()));
+                    orderHistoryOutDto.setTrue_money(brazilTranscationLogInfo.getOperateRealAmount());
+                }
+                orderOutDto.getList().add(orderHistoryOutDto);
+            });
+        }
         return orderOutDto;
     }
 
@@ -232,6 +238,42 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         //订单推送
         bankWithdrawalOrder.setAgentId(player.getAgentId());
         commonService.pushOrder(bankWithdrawalOrder);
+    }
+
+    @Override
+    public OrderOutDto bettingHistory(TakeOrderInDto takeOrderInDto) {
+        OrderOutDto orderOutDto = new OrderOutDto();
+        if (takeOrderInDto.getType().equals("0") || takeOrderInDto.getType().equals("1")) {
+            TimeQueryUtil.TimeQuery timeQuery = TimeQueryUtil.timeQuery(takeOrderInDto.getTime());
+            List<BrazilPlayerGameLog> list = brazilPlayerGameLogMapper.selectList(new LambdaQueryWrapper<BrazilPlayerGameLog>()
+                    .eq(BrazilPlayerGameLog::getPlayerId, ThreadLocalUserData.getUser().getPlayerId())
+                    .between(BrazilPlayerGameLog::getBetTime, TimeQueryUtil.getTimestampInMillis(timeQuery.getStartTime() + " 00:00:00"), TimeQueryUtil.getTimestampInMillis(timeQuery.getEndTime() + " 23:59:59"))
+                    .orderByDesc(BrazilPlayerGameLog::getBetTime));
+            if (list != null && !list.isEmpty()) {
+                SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+                list.forEach(brazilPlayerGameLog -> {
+                    OrderHistoryOutDto orderHistoryOutDto = new OrderHistoryOutDto();
+                    //投注金额
+                    orderHistoryOutDto.setMoney(brazilPlayerGameLog.getBetAmount());
+                    //派彩金额
+                    orderHistoryOutDto.setTrue_money(brazilPlayerGameLog.getWinAmount());
+                    //投注时间
+                    orderHistoryOutDto.setCreate_time(dateFormat.format(brazilPlayerGameLog.getBetTime()));
+                    //投注单号
+                    orderHistoryOutDto.setAdd_order(brazilPlayerGameLog.getBetId());
+                    //派彩单号
+                    orderHistoryOutDto.setTake_order(brazilPlayerGameLog.getParentBetId());
+                    orderOutDto.getList().add(orderHistoryOutDto);
+                    //投注总金额
+                    orderOutDto.setTake_total(orderOutDto.getTake_total().add(brazilPlayerGameLog.getBetAmount()));
+                    //派彩总金额
+                    orderOutDto.setTotal_add(orderOutDto.getTotal_add().add(brazilPlayerGameLog.getWinAmount()));
+                });
+                orderOutDto.setTake_profit(orderOutDto.getTotal_add().subtract(orderOutDto.getTake_total()));
+            }
+        }
+
+        return orderOutDto;
     }
 
     private QueryDwDetailInfoOutDto queryProcessingOrder() {
