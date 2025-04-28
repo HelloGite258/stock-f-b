@@ -1,9 +1,6 @@
 package com.game.brazil.son;
 
-import com.game.brazil.son.dto.UserSonDetailOutDto;
-import com.game.brazil.son.dto.UserSonInDto;
-import com.game.brazil.son.dto.UserSonOutDto;
-import com.game.brazil.son.dto.UserSonTypeOutDto;
+import com.game.brazil.son.dto.*;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
@@ -48,5 +45,11 @@ public class UserSonController {
     @ApiOperation(value = "玩家邀请详情数据", notes = "玩家邀请详情数据")
     public ProResult<List<UserSonDetailOutDto>> sonDetail(@RequestBody UserSonInDto userSonInDto) {
         return ProResult.success(userSonService.querySonDetail(userSonInDto));
+    }
+
+    @GetMapping("/userSon/bonusList")
+    @ApiOperation(value = "玩家邀请奖金历史数据", notes = "玩家邀请奖金历史数据")
+    public ProResult<List<UserSonBonusListOutDto>> sonDetail(Integer type) {
+        return ProResult.success(userSonService.queryRewardBonus(type));
     }
 }

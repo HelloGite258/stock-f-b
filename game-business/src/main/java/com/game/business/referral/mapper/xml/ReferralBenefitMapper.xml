@@ -724,5 +724,22 @@
         and gopi.register_date between #{startDate} and #{endDate}
         order by gopi.id desc
     </select>
+    <select id="queryRewardBonus" resultType="com.game.brazil.son.dto.UserSonBonusListOutDto">
+        select
+            reward_level as sonId,
+            statistical_time as rewardTime,
+            operate_amount as reward,
+            welfare_type as rewardType,
+            `status` as status
+            from game_oc_welfare_distribution_log
+        <where>
+            player_id = ${playerId} and order_status=true
+            and welfare_type in (1,14)
+            <if test="type!=null">
+                and welfare_type=${type}
+            </if>
+        </where>
+        order by id desc
+    </select>
 
 </mapper>

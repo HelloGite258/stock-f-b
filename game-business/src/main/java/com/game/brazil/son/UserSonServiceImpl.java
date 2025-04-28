@@ -24,6 +24,7 @@ import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -230,6 +231,12 @@ public class UserSonServiceImpl implements UserSonService {
         String startDate=sdf.format(startTime);
         String endDate=sdf.format(entTime);
         List<UserSonDetailOutDto> list=referralBenefitMapper.querySonDetail(startDate,endDate, userSonInDto.getId(), ThreadLocalUserData.getUser().getPlayerId());
+        return list;
+    }
+
+    @Override
+    public List<UserSonBonusListOutDto> queryRewardBonus(Integer type) {
+        List<UserSonBonusListOutDto> list=referralBenefitMapper.queryRewardBonus(type,ThreadLocalUserData.getUser().getPlayerId());
         return list;
     }
 }

@@ -15,4 +15,6 @@ public interface UserSonService {
     void getAgentReward();
 
     List<UserSonDetailOutDto> querySonDetail(UserSonInDto userSonInDto);
+
+    List<UserSonBonusListOutDto> queryRewardBonus(Integer type);
 }
