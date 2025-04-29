@@ -555,7 +555,7 @@ public class ChangePlayerInfoServiceImpl implements ChangePlayerInfoService {
     @Override
     public PlayerSubordinateSummaryOutDto getPlayerSubordinateSummary(PlayerInDto playerInDto) {
         Long playerId = ThreadLocalUserData.getUser().getPlayerId();
-        return referralBenefitMapper.getPlayerSubordinateSummary(playerInDto, playerId);
+        return referralBenefitMapper.getPlayerSubordinateSummary(playerInDto, playerId,"+"+playerId);
     }
 
     @Override
