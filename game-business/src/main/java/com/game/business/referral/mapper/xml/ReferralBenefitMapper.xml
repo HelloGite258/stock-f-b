@@ -256,7 +256,7 @@
                 and gopi.cust_id = #{playerInDto.playerId}
             </if>
             <if test="playerInDto.startTime!=null and playerInDto.startTime!='' and playerInDto.endTime!=null and playerInDto.endTime!=''">
-                and gopi.register_time between concat(#{playerInDto.startTime},' 00:00:00') and
+                and gotl.operate_time between concat(#{playerInDto.startTime},' 00:00:00') and
                 concat(#{playerInDto.endTime},' 23:59:59')
             </if>
             AND (
@@ -677,7 +677,9 @@
         select sum(operate_amount) from game_oc_welfare_distribution_log
         where status =1 and order_status=true
         and player_id =${playerId} and welfare_type in (1,14)
-
+        <if test="(startDate!=null and startDate!='') and (endDate!=null and endDate!='') ">
+            and statistical_date between #{startDate} and #{endDate}
+        </if>
     </select>
     <select id="getRechargeStatisticsList"
             resultType="com.game.business.referral.dto.RechargeStatisticsOutDto">

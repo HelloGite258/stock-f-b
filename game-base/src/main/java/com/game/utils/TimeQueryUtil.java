@@ -1,11 +1,15 @@
 package com.game.utils;
 
+import com.game.err.ServiceBaseException;
 import lombok.Getter;
 
 import java.text.SimpleDateFormat;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.TemporalAdjusters;
 import java.util.*;
 
 /**
@@ -72,6 +76,76 @@ public class TimeQueryUtil {
             startTime = sdf.format(calendarStartTime.getTime());
             endTime = sdf.format(calendarEndTime.getTime());
             return new TimeQuery(startTime, endTime);
+        }
+    }
+
+    /**
+     * 日期判断
+     *
+     * @param searchDay
+     * @return
+     */
+    public static TimeQuery timeQuery2(Integer searchDay) {
+        // 当前日期
+        LocalDate today = LocalDate.now();
+        // 格式化为 yyyy-MM-dd
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        String startTime;
+        String endTime;
+        if (0==searchDay) {
+            // 昨天
+            LocalDate yesterday = today.minusDays(1);
+            startTime = yesterday.format(formatter);
+            endTime = yesterday.format(formatter);
+            return new TimeQuery(startTime, endTime);
+        }else if (1==searchDay) {
+            //获取当天时间
+            startTime = today.format(formatter);
+            endTime = today.format(formatter);
+            return new TimeQuery(startTime, endTime);
+        } else if (2==searchDay) {
+            //本星期
+            // 获取本周的周一（开始）
+            LocalDate startOfWeek = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+            // 获取本周的周日（结束）
+            LocalDate endOfWeek = today.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY));
+            startTime = startOfWeek.format(formatter);
+            endTime = endOfWeek.format(formatter);
+            return new TimeQuery(startTime, endTime);
+        } else if (3==searchDay) {//上星期
+            // 获取本周的周一
+            LocalDate thisWeekStart = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+
+            // 上周的周一和周日
+            LocalDate lastWeekStart = thisWeekStart.minusWeeks(1);
+            LocalDate lastWeekEnd = thisWeekStart.minusDays(1); // 或者 lastWeekStart.with(DayOfWeek.SUNDAY)
+
+            startTime = lastWeekStart.format(formatter);
+            endTime = lastWeekEnd.format(formatter);
+            return new TimeQuery(startTime, endTime);
+        } else if (4==searchDay) {//本月
+            // 本月开始时间：设置为1号
+            LocalDate monthStart = today.withDayOfMonth(1);
+
+            // 本月结束时间：设置为本月的最后一天
+            LocalDate monthEnd = today.withDayOfMonth(today.lengthOfMonth());
+            startTime = monthStart.format(formatter);
+            endTime = monthEnd.format(formatter);
+            return new TimeQuery(startTime, endTime);
+        } else if(5==searchDay) {
+            // 上个月今天
+            LocalDate lastMonthToday = today.minusMonths(1);
+
+            // 上个月开始时间：上个月的1号
+            LocalDate lastMonthStart = lastMonthToday.withDayOfMonth(1);
+
+            // 上个月结束时间：上个月的最后一天
+            LocalDate lastMonthEnd = lastMonthStart.withDayOfMonth(lastMonthStart.lengthOfMonth());
+            startTime = lastMonthStart.format(formatter);
+            endTime = lastMonthEnd.format(formatter);
+            return new TimeQuery(startTime, endTime);
+        }else{
+            throw new ServiceBaseException("Unknow time type!");
         }
     }
 

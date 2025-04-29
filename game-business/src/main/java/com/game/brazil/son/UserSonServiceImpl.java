@@ -13,8 +13,10 @@ import com.game.utils.RedisUtil;
 import com.game.utils.TimeQueryUtil;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerReferralInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
+import org.jeecg.modules.system.mapper.brazil.BrazilPlayerReferralInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilWelfareDeliveryLogsMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,6 +44,8 @@ public class UserSonServiceImpl implements UserSonService {
     RedisUtil redisUtil;
     @Resource
     BrazilPlayerWalletInfoService brazilPlayerWalletInfoService;
+    @Resource
+    BrazilPlayerReferralInfoMapper brazilPlayerReferralInfoMapper;
 
     @Override
     public UserSonOutDto getUserSon() {
@@ -66,7 +70,7 @@ public class UserSonServiceImpl implements UserSonService {
                 userSonOutDto.setSon_add(sonAdd.getOperateAmount() != null ? sonAdd.getOperateAmount() : BigDecimal.ZERO);
                 userSonOutDto.setSon_add_money(sonAdd.getTodayAmount() != null ? sonAdd.getTodayAmount() : BigDecimal.ZERO);
             }
-            BigDecimal commission = referralBenefitMapper.getCommission(ThreadLocalUserData.getUser().getPlayerId());
+            BigDecimal commission = referralBenefitMapper.getCommission(ThreadLocalUserData.getUser().getPlayerId(),null,null);
             userSonOutDto.setCommission(commission != null ? commission : BigDecimal.ZERO);
         }
 
@@ -88,27 +92,34 @@ public class UserSonServiceImpl implements UserSonService {
 
     @Override
     public UserSonTypeOutDto getUserTypeSon(Integer type) {
-        TimeQueryUtil.TimeQuery timeQuery = TimeQueryUtil.timeQuery(type);
+        TimeQueryUtil.TimeQuery timeQuery = TimeQueryUtil.timeQuery2(type);
         UserSonTypeOutDto dto = new UserSonTypeOutDto();
         PlayerRedisEntity playerId = ThreadLocalUserData.getUser();
         PlayerInDto playerInDto = new PlayerInDto();
         playerInDto.setStartTime(timeQuery.getStartTime());
         playerInDto.setEndTime(timeQuery.getEndTime());
         PlayerSubordinateSummaryOutDto playerSubordinateSummaryOutDto = referralBenefitMapper.getPlayerSubordinateSummary(playerInDto, playerId.getPlayerId(),"+"+playerId.getPlayerId());
-        LowerLevelTotalDataOutDto lowerLevelTotalDataOutDto = referralBenefitMapper.getLowerLevelTotalData(playerId.getAgentId(), playerId.getPlayerId());
+
+
         //充值人数
         dto.setAdd_people(playerSubordinateSummaryOutDto.getTotalSum());
         //首充人数
         dto.setFirst_add(playerSubordinateSummaryOutDto.getTotalRechargeSum());
         //直接下级
-        dto.setSon_1(lowerLevelTotalDataOutDto.getEffectivePlayerCount());
+        Long level1Count=brazilPlayerReferralInfoMapper.selectCount(
+                new LambdaQueryWrapper<BrazilPlayerReferralInfo>()
+                        .eq(BrazilPlayerReferralInfo::getParentPlayerId,playerId.getPlayerId())
+                        .eq(BrazilPlayerReferralInfo::getDeductStatus,false)
+                        .between(BrazilPlayerReferralInfo::getSumDate,timeQuery.getStartTime(),timeQuery.getEndTime())
+        );
+        dto.setSon_1(level1Count.intValue());
+        //所有下级充值
+        dto.setSon_add_money_all(playerSubordinateSummaryOutDto.getTotalRechargeAmount() != null ? playerSubordinateSummaryOutDto.getTotalRechargeAmount() : BigDecimal.ZERO);
+        //一级下级充值
+        dto.setSon1_add_money(playerSubordinateSummaryOutDto.getDirectRechargeAmount() != null ? playerSubordinateSummaryOutDto.getDirectRechargeAmount() : BigDecimal.ZERO);
+        BigDecimal commission = referralBenefitMapper.getCommission(ThreadLocalUserData.getUser().getPlayerId(),timeQuery.getStartTime(),timeQuery.getEndTime());
         //其他下级佣金
-        dto.setCommission(lowerLevelTotalDataOutDto.getOtherIncome() != null ? lowerLevelTotalDataOutDto.getOtherIncome() : BigDecimal.ZERO);
-        BigDecimal commission = referralBenefitMapper.getCommission(ThreadLocalUserData.getUser().getPlayerId());
-        //总佣金
-        dto.setSon_add_money_all(commission != null ? commission : BigDecimal.ZERO);
-        //直接下级佣金
-        dto.setSon1_add_money(commission != null ? commission : BigDecimal.ZERO);
+        dto.setCommission(commission != null ? commission : BigDecimal.ZERO);
         return dto;
     }
 

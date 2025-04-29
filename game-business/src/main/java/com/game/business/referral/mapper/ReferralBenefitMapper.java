@@ -90,7 +90,7 @@ public interface ReferralBenefitMapper {
 
     UserSonDto getSonAdd(@Param("son") List<Long> son, @Param("endTime") String endTime);
 
-    BigDecimal getCommission(@Param("playerId") Long playerId);
+    BigDecimal getCommission(@Param("playerId") Long playerId,String startDate,String endDate);
 
     List<UserSonDetailOutDto> querySonDetail(String startDate,String endDate,Long searchId,Long playerId);
 

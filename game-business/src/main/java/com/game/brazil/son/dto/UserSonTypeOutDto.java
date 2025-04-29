@@ -14,10 +14,10 @@ public class UserSonTypeOutDto {
     private Integer first_add = 0;
     //直接下级
     private Integer son_1 = 0;
-    //总佣金
-    private BigDecimal son_add_money_all = BigDecimal.ZERO;
-    //直接下级佣金
+    //充值金额,一级的
     private BigDecimal son1_add_money = BigDecimal.ZERO;
-    //其他佣金
+    //下级充值总额
+    private BigDecimal son_add_money_all = BigDecimal.ZERO;
+    //佣金
     private BigDecimal commission = BigDecimal.ZERO;
 }
