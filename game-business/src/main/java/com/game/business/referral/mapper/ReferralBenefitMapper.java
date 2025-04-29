@@ -63,7 +63,7 @@ public interface ReferralBenefitMapper {
 
     RechargeStatisticsSummaryOutDto getRechargeStatisticsSummary(@Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId);
 
-    PlayerSubordinateSummaryOutDto getPlayerSubordinateSummary(@Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId);
+    PlayerSubordinateSummaryOutDto getPlayerSubordinateSummary(@Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId,@Param("parentMatchId") String parentMatchId);
 
     ContributingUsersOutDtoSummary getPlayersSubordinateSummary(@Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId);
 
