@@ -99,7 +99,7 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         Map<String, WebConfigOutDto> map = webConfigService.webConfigList(agentId);
 
         gameBaseSetOutDto.getImage_other().setBoxButton("temp/menu1.642e743c87a6dceae024c8674c098c194224e754de6a5d51.gif");
-        gameBaseSetOutDto.getImage_other().setLogo(map.containsKey("WEB_LOGO")?map.get("WEB_LOGO").toString():"");
+        gameBaseSetOutDto.getImage_other().setLogo(map.containsKey("WEB_LOGO")?map.get("WEB_LOGO").getValue():"");
         gameBaseSetOutDto.getImage_other().setKefu("temp/instagram.5c91f943c28fcd5c37cfdd182f1cabbe9daa4fcf57019.gif");
         gameBaseSetOutDto.getImage_other().setTgKefu("temp/telegram.1311b4b148342ffeb72004c1a3a2ad0bf197bed1aae342.gif");
 
@@ -179,7 +179,7 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         gameBaseSetOutDto.getBase().setCoin_logo("PIX");
         gameBaseSetOutDto.getBase().setPoints_luck("0");
 
-        gameBaseSetOutDto.getBase().setScroll_text(map.containsKey("WEB_NOTICE")?map.get("WEB_NOTICE").toString():"");
+        gameBaseSetOutDto.getBase().setScroll_text(map.containsKey("WEB_NOTICE")?map.get("WEB_NOTICE").getValue().toString():"");
         //客服链接获取
         List<CustomerServiceConfiguration> configurationList=brazilCustomerServiceConfigurationMapper.selectList(
                 new LambdaQueryWrapper<CustomerServiceConfiguration>()

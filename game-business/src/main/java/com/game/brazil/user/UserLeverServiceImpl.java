@@ -210,6 +210,48 @@ public class UserLeverServiceImpl implements UserLeverService {
         return outDto;
     }
 
+    @Override
+    public UserLoginOutDto loginByToken(String token) {
+        if(StringUtils.isBlank(token)){
+            throw new ServiceBaseException("token is empty!");
+        }
+        String key = "FAST_LOGIN:TOKEN:"+token;
+        Object object=redisUtil.get(key);
+        if(object==null){
+            throw new ServiceBaseException("token is invaild!");
+        }
+
+        BrazilPlayerInfo playerInfo = brazilPlayerInfoMapper.selectById(object.toString());
+        if(playerInfo==null){
+            throw new ServiceBaseException("Player is not exist!");
+        }
+        //判断域名是否属于
+        if(playerInfo.getAgentId()!=ThreadLocalUserData.getAgent().getId()){
+            throw new ServiceBaseException("Player is not exist!");
+        }
+        //玩家账号状态校验
+        UserLoginUtils.verifyPlayerStatus(playerInfo);
+        //登录成功-删除token
+        redisUtil.del(key);
+        //记录玩家登录信息
+        BrazilPlayerLoginLogInfo loginLog = new BrazilPlayerLoginLogInfo();
+        loginLog.setPlayerId(playerInfo.getId());
+        loginLog.setLoginTime(LocalDateTime.now());
+        loginLog.setLoginIp(ThreadLocalUserData.getUserIp());
+        loginLog.setPlayerAccount(playerInfo.getCustId());
+        loginLog.setAgentId(playerInfo.getAgentId());
+        //生成玩家token
+        String authToken = UserLoginUtils.attachPlayerInfo(playerInfo, redisUtil, brazilPlayerInfoMapper);
+        //返回对象
+        UserLoginOutDto outDto = new UserLoginOutDto();
+        outDto.setToken(authToken);
+        loginLog.setLoginDomain(ThreadLocalUserData.getUserOrigin());
+        brazilPlayerLoginLogInfoMapper.insert(loginLog);
+        //更新玩家最后登录信息
+        brazilPlayerInfoMapper.updatePlayerLastLoginInfo(playerInfo.getId(), new Date(), ThreadLocalUserData.getUserIp(), loginLog.getDeviceId(), ThreadLocalUserData.getUserOrigin());
+        return outDto;
+    }
+
 
     @Override
     public String pointsLuck() {

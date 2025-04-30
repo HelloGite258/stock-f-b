@@ -14,6 +14,13 @@ public interface UserLeverService {
 
     UserLoginOutDto login(UserLoginDto dto);
 
+    /**
+     * 后台token快捷登录
+     * @param token
+     * @return
+     */
+    UserLoginOutDto loginByToken(String token);
+
     String pointsLuck();
 
     void bindSecurityPwd(UserSecurityPwdInDto userSecurityPwdInDto);

@@ -24,6 +24,14 @@ public class UserInfoController {
         return ProResult.success(playerLeverService.login(dto));
     }
 
+
+    @PassToken
+    @GetMapping("/login/loginByToken")
+    @ApiOperation(value = "玩家登录-快捷登录", notes = "玩家登录-快捷登录")
+    public ProResult<UserLoginOutDto> loginByToken(@RequestParam String token) {
+        return ProResult.success(playerLeverService.loginByToken(token));
+    }
+
     @PassToken
     @PostMapping("/login/regis")
     @ApiOperation(value = "玩家注册", notes = "玩家注册")
