@@ -5,6 +5,9 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.brazil.config.SystemConfigService;
 import com.game.brazil.game.dto.GiftOutDto;
 import com.game.brazil.user.dto.*;
+import com.game.business.webConfig.WebConfigService;
+import com.game.business.webConfig.dto.out.WebConfigOutDto;
+import com.game.business.webConfig.mapper.WebConfigMapper;
 import com.game.config.ThreadLocalUserData;
 import com.game.utils.StringUtils;
 import org.jeecg.modules.system.entity.brazil.BrazilCoinConfig;
@@ -19,6 +22,7 @@ import org.jeecg.modules.system.mapper.brazil.area.entity.CustomerServiceConfigu
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilAnnouncementConfigMapper;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilBannerChartConfigMapper;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilCustomerServiceConfigurationMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -26,6 +30,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class BaseWebConfigServiceImpl implements BaseWebConfigService {
@@ -48,6 +53,10 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
     private SystemConfigService systemConfigService;
     @Resource
     private BrazilCustomerServiceConfigurationMapper brazilCustomerServiceConfigurationMapper;
+    @Autowired
+    private WebConfigMapper webConfigMapper;
+    @Autowired
+    WebConfigService webConfigService;
 
     @Override
     public List<VipBottom> getVipBottom() {
@@ -86,8 +95,11 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
             gameBaseSetOutDto.getImage_pop().add(giftOutDto);
         });
 
+        //webconfig 获取网站配置
+        Map<String, WebConfigOutDto> map = webConfigService.webConfigList(agentId);
+
         gameBaseSetOutDto.getImage_other().setBoxButton("temp/menu1.642e743c87a6dceae024c8674c098c194224e754de6a5d51.gif");
-        gameBaseSetOutDto.getImage_other().setLogo("temp/logo2.91fe44479af4138f554a489761c6250077e88b9d856e9a79.png");
+        gameBaseSetOutDto.getImage_other().setLogo(map.containsKey("WEB_LOGO")?map.get("WEB_LOGO").toString():"");
         gameBaseSetOutDto.getImage_other().setKefu("temp/instagram.5c91f943c28fcd5c37cfdd182f1cabbe9daa4fcf57019.gif");
         gameBaseSetOutDto.getImage_other().setTgKefu("temp/telegram.1311b4b148342ffeb72004c1a3a2ad0bf197bed1aae342.gif");
 
@@ -102,12 +114,12 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
             gameBaseSetOutDto.getImage_home().add(giftOutDto);
         });
 
-        Announcement announcement = brazilAnnouncementConfigMapper.selectOne(new LambdaQueryWrapper<Announcement>()
+/*        Announcement announcement = brazilAnnouncementConfigMapper.selectOne(new LambdaQueryWrapper<Announcement>()
                 .eq(Announcement::getAgentId, ThreadLocalUserData.getAgent().getId())
                 .isNotNull(Announcement::getAnnouncementContent)
                 .eq(Announcement::getAnnouncementState, true)
                 .orderByAsc(Announcement::getActivitySort)
-                .last(" limit 1"));
+                .last(" limit 1"));*/
 
         BrazilPayBankLimitInfo limitInfo = brazilPayBankLimitMapper.selectOne(
                 new LambdaQueryWrapper<BrazilPayBankLimitInfo>()
@@ -166,7 +178,8 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         gameBaseSetOutDto.getBase().setAdd_reward_firstDepoist_list(addRewardFirstDepositList.toString());
         gameBaseSetOutDto.getBase().setCoin_logo("PIX");
         gameBaseSetOutDto.getBase().setPoints_luck("0");
-        gameBaseSetOutDto.getBase().setScroll_text(announcement != null && StringUtils.isNotBlank(announcement.getAnnouncementContent()) ? announcement.getAnnouncementContent() : "");
+
+        gameBaseSetOutDto.getBase().setScroll_text(map.containsKey("WEB_NOTICE")?map.get("WEB_NOTICE").toString():"");
         //客服链接获取
         List<CustomerServiceConfiguration> configurationList=brazilCustomerServiceConfigurationMapper.selectList(
                 new LambdaQueryWrapper<CustomerServiceConfiguration>()
