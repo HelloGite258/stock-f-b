@@ -303,7 +303,7 @@ public class UserLeverServiceImpl implements UserLeverService {
     @Override
     public void postTakeCard(TakeCardAddInDto takeCardAddInDto) {
         Long count = brazilPlayerAttachBankInfoMapper.selectCount(new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
-                .eq(BrazilPlayerAttachBankInfo::getPlayerId, ThreadLocalUserData.getUser().getAgentId()));
+                .eq(BrazilPlayerAttachBankInfo::getPlayerId, ThreadLocalUserData.getUser().getPlayerId()));
 
         if (count > 0) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1017);
