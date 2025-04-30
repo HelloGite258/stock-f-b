@@ -149,6 +149,7 @@ public class UserGameServiceImpl implements UserGameService {
                 new LambdaQueryWrapper<BrazilGameCarouseInfo>()
                         .eq(BrazilGameCarouseInfo::getAgentId, ThreadLocalUserData.getAgent().getId())
                         .eq(BrazilGameCarouseInfo::getActivityType, BaseConstants.CAROUSE_TYPE_INVITE)
+                        .eq(BrazilGameCarouseInfo::getAvailable, true)
                         .last(" limit 1 ")
         );
         if (info != null) {
