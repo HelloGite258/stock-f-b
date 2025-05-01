@@ -25,7 +25,6 @@ public class UserRegisDto {
     @NotBlank
     private String phone;
     //真实名称
-    @NotBlank
     private String true_name;
     //用户名
     @NotBlank

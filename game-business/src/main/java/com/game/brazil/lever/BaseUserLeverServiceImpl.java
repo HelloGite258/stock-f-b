@@ -159,7 +159,7 @@ public class BaseUserLeverServiceImpl implements BaseUserLeverService {
                             .eq(BrazilWelfareDeliveryLogsEntity::getAgentId, playerRedisEntity.getAgentId())
                             .eq(BrazilWelfareDeliveryLogsEntity::getStatus, 0)
                             .eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, WELFARE_TYPE_UPGRADE_REWARDS)
-                            .between(BrazilWelfareDeliveryLogsEntity::getStatisticalDate,beginDate,endDate)
+                            .between(BrazilWelfareDeliveryLogsEntity::getStatisticalDate,endDate,beginDate)
                             .last(" for update ")
             );
             if(list!=null&&list.size()>0){
