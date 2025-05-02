@@ -25,7 +25,7 @@ public class DeductConfigServiceImpl implements DeductConfigService{
     BrazilPlayerReferralInfoMapper brazilPlayerReferralInfoMapper;
 
     @Override
-    public Boolean processDeductConfigByRegister(Long agentId, Long playerId) {
+    public Boolean processDeductConfigByRegister(Long agentId,Long agentWorkerId, Long playerId) {
         //掉绑配置查询--先查玩家的
         BrazilDeductConfig playerDeductConfig = brazilDeductConfigMapper.selectOne(
                 new LambdaQueryWrapper<BrazilDeductConfig>()
@@ -42,18 +42,34 @@ public class DeductConfigServiceImpl implements DeductConfigService{
             registerNum=playerDeductConfig.getRegisterNum();
             registerDeduction=playerDeductConfig.getRegisterDeduction();
         }else{
-            //为空则查询代理的
-            BrazilDeductConfig agentDeductConfig = brazilDeductConfigMapper.selectOne(
+            //先查询业务员的
+            BrazilDeductConfig agentWorkerDeductConfig = brazilDeductConfigMapper.selectOne(
                     new LambdaQueryWrapper<BrazilDeductConfig>()
                             .eq(BrazilDeductConfig::getAgentId,agentId)
+                            .eq(BrazilDeductConfig::getAgentWorkerId,agentWorkerId)
                             .isNull(BrazilDeductConfig::getPlayerId)
             );
-            if(agentDeductConfig!=null&&agentDeductConfig.getModelType()!=0&&agentDeductConfig.getRegisterConfig()!=0){
-                modelType=agentDeductConfig.getModelType();
-                registerConfig=agentDeductConfig.getRegisterConfig();
-                registerNum=agentDeductConfig.getRegisterNum();
-                registerDeduction=agentDeductConfig.getRegisterDeduction();
+            if(agentWorkerDeductConfig!=null&&agentWorkerDeductConfig.getModelType()!=0&&agentWorkerDeductConfig.getRegisterConfig()!=0){
+                modelType=2;
+                registerConfig=agentWorkerDeductConfig.getRegisterConfig();
+                registerNum=agentWorkerDeductConfig.getRegisterNum();
+                registerDeduction=agentWorkerDeductConfig.getRegisterDeduction();
+            }else{
+                //为空则查询代理的
+                BrazilDeductConfig agentDeductConfig = brazilDeductConfigMapper.selectOne(
+                        new LambdaQueryWrapper<BrazilDeductConfig>()
+                                .eq(BrazilDeductConfig::getAgentId,agentId)
+                                .isNull(BrazilDeductConfig::getPlayerId)
+                );
+                if(agentDeductConfig!=null&&agentDeductConfig.getModelType()!=0&&agentDeductConfig.getRegisterConfig()!=0){
+                    modelType=agentDeductConfig.getModelType();
+                    registerConfig=agentDeductConfig.getRegisterConfig();
+                    registerNum=agentDeductConfig.getRegisterNum();
+                    registerDeduction=agentDeductConfig.getRegisterDeduction();
+                }
             }
+
+
         }
         //进行判断
         if(modelType!=0&&registerConfig!=0){

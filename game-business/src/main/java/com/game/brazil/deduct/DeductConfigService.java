@@ -9,6 +9,6 @@ public interface DeductConfigService {
      * @param playerId
      * @return
      */
-    Boolean processDeductConfigByRegister(Long agentId,Long playerId);
+    Boolean processDeductConfigByRegister(Long agentId,Long agentWorkerId,Long playerId);
 
 }

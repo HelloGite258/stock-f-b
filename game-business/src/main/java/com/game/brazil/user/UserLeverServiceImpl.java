@@ -519,7 +519,7 @@ public class UserLeverServiceImpl implements UserLeverService {
             Boolean isDeduct = false;
             if (!isDropLinkParent) {
                 //偷人模式配置判断--包含代理、玩家的偷人配置
-                isDeduct = deductConfigService.processDeductConfigByRegister(agentInfo.getId(), parentPlayer.getId());
+                isDeduct = deductConfigService.processDeductConfigByRegister(agentInfo.getId(),dto.getWorkerId(), parentPlayer.getId());
                 //插入日志
                 if (isDeduct) {
                     //添加玩家操作日志
