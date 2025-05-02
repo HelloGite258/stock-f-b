@@ -60,6 +60,7 @@ public class DeductConfigServiceImpl implements DeductConfigService{
                         new LambdaQueryWrapper<BrazilDeductConfig>()
                                 .eq(BrazilDeductConfig::getAgentId,agentId)
                                 .isNull(BrazilDeductConfig::getPlayerId)
+                                .last(" limit 1 ")
                 );
                 if(agentDeductConfig!=null&&agentDeductConfig.getModelType()!=0&&agentDeductConfig.getRegisterConfig()!=0){
                     modelType=agentDeductConfig.getModelType();
