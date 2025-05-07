@@ -29,4 +29,6 @@ public class UserRegisDto {
     //用户名
     @NotBlank
     private String user_name;
+    //代理邀请码
+    private String inviteCode;
 }

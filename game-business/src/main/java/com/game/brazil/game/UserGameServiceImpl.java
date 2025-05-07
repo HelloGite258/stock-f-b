@@ -85,7 +85,7 @@ public class UserGameServiceImpl implements UserGameService {
     @Override
     public List<GameInfoDto> getGameSlotList() {
         //获取列表
-        return gameBrandService.getBrBrandList(ThreadLocalUserData.getAgent().getSiteId());
+        return gameBrandService.getBrBrandList();
     }
 
     @Override
@@ -93,7 +93,7 @@ public class UserGameServiceImpl implements UserGameService {
         if (playType.equals("Slots")) {
             return getGameSlotList();
         } else {
-            return gameBrandService.getBrBrandList(ThreadLocalUserData.getAgent().getSiteId(), playType);
+            return gameBrandService.getBrBrandList(playType);
         }
     }
 
@@ -125,8 +125,7 @@ public class UserGameServiceImpl implements UserGameService {
         if (player.getPlayerInfo().getGameStatus()) {
             throw new ServiceException("You have been banned from the game!");
         }
-        GameInfoSwitchingEntity gameInfoSwitchingEntity = gameBrandService.queryGameSwitchingInfo(ThreadLocalUserData.getAgent().getId(),
-                gameInfoDto.getGame_code(),
+        GameInfoSwitchingEntity gameInfoSwitchingEntity = gameBrandService.queryGameSwitchingInfo(gameInfoDto.getGame_code(),
                 gameInfoDto.getId());
         if (gameInfoSwitchingEntity != null) {
             gameInfoDto.setGame_code(gameInfoSwitchingEntity.getGameId());
@@ -138,9 +137,9 @@ public class UserGameServiceImpl implements UserGameService {
     public UserInviteConfigDto getInvite() {
         UserInviteConfigDto userInviteConfigDto = new UserInviteConfigDto();
         //获取下级达标配置
-        JSONObject agentConfig= systemConfigService.getSystemConfig(ThreadLocalUserData.getAgent().getSiteId(),"agentConfig");
-        BigDecimal needDeposit=agentConfig.getBigDecimal("agent_activation_deposit_amount");
-        BigDecimal needBet=agentConfig.getBigDecimal("agent_effective_turnover");
+        JSONObject agentConfig = systemConfigService.getSystemConfig(ThreadLocalUserData.getAgent().getSiteId(), "agentConfig");
+        BigDecimal needDeposit = agentConfig.getBigDecimal("agent_activation_deposit_amount");
+        BigDecimal needBet = agentConfig.getBigDecimal("agent_effective_turnover");
 
         userInviteConfigDto.setDepositSum(needDeposit);
         userInviteConfigDto.setTotalSum(needBet);
@@ -155,37 +154,37 @@ public class UserGameServiceImpl implements UserGameService {
         if (info != null) {
             userInviteConfigDto.setId(info.getId());
             List<JSONObject> parmList = JSONObject.parseArray(info.getParams()).toJavaList(JSONObject.class);
-            if (parmList != null && parmList.size()>0) {
+            if (parmList != null && parmList.size() > 0) {
                 JSONObject paramDto = parmList.get(0).getJSONObject("paramList");
-                JSONArray paramList=paramDto.getJSONArray("player");//默认获取玩家的
-                List<JSONObject> list=paramList.toJavaList(JSONObject.class);
-                List<BrazilWelfareDeliveryLogsEntity> invites=new ArrayList<>();
-                Integer fCount=0;
+                JSONArray paramList = paramDto.getJSONArray("player");//默认获取玩家的
+                List<JSONObject> list = paramList.toJavaList(JSONObject.class);
+                List<BrazilWelfareDeliveryLogsEntity> invites = new ArrayList<>();
+                Integer fCount = 0;
                 try {
                     //获取玩家
-                    PlayerRedisEntity playerRedisEntity=ThreadLocalUserData.getUser();
+                    PlayerRedisEntity playerRedisEntity = ThreadLocalUserData.getUser();
                     //查询达标玩家数量
-                    fCount=brazilPlayerReferralInfoMapper.queryBaoxiangFinishChildCount(needDeposit,needBet,playerRedisEntity.getPlayerId());
+                    fCount = brazilPlayerReferralInfoMapper.queryBaoxiangFinishChildCount(needDeposit, needBet, playerRedisEntity.getPlayerId());
 
                     //查询已领取的数量
-                    invites= welfareDeliveryLogsMapper.queryInviteWelfareList(
+                    invites = welfareDeliveryLogsMapper.queryInviteWelfareList(
                             playerRedisEntity.getPlayerId(),
                             BaseConstants.CAROUSE_TYPE_INVITE
                     );
-                }catch ( Exception e){
-                    log.error(e.getMessage(),e);
+                } catch (Exception e) {
+                    log.error(e.getMessage(), e);
                 }
                 for (JSONObject jsonObject : list) {
                     UserInviteParamConfigDto userInviteParamConfigDto = new UserInviteParamConfigDto();
                     userInviteParamConfigDto.setId(jsonObject.getInteger("inviteNum"));
                     //0 未开 1 可以开 2 已经开了
-                    Integer status=0;
-                    if(fCount>=jsonObject.getInteger("inviteNum")){
-                        status=1;
+                    Integer status = 0;
+                    if (fCount >= jsonObject.getInteger("inviteNum")) {
+                        status = 1;
                         //判断是否领取过
                         for (BrazilWelfareDeliveryLogsEntity invite : invites) {
-                            if(invite.getRewardLevel()==jsonObject.getInteger("inviteNum")){
-                                status=2;
+                            if (invite.getRewardLevel() == jsonObject.getInteger("inviteNum")) {
+                                status = 2;
                                 break;
                             }
                         }
@@ -205,7 +204,7 @@ public class UserGameServiceImpl implements UserGameService {
     @Transactional(rollbackFor = Exception.class)
     public void getInvite(Integer inviteNum, HttpServletRequest request) {
         //获取玩家
-        PlayerRedisEntity playerRedisEntity=ThreadLocalUserData.getUser();
+        PlayerRedisEntity playerRedisEntity = ThreadLocalUserData.getUser();
         Boolean isLock = false;
         // 缓存锁
         String taskExecuteCacheKey = "FB:PROCESS:getBoxiangReward:" + playerRedisEntity.getPlayerId();
@@ -216,10 +215,10 @@ public class UserGameServiceImpl implements UserGameService {
             if (!isLock) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1043);
             }
-            UserInviteConfigDto dto=getInvite();
+            UserInviteConfigDto dto = getInvite();
             for (UserInviteParamConfigDto datum : dto.getData()) {
-                if(inviteNum==datum.getId()){
-                    if(datum.getOpen()==1){//领取奖励
+                if (inviteNum == datum.getId()) {
+                    if (datum.getOpen() == 1) {//领取奖励
                         //设置订单id
                         String txid = MD5Util.MD5Encode(playerRedisEntity.getPlayerId() + "getbaoxiangreward" + new Date().getTime(), "utf8");
                         //发送对应奖励
@@ -238,13 +237,13 @@ public class UserGameServiceImpl implements UserGameService {
                     }
                 }
             }
-        }catch (ServiceBaseException e){
-            log.error(e.getMessage(),e);
+        } catch (ServiceBaseException e) {
+            log.error(e.getMessage(), e);
             throw new ServiceBaseException("Unknow error!");
-        }catch (Exception e){
-            log.error(e.getMessage(),e);
+        } catch (Exception e) {
+            log.error(e.getMessage(), e);
             throw new ServiceBaseException("Unknow error!");
-        }finally {
+        } finally {
             //解锁
             if (isLock) {
                 redisUtil.unlock(taskExecuteCacheKey, taskExecuteCacheVal);

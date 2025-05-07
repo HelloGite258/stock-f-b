@@ -24,6 +24,7 @@ import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.entity.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
+import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilAgentInfoMapper;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -81,6 +82,9 @@ public class UserLeverServiceImpl implements UserLeverService {
     DeductConfigService deductConfigService;
     @Resource
     BrazilAgentGameDomainNameBaseMapper brazilAgentGameDomainNameBaseMapper;
+
+    @Resource
+    BrazilAgentInfoMapper brazilAgentInfoMapper;
 
     @Autowired(required = false) // 这个可以解决idea报错
     @Qualifier("restTemplate") // 表示根据名称来找bean
@@ -443,6 +447,13 @@ public class UserLeverServiceImpl implements UserLeverService {
         playerInfoData.setAreaId(agentInfo.getAreaId());
         playerInfoData.setAreaCode(agentInfo.getAreaCode());
         playerInfoData.setAgentId(agentInfo.getId());
+        if (StringUtils.isNotBlank(dto.getInviteCode())) {
+            AgentInfo agentInfo1 = brazilAgentInfoMapper.selectOne(new LambdaQueryWrapper<AgentInfo>()
+                    .eq(AgentInfo::getInviteCode, dto.getInviteCode()));
+            if (agentInfo1 != null) {
+                playerInfoData.setAgentId(agentInfo1.getId());
+            }
+        }
         playerInfoData.setSiteId(agentInfo.getSiteId());
         playerInfoData.setRegisterIp(ThreadLocalUserData.getUserIp());
         playerInfoData.setLastLoginIp(ThreadLocalUserData.getUserIp());
