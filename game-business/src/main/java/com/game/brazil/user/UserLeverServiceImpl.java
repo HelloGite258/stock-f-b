@@ -29,6 +29,7 @@ import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
@@ -383,6 +384,7 @@ public class UserLeverServiceImpl implements UserLeverService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public UserLoginOutDto regis(UserRegisDto dto) {
         if (dto != null && StringUtils.isNotBlank(dto.getPhone())) {
             dto.setPhone(dto.getPhone().replace(" ", ""));
@@ -596,7 +598,7 @@ public class UserLeverServiceImpl implements UserLeverService {
         loginLog.setLoginDomain(ThreadLocalUserData.getUserOrigin());
         brazilPlayerLoginLogInfoMapper.insert(loginLog);
         //生成玩家token
-        return new UserLoginOutDto().setToken(UserLoginUtils.attachPlayerInfo(brazilPlayerInfoMapper.queryByVcustId(agentInfo.getId() + "_" + playerAccount), redisUtil, brazilPlayerInfoMapper));
+        return new UserLoginOutDto().setToken(UserLoginUtils.attachPlayerInfo(brazilPlayerInfoMapper.queryByVcustId(playerInfoData.getSiteId() + "_" + playerAccount), redisUtil, brazilPlayerInfoMapper));
     }
 
     @Override
