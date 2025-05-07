@@ -176,7 +176,7 @@ public class UserSonServiceImpl implements UserSonService {
             //获取代理待领取佣金记录
             List<BrazilWelfareDeliveryLogsEntity> welfareDeliveryLogsEntityList = brazilWelfareDeliveryLogsMapper.selectList(
                     new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
-                            .eq(BrazilWelfareDeliveryLogsEntity::getAgentId, playerRedisEntity.getAgent())
+                            .eq(BrazilWelfareDeliveryLogsEntity::getAgentId, playerRedisEntity.getAgentId())
                             .eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, playerRedisEntity.getPlayerId())
                             .eq(BrazilWelfareDeliveryLogsEntity::getStatus, 0)
                             .eq(BrazilWelfareDeliveryLogsEntity::getOrderStatus, true)

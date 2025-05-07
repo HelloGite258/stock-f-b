@@ -208,7 +208,7 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
     public List<NoticeDto> postGameBaseSet() {
         List<NoticeDto> noticeDtoList = new ArrayList<>();
         List<Announcement> list = brazilAnnouncementConfigMapper.selectList(new LambdaQueryWrapper<Announcement>()
-                .eq(Announcement::getAgentId, ThreadLocalUserData.getAgent().getId())
+                .eq(Announcement::getAgentId, ThreadLocalUserData.getAgent().getSiteId())
                 .isNotNull(Announcement::getAnnouncementContent)
                 .eq(Announcement::getAnnouncementState, true)
                 .orderByAsc(Announcement::getActivitySort)

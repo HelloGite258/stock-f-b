@@ -137,7 +137,7 @@ public class UserLeverServiceImpl implements UserLeverService {
         UserLoginUtils.verifyAgentStatus(agentInfo);
         //获取玩家
         String playerAccount = dto.getUser_name().replaceAll(" ", "").toLowerCase(Locale.ROOT);
-        String account = agentInfo.getId() + "_" + playerAccount;
+        String account = agentInfo.getSiteId() + "_" + playerAccount;
 
         BrazilPlayerInfo playerInfo = brazilPlayerInfoMapper.queryByVcustId(account);
         if (playerInfo == null) {
@@ -229,7 +229,7 @@ public class UserLeverServiceImpl implements UserLeverService {
             throw new ServiceBaseException("Player is not exist!");
         }
         //判断域名是否属于
-        if(playerInfo.getAgentId()!=ThreadLocalUserData.getAgent().getId()){
+        if(playerInfo.getSiteId()!=ThreadLocalUserData.getAgent().getSiteId()){
             throw new ServiceBaseException("Player is not exist!");
         }
         //玩家账号状态校验
@@ -422,8 +422,7 @@ public class UserLeverServiceImpl implements UserLeverService {
             //获取推荐人信息
             parentPlayer = brazilPlayerInfoMapper.selectOne(
                     new LambdaQueryWrapper<BrazilPlayerInfo>()
-                            .eq(BrazilPlayerInfo::getId, referralCode)
-                            .eq(BrazilPlayerInfo::getAgentId, agentInfo.getId()));
+                            .eq(BrazilPlayerInfo::getId, referralCode));
             if (parentPlayer == null) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
             }
@@ -431,7 +430,7 @@ public class UserLeverServiceImpl implements UserLeverService {
         // 用户账号去除空格
         dto.setUser_name(dto.getUser_name().replaceAll(" ", ""));
         // 判断玩家账号是否重复
-        checkPlayerAccount(dto.getUser_name(), agentInfo.getId());
+        checkPlayerAccount(dto.getUser_name(), agentInfo.getSiteId());
         // 生成玩家账号
         BrazilPlayerInfo playerInfoData = new BrazilPlayerInfo();
         playerInfoData.setAccountId((agentInfo.getAreaCode() + UUID.randomUUID().toString().replaceAll("-", "")).substring(0, 10).toLowerCase(Locale.ROOT));
@@ -444,6 +443,7 @@ public class UserLeverServiceImpl implements UserLeverService {
         playerInfoData.setAreaId(agentInfo.getAreaId());
         playerInfoData.setAreaCode(agentInfo.getAreaCode());
         playerInfoData.setAgentId(agentInfo.getId());
+        playerInfoData.setSiteId(agentInfo.getSiteId());
         playerInfoData.setRegisterIp(ThreadLocalUserData.getUserIp());
         playerInfoData.setLastLoginIp(ThreadLocalUserData.getUserIp());
         playerInfoData.setLastLoginTime(new Date());
