@@ -85,7 +85,7 @@ public class UserGameServiceImpl implements UserGameService {
     @Override
     public List<GameInfoDto> getGameSlotList() {
         //获取列表
-        return gameBrandService.getBrBrandList(ThreadLocalUserData.getAgent().getId());
+        return gameBrandService.getBrBrandList(ThreadLocalUserData.getAgent().getSiteId());
     }
 
     @Override
@@ -93,7 +93,7 @@ public class UserGameServiceImpl implements UserGameService {
         if (playType.equals("Slots")) {
             return getGameSlotList();
         } else {
-            return gameBrandService.getBrBrandList(ThreadLocalUserData.getAgent().getId(), playType);
+            return gameBrandService.getBrBrandList(ThreadLocalUserData.getAgent().getSiteId(), playType);
         }
     }
 
@@ -101,7 +101,7 @@ public class UserGameServiceImpl implements UserGameService {
     public List<GiftOutDto> getGift() {
         List<GiftOutDto> list = new ArrayList<>();
         List<BrazilGameCarouseInfo> bannerChartConfigs = gameCarouseInfoMapper.selectList(new LambdaQueryWrapper<BrazilGameCarouseInfo>()
-                .eq(BrazilGameCarouseInfo::getAgentId, ThreadLocalUserData.getAgent().getId())
+                .eq(BrazilGameCarouseInfo::getAgentId, ThreadLocalUserData.getAgent().getSiteId())
                 .eq(BrazilGameCarouseInfo::getAvailable, true)
                 .orderByAsc(BrazilGameCarouseInfo::getSort));
         if (bannerChartConfigs != null && !bannerChartConfigs.isEmpty()) {
@@ -138,7 +138,7 @@ public class UserGameServiceImpl implements UserGameService {
     public UserInviteConfigDto getInvite() {
         UserInviteConfigDto userInviteConfigDto = new UserInviteConfigDto();
         //获取下级达标配置
-        JSONObject agentConfig= systemConfigService.getSystemConfig(ThreadLocalUserData.getAgent().getId(),"agentConfig");
+        JSONObject agentConfig= systemConfigService.getSystemConfig(ThreadLocalUserData.getAgent().getSiteId(),"agentConfig");
         BigDecimal needDeposit=agentConfig.getBigDecimal("agent_activation_deposit_amount");
         BigDecimal needBet=agentConfig.getBigDecimal("agent_effective_turnover");
 
@@ -147,7 +147,7 @@ public class UserGameServiceImpl implements UserGameService {
         //获取活动配置
         BrazilGameCarouseInfo info = gameCarouseInfoMapper.selectOne(
                 new LambdaQueryWrapper<BrazilGameCarouseInfo>()
-                        .eq(BrazilGameCarouseInfo::getAgentId, ThreadLocalUserData.getAgent().getId())
+                        .eq(BrazilGameCarouseInfo::getAgentId, ThreadLocalUserData.getAgent().getSiteId())
                         .eq(BrazilGameCarouseInfo::getActivityType, BaseConstants.CAROUSE_TYPE_INVITE)
                         .eq(BrazilGameCarouseInfo::getAvailable, true)
                         .last(" limit 1 ")

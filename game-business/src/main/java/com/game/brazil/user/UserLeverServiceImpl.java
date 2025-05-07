@@ -79,6 +79,8 @@ public class UserLeverServiceImpl implements UserLeverService {
     private BrazilUserBindPlayerInfoMapper brazilUserBindPlayerInfoMapper;
     @Resource
     DeductConfigService deductConfigService;
+    @Resource
+    BrazilAgentGameDomainNameBaseMapper brazilAgentGameDomainNameBaseMapper;
 
     @Autowired(required = false) // 这个可以解决idea报错
     @Qualifier("restTemplate") // 表示根据名称来找bean
@@ -127,8 +129,9 @@ public class UserLeverServiceImpl implements UserLeverService {
     @Override
     public UserLoginOutDto login(UserLoginDto dto) {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
+        Long siteId=ThreadLocalUserData.getAgent().getSiteId();
         //获取系统配置
-        JSONObject baseConfig = systemConfigService.getSystemConfig(agentInfo.getId(), "baseConfig");
+        JSONObject baseConfig = systemConfigService.getSystemConfig(siteId, "baseConfig");
         Integer wrongLoginConfig = baseConfig.getInteger("wrong_password_limit");
         // 代理账号状态校验
         UserLoginUtils.verifyAgentStatus(agentInfo);
@@ -139,7 +142,7 @@ public class UserLeverServiceImpl implements UserLeverService {
         BrazilPlayerInfo playerInfo = brazilPlayerInfoMapper.queryByVcustId(account);
         if (playerInfo == null) {
             //获取配置区号
-            Map<String, WebConfigOutDto> map = webConfigService.webConfigList(agentInfo.getId());
+            Map<String, WebConfigOutDto> map = webConfigService.webConfigList(siteId);
             if (map == null || !map.containsKey("WEB_PHONE_PREFIX")) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
             }
@@ -395,7 +398,7 @@ public class UserLeverServiceImpl implements UserLeverService {
         PlayerLoginUtils.verifyAgentStatus(agentInfo);
         //注册ip最大数校验
         //获取系统配置
-        JSONObject baseConfig = systemConfigService.getSystemConfig(agentInfo.getId());
+        JSONObject baseConfig = systemConfigService.getSystemConfig(agentInfo.getSiteId());
         Integer ipRegisterLimit = baseConfig.getJSONObject("baseConfig").getInteger("ip_register_limit");
         if (ipRegisterLimit != null && ipRegisterLimit > 0) {
             //记录下当前输入的账号已被限制、预防换ip继续注册
@@ -465,6 +468,39 @@ public class UserLeverServiceImpl implements UserLeverService {
             //获取上级是否有绑定业务员id
             playerInfoData.setWorkerId(parentPlayer.getWorkerId());
         }
+        //代理掉链接 判断
+        JSONObject agentConfig = baseConfig.getJSONObject("agentConfig");
+        //掉链接 概率
+        Integer drop_link_rate = agentConfig.getInteger("drop_link_rate");
+        //每日掉链接 人数  大于该值 不掉链接
+        Integer daily_agent_drop_link_count = agentConfig.getInteger("daily_agent_drop_link_count");
+        if (daily_agent_drop_link_count != null && daily_agent_drop_link_count > 0) {
+            //获取该上级玩家今日掉链接数量
+            String dropLinkNumKey = PLAYER_REFERRAL_DROP_LINK_NUM_CACHE + TimeUtils.dateToStr2(new Date()) + ":" + playerInfoData.getAgentId();
+            Object dropLinkObj = redisUtil.get(dropLinkNumKey);
+            Integer dropLinkNum = 0;
+            if (dropLinkObj != null) {
+                dropLinkNum = (Integer) dropLinkObj;
+            }
+            if (dropLinkNum < daily_agent_drop_link_count) {
+                //获取随机数  判断是否掉链接
+                Random random = new Random();
+                int number = random.nextInt(101);
+                if (number < drop_link_rate) {
+                    parentPlayer = null;
+                    playerInfoData.setAgentId(brazilAgentGameDomainNameBaseMapper.queryDefaultAgentIdLong(agentInfo.getSiteId()));
+                    dropLinkNum++;
+                    redisUtil.set(dropLinkNumKey, dropLinkNum, (3600 * 24l));
+                    //添加玩家操作日志
+                    String opNotes = String.format("渠道掉链接，渠道id->%s", playerInfoData.getAgentId());
+                    brazilOperatePlayerLogInfoService.createOperatePlayerLog(
+                            playerInfoData.getId(),
+                            "系统",
+                            opNotes,
+                            BaseConstants.OP_PLAYER_LOG_AUTO_DROP_LINK);
+                }
+            }
+        }
         brazilPlayerInfoMapper.insert(playerInfoData);
 
 
@@ -474,42 +510,6 @@ public class UserLeverServiceImpl implements UserLeverService {
         data.setMoney(BigDecimal.ZERO);
         data.setRewardMoney(BigDecimal.ZERO);
         brazilPlayerWalletInfoMapper.insert(data);
-        //代理掉链接 判断
-        JSONObject agentConfig = baseConfig.getJSONObject("agentConfig");
-
-        //如果邀请码为空-则获取redis缓存 判断是否存在第一次进入时的邀请码
-        if (parentPlayer!=null) {
-            //掉链接 概率
-            Integer drop_link_rate = agentConfig.getInteger("drop_link_rate");
-            //每日掉链接 人数  大于该值 不掉链接
-            Integer daily_agent_drop_link_count = agentConfig.getInteger("daily_agent_drop_link_count");
-            if (daily_agent_drop_link_count != null && daily_agent_drop_link_count > 0) {
-                //获取该上级玩家今日掉链接数量
-                String dropLinkNumKey = PLAYER_REFERRAL_DROP_LINK_NUM_CACHE + TimeUtils.dateToStr2(new Date()) + ":" + dto.getFather1();
-                Object dropLinkObj = redisUtil.get(dropLinkNumKey);
-                Integer dropLinkNum = 0;
-                if (dropLinkObj != null) {
-                    dropLinkNum = (Integer) dropLinkObj;
-                }
-                if (dropLinkNum < daily_agent_drop_link_count) {
-                    //获取随机数  判断是否掉链接
-                    Random random = new Random();
-                    int number = random.nextInt(101);
-                    if (number < drop_link_rate) {
-                        parentPlayer = null;
-                        dropLinkNum++;
-                        redisUtil.set(dropLinkNumKey, dropLinkNum, (3600 * 24l));
-                        //添加玩家操作日志
-                        String opNotes = String.format("代理掉链接，上级id->%s", dto.getFather1());
-                        brazilOperatePlayerLogInfoService.createOperatePlayerLog(
-                                playerInfoData.getId(),
-                                "系统",
-                                opNotes,
-                                BaseConstants.OP_PLAYER_LOG_AUTO_DROP_LINK);
-                    }
-                }
-            }
-        }
 
         // 生成转介信息
         if (parentPlayer != null) {

@@ -70,7 +70,7 @@ public class BaseUserLeverServiceImpl implements BaseUserLeverService {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         List<BrazilPlayerVipInfo> vipInfo = brazilPlayerVipInfoMapper.selectList(
                 new LambdaQueryWrapper<BrazilPlayerVipInfo>()
-                        .eq(BrazilPlayerVipInfo::getAgentId, player.getAgentId()));
+                        .eq(BrazilPlayerVipInfo::getAgentId, ThreadLocalUserData.getAgent().getSiteId()));
         Integer vipLever;
         if (player.getPlayerInfo().getStatus() != null) {
             vipLever = player.getPlayerInfo().getStatus() + 1;
@@ -166,7 +166,7 @@ public class BaseUserLeverServiceImpl implements BaseUserLeverService {
                 //获取vip信息
                 BrazilPlayerVipInfo vipInfo=brazilPlayerVipInfoMapper.selectOne(
                         new LambdaQueryWrapper<BrazilPlayerVipInfo>()
-                                .eq(BrazilPlayerVipInfo::getAgentId, playerRedisEntity.getAgentId())
+                                .eq(BrazilPlayerVipInfo::getAgentId,ThreadLocalUserData.getAgent().getSiteId())
                                 .eq(BrazilPlayerVipInfo::getVipLevel,playerRedisEntity.getPlayerInfo().getStatus())
                                 .last("limit 1")
                 );
@@ -270,7 +270,7 @@ public class BaseUserLeverServiceImpl implements BaseUserLeverService {
             //获取所有vip
             List<BrazilPlayerVipInfo> vipInfo = brazilPlayerVipInfoMapper.selectList(
                     new LambdaQueryWrapper<BrazilPlayerVipInfo>()
-                            .eq(BrazilPlayerVipInfo::getAgentId, playerRedisEntity.getAgentId()));
+                            .eq(BrazilPlayerVipInfo::getAgentId, ThreadLocalUserData.getAgent().getSiteId()));
             BigDecimal needDepositTotal=BigDecimal.ZERO;
             BigDecimal needBetTotal=BigDecimal.ZERO;
             Integer nextLevel=0;

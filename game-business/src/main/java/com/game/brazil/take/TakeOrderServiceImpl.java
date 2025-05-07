@@ -153,7 +153,7 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         }
         // 限额判断
         //获取系统配置-最低提现
-        JSONObject baseConfig = systemConfigService.getSystemConfig(playerInfo.getAgentId(), "baseConfig");
+        JSONObject baseConfig = systemConfigService.getSystemConfig(ThreadLocalUserData.getAgent().getSiteId(), "baseConfig");
         BigDecimal minWithdrawAmount = baseConfig.getBigDecimal("min_withdraw_amount");
         if (minWithdrawAmount != null && takeWithdrawalOrderInDto.getTake_money().compareTo(minWithdrawAmount) < 0) {
             throw new ServiceBaseException("The withdrawal amount cannot be less than " + minWithdrawAmount);
@@ -161,7 +161,7 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         // 获取玩家vip等级配置信息
         BrazilPlayerVipInfo brazilPlayerVipInfo = brazilPlayerVipInfoMapper.selectOne(new LambdaQueryWrapper<BrazilPlayerVipInfo>()
                 .le(BrazilPlayerVipInfo::getVipLevel, playerInfo.getStatus())
-                .eq(BrazilPlayerVipInfo::getAgentId, player.getAgentId())
+                .eq(BrazilPlayerVipInfo::getAgentId, ThreadLocalUserData.getAgent().getSiteId())
                 .last(" LIMIT 1"));
         if (brazilPlayerVipInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1048);
@@ -241,7 +241,7 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         QueryDwDetailInfoOutDto bankWithdrawalOrder = createBankWithdrawalOrder(takeWithdrawalOrderInDto, playerInfo, brazilPlayerVipInfo, outDto, txId);
         //订单推送
         bankWithdrawalOrder.setAgentId(player.getAgentId());
-        commonService.pushOrder(bankWithdrawalOrder);
+        //commonService.pushOrder(bankWithdrawalOrder);
     }
 
     @Override

@@ -9,7 +9,6 @@ import com.game.business.webConfig.WebConfigService;
 import com.game.business.webConfig.dto.out.WebConfigOutDto;
 import com.game.business.webConfig.mapper.WebConfigMapper;
 import com.game.config.ThreadLocalUserData;
-import com.game.utils.StringUtils;
 import org.jeecg.modules.system.entity.brazil.BrazilCoinConfig;
 import org.jeecg.modules.system.entity.brazil.BrazilPayBankLimitInfo;
 import org.jeecg.modules.system.entity.brazil.GameBrandEntity;
@@ -65,10 +64,10 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
 
     @Override
     public GameBaseSetOutDto getGameBaseSet() {
-        Long agentId = ThreadLocalUserData.getAgent().getId();
+        Long siteId = ThreadLocalUserData.getAgent().getSiteId();
         GameBaseSetOutDto gameBaseSetOutDto = new GameBaseSetOutDto();
         List<BannerChartConfig> bannerChartConfigs = brazilBannerChartConfigMapper.selectList(new LambdaQueryWrapper<BannerChartConfig>()
-                .eq(BannerChartConfig::getAgentId, agentId)
+                .eq(BannerChartConfig::getAgentId, siteId)
                 .orderByAsc(BannerChartConfig::getActivitySort));
         bannerChartConfigs.forEach(config -> {
             GiftOutDto giftOutDto = new GiftOutDto();
@@ -81,7 +80,7 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
 
         });
         List<Announcement> announcementList = brazilAnnouncementConfigMapper.selectList(new LambdaQueryWrapper<Announcement>()
-                .eq(Announcement::getAgentId, agentId)
+                .eq(Announcement::getAgentId, siteId)
                 .isNotNull(Announcement::getActivityImg)
                 .eq(Announcement::getAnnouncementState, true)
                 .orderByAsc(Announcement::getActivitySort));
@@ -96,7 +95,7 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         });
 
         //webconfig 获取网站配置
-        Map<String, WebConfigOutDto> map = webConfigService.webConfigList(agentId);
+        Map<String, WebConfigOutDto> map = webConfigService.webConfigList(siteId);
 
         gameBaseSetOutDto.getImage_other().setBoxButton("temp/menu1.642e743c87a6dceae024c8674c098c194224e754de6a5d51.gif");
         gameBaseSetOutDto.getImage_other().setLogo(map.containsKey("WEB_LOGO")?map.get("WEB_LOGO").getValue():"");
@@ -104,7 +103,7 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         gameBaseSetOutDto.getImage_other().setTgKefu("temp/telegram.1311b4b148342ffeb72004c1a3a2ad0bf197bed1aae342.gif");
 
         List<GameBrandEntity> gameBrandEntities = gameBrandMapper.selectList(new LambdaQueryWrapper<GameBrandEntity>()
-                .eq(GameBrandEntity::getAgentId, agentId)
+                .eq(GameBrandEntity::getAgentId, siteId)
                 .eq(GameBrandEntity::getAvailable, true));
         gameBrandEntities.forEach(gameBrandEntity -> {
             GiftOutDto giftOutDto = new GiftOutDto();
@@ -123,7 +122,7 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
 
         BrazilPayBankLimitInfo limitInfo = brazilPayBankLimitMapper.selectOne(
                 new LambdaQueryWrapper<BrazilPayBankLimitInfo>()
-                        .eq(BrazilPayBankLimitInfo::getAgentId, agentId)
+                        .eq(BrazilPayBankLimitInfo::getAgentId, siteId)
                         .eq(BrazilPayBankLimitInfo::getLimitType, 1));
 
         if (limitInfo != null) {
@@ -134,13 +133,13 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         }
         List<BrazilCoinConfig> list = brazilCoinConfigMapper.selectList(new LambdaQueryWrapper<BrazilCoinConfig>()
                 .select(BrazilCoinConfig::getAmount,BrazilCoinConfig::getReward)
-                .eq(BrazilCoinConfig::getAgentId, agentId)
+                .eq(BrazilCoinConfig::getAgentId, siteId)
                 .eq(BrazilCoinConfig::getOpenStatus, true)
                 .orderByAsc(BrazilCoinConfig::getAmount));
         StringBuilder addList = new StringBuilder("[");
         StringBuilder addRewardList = new StringBuilder("[");
         StringBuilder addRewardFirstDepositList = new StringBuilder("[");
-        JSONObject config=systemConfigService.getSystemConfig(agentId);
+        JSONObject config=systemConfigService.getSystemConfig(siteId);
         if (list != null && !list.isEmpty()) {
             //获取首充奖励配置
             //获取参数配置
@@ -183,7 +182,7 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         //客服链接获取
         List<CustomerServiceConfiguration> configurationList=brazilCustomerServiceConfigurationMapper.selectList(
                 new LambdaQueryWrapper<CustomerServiceConfiguration>()
-                        .eq(CustomerServiceConfiguration::getAgentId,agentId)
+                        .eq(CustomerServiceConfiguration::getAgentId, siteId)
         );
         for (CustomerServiceConfiguration configuration : configurationList) {
             if(configuration.getCustomerType().equals("Telegram")){

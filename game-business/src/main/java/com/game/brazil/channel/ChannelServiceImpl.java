@@ -61,7 +61,9 @@ public class ChannelServiceImpl implements ChannelService {
     @Override
     public List<ChannelOutDto> addOrder() {
         List<ChannelOutDto> channelDtoList = new ArrayList<>();
-        List<BrazilPayChannelInfo> brazilPayChannelInfos = brazilPayChannelInfoMapper.selectList(new LambdaQueryWrapper<BrazilPayChannelInfo>().eq(BrazilPayChannelInfo::getAgentId, ThreadLocalUserData.getAgent().getId()).eq(BrazilPayChannelInfo::getDepositAvailable, true));
+        List<BrazilPayChannelInfo> brazilPayChannelInfos = brazilPayChannelInfoMapper.selectList(
+                new LambdaQueryWrapper<BrazilPayChannelInfo>().eq(BrazilPayChannelInfo::getAgentId, ThreadLocalUserData.getAgent().getSiteId()).eq(BrazilPayChannelInfo::getDepositAvailable, true)
+        );
 
         brazilPayChannelInfos.forEach(channelInfo -> {
             ChannelOutDto channelDto = new ChannelOutDto();
@@ -92,6 +94,7 @@ public class ChannelServiceImpl implements ChannelService {
             if (!isLock) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1043);
             }
+            Long siteId=ThreadLocalUserData.getAgent().getSiteId();
 
             // 校验充值金额必须大于0
             if (channelInDto.getMoney().compareTo(BigDecimal.ZERO) < 1) {
@@ -99,7 +102,7 @@ public class ChannelServiceImpl implements ChannelService {
             }
 
             // 限额判断
-            BrazilPayBankLimitInfo limitInfo = bankInfoService.queryBankLimit(player.getAgentId(), 1);
+            BrazilPayBankLimitInfo limitInfo = bankInfoService.queryBankLimit(siteId, 1);
 
             if (limitInfo.getDepositMin().compareTo(channelInDto.getMoney()) > 0) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1089, limitInfo.getDepositMin().toString());
@@ -116,7 +119,7 @@ public class ChannelServiceImpl implements ChannelService {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1109);
             }
             //订单推送到后台
-            commonService.pushOrder(outDto);
+            //commonService.pushOrder(outDto);
             return outDto.getCodeUrl();
         } finally {
             //解锁
