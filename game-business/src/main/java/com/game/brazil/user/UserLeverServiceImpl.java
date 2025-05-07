@@ -134,7 +134,7 @@ public class UserLeverServiceImpl implements UserLeverService {
     @Override
     public UserLoginOutDto login(UserLoginDto dto) {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
-        Long siteId=ThreadLocalUserData.getAgent().getSiteId();
+        Long siteId = ThreadLocalUserData.getAgent().getSiteId();
         //获取系统配置
         JSONObject baseConfig = systemConfigService.getSystemConfig(siteId, "baseConfig");
         Integer wrongLoginConfig = baseConfig.getInteger("wrong_password_limit");
@@ -220,21 +220,21 @@ public class UserLeverServiceImpl implements UserLeverService {
 
     @Override
     public UserLoginOutDto loginByToken(String token) {
-        if(StringUtils.isBlank(token)){
+        if (StringUtils.isBlank(token)) {
             throw new ServiceBaseException("token is empty!");
         }
-        String key = "FAST_LOGIN:TOKEN:"+token;
-        Object object=redisUtil.get(key);
-        if(object==null){
+        String key = "FAST_LOGIN:TOKEN:" + token;
+        Object object = redisUtil.get(key);
+        if (object == null) {
             throw new ServiceBaseException("token is invaild!");
         }
 
         BrazilPlayerInfo playerInfo = brazilPlayerInfoMapper.selectById(object.toString());
-        if(playerInfo==null){
+        if (playerInfo == null) {
             throw new ServiceBaseException("Player is not exist!");
         }
         //判断域名是否属于
-        if(playerInfo.getSiteId()!=ThreadLocalUserData.getAgent().getSiteId()){
+        if (playerInfo.getSiteId() != ThreadLocalUserData.getAgent().getSiteId()) {
             throw new ServiceBaseException("Player is not exist!");
         }
         //玩家账号状态校验
@@ -453,7 +453,9 @@ public class UserLeverServiceImpl implements UserLeverService {
             AgentInfo agentInfo1 = brazilAgentInfoMapper.selectOne(new LambdaQueryWrapper<AgentInfo>()
                     .eq(AgentInfo::getInviteCode, dto.getInviteCode()));
             if (agentInfo1 != null) {
-                playerInfoData.setAgentId(agentInfo1.getId());
+                if (brazilAgentGameDomainNameBaseMapper.queryCountByDomainAgent(ThreadLocalUserData.getUserOrigin(), agentInfo1.getId()) > 0) {
+                    playerInfoData.setAgentId(agentInfo1.getId());
+                }
             }
         }
         playerInfoData.setSiteId(agentInfo.getSiteId());
@@ -472,12 +474,12 @@ public class UserLeverServiceImpl implements UserLeverService {
             playerInfoData.setRealName(dto.getTrue_name());
         }
         //获取业务员
-        if(dto.getWorkerId()!=null){
-            BrazilUserBindPlayerInfo worker=brazilUserBindPlayerInfoMapper.selectById(dto.getWorkerId());
-            if(worker!=null){
+        if (dto.getWorkerId() != null) {
+            BrazilUserBindPlayerInfo worker = brazilUserBindPlayerInfoMapper.selectById(dto.getWorkerId());
+            if (worker != null) {
                 playerInfoData.setWorkerId(worker.getId());
             }
-        }else if(parentPlayer!=null){
+        } else if (parentPlayer != null) {
             //获取上级是否有绑定业务员id
             playerInfoData.setWorkerId(parentPlayer.getWorkerId());
         }
@@ -532,7 +534,7 @@ public class UserLeverServiceImpl implements UserLeverService {
             Boolean isDeduct = false;
             if (!isDropLinkParent) {
                 //偷人模式配置判断--包含代理、玩家的偷人配置
-                isDeduct = deductConfigService.processDeductConfigByRegister(agentInfo.getId(),playerInfoData.getWorkerId(), parentPlayer.getId());
+                isDeduct = deductConfigService.processDeductConfigByRegister(agentInfo.getId(), playerInfoData.getWorkerId(), parentPlayer.getId());
                 //插入日志
                 if (isDeduct) {
                     //添加玩家操作日志
