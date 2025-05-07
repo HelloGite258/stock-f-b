@@ -89,6 +89,7 @@
           and gogi.is_maintain = false
           and gogb.available = true
           and gogb.brand_name = #{playType}
+        order by gogi.game_order asc
     </select>
     <select id="queryGameSwitchingInfo"
             resultType="org.jeecg.modules.system.entity.brazil.GameInfoSwitchingEntity">
