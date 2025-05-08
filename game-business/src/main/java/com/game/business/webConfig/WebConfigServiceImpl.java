@@ -57,7 +57,7 @@ public class WebConfigServiceImpl implements WebConfigService{
 
     @Override
     public List<WebNavigationButtonInfoOutDto> queryWebNavigationButtonInfo() {
-        Long agentId= ThreadLocalUserData.getAgent().getId();
+        Long agentId= ThreadLocalUserData.getAgent().getSiteId();
         List<WebNavigationButtonInfoOutDto> outList=new ArrayList<>();
         Object obj=redisUtil.get(CacheConstant.BRAZIL_WEB_NAVIGATION_BUTTON_INFO+agentId);
         List<BrazilWebNavigationButtonInfo> list=null;

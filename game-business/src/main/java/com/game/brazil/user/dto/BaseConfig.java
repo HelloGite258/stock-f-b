@@ -6,6 +6,8 @@ import java.math.BigDecimal;
 
 @Data
 public class BaseConfig {
+    //奖池图片
+    private String jackpot;
     //充值快捷选择
     private String add_list;
     //充值快捷选择-奖励

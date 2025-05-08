@@ -7,8 +7,10 @@ import com.game.brazil.game.dto.GiftOutDto;
 import com.game.brazil.user.dto.*;
 import com.game.business.webConfig.WebConfigService;
 import com.game.business.webConfig.dto.out.WebConfigOutDto;
+import com.game.business.webConfig.dto.out.WebNavigationButtonInfoOutDto;
 import com.game.business.webConfig.mapper.WebConfigMapper;
 import com.game.config.ThreadLocalUserData;
+import com.game.utils.StringUtils;
 import org.jeecg.modules.system.entity.brazil.BrazilCoinConfig;
 import org.jeecg.modules.system.entity.brazil.BrazilPayBankLimitInfo;
 import org.jeecg.modules.system.entity.brazil.GameBrandEntity;
@@ -57,6 +59,7 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
     @Autowired
     WebConfigService webConfigService;
 
+
     @Override
     public List<VipBottom> getVipBottom() {
         return Collections.emptyList();
@@ -101,6 +104,7 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         gameBaseSetOutDto.getImage_other().setLogo(map.containsKey("WEB_LOGO")?map.get("WEB_LOGO").getValue():"");
         gameBaseSetOutDto.getImage_other().setKefu("temp/instagram.5c91f943c28fcd5c37cfdd182f1cabbe9daa4fcf57019.gif");
         gameBaseSetOutDto.getImage_other().setTgKefu("temp/telegram.1311b4b148342ffeb72004c1a3a2ad0bf197bed1aae342.gif");
+        gameBaseSetOutDto.getBase().setJackpot(map.containsKey("JACKPOT")?map.get("JACKPOT").getValue():"");
 
         List<GameBrandEntity> gameBrandEntities = gameBrandMapper.selectList(new LambdaQueryWrapper<GameBrandEntity>()
                 .eq(GameBrandEntity::getAgentId, siteId)
@@ -140,6 +144,7 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         StringBuilder addRewardList = new StringBuilder("[");
         StringBuilder addRewardFirstDepositList = new StringBuilder("[");
         JSONObject config=systemConfigService.getSystemConfig(siteId);
+        BigDecimal firstDepositRate;
         if (list != null && !list.isEmpty()) {
             //获取首充奖励配置
             //获取参数配置
@@ -148,6 +153,7 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
             BigDecimal minDeposit=depositConfig.getBigDecimal("first_deposit_reward_limit");
             //赠送百分比
             BigDecimal firstDepositRewardPercent=depositConfig.getBigDecimal("first_deposit_reward_percent");
+            firstDepositRate=firstDepositRewardPercent;
             //最大奖励上限
             BigDecimal maxSafeAmount=depositConfig.getBigDecimal("new_user_max_safe_amount");
             for (BrazilCoinConfig brazilCoinConfig : list) {
@@ -168,6 +174,8 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
             addRewardList = new StringBuilder(addRewardList.substring(0, addRewardList.length() - 1));
             addRewardFirstDepositList = new StringBuilder(addRewardFirstDepositList.substring(0, addRewardFirstDepositList.length() - 1));
 
+        } else {
+            firstDepositRate = BigDecimal.ZERO;
         }
         addList.append("]");
         addRewardList.append("]");
@@ -201,6 +209,16 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         JSONObject baseConfig=config.getJSONObject("baseConfig");
         //首页tg群组链接
         gameBaseSetOutDto.getBase().setSupport_link(baseConfig.getString("telegram_group_link"));
+        //底部导航栏按钮
+        List<WebNavigationButtonInfoOutDto> button_home=webConfigService.queryWebNavigationButtonInfo();
+        if(firstDepositRate.compareTo(BigDecimal.ZERO)==1){
+            button_home.forEach(item->{
+                if(item.getBtnLink().equals("go_deposit")&& StringUtils.isBlank(item.getTip())){
+                    item.setTip("+"+firstDepositRate.toString()+"%");
+                }
+            });
+        }
+        gameBaseSetOutDto.setButton_home(button_home);
         return gameBaseSetOutDto;
     }
 
