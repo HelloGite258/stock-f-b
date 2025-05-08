@@ -11,5 +11,13 @@
         where available=true
         ORDER BY category_order
     </select>
+    <select id="getGameCategoryListNew" resultType="com.game.brazil.game.dto.HomeCategoryDto">
+        SELECT category_name as `title`,
+               category_img as img,
+               category_img_old as img2
+        FROM game_oc_game_category
+        where available=true
+        ORDER BY category_order
+    </select>
 
 </mapper>

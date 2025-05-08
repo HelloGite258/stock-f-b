@@ -4,7 +4,9 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.brazil.config.SystemConfigService;
 import com.game.brazil.game.dto.GiftOutDto;
+import com.game.brazil.game.dto.HomeCategoryDto;
 import com.game.brazil.user.dto.*;
+import com.game.business.game.mapper.GameCategoryGameMapper;
 import com.game.business.webConfig.WebConfigService;
 import com.game.business.webConfig.dto.out.WebConfigOutDto;
 import com.game.business.webConfig.dto.out.WebNavigationButtonInfoOutDto;
@@ -58,6 +60,8 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
     private WebConfigMapper webConfigMapper;
     @Autowired
     WebConfigService webConfigService;
+    @Autowired
+    GameCategoryGameMapper gameCategoryGameMapper;
 
 
     @Override
@@ -219,6 +223,9 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
             });
         }
         gameBaseSetOutDto.setButton_home(button_home);
+        //网站分类
+        List<HomeCategoryDto> category_home=gameCategoryGameMapper.getGameCategoryListNew();
+        gameBaseSetOutDto.setCategory_home(category_home);
         return gameBaseSetOutDto;
     }
 
