@@ -478,6 +478,7 @@ public class UserLeverServiceImpl implements UserLeverService {
             BrazilUserBindPlayerInfo worker = brazilUserBindPlayerInfoMapper.selectById(dto.getWorkerId());
             if (worker != null) {
                 playerInfoData.setWorkerId(worker.getId());
+                playerInfoData.setAgentId(worker.getAgentId());
             }
         } else if (parentPlayer != null) {
             //获取上级是否有绑定业务员id
