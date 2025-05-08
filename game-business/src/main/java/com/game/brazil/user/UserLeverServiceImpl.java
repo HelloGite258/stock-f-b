@@ -601,7 +601,7 @@ public class UserLeverServiceImpl implements UserLeverService {
         loginLog.setLoginDomain(ThreadLocalUserData.getUserOrigin());
         brazilPlayerLoginLogInfoMapper.insert(loginLog);
         //生成玩家token
-        return new UserLoginOutDto().setToken(UserLoginUtils.attachPlayerInfo(brazilPlayerInfoMapper.queryByVcustId(playerInfoData.getSiteId() + "_" + playerAccount), redisUtil, brazilPlayerInfoMapper));
+        return new UserLoginOutDto().setToken(UserLoginUtils.attachPlayerInfo(brazilPlayerInfoMapper.queryByVcustId(playerInfoData.getSiteId() + "_" + playerAccount.toLowerCase()), redisUtil, brazilPlayerInfoMapper));
     }
 
     @Override
