@@ -5,7 +5,10 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.brazil.config.SystemConfigService;
 import com.game.brazil.game.dto.GiftOutDto;
 import com.game.brazil.game.dto.HomeCategoryDto;
+import com.game.brazil.game.dto.HomeGameViewBaseDto;
+import com.game.brazil.game.dto.HomeGameViewDto;
 import com.game.brazil.user.dto.*;
+import com.game.business.game.mapper.GameAgentGameMapper;
 import com.game.business.game.mapper.GameCategoryGameMapper;
 import com.game.business.webConfig.WebConfigService;
 import com.game.business.webConfig.dto.out.WebConfigOutDto;
@@ -30,10 +33,7 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Service
 public class BaseWebConfigServiceImpl implements BaseWebConfigService {
@@ -43,6 +43,8 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
 
     @Resource
     private GameBrandMapper gameBrandMapper;
+    @Resource
+    GameAgentGameMapper gameAgentGameMapper;
 
     @Resource
     private BrazilAnnouncementConfigMapper brazilAnnouncementConfigMapper;
@@ -110,16 +112,6 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         gameBaseSetOutDto.getImage_other().setTgKefu("temp/telegram.1311b4b148342ffeb72004c1a3a2ad0bf197bed1aae342.gif");
         gameBaseSetOutDto.getBase().setJackpot(map.containsKey("JACKPOT")?map.get("JACKPOT").getValue():"");
 
-        List<GameBrandEntity> gameBrandEntities = gameBrandMapper.selectList(new LambdaQueryWrapper<GameBrandEntity>()
-                .eq(GameBrandEntity::getAgentId, siteId)
-                .eq(GameBrandEntity::getAvailable, true));
-        gameBrandEntities.forEach(gameBrandEntity -> {
-            GiftOutDto giftOutDto = new GiftOutDto();
-            giftOutDto.setId(gameBrandEntity.getId().longValue());
-            giftOutDto.setImage(gameBrandEntity.getBrandIcon());
-            giftOutDto.setWeigh(gameBrandEntity.getBrandOrder());
-            gameBaseSetOutDto.getImage_home().add(giftOutDto);
-        });
 
 /*        Announcement announcement = brazilAnnouncementConfigMapper.selectOne(new LambdaQueryWrapper<Announcement>()
                 .eq(Announcement::getAgentId, ThreadLocalUserData.getAgent().getId())
@@ -226,7 +218,60 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         //网站分类
         List<HomeCategoryDto> category_home=gameCategoryGameMapper.getGameCategoryListNew();
         gameBaseSetOutDto.setCategory_home(category_home);
+
         return gameBaseSetOutDto;
+    }
+
+    @Override
+    public HomeGameViewBaseDto gameView() {
+        HomeGameViewBaseDto data=new HomeGameViewBaseDto();
+        //webconfig 获取网站配置
+        Map<String, WebConfigOutDto> map = webConfigService.webConfigList(ThreadLocalUserData.getAgent().getSiteId());
+        //游戏布局排版
+        Integer view=map.containsKey("WEB_HOME_LAYOUT")?Integer.valueOf(map.get("WEB_HOME_LAYOUT").getValue()):0;
+        if(view==1){
+            data.setType(view);
+            data.setGameList(getHomeGameView1());
+        }
+        return data;
+    }
+
+    public List<HomeGameViewDto> getHomeGameView1(){
+        List<HomeGameViewDto> list=new ArrayList<>();
+        List<GameBrandEntity> gameBrandEntities = gameBrandMapper.selectList(new LambdaQueryWrapper<GameBrandEntity>()
+                .eq(GameBrandEntity::getAvailable, true)
+                .eq(GameBrandEntity::getIsHot, true)
+                .orderByAsc(GameBrandEntity::getBrandOrder)
+        );
+        for (GameBrandEntity gameBrandEntity : gameBrandEntities) {
+            HomeGameViewDto dto=new HomeGameViewDto();
+            dto.setName(gameBrandEntity.getBrandName());
+            dto.setIcon(gameBrandEntity.getBrandIcon());
+            dto.setGameList(gameAgentGameMapper.getBrBrandTypeList(gameBrandEntity.getBrandName()));
+            dto.setAll(dto.getGameList().size());
+            list.add(dto);
+        }
+        return list;
+    }
+
+    public List<GiftOutDto> getHomeGameView2(){
+        List<GiftOutDto> list=new ArrayList<>();
+        //布局2-品牌图片
+        List<GameBrandEntity> gameBrandEntities = gameBrandMapper.selectList(new LambdaQueryWrapper<GameBrandEntity>()
+                .eq(GameBrandEntity::getAvailable, true)
+                .orderByDesc(GameBrandEntity::getBrandOrder)
+        );
+        gameBrandEntities.forEach(gameBrandEntity -> {
+            if(gameBrandEntity.getIsHot()!=null&&gameBrandEntity.getIsHot()){
+                GiftOutDto giftOutDto = new GiftOutDto();
+                giftOutDto.setId(gameBrandEntity.getId().longValue());
+                giftOutDto.setImage(gameBrandEntity.getBrandIcon());
+                giftOutDto.setWeigh(gameBrandEntity.getBrandOrder());
+                list.add(giftOutDto);
+            }
+
+        });
+        return list;
     }
 
     @Override

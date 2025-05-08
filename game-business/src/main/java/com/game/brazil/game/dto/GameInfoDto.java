@@ -21,4 +21,6 @@ public class GameInfoDto {
     private String image;
 
     private Integer weigh;
+    //是否热门
+    private Boolean isHot;
 }

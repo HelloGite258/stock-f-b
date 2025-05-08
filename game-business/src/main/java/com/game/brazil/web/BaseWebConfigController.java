@@ -31,6 +31,13 @@ public class BaseWebConfigController {
     }
 
     @PassToken
+    @PostMapping("/gameView")
+    @ApiOperation(value = "首页游戏布局", notes = "首页游戏布局")
+    public ProResult<?> gameView() {
+        return ProResult.success(webConfigService.gameView());
+    }
+
+    @PassToken
     @PostMapping("/gameBaseSet")
     @ApiOperation(value = "公告", notes = "公告")
     public ProResult<List<NoticeDto>> postGameBaseSet() {

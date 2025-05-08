@@ -9,4 +9,5 @@ public class GiftOutDto {
     private String title;
     private String url;
     private int weigh;
+    private Boolean isHot;
 }
