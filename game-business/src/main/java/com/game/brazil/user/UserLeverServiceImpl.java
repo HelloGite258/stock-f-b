@@ -448,7 +448,7 @@ public class UserLeverServiceImpl implements UserLeverService {
         playerInfoData.setCurrencyCode(agentInfo.getCurrencyCode());
         playerInfoData.setAreaId(agentInfo.getAreaId());
         playerInfoData.setAreaCode(agentInfo.getAreaCode());
-        playerInfoData.setAgentId(agentInfo.getId());
+        playerInfoData.setAgentId(agentInfo.getDefaultAgentId()==null?agentInfo.getId():agentInfo.getDefaultAgentId());
         if (StringUtils.isNotBlank(dto.getInviteCode())) {
             AgentInfo agentInfo1 = brazilAgentInfoMapper.selectOne(new LambdaQueryWrapper<AgentInfo>()
                     .eq(AgentInfo::getInviteCode, dto.getInviteCode()));
@@ -482,6 +482,7 @@ public class UserLeverServiceImpl implements UserLeverService {
             }
         } else if (parentPlayer != null) {
             //获取上级是否有绑定业务员id
+            playerInfoData.setAgentId(parentPlayer.getAgentId());
             playerInfoData.setWorkerId(parentPlayer.getWorkerId());
         }
         //代理掉链接 判断
