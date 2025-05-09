@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 @Data
 public class BaseConfig {
     //奖池图片
-    private String jackpot;
+    //private String jackpot;
     //充值快捷选择
     private String add_list;
     //充值快捷选择-奖励
@@ -27,7 +27,7 @@ public class BaseConfig {
     //花费积分可参加赠品活动
     private String points_luck;
     //首页公告喇叭
-    private String scroll_text;
+    //private String scroll_text;
     //首页客服链接
     private String support_link;
     //Telegram

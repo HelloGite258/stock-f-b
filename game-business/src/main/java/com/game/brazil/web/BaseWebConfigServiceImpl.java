@@ -75,33 +75,33 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
     public GameBaseSetOutDto getGameBaseSet() {
         Long siteId = ThreadLocalUserData.getAgent().getSiteId();
         GameBaseSetOutDto gameBaseSetOutDto = new GameBaseSetOutDto();
-        List<BannerChartConfig> bannerChartConfigs = brazilBannerChartConfigMapper.selectList(new LambdaQueryWrapper<BannerChartConfig>()
-                .eq(BannerChartConfig::getAgentId, siteId)
-                .orderByAsc(BannerChartConfig::getActivitySort));
-        bannerChartConfigs.forEach(config -> {
-            GiftOutDto giftOutDto = new GiftOutDto();
-            giftOutDto.setId(config.getId());
-            giftOutDto.setImage(config.getActivityImg());
-            giftOutDto.setUrl(config.getActivityType());
-            giftOutDto.setTitle(config.getActivityName());
-            giftOutDto.setWeigh(config.getActivitySort());
-            gameBaseSetOutDto.getScroll().add(giftOutDto);
-
-        });
-        List<Announcement> announcementList = brazilAnnouncementConfigMapper.selectList(new LambdaQueryWrapper<Announcement>()
-                .eq(Announcement::getAgentId, siteId)
-                .isNotNull(Announcement::getActivityImg)
-                .eq(Announcement::getAnnouncementState, true)
-                .orderByAsc(Announcement::getActivitySort));
-        announcementList.forEach(announcement -> {
-            GiftOutDto giftOutDto = new GiftOutDto();
-            giftOutDto.setId(announcement.getId());
-            giftOutDto.setImage(announcement.getActivityImg());
-            giftOutDto.setUrl(announcement.getActivityType());
-            giftOutDto.setTitle(announcement.getActivityName());
-            giftOutDto.setWeigh(announcement.getActivitySort());
-            gameBaseSetOutDto.getImage_pop().add(giftOutDto);
-        });
+//        List<BannerChartConfig> bannerChartConfigs = brazilBannerChartConfigMapper.selectList(new LambdaQueryWrapper<BannerChartConfig>()
+//                .eq(BannerChartConfig::getAgentId, siteId)
+//                .orderByAsc(BannerChartConfig::getActivitySort));
+//        bannerChartConfigs.forEach(config -> {
+//            GiftOutDto giftOutDto = new GiftOutDto();
+//            giftOutDto.setId(config.getId());
+//            giftOutDto.setImage(config.getActivityImg());
+//            giftOutDto.setUrl(config.getActivityType());
+//            giftOutDto.setTitle(config.getActivityName());
+//            giftOutDto.setWeigh(config.getActivitySort());
+//            gameBaseSetOutDto.getScroll().add(giftOutDto);
+//
+//        });
+//        List<Announcement> announcementList = brazilAnnouncementConfigMapper.selectList(new LambdaQueryWrapper<Announcement>()
+//                .eq(Announcement::getAgentId, siteId)
+//                .isNotNull(Announcement::getActivityImg)
+//                .eq(Announcement::getAnnouncementState, true)
+//                .orderByAsc(Announcement::getActivitySort));
+//        announcementList.forEach(announcement -> {
+//            GiftOutDto giftOutDto = new GiftOutDto();
+//            giftOutDto.setId(announcement.getId());
+//            giftOutDto.setImage(announcement.getActivityImg());
+//            giftOutDto.setUrl(announcement.getActivityType());
+//            giftOutDto.setTitle(announcement.getActivityName());
+//            giftOutDto.setWeigh(announcement.getActivitySort());
+//            gameBaseSetOutDto.getImage_pop().add(giftOutDto);
+//        });
 
         //webconfig 获取网站配置
         Map<String, WebConfigOutDto> map = webConfigService.webConfigList(siteId);
@@ -110,7 +110,7 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         gameBaseSetOutDto.getImage_other().setLogo(map.containsKey("WEB_LOGO")?map.get("WEB_LOGO").getValue():"");
         gameBaseSetOutDto.getImage_other().setKefu("temp/instagram.5c91f943c28fcd5c37cfdd182f1cabbe9daa4fcf57019.gif");
         gameBaseSetOutDto.getImage_other().setTgKefu("temp/telegram.1311b4b148342ffeb72004c1a3a2ad0bf197bed1aae342.gif");
-        gameBaseSetOutDto.getBase().setJackpot(map.containsKey("JACKPOT")?map.get("JACKPOT").getValue():"");
+        //gameBaseSetOutDto.getBase().setJackpot(map.containsKey("JACKPOT")?map.get("JACKPOT").getValue():"");
 
 
 /*        Announcement announcement = brazilAnnouncementConfigMapper.selectOne(new LambdaQueryWrapper<Announcement>()
@@ -182,7 +182,7 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         gameBaseSetOutDto.getBase().setCoin_logo("PIX");
         gameBaseSetOutDto.getBase().setPoints_luck("0");
 
-        gameBaseSetOutDto.getBase().setScroll_text(map.containsKey("WEB_NOTICE")?map.get("WEB_NOTICE").getValue().toString():"");
+        //gameBaseSetOutDto.getBase().setScroll_text(map.containsKey("WEB_NOTICE")?map.get("WEB_NOTICE").getValue().toString():"");
         //客服链接获取
         List<CustomerServiceConfiguration> configurationList=brazilCustomerServiceConfigurationMapper.selectList(
                 new LambdaQueryWrapper<CustomerServiceConfiguration>()
@@ -206,18 +206,18 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         //首页tg群组链接
         gameBaseSetOutDto.getBase().setSupport_link(baseConfig.getString("telegram_group_link"));
         //底部导航栏按钮
-        List<WebNavigationButtonInfoOutDto> button_home=webConfigService.queryWebNavigationButtonInfo();
-        if(firstDepositRate.compareTo(BigDecimal.ZERO)==1){
-            button_home.forEach(item->{
-                if(item.getBtnLink().equals("go_deposit")&& StringUtils.isBlank(item.getTip())){
-                    item.setTip("+"+firstDepositRate.toString()+"%");
-                }
-            });
-        }
-        gameBaseSetOutDto.setButton_home(button_home);
+//        List<WebNavigationButtonInfoOutDto> button_home=webConfigService.queryWebNavigationButtonInfo();
+//        if(firstDepositRate.compareTo(BigDecimal.ZERO)==1){
+//            button_home.forEach(item->{
+//                if(item.getBtnLink().equals("go_deposit")&& StringUtils.isBlank(item.getTip())){
+//                    item.setTip("+"+firstDepositRate.toString()+"%");
+//                }
+//            });
+//        }
+//        gameBaseSetOutDto.setButton_home(button_home);
         //网站分类
-        List<HomeCategoryDto> category_home=gameCategoryGameMapper.getGameCategoryListNew();
-        gameBaseSetOutDto.setCategory_home(category_home);
+//        List<HomeCategoryDto> category_home=gameCategoryGameMapper.getGameCategoryListNew();
+//        gameBaseSetOutDto.setCategory_home(category_home);
 
         return gameBaseSetOutDto;
     }
