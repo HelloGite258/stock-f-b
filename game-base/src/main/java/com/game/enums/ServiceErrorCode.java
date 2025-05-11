@@ -440,7 +440,15 @@ public enum ServiceErrorCode {
     /**
      * 通道异常
      */
-    ERROR1109("1108", "Channel abnormality!"),
+    ERROR1109("1109", "Channel abnormality!"),
+    /**
+     * 无效站点
+     */
+    ERROR1110("1110", "Site invalid!"),
+    /**
+     * 无效邀请码
+     */
+    ERROR1111("1111", "Invite code is null!"),
     /**
      * 系统错误
      */

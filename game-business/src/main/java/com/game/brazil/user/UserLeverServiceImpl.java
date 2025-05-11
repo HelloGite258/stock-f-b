@@ -23,6 +23,7 @@ import org.jeecg.modules.brazil.base.utils.TimeUtils;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.entity.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.*;
+import org.jeecg.modules.system.mapper.brazil.area.entity.AgentGameDomainName;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilAgentInfoMapper;
 import org.jetbrains.annotations.NotNull;
@@ -399,6 +400,19 @@ public class UserLeverServiceImpl implements UserLeverService {
         //判断是否维护
         if (agentInfo.getMaintain() != null && agentInfo.getMaintain()) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1105);
+        }
+        if(agentInfo.getSiteId()==null){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
+        }
+        //获取站点信息
+        AgentGameDomainName agentGameDomainName=brazilAgentGameDomainNameBaseMapper.selectById(agentInfo.getSiteId());
+        if(agentGameDomainName==null){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1110);
+        }
+        if(agentGameDomainName.getMustInviteStatus()!=null && agentGameDomainName.getMustInviteStatus()){
+            if(dto.getFather1()==null && org.apache.commons.lang3.StringUtils.isBlank(dto.getInviteCode())){
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1111);
+            }
         }
         //代理账号状态校验
         PlayerLoginUtils.verifyAgentStatus(agentInfo);
