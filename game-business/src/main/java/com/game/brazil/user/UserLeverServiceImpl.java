@@ -410,7 +410,7 @@ public class UserLeverServiceImpl implements UserLeverService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1110);
         }
         if(agentGameDomainName.getMustInviteStatus()!=null && agentGameDomainName.getMustInviteStatus()){
-            if(dto.getFather1()==null && org.apache.commons.lang3.StringUtils.isBlank(dto.getInviteCode())){
+            if(dto.getFather1()==null&& dto.getFather1() != 0 && org.apache.commons.lang3.StringUtils.isBlank(dto.getInviteCode())){
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1111);
             }
         }
