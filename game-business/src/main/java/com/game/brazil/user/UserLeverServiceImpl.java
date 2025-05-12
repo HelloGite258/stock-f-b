@@ -668,34 +668,29 @@ public class UserLeverServiceImpl implements UserLeverService {
             return null;
         }
     }
-
     public void checkPlayerAccount(String playerAccount, Long agentId) {
         log.info(playerAccount);
-        //用户名正则表达式-大小写英文、数字、下划线且6-15位
-        Pattern pattern = Pattern.compile("\\w{6,15}");
 
-        Pattern patternTo = Pattern.compile(".*[a-zA-Z].*");
+        // 允许 Unicode 字母、数字、下划线和连字符，长度限制 6-15
+        Pattern pattern = Pattern.compile("^[\\p{L}\\p{N}_-]{6,15}$", Pattern.UNICODE_CHARACTER_CLASS);
 
-        //纯数字
-        Pattern patternNum = Pattern.compile("[0-9]+");
+        // 至少包含一个字母（Unicode 范围）
+        Pattern patternLetter = Pattern.compile(".*\\p{L}.*", Pattern.UNICODE_CHARACTER_CLASS);
 
-        Matcher matcher = pattern.matcher(playerAccount);
+        // 是否是纯数字
+        Pattern patternNum = Pattern.compile("^\\d+$");
 
-        Matcher matcherTo = patternTo.matcher(playerAccount);
-
-        Matcher matcherNum = patternNum.matcher(playerAccount);
-
-        boolean usernameValid = matcher.matches();
-
-        boolean usernameValidTo = matcherTo.matches();
-
-        boolean usernameValidNum = matcherNum.matches();
-
-        if (!usernameValid || (!usernameValidTo && !usernameValidNum)) {
+        boolean usernameValid = pattern.matcher(playerAccount).matches();
+        boolean containsLetter = patternLetter.matcher(playerAccount).matches();
+        boolean isOnlyNumber = patternNum.matcher(playerAccount).matches();
+        // 条件：必须整体匹配 + 至少包含字母 或是纯数字
+        if (!usernameValid || (!containsLetter && !isOnlyNumber)) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1015);
         }
+
         String vcustId = agentId + "_" + playerAccount.toLowerCase(Locale.ROOT);
-        //判断用户名是否已注册
+
+        // 判断用户名是否已注册
         Long count = brazilPlayerInfoMapper.selectCount(
                 new LambdaQueryWrapper<BrazilPlayerInfo>()
                         .eq(BrazilPlayerInfo::getVCustId, vcustId)
@@ -704,5 +699,28 @@ public class UserLeverServiceImpl implements UserLeverService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1014);
         }
     }
+
+//    public static void main(String[] args) {
+//        String playerAccount="júnr";
+//        // 允许 Unicode 字母、数字、下划线和连字符，长度限制 6-15
+//        Pattern pattern = Pattern.compile("^[\\p{L}\\p{N}_-]{6,15}$", Pattern.UNICODE_CHARACTER_CLASS);
+//
+//        // 至少包含一个字母（Unicode 范围）
+//        Pattern patternLetter = Pattern.compile(".*\\p{L}.*", Pattern.UNICODE_CHARACTER_CLASS);
+//
+//        // 是否是纯数字
+//        Pattern patternNum = Pattern.compile("^\\d+$");
+//
+//        boolean usernameValid = pattern.matcher(playerAccount).matches();
+//        boolean containsLetter = patternLetter.matcher(playerAccount).matches();
+//        boolean isOnlyNumber = patternNum.matcher(playerAccount).matches();
+//        // 条件：必须整体匹配 + 至少包含字母 或是纯数字
+//        if (!usernameValid || (!containsLetter && !isOnlyNumber)) {
+//            log.info("不匹配");
+//        }
+//
+//        log.info("匹配");
+//    }
+
 
 }
