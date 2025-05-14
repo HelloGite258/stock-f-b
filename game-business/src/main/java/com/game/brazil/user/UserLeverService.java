@@ -2,6 +2,7 @@ package com.game.brazil.user;
 
 import com.game.brazil.user.dto.*;
 
+import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 
 /**
@@ -40,6 +41,12 @@ public interface UserLeverService {
     void getUserPersonData(Integer type, UserPersonPutInDto userPersonInDto);
 
     UserLoginOutDto regis(UserRegisDto dto);
+
+    /**
+     * 设置初始进入网站的邀请码-关联ip
+     * @param code
+     */
+    void setRegisIp(String code, HttpServletRequest request);
 
     /**
      * 查询上级玩家是否掉链接-往上查3级

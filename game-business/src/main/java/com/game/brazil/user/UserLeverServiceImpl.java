@@ -34,6 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -411,7 +412,16 @@ public class UserLeverServiceImpl implements UserLeverService {
         }
         if(agentGameDomainName.getMustInviteStatus()!=null && agentGameDomainName.getMustInviteStatus()){
             if((dto.getFather1()==null|| dto.getFather1() == 0) && dto.getWorkerId()==null){
-                throw new ServiceBaseException(ServiceErrorCode.ERROR1111);
+                //实在获取不到上级 从缓存中拿
+                String ip =ThreadLocalUserData.getUserIp();
+                String key = "FB:REGIS:"+ip;
+                Object code=redisUtil.get(key);
+                if(code==null){
+                    throw new ServiceBaseException(ServiceErrorCode.ERROR1111);
+                }else{
+                    dto.setFather1(Long.valueOf(code.toString()));
+                }
+
             }
         }
         //代理账号状态校验
@@ -617,6 +627,15 @@ public class UserLeverServiceImpl implements UserLeverService {
         brazilPlayerLoginLogInfoMapper.insert(loginLog);
         //生成玩家token
         return new UserLoginOutDto().setToken(UserLoginUtils.attachPlayerInfo(brazilPlayerInfoMapper.queryByVcustId(playerInfoData.getSiteId() + "_" + playerAccount.toLowerCase()), redisUtil, brazilPlayerInfoMapper));
+    }
+
+    @Override
+    public void setRegisIp(String code, HttpServletRequest request) {
+        if(StringUtils.isNotBlank(code)){
+            code=code.replace(" ","");
+            String ip = ThreadLocalUserData.getUserIp();
+            redisUtil.set("FB:REGIS:"+ip,code,1800);
+        }
     }
 
     @Override

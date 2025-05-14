@@ -8,6 +8,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 
 @RestController
 @RequestMapping("/user")
@@ -37,6 +38,14 @@ public class UserInfoController {
     @ApiOperation(value = "玩家注册", notes = "玩家注册")
     public ProResult<UserLoginOutDto> regis(@Validated @RequestBody UserRegisDto dto) {
         return ProResult.success(playerLeverService.regis(dto));
+    }
+
+    @PassToken
+    @PostMapping("/login/setRegisIp/{code}")
+    @ApiOperation(value = "设置初始进入网站的邀请码", notes = "设置初始进入网站的邀请码")
+    public ProResult<?> setRegisIp(@PathVariable String code, HttpServletRequest request) {
+        playerLeverService.setRegisIp(code,request);
+        return ProResult.success();
     }
 
     @GetMapping("/gameUser")
