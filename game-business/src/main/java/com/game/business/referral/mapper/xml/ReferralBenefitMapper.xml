@@ -676,9 +676,15 @@
     <select id="getCommission" resultType="java.math.BigDecimal">
         select sum(operate_amount) from game_oc_welfare_distribution_log
         where status =1 and order_status=true
-        and player_id =${playerId} and welfare_type in (1,14)
+        and player_id =#{playerId} and welfare_type in (1,14)
         <if test="(startDate!=null and startDate!='') and (endDate!=null and endDate!='') ">
             and statistical_date between #{startDate} and #{endDate}
+        </if>
+        <if test="transactionList!=null and transactionList.size>0">
+            and txid not in
+            <foreach collection="transactionList" separator="," open="(" close=")" item="id">
+                #{id}
+            </foreach>
         </if>
     </select>
     <select id="getRechargeStatisticsList"
@@ -783,13 +789,27 @@
             `status` as status
             from game_oc_welfare_distribution_log
         <where>
-            player_id = ${playerId} and order_status=true
+            player_id = #{playerId} and order_status=true
             and welfare_type in (1,14)
             <if test="type!=null">
-                and welfare_type=${type}
+                and welfare_type=#{type}
+            </if>
+            <if test="transactionList!=null and transactionList.size>0">
+                txid not in
+                <foreach collection="transactionList" separator="," open="(" close=")" item="id">
+                    #{id}
+                </foreach>
             </if>
         </where>
         order by id desc
+    </select>
+    <select id="queryTransactionId" resultType="java.lang.String">
+        select gotl.transaction_id
+        from game_oc_player_referral_info as gopri
+             left join game_oc_player_affiliate_info as gopai on gopai.player_id = gopri.player_id
+                 left join game_oc_transcation_log as gotl on gotl.player_id = gopri.player_id
+        where gopai.child_deposit_hidden=true and gotl.is_first_charge!=true
+        and json_contains( gopri.path -> '$[*]',cast( concat('[',#{parentId}, ']') as json))
     </select>
 
 </mapper>

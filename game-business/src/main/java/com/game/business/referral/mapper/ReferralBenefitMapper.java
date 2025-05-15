@@ -39,7 +39,7 @@ public interface ReferralBenefitMapper {
 
     IPage<RechargeStatisticsOutDto> getRechargeStatistics(Page<RechargeStatisticsOutDto> page, @Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId);
 
-    List<RechargeStatisticsOutDto> getRechargeStatisticsList(@Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId,@Param("id")Long id);
+    List<RechargeStatisticsOutDto> getRechargeStatisticsList(@Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId, @Param("id") Long id);
 
     IPage<BettingStatisticsOutDto> getBettingStatistics(Page<BettingStatisticsOutDto> page, @Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId);
 
@@ -63,7 +63,7 @@ public interface ReferralBenefitMapper {
 
     RechargeStatisticsSummaryOutDto getRechargeStatisticsSummary(@Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId);
 
-    PlayerSubordinateSummaryOutDto getPlayerSubordinateSummary(@Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId,@Param("parentMatchId") String parentMatchId);
+    PlayerSubordinateSummaryOutDto getPlayerSubordinateSummary(@Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId, @Param("parentMatchId") String parentMatchId);
 
     ContributingUsersOutDtoSummary getPlayersSubordinateSummary(@Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId);
 
@@ -86,13 +86,15 @@ public interface ReferralBenefitMapper {
     void updateCompleteReferral(@Param("playerId") Long playerId, @Param("timeQuery") TimeQueryUtil.TimeQuery timeQuery);
 
 
-    List<Long> queryChangePlayerInfoCounts(@Param("playerId") Long playerId,@Param("parentMatchId")String parentMatchId, @Param("path") Integer path);
+    List<Long> queryChangePlayerInfoCounts(@Param("playerId") Long playerId, @Param("parentMatchId") String parentMatchId, @Param("path") Integer path);
 
     UserSonDto getSonAdd(@Param("son") List<Long> son, @Param("endTime") String endTime);
 
-    BigDecimal getCommission(@Param("playerId") Long playerId,String startDate,String endDate);
+    BigDecimal getCommission(@Param("transactionList") List<String> transactionList, @Param("playerId") Long playerId, String startDate, String endDate);
 
-    List<UserSonDetailOutDto> querySonDetail(String startDate,String endDate,Long searchId,Long playerId);
+    List<UserSonDetailOutDto> querySonDetail(String startDate, String endDate, Long searchId, Long playerId);
 
-    List<UserSonBonusListOutDto> queryRewardBonus(Integer type, Long playerId);
+    List<UserSonBonusListOutDto> queryRewardBonus(Integer type, Long playerId, List<String> transactionList);
+
+    List<String> queryTransactionId(@Param("parentId") Long parentId);
 }

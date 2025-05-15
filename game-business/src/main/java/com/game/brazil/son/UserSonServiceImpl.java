@@ -15,7 +15,6 @@ import com.game.utils.login.dto.PlayerRedisEntity;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerReferralInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
-import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerReferralInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilWelfareDeliveryLogsMapper;
 import org.springframework.stereotype.Service;
@@ -26,7 +25,7 @@ import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.stream.Collectors;
+
 
 import static com.YLZ.game.constants.BaseConstants.WALLET_LOG_OPERATE_REFERRAL;
 
@@ -35,9 +34,6 @@ public class UserSonServiceImpl implements UserSonService {
 
     @Resource
     private ReferralBenefitMapper referralBenefitMapper;
-
-    @Resource
-    private BrazilPlayerInfoMapper brazilPlayerInfoMapper;
     @Resource
     BrazilWelfareDeliveryLogsMapper brazilWelfareDeliveryLogsMapper;
     @Resource
@@ -70,7 +66,8 @@ public class UserSonServiceImpl implements UserSonService {
                 userSonOutDto.setSon_add(sonAdd.getOperateAmount() != null ? sonAdd.getOperateAmount() : BigDecimal.ZERO);
                 userSonOutDto.setSon_add_money(sonAdd.getTodayAmount() != null ? sonAdd.getTodayAmount() : BigDecimal.ZERO);
             }
-            BigDecimal commission = referralBenefitMapper.getCommission(ThreadLocalUserData.getUser().getPlayerId(),null,null);
+            List<String> transactionList = referralBenefitMapper.queryTransactionId(ThreadLocalUserData.getUser().getPlayerId());
+            BigDecimal commission = referralBenefitMapper.getCommission(transactionList, ThreadLocalUserData.getUser().getPlayerId(), null, null);
             userSonOutDto.setCommission(commission != null ? commission : BigDecimal.ZERO);
         }
 
@@ -98,26 +95,26 @@ public class UserSonServiceImpl implements UserSonService {
         PlayerInDto playerInDto = new PlayerInDto();
         playerInDto.setStartTime(timeQuery.getStartTime());
         playerInDto.setEndTime(timeQuery.getEndTime());
-        PlayerSubordinateSummaryOutDto playerSubordinateSummaryOutDto = referralBenefitMapper.getPlayerSubordinateSummary(playerInDto, playerId.getPlayerId(),"+"+playerId.getPlayerId());
-
+        PlayerSubordinateSummaryOutDto playerSubordinateSummaryOutDto = referralBenefitMapper.getPlayerSubordinateSummary(playerInDto, playerId.getPlayerId(), "+" + playerId.getPlayerId());
 
         //充值人数
         dto.setAdd_people(playerSubordinateSummaryOutDto.getTotalSum());
         //首充人数
         dto.setFirst_add(playerSubordinateSummaryOutDto.getTotalRechargeSum());
         //直接下级
-        Long level1Count=brazilPlayerReferralInfoMapper.selectCount(
+        Long level1Count = brazilPlayerReferralInfoMapper.selectCount(
                 new LambdaQueryWrapper<BrazilPlayerReferralInfo>()
-                        .eq(BrazilPlayerReferralInfo::getParentPlayerId,playerId.getPlayerId())
-                        .eq(BrazilPlayerReferralInfo::getDeductStatus,false)
-                        .between(BrazilPlayerReferralInfo::getSumDate,timeQuery.getStartTime(),timeQuery.getEndTime())
+                        .eq(BrazilPlayerReferralInfo::getParentPlayerId, playerId.getPlayerId())
+                        .eq(BrazilPlayerReferralInfo::getDeductStatus, false)
+                        .between(BrazilPlayerReferralInfo::getSumDate, timeQuery.getStartTime(), timeQuery.getEndTime())
         );
         dto.setSon_1(level1Count.intValue());
         //所有下级充值
         dto.setSon_add_money_all(playerSubordinateSummaryOutDto.getTotalRechargeAmount() != null ? playerSubordinateSummaryOutDto.getTotalRechargeAmount() : BigDecimal.ZERO);
         //一级下级充值
         dto.setSon1_add_money(playerSubordinateSummaryOutDto.getDirectRechargeAmount() != null ? playerSubordinateSummaryOutDto.getDirectRechargeAmount() : BigDecimal.ZERO);
-        BigDecimal commission = referralBenefitMapper.getCommission(ThreadLocalUserData.getUser().getPlayerId(),timeQuery.getStartTime(),timeQuery.getEndTime());
+        List<String> transactionList = referralBenefitMapper.queryTransactionId(ThreadLocalUserData.getUser().getPlayerId());
+        BigDecimal commission = referralBenefitMapper.getCommission(transactionList, ThreadLocalUserData.getUser().getPlayerId(), timeQuery.getStartTime(), timeQuery.getEndTime());
         //其他下级佣金
         dto.setCommission(commission != null ? commission : BigDecimal.ZERO);
         return dto;
@@ -150,7 +147,7 @@ public class UserSonServiceImpl implements UserSonService {
         PlayerInDto playerInDto = new PlayerInDto();
         playerInDto.setStartTime(sdf.format(startTime));
         playerInDto.setEndTime(sdf.format(entTime));
-        PlayerSubordinateSummaryOutDto playerSubordinateSummaryOutDto = referralBenefitMapper.getPlayerSubordinateSummary(playerInDto, player.getPlayerId(),"+"+player.getPlayerId());
+        PlayerSubordinateSummaryOutDto playerSubordinateSummaryOutDto = referralBenefitMapper.getPlayerSubordinateSummary(playerInDto, player.getPlayerId(), "+" + player.getPlayerId());
         userSonTotal.getTotal().setAll_add(playerSubordinateSummaryOutDto.getTotalRechargeAmount());
         userSonTotal.getTotal().setFirst_add_all(playerSubordinateSummaryOutDto.getTotalRechargeSum());
         userSonTotal.getTotal().setSon1_add_money(playerSubordinateSummaryOutDto.getDirectRechargeAmount());
@@ -173,6 +170,7 @@ public class UserSonServiceImpl implements UserSonService {
             if (!isLock) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1060);
             }
+            List<String> transactionList = referralBenefitMapper.queryTransactionId(ThreadLocalUserData.getUser().getPlayerId());
             //获取代理待领取佣金记录
             List<BrazilWelfareDeliveryLogsEntity> welfareDeliveryLogsEntityList = brazilWelfareDeliveryLogsMapper.selectList(
                     new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
@@ -181,8 +179,8 @@ public class UserSonServiceImpl implements UserSonService {
                             .eq(BrazilWelfareDeliveryLogsEntity::getStatus, 0)
                             .eq(BrazilWelfareDeliveryLogsEntity::getOrderStatus, true)
                             .in(BrazilWelfareDeliveryLogsEntity::getWelfareType, 1, 14)
-            );
-            if (welfareDeliveryLogsEntityList != null && welfareDeliveryLogsEntityList.size() > 0) {
+                            .notIn(transactionList != null && !transactionList.isEmpty(), BrazilWelfareDeliveryLogsEntity::getTxid, transactionList));
+            if (welfareDeliveryLogsEntityList != null && !welfareDeliveryLogsEntityList.isEmpty()) {
                 //领取
                 welfareDeliveryLogsEntityList.forEach(item -> {
                     //更新为已领取
@@ -249,7 +247,8 @@ public class UserSonServiceImpl implements UserSonService {
 
     @Override
     public List<UserSonBonusListOutDto> queryRewardBonus(Integer type) {
-        List<UserSonBonusListOutDto> list=referralBenefitMapper.queryRewardBonus(type,ThreadLocalUserData.getUser().getPlayerId());
+        List<String> transactionList = referralBenefitMapper.queryTransactionId(ThreadLocalUserData.getUser().getPlayerId());
+        List<UserSonBonusListOutDto> list = referralBenefitMapper.queryRewardBonus(type, ThreadLocalUserData.getUser().getPlayerId(), transactionList);
         return list;
     }
 }
