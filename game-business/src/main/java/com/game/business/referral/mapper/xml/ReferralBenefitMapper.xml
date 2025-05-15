@@ -795,7 +795,7 @@
                 and welfare_type=#{type}
             </if>
             <if test="transactionList!=null and transactionList.size>0">
-                txid not in
+                and txid not in
                 <foreach collection="transactionList" separator="," open="(" close=")" item="id">
                     #{id}
                 </foreach>
