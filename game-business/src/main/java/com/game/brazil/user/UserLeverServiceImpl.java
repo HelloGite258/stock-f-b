@@ -437,7 +437,7 @@ public class UserLeverServiceImpl implements UserLeverService {
                 throw new ServiceBaseException("Your IP has registered multiple accounts!");
             }
             //查询已注册的ip玩家数量
-            Integer ipregisterCount = brazilPlayerInfoMapper.queryRegisterIpCount(agentInfo.getId(), ThreadLocalUserData.getUserIp());
+            Integer ipregisterCount = brazilPlayerInfoMapper.queryRegisterIpCount(agentInfo.getDefaultAgentId(), ThreadLocalUserData.getUserIp());
             if (ipregisterCount >= ipRegisterLimit) {
                 redisUtil.set(registerSameIpLimit, 1, 3600);
                 throw new ServiceBaseException("Your IP has registered multiple accounts!");
@@ -560,7 +560,7 @@ public class UserLeverServiceImpl implements UserLeverService {
             Boolean isDeduct = false;
             if (!isDropLinkParent) {
                 //偷人模式配置判断--包含代理、玩家的偷人配置
-                isDeduct = deductConfigService.processDeductConfigByRegister(agentInfo.getId(), playerInfoData.getWorkerId(), parentPlayer.getId());
+                isDeduct = deductConfigService.processDeductConfigByRegister(playerInfoData.getAgentId(), playerInfoData.getWorkerId(), parentPlayer.getId());
                 //插入日志
                 if (isDeduct) {
                     //添加玩家操作日志

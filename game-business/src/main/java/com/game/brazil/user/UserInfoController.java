@@ -3,6 +3,7 @@ package com.game.brazil.user;
 import com.game.brazil.user.dto.*;
 import com.game.common.annotation.token.PassToken;
 import com.game.utils.formatting.ProResult;
+import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -11,6 +12,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 
 @RestController
+@Api(tags = "新用户功能")
 @RequestMapping("/user")
 public class UserInfoController {
 
