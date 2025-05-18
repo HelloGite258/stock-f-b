@@ -30,6 +30,7 @@ import org.jeecg.modules.system.entity.brazil.BrazilGameCarouseInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 import org.jeecg.modules.system.entity.brazil.GameInfoSwitchingEntity;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerReferralInfoMapper;
+import org.jeecg.modules.system.util.InternalApiUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -264,7 +265,7 @@ public class UserGameServiceImpl implements UserGameService {
         HttpHeaders httpHeaders = new HttpHeaders();
         httpHeaders.add(StaticConstant.X_ACCESS_TOKEN, player.getToken());
         //添加
-        HttpEntity entity = new HttpEntity(reqDto, httpHeaders);
+        HttpEntity entity = new HttpEntity(InternalApiUtil.getParam(reqDto), httpHeaders);
         ResponseEntity<JSONObject> response = restTemplateOfServe.postForEntity(brGameBaseUrl + "/br/getGameLink", entity, JSONObject.class);
         JSONObject result = response.getBody();
         if (!result.getBoolean("success")) {
