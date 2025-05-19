@@ -59,6 +59,7 @@
         <result property="game_type" column="game_category"/>
         <result property="image" column="image"/>
         <result property="weigh" column="weigh"/>
+        <result property="name" column="game_name"/>
     </resultMap>
 
     <select id="getBrBrandList" resultMap="cameInfoResultMap">
@@ -67,7 +68,8 @@
                gogi.game_code,
                gogi.game_category,
                gogi.game_img   as image,
-               gogi.game_order as weigh
+               gogi.game_order as weigh,
+               gogi.game_name
         from game_oc_game_info gogi
                  left join game_oc_game_brand gogb on gogb.brand_type = gogi.game_brand
         where gogi.is_close = true
@@ -82,7 +84,8 @@
                gogi.game_code,
                gogi.game_category,
                gogi.game_img   as image,
-               gogi.game_order as weigh
+               gogi.game_order as weigh,
+               gogi.game_name
         from game_oc_game_info gogi
                  left join game_oc_game_brand gogb on gogb.brand_type = gogi.game_brand
         where gogi.is_close = true
