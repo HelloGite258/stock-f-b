@@ -410,6 +410,7 @@ public class UserLeverServiceImpl implements UserLeverService {
         if(agentGameDomainName==null){
             throw new ServiceBaseException(ServiceErrorCode.ERROR1110);
         }
+        Long agentId=null;
         if(agentGameDomainName.getMustInviteStatus()!=null && agentGameDomainName.getMustInviteStatus()){
             if((dto.getFather1()==null|| dto.getFather1() == 0) && dto.getWorkerId()==null){
                 //实在获取不到上级 从缓存中拿
@@ -417,7 +418,10 @@ public class UserLeverServiceImpl implements UserLeverService {
                 String key = "FB:REGIS:"+ip;
                 Object code=redisUtil.get(key);
                 if(code==null){
-                    throw new ServiceBaseException(ServiceErrorCode.ERROR1111);
+                    agentId=getAgentId(dto.getInviteCode());
+                    if(agentId==null){
+                        throw new ServiceBaseException(ServiceErrorCode.ERROR1111);
+                    }
                 }else{
                     dto.setFather1(Long.valueOf(code.toString()));
                 }
@@ -473,14 +477,8 @@ public class UserLeverServiceImpl implements UserLeverService {
         playerInfoData.setAreaId(agentInfo.getAreaId());
         playerInfoData.setAreaCode(agentInfo.getAreaCode());
         playerInfoData.setAgentId(agentInfo.getDefaultAgentId()==null?agentInfo.getId():agentInfo.getDefaultAgentId());
-        if (StringUtils.isNotBlank(dto.getInviteCode())) {
-            AgentInfo agentInfo1 = brazilAgentInfoMapper.selectOne(new LambdaQueryWrapper<AgentInfo>()
-                    .eq(AgentInfo::getInviteCode, dto.getInviteCode()));
-            if (agentInfo1 != null) {
-                if (brazilAgentGameDomainNameBaseMapper.queryCountByDomainAgent(ThreadLocalUserData.getUserOrigin(), agentInfo1.getId()) > 0) {
-                    playerInfoData.setAgentId(agentInfo1.getId());
-                }
-            }
+        if(agentId!=null){
+            playerInfoData.setAgentId(agentId);
         }
         playerInfoData.setSiteId(agentInfo.getSiteId());
         playerInfoData.setRegisterIp(ThreadLocalUserData.getUserIp());
@@ -741,5 +739,17 @@ public class UserLeverServiceImpl implements UserLeverService {
 //        log.info("匹配");
 //    }
 
+    private Long getAgentId(String inviteCode){
+        if (StringUtils.isNotBlank(inviteCode)) {
+            AgentInfo agentInfo1 = brazilAgentInfoMapper.selectOne(new LambdaQueryWrapper<AgentInfo>()
+                    .eq(AgentInfo::getInviteCode, inviteCode));
+            if (agentInfo1 != null) {
+                if (brazilAgentGameDomainNameBaseMapper.queryCountByDomainAgent(ThreadLocalUserData.getUserOrigin(), agentInfo1.getId()) > 0) {
+                    return agentInfo1.getId();
+                }
+            }
+        }
+        return null;
+    }
 
 }
