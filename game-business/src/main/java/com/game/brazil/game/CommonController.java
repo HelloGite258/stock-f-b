@@ -12,6 +12,7 @@ import org.springframework.web.servlet.HandlerMapping;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.*;
+import java.util.Date;
 
 @Slf4j
 @RestController
@@ -43,8 +44,22 @@ public class CommonController {
                 response.setStatus(404);
                 throw new RuntimeException("文件不存在..");
             }
-            response.setContentType("application/force-download");// 设置强制下载不打开
+            String mimeType = request.getServletContext().getMimeType(file.getName());
+            if (mimeType == null) {
+                mimeType = "application/octet-stream"; // 默认
+            }
+            response.setContentType(mimeType);
+            if (file.getName().endsWith(".png")) {
+                response.setContentType("image/png");
+            } else if (file.getName().endsWith(".jpg") || file.getName().endsWith(".jpeg")) {
+                response.setContentType("image/jpeg");
+            }
+            //response.setContentType("application/force-download");// 设置强制下载不打开
             response.addHeader("Content-Disposition", "attachment;fileName=" + new String(file.getName().getBytes("UTF-8"), "iso-8859-1"));
+            // 缓存 7 天
+            response.setHeader("Cache-Control", "public, max-age=604800"); // 秒数
+            response.setHeader("Last-Modified", new Date(file.lastModified()).toString());
+
             inputStream = new BufferedInputStream(new FileInputStream(filePath));
             outputStream = response.getOutputStream();
             byte[] buf = new byte[1024];
