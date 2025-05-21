@@ -21,4 +21,8 @@ public class UserInfo {
     private Integer points;
     private Integer take_password;
     private Integer deposit_num;
+
+    private BigDecimal take_game;
+
+
 }
