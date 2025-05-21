@@ -1,9 +1,6 @@
 package com.game.brazil.take;
 
-import com.game.brazil.take.dto.OrderOutDto;
-import com.game.brazil.take.dto.TakeOrderInDto;
-import com.game.brazil.take.dto.TakeOrderOutDto;
-import com.game.brazil.take.dto.TakeWithdrawalOrderInDto;
+import com.game.brazil.take.dto.*;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.validation.annotation.Validated;
@@ -23,6 +20,12 @@ public class TakeOrderController {
     @ApiOperation(value = "投注打码任务", notes = "投注打码任务")
     public ProResult<List<TakeOrderOutDto>> takeGameAddHistory() {
         return ProResult.success(takeOrderService.takeGameAddHistory());
+    }
+
+    @GetMapping("/takeGameAddHistory2")
+    @ApiOperation(value = "新投注打码任务", notes = "新投注打码任务")
+    public ProResult<TakeOrderDto> takeGameAddHistory2() {
+        return ProResult.success(takeOrderService.takeGameAddHistory2());
     }
 
     @PostMapping("/OrderHistory")

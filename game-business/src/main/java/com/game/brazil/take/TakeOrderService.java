@@ -1,15 +1,14 @@
 package com.game.brazil.take;
 
-import com.game.brazil.take.dto.OrderOutDto;
-import com.game.brazil.take.dto.TakeOrderInDto;
-import com.game.brazil.take.dto.TakeOrderOutDto;
-import com.game.brazil.take.dto.TakeWithdrawalOrderInDto;
+import com.game.brazil.take.dto.*;
 
 import java.util.List;
 
 public interface TakeOrderService {
 
     List<TakeOrderOutDto> takeGameAddHistory();
+
+    TakeOrderDto takeGameAddHistory2();
 
     OrderOutDto orderHistory(TakeOrderInDto takeOrderInDto);
 

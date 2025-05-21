@@ -84,6 +84,28 @@ public class TakeOrderServiceImpl implements TakeOrderService {
     }
 
     @Override
+    public TakeOrderDto takeGameAddHistory2() {
+        TakeOrderDto takeOrderDto = new TakeOrderDto();
+        List<BrazilVerificationOfWithdrawalLog> brazilVerificationOfWithdrawalLogs = brazilVerificationOfWithdrawalLogMapper.selectList(new LambdaQueryWrapper<BrazilVerificationOfWithdrawalLog>()
+                .eq(BrazilVerificationOfWithdrawalLog::getPlayerId, ThreadLocalUserData.getUser().getPlayerId())
+                .eq(BrazilVerificationOfWithdrawalLog::getIsWithdrawDisabledStatus, false));
+        VerificationOfWithdrawalValueMapOutDto verificationOfWithdrawalValue = verificationOfWithdrawalLogMapper.getVerificationOfWithdrawalValue(ThreadLocalUserData.getUser().getPlayerId(), null);
+        if (verificationOfWithdrawalValue != null && verificationOfWithdrawalValue.getTotal() != null) {
+            takeOrderDto.setRemaining_coding_tasks(verificationOfWithdrawalValue.getTotal());
+        }
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        brazilVerificationOfWithdrawalLogs.forEach(brazilVerificationOfWithdrawalLog -> {
+            TakeOrderOutDto takeOrderOutDto = new TakeOrderOutDto();
+            takeOrderOutDto.setTask_name(String.valueOf(brazilVerificationOfWithdrawalLog.getCarouseType()));
+            takeOrderOutDto.setCreate_time(dateFormat.format(brazilVerificationOfWithdrawalLog.getOperateTime()));
+            takeOrderOutDto.setBefore_take_game(brazilVerificationOfWithdrawalLog.getVerificationValue());
+            takeOrderOutDto.setNew_take_game(brazilVerificationOfWithdrawalLog.getOperateAmount());
+            takeOrderDto.getTakeOrderOutDtos().add(takeOrderOutDto);
+        });
+        return takeOrderDto;
+    }
+
+    @Override
     public OrderOutDto orderHistory(TakeOrderInDto takeOrderInDto) {
         OrderOutDto orderOutDto = new OrderOutDto();
         TimeQueryUtil.TimeQuery timeQuery = TimeQueryUtil.timeQuery(takeOrderInDto.getTime());

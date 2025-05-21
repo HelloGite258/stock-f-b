@@ -7,11 +7,12 @@ import java.math.BigDecimal;
 
 @Data
 public class TakeOrderOutDto {
+    //操作类型
     private String task_name;
 
     private String create_time;
-    //之前打码量
+    //操作金额
     private BigDecimal before_take_game;
-    //最新打码量
+    //打码值
     private BigDecimal new_take_game;
 }
