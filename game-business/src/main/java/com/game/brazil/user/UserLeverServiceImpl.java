@@ -93,6 +93,15 @@ public class UserLeverServiceImpl implements UserLeverService {
     @Qualifier("restTemplate") // 表示根据名称来找bean
     private RestTemplate restTemplate;
 
+    public static void main(String[] args) {
+        String text="103040";
+        if(org.apache.commons.lang3.StringUtils.isNumeric(text)){
+            log.info("是");
+        }else{
+            log.info("否");
+
+        }
+    }
     @Override
     public UserInfo getGameUser() {
         PlayerRedisEntity redisEntity = ThreadLocalUserData.getUser();
@@ -143,23 +152,24 @@ public class UserLeverServiceImpl implements UserLeverService {
         Integer wrongLoginConfig = baseConfig.getInteger("wrong_password_limit");
         // 代理账号状态校验
         UserLoginUtils.verifyAgentStatus(agentInfo);
-        //获取玩家
-        String playerAccount = dto.getUser_name().replaceAll(" ", "").toLowerCase(Locale.ROOT);
-        String account = agentInfo.getSiteId() + "_" + playerAccount;
+        String playerAccount=null;
+        BrazilPlayerInfo playerInfo=null;
+        //判断输入的账号是否纯数字-纯数字使用id尝试登录
+        if(org.apache.commons.lang3.StringUtils.isNumeric(dto.getUser_name())){
+            playerInfo=brazilPlayerInfoMapper.queryBytId(Long.valueOf(dto.getUser_name()));
+            if(playerInfo!=null){
+                playerAccount=playerInfo.getCustId().toLowerCase(Locale.ROOT);
+            }
+        }
+        //使用账号拼接登录
+        if(playerInfo==null){
+            //获取玩家
+            playerAccount = dto.getUser_name().replaceAll(" ", "").toLowerCase(Locale.ROOT);
+            String account = agentInfo.getSiteId() + "_" + playerAccount;
+            playerInfo = brazilPlayerInfoMapper.queryByVcustId(account);
+        }
 
-        BrazilPlayerInfo playerInfo = brazilPlayerInfoMapper.queryByVcustId(account);
         if (playerInfo == null) {
-            //获取配置区号
-//            Map<String, WebConfigOutDto> map = webConfigService.webConfigList(siteId);
-//            if (map == null || !map.containsKey("WEB_PHONE_PREFIX")) {
-//                throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
-//            }
-//            String areaCode = map.get("WEB_PHONE_PREFIX").getValue();
-//            //查询id或者手机号获取玩家
-//            playerInfo = brazilPlayerInfoMapper.queryByIdOrPhone(playerAccount, areaCode);
-//            if (playerInfo == null) {
-//                throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
-//            }
             throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
         }
         //玩家账号状态校验
