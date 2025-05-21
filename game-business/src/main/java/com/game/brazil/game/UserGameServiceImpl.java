@@ -152,7 +152,7 @@ public class UserGameServiceImpl implements UserGameService {
                         .eq(BrazilGameCarouseInfo::getAvailable, true)
                         .last(" limit 1 ")
         );
-        if (info != null) {
+        if (info != null&& org.apache.commons.lang3.StringUtils.isNotBlank(info.getParams())) {
             userInviteConfigDto.setId(info.getId());
             List<JSONObject> parmList = JSONObject.parseArray(info.getParams()).toJavaList(JSONObject.class);
             if (parmList != null && parmList.size() > 0) {
