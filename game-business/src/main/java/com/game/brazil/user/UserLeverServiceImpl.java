@@ -158,7 +158,13 @@ public class UserLeverServiceImpl implements UserLeverService {
         if(org.apache.commons.lang3.StringUtils.isNumeric(dto.getUser_name())){
             playerInfo=brazilPlayerInfoMapper.queryBytId(Long.valueOf(dto.getUser_name()));
             if(playerInfo!=null){
-                playerAccount=playerInfo.getCustId().toLowerCase(Locale.ROOT);
+                //判断agentid是否属于该站点
+                Long sId=brazilAgentGameDomainNameBaseMapper.querySiteId(playerInfo.getAgentId());
+                if(sId==null||sId!=siteId){
+                    playerInfo=null;
+                }else{
+                    playerAccount=playerInfo.getCustId().toLowerCase(Locale.ROOT);
+                }
             }
         }
         //使用账号拼接登录
