@@ -119,7 +119,7 @@ public class ChannelServiceImpl implements ChannelService {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1109);
             }
             //订单推送到后台
-            //commonService.pushOrder(outDto);
+            commonService.pushOrder(outDto);
             return outDto.getCodeUrl();
         } finally {
             //解锁

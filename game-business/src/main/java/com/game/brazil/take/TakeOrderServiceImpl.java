@@ -241,7 +241,7 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         QueryDwDetailInfoOutDto bankWithdrawalOrder = createBankWithdrawalOrder(takeWithdrawalOrderInDto, playerInfo, brazilPlayerVipInfo, outDto, txId);
         //订单推送
         bankWithdrawalOrder.setAgentId(player.getAgentId());
-        //commonService.pushOrder(bankWithdrawalOrder);
+        commonService.pushOrder(bankWithdrawalOrder);
     }
 
     @Override
