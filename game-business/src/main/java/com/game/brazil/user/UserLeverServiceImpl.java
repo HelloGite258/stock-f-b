@@ -412,22 +412,31 @@ public class UserLeverServiceImpl implements UserLeverService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1110);
         }
         Long agentId=null;
+        String ip =ThreadLocalUserData.getUserIp();
+        String key = "FB:REGIS:"+ip;
+        String keyAgent = "FB:REGIS_AGENT:"+ip;
+        String keyWorker = "FB:REGIS_WORKER:"+ip;
+        //必填邀请码开启
         if(agentGameDomainName.getMustInviteStatus()!=null && agentGameDomainName.getMustInviteStatus()){
-            if((dto.getFather1()==null|| dto.getFather1() == 0) && dto.getWorkerId()==null){
-                //实在获取不到上级 从缓存中拿
-                String ip =ThreadLocalUserData.getUserIp();
-                String key = "FB:REGIS:"+ip;
-                Object code=redisUtil.get(key);
-                if(code==null){
-                    agentId=getAgentId(dto.getInviteCode());
-                    if(agentId==null){
-                        throw new ServiceBaseException(ServiceErrorCode.ERROR1111);
-                    }
-                }else{
-                    dto.setFather1(Long.valueOf(code.toString()));
-                }
-
+            //3个邀请码同时判断
+            if(!redisUtil.hasKey(key)&&!redisUtil.hasKey(keyAgent)&&!redisUtil.hasKey(keyWorker)){
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1111);
             }
+        }
+        //设置玩家邀请码
+        if(redisUtil.hasKey(key)&&(dto.getFather1()==null|| dto.getFather1() == 0)){
+            Object code=redisUtil.get(key);
+            dto.setFather1(Long.valueOf(code.toString()));
+        }
+        //设置代理邀请码
+        if(redisUtil.hasKey(keyAgent)){
+            Object object=redisUtil.get(keyAgent);
+            agentId=Long.valueOf(object.toString());
+        }
+        //设置业务员邀请码
+        if(redisUtil.hasKey(keyWorker)&&dto.getWorkerId() == null){
+            Object object=redisUtil.get(keyWorker);
+            dto.setWorkerId(Long.valueOf(object.toString()));
         }
         //代理账号状态校验
         PlayerLoginUtils.verifyAgentStatus(agentInfo);
@@ -477,9 +486,10 @@ public class UserLeverServiceImpl implements UserLeverService {
         playerInfoData.setCurrencyCode(agentInfo.getCurrencyCode());
         playerInfoData.setAreaId(agentInfo.getAreaId());
         playerInfoData.setAreaCode(agentInfo.getAreaCode());
-        playerInfoData.setAgentId(agentInfo.getDefaultAgentId()==null?agentInfo.getId():agentInfo.getDefaultAgentId());
         if(agentId!=null){
             playerInfoData.setAgentId(agentId);
+        }else{
+            playerInfoData.setAgentId(agentInfo.getDefaultAgentId()==null?agentInfo.getId():agentInfo.getDefaultAgentId());
         }
         playerInfoData.setSiteId(agentInfo.getSiteId());
         playerInfoData.setRegisterIp(ThreadLocalUserData.getUserIp());
@@ -634,6 +644,24 @@ public class UserLeverServiceImpl implements UserLeverService {
             code=code.replace(" ","");
             String ip = ThreadLocalUserData.getUserIp();
             redisUtil.set("FB:REGIS:"+ip,code,1800);
+        }
+    }
+
+    @Override
+    public void setRegisIpAgentInviteCode(String code, HttpServletRequest request) {
+        if(StringUtils.isNotBlank(code)){
+            code=code.replace(" ","");
+            String ip = ThreadLocalUserData.getUserIp();
+            redisUtil.set("FB:REGIS_AGENT:"+ip,code,1800);
+        }
+    }
+
+    @Override
+    public void setRegisIpWorkerInviteCode(String code, HttpServletRequest request) {
+        if(StringUtils.isNotBlank(code)){
+            code=code.replace(" ","");
+            String ip = ThreadLocalUserData.getUserIp();
+            redisUtil.set("FB:REGIS_WORKER:"+ip,code,1800);
         }
     }
 

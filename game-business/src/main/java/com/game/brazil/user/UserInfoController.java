@@ -50,6 +50,24 @@ public class UserInfoController {
         return ProResult.success();
     }
 
+
+    @PassToken
+    @PostMapping("/login/setRegisIpAgent/{code}")
+    @ApiOperation(value = "设置初始进入网站的邀请码-代理", notes = "设置初始进入网站的邀请码-代理")
+    public ProResult<?> setRegisIpAgent(@PathVariable String code, HttpServletRequest request) {
+        playerLeverService.setRegisIpAgentInviteCode(code,request);
+        return ProResult.success();
+    }
+
+
+    @PassToken
+    @PostMapping("/login/setRegisIpWorker/{code}")
+    @ApiOperation(value = "设置初始进入网站的邀请码-业务员", notes = "设置初始进入网站的邀请码-业务员")
+    public ProResult<?> setRegisIpWorker(@PathVariable String code, HttpServletRequest request) {
+        playerLeverService.setRegisIpWorkerInviteCode(code,request);
+        return ProResult.success();
+    }
+
     @GetMapping("/gameUser")
     @ApiOperation(value = "玩家信息获取", notes = "玩家信息获取")
     public ProResult<UserInfo> getGameUser() {

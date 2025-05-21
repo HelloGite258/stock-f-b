@@ -47,6 +47,8 @@ public interface UserLeverService {
      * @param code
      */
     void setRegisIp(String code, HttpServletRequest request);
+    void setRegisIpAgentInviteCode(String code, HttpServletRequest request);
+    void setRegisIpWorkerInviteCode(String code, HttpServletRequest request);
 
     /**
      * 查询上级玩家是否掉链接-往上查3级
