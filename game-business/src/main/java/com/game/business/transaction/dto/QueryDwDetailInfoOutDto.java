@@ -22,6 +22,7 @@ import java.util.Date;
 public class QueryDwDetailInfoOutDto {
     Long id;
     Long agentId;
+    Long workerId;
     @ApiModelProperty(value = "交易id")
     String txid;
     @ApiModelProperty(value = "订单时间")
