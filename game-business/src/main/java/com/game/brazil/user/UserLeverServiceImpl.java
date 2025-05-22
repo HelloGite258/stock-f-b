@@ -449,9 +449,12 @@ public class UserLeverServiceImpl implements UserLeverService {
             dto.setFather1(Long.valueOf(code.toString()));
         }
         //设置代理邀请码
-        if(redisUtil.hasKey(keyAgent)){
+        if(redisUtil.hasKey(keyAgent) && dto.getInviteCode()==null){
             Object object=redisUtil.get(keyAgent);
-            agentId=Long.valueOf(object.toString());
+            agentId=getAgentId(object.toString());
+            dto.setInviteCode(object.toString());
+        } else if(dto.getInviteCode()!=null){
+            agentId= getAgentId(dto.getInviteCode());
         }
         //设置业务员邀请码
         if(redisUtil.hasKey(keyWorker)&&dto.getWorkerId() == null){
@@ -491,6 +494,11 @@ public class UserLeverServiceImpl implements UserLeverService {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
             }
         }
+
+        if(dto.getInviteCode() != null && agentId == null){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
+        }
+
         // 用户账号去除空格
         dto.setUser_name(dto.getUser_name().replaceAll(" ", ""));
         // 判断玩家账号是否重复
