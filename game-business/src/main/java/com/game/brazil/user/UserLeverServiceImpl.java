@@ -434,10 +434,14 @@ public class UserLeverServiceImpl implements UserLeverService {
         String keyWorker = "FB:REGIS_WORKER:"+ip;
         //必填邀请码开启
         if(agentGameDomainName.getMustInviteStatus()!=null && agentGameDomainName.getMustInviteStatus()){
-            //3个邀请码同时判断
-            if(!redisUtil.hasKey(key)&&!redisUtil.hasKey(keyAgent)&&!redisUtil.hasKey(keyWorker)){
-                throw new ServiceBaseException(ServiceErrorCode.ERROR1111);
+            //如果都为空  进行判断
+            if((dto.getFather1()==null|| dto.getFather1()==0)&&dto.getWorkerId()==null&&dto.getInviteCode()==null){
+                //3个邀请码同时判断
+                if(!redisUtil.hasKey(key)&&!redisUtil.hasKey(keyAgent)&&!redisUtil.hasKey(keyWorker)){
+                    throw new ServiceBaseException(ServiceErrorCode.ERROR1111);
+                }
             }
+
         }
         //设置玩家邀请码
         if(redisUtil.hasKey(key)&&(dto.getFather1()==null|| dto.getFather1() == 0)){
