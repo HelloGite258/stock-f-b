@@ -98,8 +98,9 @@ public class TakeOrderServiceImpl implements TakeOrderService {
             TakeOrderOutDto takeOrderOutDto = new TakeOrderOutDto();
             takeOrderOutDto.setTask_name(String.valueOf(brazilVerificationOfWithdrawalLog.getCarouseType()));
             takeOrderOutDto.setCreate_time(dateFormat.format(brazilVerificationOfWithdrawalLog.getOperateTime()));
-            takeOrderOutDto.setBefore_take_game(brazilVerificationOfWithdrawalLog.getVerificationValue());
-            takeOrderOutDto.setNew_take_game(brazilVerificationOfWithdrawalLog.getOperateAmount());
+            takeOrderOutDto.setBefore_take_game(brazilVerificationOfWithdrawalLog.getOperateAmount());
+            takeOrderOutDto.setGiveaway_Amount(brazilVerificationOfWithdrawalLog.getRewardMoney());
+            takeOrderOutDto.setNew_take_game(brazilVerificationOfWithdrawalLog.getVerificationValue());
             takeOrderDto.getTakeOrderOutDtos().add(takeOrderOutDto);
         });
         return takeOrderDto;
