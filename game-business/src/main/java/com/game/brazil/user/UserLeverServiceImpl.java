@@ -495,7 +495,7 @@ public class UserLeverServiceImpl implements UserLeverService {
             }
         }
 
-        if(dto.getInviteCode() != null && agentId == null){
+        if(StringUtils.isNotBlank(dto.getInviteCode()) && agentId == null){
             throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
         }
 
