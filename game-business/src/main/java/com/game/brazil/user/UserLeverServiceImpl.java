@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.game.brazil.config.SystemConfigService;
 import com.game.brazil.deduct.DeductConfigService;
+import com.game.brazil.deduct.DepositCommissionConfigService;
 import com.game.brazil.opPLayerLog.BrazilOperatePlayerLogInfoService;
 import com.game.brazil.user.dto.*;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
@@ -88,6 +89,8 @@ public class UserLeverServiceImpl implements UserLeverService {
 
     @Resource
     BrazilAgentInfoMapper brazilAgentInfoMapper;
+    @Resource
+    DepositCommissionConfigService depositCommissionConfigService;
 
     @Autowired(required = false) // 这个可以解决idea报错
     @Qualifier("restTemplate") // 表示根据名称来找bean
@@ -493,6 +496,7 @@ public class UserLeverServiceImpl implements UserLeverService {
             if (parentPlayer == null) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
             }
+
         }
 
         if(StringUtils.isNotBlank(dto.getInviteCode()) && agentId == null){
@@ -591,6 +595,8 @@ public class UserLeverServiceImpl implements UserLeverService {
 
         // 生成转介信息
         if (parentPlayer != null) {
+            //生成充值分成配置
+            depositCommissionConfigService.depositCommissionConfig(parentPlayer.getId(),playerInfoData.getId());
             //判断该上级是否掉绑-最多查询3级
             Boolean isDropLinkParent = queryParentIsDropLink(parentPlayer.getId(), 3);
             //掉榜标识
