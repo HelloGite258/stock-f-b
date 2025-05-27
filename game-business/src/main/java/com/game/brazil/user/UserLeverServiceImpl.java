@@ -540,9 +540,9 @@ public class UserLeverServiceImpl implements UserLeverService {
         playerInfoData.setReferralId(playerAccount);
         playerInfoData.setMobile(dto.getPhone());
         playerInfoData.setLockFlag(0);
-        //VIP等级
-        Integer status = StaticConstant.STATUS_NORMAL;
-        if (agentInfo.getSiteId() != null) {
+        //VIP默认等级-从系统配置获取
+        Integer status = baseConfig.getJSONObject("baseConfig").containsKey("default_vip_level")?baseConfig.getJSONObject("baseConfig").getInteger("default_vip_level"):0;
+/*        if (agentInfo.getSiteId() != null) {
             BrazilPlayerVipInfo brazilPlayerVipInfo = brazilPlayerVipInfoMapper.selectOne(new LambdaQueryWrapper<BrazilPlayerVipInfo>()
                     .eq(BrazilPlayerVipInfo::getAgentId, agentInfo.getSiteId())
                     .orderByAsc(BrazilPlayerVipInfo::getVipLevel)
@@ -550,7 +550,7 @@ public class UserLeverServiceImpl implements UserLeverService {
             if (brazilPlayerVipInfo != null) {
                 status = brazilPlayerVipInfo.getVipLevel();
             }
-        }
+        }*/
         playerInfoData.setStatus(status);
         playerInfoData.setDelFlag(0);
         if (StringUtils.isNotBlank(dto.getTrue_name())) {
