@@ -441,7 +441,7 @@ public class UserLeverServiceImpl implements UserLeverService {
         //必填邀请码开启
         if (agentGameDomainName.getMustInviteStatus() != null && agentGameDomainName.getMustInviteStatus()) {
             //如果都为空  进行判断
-            if ((dto.getFather1() == null || dto.getFather1() == 0) && dto.getWorkerId() == null && dto.getInviteCode() == null) {
+            if ((dto.getFather1() == null || dto.getFather1() == 0) && dto.getWorkerId() == null && org.apache.commons.lang3.StringUtils.isBlank(dto.getInviteCode())) {
                 //3个邀请码同时判断
                 if (!redisUtil.hasKey(key) && !redisUtil.hasKey(keyAgent) && !redisUtil.hasKey(keyWorker)) {
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1111);
@@ -455,11 +455,11 @@ public class UserLeverServiceImpl implements UserLeverService {
             dto.setFather1(Long.valueOf(code.toString()));
         }
         //设置代理邀请码
-        if (redisUtil.hasKey(keyAgent) && dto.getInviteCode() == null) {
+        if (redisUtil.hasKey(keyAgent) && org.apache.commons.lang3.StringUtils.isBlank(dto.getInviteCode())) {
             Object object = redisUtil.get(keyAgent);
             agentId = getAgentId(object.toString());
             dto.setInviteCode(object.toString());
-        } else if (dto.getInviteCode() != null) {
+        } else if (org.apache.commons.lang3.StringUtils.isNotBlank(dto.getInviteCode())) {
             agentId = getAgentId(dto.getInviteCode());
         }
         //设置业务员邀请码
