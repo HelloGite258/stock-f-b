@@ -89,6 +89,8 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         lambdaQueryWrapper.eq(CustomerServiceConfiguration::getSiteId, siteId);
         if(workerId!=null){
             lambdaQueryWrapper.eq(CustomerServiceConfiguration::getWorkerId, workerId);
+        }else{
+            lambdaQueryWrapper.isNull(CustomerServiceConfiguration::getWorkerId);
         }
         lambdaQueryWrapper.orderByDesc(CustomerServiceConfiguration::getId);
         //客服链接获取
