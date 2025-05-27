@@ -9,4 +9,6 @@ public interface ChannelService {
     List<ChannelOutDto> addOrder();
 
     String topUp(Integer id, ChannelUpInDto channelInDto);
+
+    String topUp2(Integer id, ChannelUpInDto channelInDto);
 }

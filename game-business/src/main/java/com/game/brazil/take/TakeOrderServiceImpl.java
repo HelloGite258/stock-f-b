@@ -191,13 +191,13 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         }
         //判断单笔提现金额
         if (takeWithdrawalOrderInDto.getTake_money().compareTo(brazilPlayerVipInfo.getWithdrawMaxAmountOnce()) > 0) {
-            throw new ServiceBaseException("Withdrawal amount exceeds " + brazilPlayerVipInfo.getWithdrawMaxAmountOnce());
+            throw new ServiceBaseException("O valor da retirada excede " + brazilPlayerVipInfo.getWithdrawMaxAmountOnce());
         }
         //判断总计提现金额是否超过
         //总提现+当前提现金额
         BigDecimal totalWithdraw = playerInfo.getTotalout().add(takeWithdrawalOrderInDto.getTake_money());
         if (totalWithdraw.compareTo(brazilPlayerVipInfo.getWithdrawMaxAmount()) > 0) {
-            throw new ServiceBaseException("The cumulative withdrawal amount exceeds " + brazilPlayerVipInfo.getWithdrawMaxAmount());
+            throw new ServiceBaseException("O valor acumulado da retirada excede " + brazilPlayerVipInfo.getWithdrawMaxAmount());
         }
         //当日提现次数判断
         QueryWithdrawStaticPlayerDto staticPlayerDto = brazilTranscationLogInfoMapper.queryWithdrawStaticPlayerInfo(
@@ -205,12 +205,12 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         );
         if (staticPlayerDto != null) {
             if (staticPlayerDto.getWithdrawNum() != null && staticPlayerDto.getWithdrawNum() >= brazilPlayerVipInfo.getWithdrawNum()) {
-                throw new ServiceBaseException(String.format("Withdrawn %s times today", brazilPlayerVipInfo.getWithdrawNum()));
+                throw new ServiceBaseException(String.format("%s retiradas foram feitas hoje", brazilPlayerVipInfo.getWithdrawNum()));
             }
             if (staticPlayerDto.getWithdrawAmountToday() != null) {
                 BigDecimal totalWithdrawAmount = staticPlayerDto.getWithdrawAmountToday().add(takeWithdrawalOrderInDto.getTake_money());
                 if (totalWithdrawAmount.compareTo(brazilPlayerVipInfo.getWithdrawMaxAmountDay()) == 1) {
-                    throw new ServiceBaseException("Today cumulative withdrawal amount exceeds " + brazilPlayerVipInfo.getWithdrawMaxAmountDay());
+                    throw new ServiceBaseException("O valor total da retirada hoje ultrapassa " + brazilPlayerVipInfo.getWithdrawMaxAmountDay());
                 }
             }
         }

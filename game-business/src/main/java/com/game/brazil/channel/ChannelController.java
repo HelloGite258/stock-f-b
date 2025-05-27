@@ -28,5 +28,11 @@ public class ChannelController {
         return ProResult.success(channelService.topUp(id, channelInDto));
     }
 
+    @PutMapping("/addOrder2/{id}")
+    @ApiOperation(value = "充值", notes = "充值")
+    public ProResult<?> topUp2(@PathVariable("id") Integer id, @RequestBody ChannelUpInDto channelInDto) {
+        return ProResult.success(channelService.topUp2(id, channelInDto));
+    }
+
 }
 

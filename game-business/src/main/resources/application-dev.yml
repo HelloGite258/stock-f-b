@@ -43,6 +43,7 @@ game:
   wcasinoGameBaseUrl: http://wcasino-service/wcasino
   brGameBaseUrl: http://br-service/api
   generalPayUrl: http://general-pay-service/pay
+  generalPayUrl2: http://payment-service/pay
 prod-game:
   pgBaseUrl: http://127.0.0.1:8101/pg
   t1GameBaseUrl: http://172.22.0.8:8000/t1game
