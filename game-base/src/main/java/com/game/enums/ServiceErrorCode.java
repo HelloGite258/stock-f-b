@@ -450,6 +450,14 @@ public enum ServiceErrorCode {
      */
     ERROR1111("1111", "Invite code is null!"),
     /**
+     * VIP等级不存在
+     */
+    ERROR1112("1112", "VIP not exist!"),
+    /**
+     * 15分钟后在尝试登录
+     */
+    ERROR1113("1113", "Please try to log in again after 15 minutes!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),

@@ -179,7 +179,7 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         JSONObject baseConfig = systemConfigService.getSystemConfig(ThreadLocalUserData.getAgent().getSiteId(), "baseConfig");
         BigDecimal minWithdrawAmount = baseConfig.getBigDecimal("min_withdraw_amount");
         if (minWithdrawAmount != null && takeWithdrawalOrderInDto.getTake_money().compareTo(minWithdrawAmount) < 0) {
-            throw new ServiceBaseException("The withdrawal amount cannot be less than " + minWithdrawAmount);
+            throw new ServiceBaseException("O valor do saque não pode ser inferior a 10 " + minWithdrawAmount);
         }
         // 获取玩家vip等级配置信息
         BrazilPlayerVipInfo brazilPlayerVipInfo = brazilPlayerVipInfoMapper.selectOne(new LambdaQueryWrapper<BrazilPlayerVipInfo>()

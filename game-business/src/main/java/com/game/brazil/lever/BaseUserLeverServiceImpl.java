@@ -171,7 +171,7 @@ public class BaseUserLeverServiceImpl implements BaseUserLeverService {
                                 .last("limit 1")
                 );
                 if(vipInfo==null){
-                    throw new ServiceBaseException("Vip level is not exist !");
+                    throw new ServiceBaseException(ServiceErrorCode.ERROR1112);
                 }
                 //遍历奖励列表
                 list.forEach(item -> {

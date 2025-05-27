@@ -194,7 +194,7 @@ public class UserLeverServiceImpl implements UserLeverService {
         String loginErrorLockKey = PLAYER_LOGIN_ERROR_LOCK_CACHE + playerInfo.getId();
         if (redisUtil.hasKey(loginErrorLockKey)) {
             //15分钟后在尝试登录
-            throw new ServiceBaseException("Please try to log in again after 15 minutes!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1113);
         }
         String loginErrorKey = PLAYER_LOGIN_ERROR_NUM_CACHE + playerInfo.getId();
         Object object = redisUtil.get(loginErrorKey);
