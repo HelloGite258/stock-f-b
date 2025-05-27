@@ -10,5 +10,5 @@ public interface ChannelService {
 
     String topUp(Integer id, ChannelUpInDto channelInDto);
 
-    String topUp2(Integer id, ChannelUpInDto channelInDto);
+
 }

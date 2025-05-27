@@ -114,63 +114,13 @@ public class ChannelServiceImpl implements ChannelService {
             if (limitInfo.getDepositMax().compareTo(channelInDto.getMoney()) < 0) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1090, limitInfo.getDepositMax().toString());
             }
-
-            QueryDwDetailInfoOutDto outDto = createPixDepositOrder(channelInDto, player);
-            outDto.setOrderTimeStr(TimeUtils.dateToStr(outDto.getOrderTime()));
-            outDto.setAgentId(player.getAgentId());
-            if (StringUtils.isBlank(outDto.getCodeUrl())) {
-                throw new ServiceBaseException(ServiceErrorCode.ERROR1109);
+            QueryDwDetailInfoOutDto outDto;
+            BrazilPayChannelInfo brazilPayChannelInfo = brazilPayChannelInfoMapper.selectById(channelInDto.getPay_type());
+            if (brazilPayChannelInfo != null && StringUtils.isNotBlank(brazilPayChannelInfo.getParam())) {
+                outDto = createPixDepositOrder2(channelInDto, player);
+            } else {
+                outDto = createPixDepositOrder(channelInDto, player);
             }
-            //订单推送到后台
-            commonService.pushOrder(outDto);
-            return outDto.getCodeUrl();
-        } finally {
-            //解锁
-            if (isLock) {
-                redisUtil.unlock(taskExecuteCacheKey, taskExecuteCacheVal);
-            }
-        }
-    }
-
-    @Override
-    public String topUp2(Integer id, ChannelUpInDto channelInDto) {
-        // 获取玩家信息
-        BrazilPlayerInfo player = ThreadLocalUserData.getUser().getPlayerInfo();
-        if (player == null) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
-        }
-        if (player.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST)) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1088);
-        }
-        Boolean isLock = false;
-        // 缓存锁
-        String taskExecuteCacheKey = "FB:PROCESS:DEPOSIT:" + player.getId();
-        String taskExecuteCacheVal = "Locking...";
-        try {
-            // redis加锁-5分钟
-            isLock = redisUtil.tryLock(taskExecuteCacheKey, taskExecuteCacheVal, 60 * 5);
-            if (!isLock) {
-                throw new ServiceBaseException(ServiceErrorCode.ERROR1043);
-            }
-            Long siteId = ThreadLocalUserData.getAgent().getSiteId();
-
-            // 校验充值金额必须大于0
-            if (channelInDto.getMoney().compareTo(BigDecimal.ZERO) < 1) {
-                throw new ServiceBaseException(ServiceErrorCode.ERROR1044);
-            }
-
-            // 限额判断
-            BrazilPayBankLimitInfo limitInfo = bankInfoService.queryBankLimit(siteId, 1);
-
-            if (limitInfo.getDepositMin().compareTo(channelInDto.getMoney()) > 0) {
-                throw new ServiceBaseException(ServiceErrorCode.ERROR1089, limitInfo.getDepositMin().toString());
-            }
-
-            if (limitInfo.getDepositMax().compareTo(channelInDto.getMoney()) < 0) {
-                throw new ServiceBaseException(ServiceErrorCode.ERROR1090, limitInfo.getDepositMax().toString());
-            }
-
-            QueryDwDetailInfoOutDto outDto = createPixDepositOrder2(channelInDto, player);
             outDto.setOrderTimeStr(TimeUtils.dateToStr(outDto.getOrderTime()));
             outDto.setAgentId(player.getAgentId());
             if (StringUtils.isBlank(outDto.getCodeUrl())) {
