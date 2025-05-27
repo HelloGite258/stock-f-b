@@ -16,6 +16,7 @@ import com.game.business.webConfig.dto.out.WebNavigationButtonInfoOutDto;
 import com.game.business.webConfig.mapper.WebConfigMapper;
 import com.game.config.ThreadLocalUserData;
 import com.game.utils.StringUtils;
+import com.game.utils.login.dto.PlayerRedisEntity;
 import org.jeecg.modules.system.entity.brazil.BrazilCoinConfig;
 import org.jeecg.modules.system.entity.brazil.BrazilPayBankLimitInfo;
 import org.jeecg.modules.system.entity.brazil.GameBrandEntity;
@@ -69,6 +70,32 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
     @Override
     public List<VipBottom> getVipBottom() {
         return Collections.emptyList();
+    }
+
+    @Override
+    public List<CustomerServiceConfiguration> queryCsList() {
+        Long workerId=null;
+        Long agentId=ThreadLocalUserData.getAgent().getDefaultAgentId();
+        Long siteId=ThreadLocalUserData.getAgent().getSiteId();
+        try {
+            PlayerRedisEntity playerRedisEntity=ThreadLocalUserData.getUser();
+            workerId=playerRedisEntity.getPlayerInfo().getWorkerId();
+            agentId=playerRedisEntity.getPlayerInfo().getAgentId();
+        }catch (Exception e){
+            //未登录获取不到
+        }
+        LambdaQueryWrapper<CustomerServiceConfiguration> lambdaQueryWrapper=new LambdaQueryWrapper();
+        lambdaQueryWrapper.eq(CustomerServiceConfiguration::getAgentId, agentId);
+        lambdaQueryWrapper.eq(CustomerServiceConfiguration::getSiteId, siteId);
+        if(workerId!=null){
+            lambdaQueryWrapper.eq(CustomerServiceConfiguration::getWorkerId, workerId);
+        }
+        lambdaQueryWrapper.orderByDesc(CustomerServiceConfiguration::getId);
+        //客服链接获取
+        List<CustomerServiceConfiguration> configurationList=brazilCustomerServiceConfigurationMapper.selectList(
+                lambdaQueryWrapper
+        );
+        return configurationList;
     }
 
     @Override
@@ -184,10 +211,7 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
 
         //gameBaseSetOutDto.getBase().setScroll_text(map.containsKey("WEB_NOTICE")?map.get("WEB_NOTICE").getValue().toString():"");
         //客服链接获取
-        List<CustomerServiceConfiguration> configurationList=brazilCustomerServiceConfigurationMapper.selectList(
-                new LambdaQueryWrapper<CustomerServiceConfiguration>()
-                        .eq(CustomerServiceConfiguration::getAgentId, siteId)
-        );
+        List<CustomerServiceConfiguration> configurationList=this.queryCsList();
         for (CustomerServiceConfiguration configuration : configurationList) {
             if(configuration.getCustomerType().equals("Telegram")){
                 gameBaseSetOutDto.getBase().setTelegram_server(configuration.getAttrValue());
