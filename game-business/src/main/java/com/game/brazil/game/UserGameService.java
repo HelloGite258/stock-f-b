@@ -1,5 +1,6 @@
 package com.game.brazil.game;
 
+import com.alibaba.fastjson.JSONArray;
 import com.game.brazil.game.dto.GameInfoDto;
 import com.game.brazil.game.dto.GiftOutDto;
 import com.game.brazil.game.dto.UserInviteConfigDto;
@@ -20,4 +21,11 @@ public interface UserGameService {
     UserInviteConfigDto getInvite();
 
     void getInvite(Integer inviteNum, HttpServletRequest request);
+
+    /**
+     * 获取活动参数
+     * @param id
+     * @return
+     */
+    JSONArray getGiftParams(Integer id);
 }

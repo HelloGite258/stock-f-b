@@ -34,6 +34,7 @@ import org.jeecg.modules.system.util.InternalApiUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
@@ -81,6 +82,7 @@ public class UserGameServiceImpl implements UserGameService {
 
     @Resource
     private BrazilPlayerWalletInfoService playerWalletInfoService;
+    private DataSourceAutoConfiguration dataSourceAutoConfiguration;
 
 
     @Override
@@ -251,6 +253,21 @@ public class UserGameServiceImpl implements UserGameService {
             }
         }
 
+    }
+
+    @Override
+    public JSONArray getGiftParams(Integer id) {
+        BrazilGameCarouseInfo data=gameCarouseInfoMapper.selectOne(
+                new LambdaQueryWrapper<BrazilGameCarouseInfo>()
+                        .eq(BrazilGameCarouseInfo::getAgentId,ThreadLocalUserData.getAgent().getSiteId())
+                        .eq(BrazilGameCarouseInfo::getActivityType,id)
+                        .eq(BrazilGameCarouseInfo::getAvailable,true)
+                        .last("limit 1")
+        );
+        if(data!=null&& org.apache.commons.lang3.StringUtils.isNotBlank(data.getParams())){
+            return JSONArray.parseArray(data.getParams());
+        }
+        return null;
     }
 
     private String getGameUrl(GameInfoDto dto) throws UnknownHostException {

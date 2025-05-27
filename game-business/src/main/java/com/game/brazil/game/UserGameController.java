@@ -1,5 +1,6 @@
 package com.game.brazil.game;
 
+import com.alibaba.fastjson.JSONArray;
 import com.game.brazil.game.dto.GameInfoDto;
 import com.game.brazil.game.dto.GiftOutDto;
 import com.game.common.annotation.token.PassToken;
@@ -38,6 +39,17 @@ public class UserGameController {
     @PassToken
     public ProResult<List<GiftOutDto>> getGift() {
         return ProResult.success(gameService.getGift());
+    }
+
+
+
+
+
+    @GetMapping("/gift/{id}")
+    @ApiOperation(value = "获取活动配置参数", notes = "获取活动配置参数")
+    @PassToken
+    public ProResult<JSONArray> getGift(@PathVariable Integer id) {
+        return ProResult.success(gameService.getGiftParams(id));
     }
 
 
