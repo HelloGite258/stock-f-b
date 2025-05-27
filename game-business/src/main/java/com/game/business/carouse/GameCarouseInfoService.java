@@ -10,5 +10,5 @@ public interface GameCarouseInfoService {
     List<GameCarouseInfoOutDto> gameCarouseInfoList(Long agentId);
 
 
-    void registerReward(Long agentId,BrazilPlayerWalletInfo brazilPlayerWalletInfo,String ip);
+    void registerReward(Long siteId,Long agentId,BrazilPlayerWalletInfo brazilPlayerWalletInfo,String ip);
 }

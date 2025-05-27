@@ -10,6 +10,7 @@ import com.game.brazil.deduct.DeductConfigService;
 import com.game.brazil.deduct.DepositCommissionConfigService;
 import com.game.brazil.opPLayerLog.BrazilOperatePlayerLogInfoService;
 import com.game.brazil.user.dto.*;
+import com.game.business.carouse.GameCarouseInfoService;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.business.webConfig.WebConfigService;
 import com.game.business.webConfig.dto.out.WebConfigOutDto;
@@ -93,6 +94,9 @@ public class UserLeverServiceImpl implements UserLeverService {
     BrazilPlayerVipInfoMapper brazilPlayerVipInfoMapper;
     @Resource
     DepositCommissionConfigService depositCommissionConfigService;
+
+    @Resource
+    private GameCarouseInfoService gameCarouseInfoService;
 
     @Autowired(required = false) // 这个可以解决idea报错
     @Qualifier("restTemplate") // 表示根据名称来找bean
@@ -682,6 +686,12 @@ public class UserLeverServiceImpl implements UserLeverService {
         loginLog.setAgentId(playerInfoData.getAgentId());
         loginLog.setLoginDomain(ThreadLocalUserData.getUserOrigin());
         brazilPlayerLoginLogInfoMapper.insert(loginLog);
+        //注册奖金
+        try {
+            gameCarouseInfoService.registerReward(agentInfo.getSiteId(),playerInfoData.getAgentId(), data, ip);
+        } catch (Exception e) {
+            log.error(e.getMessage(), e);
+        }
         //生成玩家token
         return new UserLoginOutDto().setToken(UserLoginUtils.attachPlayerInfo(brazilPlayerInfoMapper.queryByVcustId(playerInfoData.getSiteId() + "_" + playerAccount.toLowerCase()), redisUtil, brazilPlayerInfoMapper));
     }
