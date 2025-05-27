@@ -69,7 +69,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         response.setHeader("Access-Control-Allow-Origin", origin);
         response.setHeader("Access-Control-Allow-Methods", "POST, GET, OPTIONS, DELETE, PUT");
         response.setHeader("Access-Control-Max-Age", "3600");
-        response.setHeader("Access-Control-Allow-Headers", "Origin,X-Requested-With,Content-Type,X-T,Authorization");
+        response.setHeader("Access-Control-Allow-Headers", "Origin,X-Requested-With,Content-Type,X-T,Authorization,X-IA,X-IC");
         response.setHeader("Access-Control-Allow-Credentials", "true");
         String url = request.getRequestURI();
         log.info("url----------{}", url);
@@ -111,6 +111,8 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         } else {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
         }
+        ThreadLocalUserData.setHAgentId(request.getHeader("x-ia"));
+        ThreadLocalUserData.setHWorkerId(request.getHeader("x-ic"));
 
         String token = request.getHeader("Authorization");
         //检查是否有passToken注释，有则跳过认证

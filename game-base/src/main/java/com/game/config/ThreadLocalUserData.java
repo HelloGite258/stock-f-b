@@ -4,6 +4,7 @@ import com.game.enums.ServiceErrorCode;
 import com.game.err.EadException;
 import com.game.err.ServiceBaseException;
 import com.game.utils.login.dto.PlayerRedisEntity;
+import org.apache.commons.lang3.StringUtils;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 
 import java.util.HashMap;
@@ -20,6 +21,10 @@ public class ThreadLocalUserData {
     public static final String USER_EAD = "ead";
     public static final String AGENT = "agent";
     public static final String UN_KNOW = "UnKnow";
+
+    public static final String H_AGENT_ID = "h_agent_id";
+
+    public static final String H_WORKER_ID = "h_worker_id";
 
     private static final ThreadLocal<Map<String, Object>> MAP_THREAD_LOCAL = new ThreadLocal<>();
 
@@ -90,6 +95,21 @@ public class ThreadLocalUserData {
         } else {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
         }
+    }
+
+    public static Long getHAgentId(){
+        if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(H_AGENT_ID) && MAP_THREAD_LOCAL.get().get(H_AGENT_ID) != null) {
+            return (Long) MAP_THREAD_LOCAL.get().get(H_AGENT_ID);
+        }
+        return null;
+    }
+
+
+    public static Long getHWorkerId(){
+        if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(H_WORKER_ID) && MAP_THREAD_LOCAL.get().get(H_WORKER_ID) != null) {
+            return (Long) MAP_THREAD_LOCAL.get().get(H_WORKER_ID);
+        }
+        return null;
     }
 
     /**
@@ -166,7 +186,28 @@ public class ThreadLocalUserData {
             }
         }
     }
-
+    public static void setHAgentId(String hAgentId) {
+        if(StringUtils.isNotBlank(hAgentId)){
+            if (MAP_THREAD_LOCAL.get() == null) {
+                MAP_THREAD_LOCAL.set(new HashMap<String, Object>(1) {{
+                    put(H_AGENT_ID, hAgentId);
+                }});
+            } else {
+                MAP_THREAD_LOCAL.get().put(H_AGENT_ID, hAgentId);
+            }
+        }
+    }
+    public static void setHWorkerId(String hWorkerId) {
+        if(StringUtils.isNotBlank(hWorkerId)){
+            if (MAP_THREAD_LOCAL.get() == null) {
+                MAP_THREAD_LOCAL.set(new HashMap<String, Object>(1) {{
+                    put(H_WORKER_ID, hWorkerId);
+                }});
+            } else {
+                MAP_THREAD_LOCAL.get().put(H_WORKER_ID, hWorkerId);
+            }
+        }
+    }
     /**
      * 移除当前线程存的变量
      */

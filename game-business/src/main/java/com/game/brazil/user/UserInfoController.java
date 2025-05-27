@@ -35,34 +35,34 @@ public class UserInfoController {
         return ProResult.success(playerLeverService.loginByToken(token));
     }
 
-    @PassToken
     @PostMapping("/login/regis")
     @ApiOperation(value = "玩家注册", notes = "玩家注册")
+    @PassToken
     public ProResult<UserLoginOutDto> regis(@Validated @RequestBody UserRegisDto dto) {
         return ProResult.success(playerLeverService.regis(dto));
     }
 
-    @PassToken
     @PostMapping("/login/setRegisIp/{code}")
     @ApiOperation(value = "设置初始进入网站的邀请码", notes = "设置初始进入网站的邀请码")
+    @PassToken
     public ProResult<?> setRegisIp(@PathVariable String code, HttpServletRequest request) {
         playerLeverService.setRegisIp(code,request);
         return ProResult.success();
     }
 
 
-    @PassToken
     @PostMapping("/login/setRegisIpAgent/{code}")
     @ApiOperation(value = "设置初始进入网站的邀请码-代理", notes = "设置初始进入网站的邀请码-代理")
+    @PassToken
     public ProResult<?> setRegisIpAgent(@PathVariable String code, HttpServletRequest request) {
         playerLeverService.setRegisIpAgentInviteCode(code,request);
         return ProResult.success();
     }
 
 
-    @PassToken
     @PostMapping("/login/setRegisIpWorker/{code}")
     @ApiOperation(value = "设置初始进入网站的邀请码-业务员", notes = "设置初始进入网站的邀请码-业务员")
+    @PassToken
     public ProResult<?> setRegisIpWorker(@PathVariable String code, HttpServletRequest request) {
         playerLeverService.setRegisIpWorkerInviteCode(code,request);
         return ProResult.success();
