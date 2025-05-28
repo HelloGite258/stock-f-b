@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSONArray;
 import com.game.brazil.game.dto.GameInfoDto;
 import com.game.brazil.game.dto.GiftOutDto;
 import com.game.brazil.game.dto.UserInviteConfigDto;
+import org.jeecg.modules.system.entity.brazil.BrazilInviteChestInfo;
 
 import javax.servlet.http.HttpServletRequest;
 import java.net.UnknownHostException;
@@ -21,6 +22,12 @@ public interface UserGameService {
     UserInviteConfigDto getInvite();
 
     void getInvite(Integer inviteNum, HttpServletRequest request);
+
+    /**
+     * 获取宝箱活动配置奖励参数
+     * @return
+     */
+    BrazilInviteChestInfo getInviteChest();
 
     /**
      * 获取活动参数

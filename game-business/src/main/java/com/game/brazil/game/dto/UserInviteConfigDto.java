@@ -15,7 +15,7 @@ public class UserInviteConfigDto {
 
     @ApiModelProperty("总奖励")
     private BigDecimal totalSum;
-
+    //活动id
     private Long id;
 
     @ApiModelProperty("奖励列表")

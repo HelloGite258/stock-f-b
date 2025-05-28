@@ -13,6 +13,7 @@ import com.game.business.carouse.mapper.GameCarouseInfoMapper;
 import com.game.business.game.brand.GameBrandService;
 import com.game.business.referral.ChangePlayerInfoService;
 import com.game.business.referral.dto.InviteConfigDto;
+import com.game.business.verificationOfWithdrawalLog.service.VerificationOfWithdrawalLogService;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.business.welfareDeliveryLogs.mapper.WelfareDeliveryLogsMapper;
 import com.game.common.constant.StaticConstant;
@@ -27,9 +28,13 @@ import com.game.utils.login.dto.PlayerRedisEntity;
 import lombok.extern.slf4j.Slf4j;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.entity.brazil.BrazilGameCarouseInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilInviteChestInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 import org.jeecg.modules.system.entity.brazil.GameInfoSwitchingEntity;
+import org.jeecg.modules.system.mapper.brazil.BrailInviteChestInfoMapper;
+import org.jeecg.modules.system.mapper.brazil.BrazilInviteChestInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerReferralInfoMapper;
+import org.jeecg.modules.system.mapper.brazil.area.entity.CustomerServiceConfiguration;
 import org.jeecg.modules.system.util.InternalApiUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -79,10 +84,14 @@ public class UserGameServiceImpl implements UserGameService {
     BrazilPlayerReferralInfoMapper brazilPlayerReferralInfoMapper;
     @Resource
     RedisUtil redisUtil;
+    @Resource
+    BrailInviteChestInfoMapper brailInviteChestInfoMapper;
 
     @Resource
     private BrazilPlayerWalletInfoService playerWalletInfoService;
-    private DataSourceAutoConfiguration dataSourceAutoConfiguration;
+
+    @Resource
+    VerificationOfWithdrawalLogService verificationOfWithdrawalLogService;
 
 
     @Override
@@ -154,9 +163,23 @@ public class UserGameServiceImpl implements UserGameService {
                         .eq(BrazilGameCarouseInfo::getAvailable, true)
                         .last(" limit 1 ")
         );
-        if (info != null&& org.apache.commons.lang3.StringUtils.isNotBlank(info.getParams())) {
+        if (info != null) {
             userInviteConfigDto.setId(info.getId());
-            List<JSONObject> parmList = JSONObject.parseArray(info.getParams()).toJavaList(JSONObject.class);
+            //获取对应的参数配置
+            BrazilInviteChestInfo brazilInviteChestInfo=getInviteChest();
+            List<JSONObject> parmList=new ArrayList<>();
+            if(brazilInviteChestInfo!=null) {
+                if(brazilInviteChestInfo.getOpenStatus()&& org.apache.commons.lang3.StringUtils.isNotBlank(brazilInviteChestInfo.getParams())){
+                    JSONObject jsonObject=new JSONObject();
+                    JSONObject player=new JSONObject();
+                    player.put("player",JSONObject.parseArray(brazilInviteChestInfo.getParams()).toJavaList(JSONObject.class));
+                    jsonObject.put("paramList",player);
+                    parmList.add(jsonObject);
+                }
+            }else{
+                parmList = JSONObject.parseArray(info.getParams()).toJavaList(JSONObject.class);
+            }
+
             if (parmList != null && parmList.size() > 0) {
                 JSONObject paramDto = parmList.get(0).getJSONObject("paramList");
                 JSONArray paramList = paramDto.getJSONArray("player");//默认获取玩家的
@@ -195,6 +218,7 @@ public class UserGameServiceImpl implements UserGameService {
                     userInviteParamConfigDto.setOpen(status);
                     userInviteParamConfigDto.setPrize(jsonObject.getBigDecimal("rewardMoney"));
                     userInviteParamConfigDto.setNum(jsonObject.getInteger("inviteNum"));
+                    userInviteParamConfigDto.setDm(jsonObject.getBigDecimal("betAmountLimit"));
                     userInviteConfigDto.getData().add(userInviteParamConfigDto);
                 }
             }
@@ -237,6 +261,19 @@ public class UserGameServiceImpl implements UserGameService {
                         opPlayerBalanceInDto.setRewardLevel(datum.getNum());
                         opPlayerBalanceInDto.setClickIp(ThreadLocalUserData.getUserIp());
                         playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
+                        //打码任务
+                        if(datum.getDm()!=null&&datum.getDm().compareTo(BigDecimal.ZERO)==1){
+                            //增加打码
+                            verificationOfWithdrawalLogService.upVerificationOfWithdrawal(
+                                    playerRedisEntity.getAgentId(),
+                                    playerRedisEntity.getPlayerId(),
+                                    BigDecimal.ZERO,
+                                    datum.getPrize(),
+                                    BigDecimal.ZERO,
+                                    datum.getDm(),
+                                    BaseConstants.CAROUSE_TYPE_INVITE,
+                                    false);
+                        }
                     }
                 }
             }
@@ -253,6 +290,45 @@ public class UserGameServiceImpl implements UserGameService {
             }
         }
 
+    }
+
+    @Override
+    public BrazilInviteChestInfo getInviteChest() {
+        Long workerId=ThreadLocalUserData.getHWorkerId();
+        Long agentId=ThreadLocalUserData.getHAgentId()!=null?ThreadLocalUserData.getHAgentId():ThreadLocalUserData.getAgent().getDefaultAgentId();
+        try {
+            PlayerRedisEntity playerRedisEntity=ThreadLocalUserData.getUser();
+            workerId=playerRedisEntity.getPlayerInfo().getWorkerId();
+            agentId=playerRedisEntity.getPlayerInfo().getAgentId();
+        }catch (Exception e){
+            //未登录获取不到
+        }
+        LambdaQueryWrapper<BrazilInviteChestInfo> queryWrapper=new LambdaQueryWrapper<BrazilInviteChestInfo>();
+        queryWrapper.eq(BrazilInviteChestInfo::getAgentId, agentId);
+        Boolean queryWorker=false;
+        if(workerId!=null){
+            queryWrapper.eq(BrazilInviteChestInfo::getWorkerId, workerId);
+            queryWorker=true;
+        }else{
+            queryWrapper.isNull(BrazilInviteChestInfo::getWorkerId);
+        }
+        queryWrapper.last("limit 1");
+
+        BrazilInviteChestInfo brazilInviteChestInfo=brailInviteChestInfoMapper.selectOne(
+                queryWrapper
+        );
+        if(queryWorker&&brazilInviteChestInfo==null){
+            //查询代理的
+            LambdaQueryWrapper<BrazilInviteChestInfo> queryWrapper2=new LambdaQueryWrapper<>();
+            queryWrapper2.eq(BrazilInviteChestInfo::getAgentId, agentId);
+            queryWrapper2.isNull(BrazilInviteChestInfo::getWorkerId);
+            queryWrapper2.last("limit 1");
+            brazilInviteChestInfo=brailInviteChestInfoMapper.selectOne(
+                    queryWrapper2
+            );
+
+        }
+        return brazilInviteChestInfo;
     }
 
     @Override

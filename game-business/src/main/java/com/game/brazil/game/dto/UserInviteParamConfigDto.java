@@ -13,4 +13,6 @@ public class UserInviteParamConfigDto {
     private Integer num = 1;
 
     private BigDecimal prize;
+
+    private BigDecimal dm;
 }
