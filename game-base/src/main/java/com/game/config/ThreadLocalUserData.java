@@ -99,7 +99,7 @@ public class ThreadLocalUserData {
 
     public static Long getHAgentId(){
         if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(H_AGENT_ID) && MAP_THREAD_LOCAL.get().get(H_AGENT_ID) != null) {
-            return (Long) MAP_THREAD_LOCAL.get().get(H_AGENT_ID);
+            return Long.valueOf((String) MAP_THREAD_LOCAL.get().get(H_AGENT_ID));
         }
         return null;
     }
@@ -107,7 +107,7 @@ public class ThreadLocalUserData {
 
     public static Long getHWorkerId(){
         if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(H_WORKER_ID) && MAP_THREAD_LOCAL.get().get(H_WORKER_ID) != null) {
-            return (Long) MAP_THREAD_LOCAL.get().get(H_WORKER_ID);
+            return Long.valueOf((String) MAP_THREAD_LOCAL.get().get(H_WORKER_ID));
         }
         return null;
     }

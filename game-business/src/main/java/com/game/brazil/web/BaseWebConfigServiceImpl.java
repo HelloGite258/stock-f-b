@@ -75,7 +75,7 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
     @Override
     public List<CustomerServiceConfiguration> queryCsList() {
         Long workerId=ThreadLocalUserData.getHWorkerId();
-        Long agentId=ThreadLocalUserData.getHAgentId()==null?ThreadLocalUserData.getHAgentId():ThreadLocalUserData.getAgent().getDefaultAgentId();
+        Long agentId=ThreadLocalUserData.getHAgentId()!=null?ThreadLocalUserData.getHAgentId():ThreadLocalUserData.getAgent().getDefaultAgentId();
         Long siteId=ThreadLocalUserData.getAgent().getSiteId();
         try {
             PlayerRedisEntity playerRedisEntity=ThreadLocalUserData.getUser();

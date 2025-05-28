@@ -13,8 +13,10 @@ import com.game.err.ServiceBaseException;
 import com.game.utils.*;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
+import org.jeecg.modules.system.entity.brazil.BrazilUserBindPlayerInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilAgentGameDomainNameBaseMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
+import org.jeecg.modules.system.mapper.brazil.BrazilUserBindPlayerInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilAgentInfoMapper;
 import org.jetbrains.annotations.NotNull;
@@ -50,6 +52,8 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
     BrazilAgentInfoMapper brazilAgentInfoMapper;
     @Resource
     private BrazilPlayerInfoMapper brazilPlayerInfoMapper;
+    @Resource
+    BrazilUserBindPlayerInfoMapper brazilUserBindPlayerInfoMapper;
 
 
     @Resource
@@ -114,6 +118,15 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
             ThreadLocalUserData.setAgent(agentInfo);
         } else {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
+        }
+        String workerCode=request.getHeader("x-ic");
+        if(org.apache.commons.lang3.StringUtils.isNotBlank(workerCode)){
+            BrazilUserBindPlayerInfo worker=brazilUserBindPlayerInfoMapper.selectById(workerCode);
+            if(worker!=null&&brazilAgentGameDomainNameBaseMapper.queryCountByDomainAgent(origin, worker.getAgentId()) > 0) {
+                ThreadLocalUserData.setHWorkerId(worker.getId().toString());
+                ThreadLocalUserData.setHAgentId(worker.getAgentId().toString());
+
+            }
         }
         ThreadLocalUserData.setHWorkerId(request.getHeader("x-ic"));
         String agentInviteCode=request.getHeader("x-ia");
