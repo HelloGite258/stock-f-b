@@ -2,6 +2,7 @@ package com.game.config;
 
 
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.webConfig.dto.out.MaintainConfigOutDto;
 import com.game.common.annotation.token.PassOrigin;
 import com.game.common.annotation.token.PassToken;
@@ -15,6 +16,7 @@ import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
 import org.jeecg.modules.system.mapper.brazil.BrazilAgentGameDomainNameBaseMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
+import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilAgentInfoMapper;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,6 +46,8 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
 
     @Resource
     BrazilAgentGameDomainNameBaseMapper brazilAgentGameDomainNameBaseMapper;
+    @Resource
+    BrazilAgentInfoMapper brazilAgentInfoMapper;
     @Resource
     private BrazilPlayerInfoMapper brazilPlayerInfoMapper;
 
@@ -111,8 +115,16 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         } else {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
         }
-        ThreadLocalUserData.setHAgentId(request.getHeader("x-ia"));
         ThreadLocalUserData.setHWorkerId(request.getHeader("x-ic"));
+        String agentInviteCode=request.getHeader("x-ia");
+        if(org.apache.commons.lang3.StringUtils.isNotBlank(agentInviteCode)){
+            Long agentId=getAgentId(agentInviteCode);
+            if(agentId!=null){
+                ThreadLocalUserData.setHAgentId(agentId.toString());
+            }
+
+        }
+
 
         String token = request.getHeader("Authorization");
         //检查是否有passToken注释，有则跳过认证
@@ -135,7 +147,19 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         this.userOperate(token);
         return true;
     }
-
+    private Long getAgentId(String inviteCode) {
+        if (StringUtils.isNotBlank(inviteCode)) {
+            AgentInfo agentInfo1 = brazilAgentInfoMapper.selectOne(new LambdaQueryWrapper<AgentInfo>()
+                    .eq(AgentInfo::getInviteCode, inviteCode));
+            if (agentInfo1 != null) {
+                String userOrigin = ThreadLocalUserData.getUserOrigin();
+                if (brazilAgentGameDomainNameBaseMapper.queryCountByDomainAgent(userOrigin, agentInfo1.getId()) > 0) {
+                    return agentInfo1.getId();
+                }
+            }
+        }
+        return null;
+    }
     /**
      * 校验token时，登录用户相关的操作
      */
