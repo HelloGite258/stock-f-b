@@ -178,7 +178,7 @@ public class ChannelServiceImpl implements ChannelService {
             HttpHeaders headers = new HttpHeaders();
             headers.add(StaticConstant.X_ACCESS_TOKEN, ThreadLocalUserData.getUser().getToken());
             JSONObject reqData = new JSONObject();
-            reqData.put("amount", dto.getMoney().multiply(new BigDecimal("100")));
+            reqData.put("amount", dto.getMoney());
             reqData.put("channelType", dto.getPay_type());
             HttpEntity<JSONObject> httpEntity = new HttpEntity<>(reqData, headers);
             ResponseEntity<JSONObject> rsp = restTemplateOfServe.exchange(reqUrl, HttpMethod.POST, httpEntity, JSONObject.class);
