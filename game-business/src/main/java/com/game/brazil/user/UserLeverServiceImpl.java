@@ -292,7 +292,7 @@ public class UserLeverServiceImpl implements UserLeverService {
 
     @Override
     public String pointsLuck() {
-        throw new ServiceBaseException(ServiceErrorCode.ERROR1030);
+        return null;
     }
 
 
