@@ -46,15 +46,23 @@ public class SystemConfigServiceImpl implements SystemConfigService{
             BrazilUserBindPlayerInfo workerInfo=brazilUserBindPlayerInfoMapper.selectById(workerId);
             if(workerInfo!=null){
                 dto=new GameRtpBlackLevelDto();
-                dto.setRtpLevel(workerInfo.getRtpLevel());
-                dto.setBlackLevel(workerInfo.getBlackLevel());
+                if(workerInfo.getRtpLevel()!=null){
+                    dto.setRtpLevel(workerInfo.getRtpLevel());
+                }
+                if(workerInfo.getBlackLevel()!=null){
+                    dto.setBlackLevel(workerInfo.getBlackLevel());
+                }
             }
         }else if (agentId!=null){
             AgentInfo agentInfo=brazilAgentInfoMapper.selectById(agentId);
             if(agentInfo!=null){
                 dto=new GameRtpBlackLevelDto();
-                dto.setRtpLevel(agentInfo.getRtpLevel());
-                dto.setBlackLevel(agentInfo.getBlackLevel());
+                if(agentInfo.getRtpLevel()!=null){
+                    dto.setRtpLevel(agentInfo.getRtpLevel());
+                }
+                if(agentInfo.getBlackLevel()!=null){
+                    dto.setBlackLevel(agentInfo.getBlackLevel());
+                }
             }
         }
 
