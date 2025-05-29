@@ -2,6 +2,7 @@ package com.game.brazil.channel;
 
 import com.game.brazil.channel.dto.ChannelUpInDto;
 import com.game.brazil.channel.dto.ChannelOutDto;
+import com.game.common.annotation.token.PassToken;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
@@ -18,6 +19,7 @@ public class ChannelController {
 
     @GetMapping("/addOrder")
     @ApiOperation(value = "充值渠道", notes = "充值渠道")
+    @PassToken
     public ProResult<List<ChannelOutDto>> addOrder() {
         return ProResult.success(channelService.addOrder());
     }
