@@ -24,17 +24,29 @@ public class GameBrandServiceImpl implements GameBrandService {
     }
 
     @Override
-    public List<GameInfoDto> getBrBrandList() {
+    public List<GameInfoDto> getBrBrandList(Long agentId) {
+        Integer count = gameAgentGameMapper.getBrBrandCount(agentId);
+        if (count != null && count > 0) {
+            return gameAgentGameMapper.getBrBrandList2(agentId);
+        }
         return gameAgentGameMapper.getBrBrandList();
     }
 
     @Override
-    public List<GameInfoDto> getBrBrandList(String playType) {
+    public List<GameInfoDto> getBrBrandList(String playType, Long agentId) {
+        Integer count = gameAgentGameMapper.getBrBrandCount(agentId);
+        if (count != null && count > 0) {
+            return gameAgentGameMapper.getBrBrandTypeList2(playType, agentId);
+        }
         return gameAgentGameMapper.getBrBrandTypeList(playType);
     }
 
     @Override
-    public GameInfoSwitchingEntity queryGameSwitchingInfo(String gameId, Integer gameBrand) {
+    public GameInfoSwitchingEntity queryGameSwitchingInfo(String gameId, Integer gameBrand, Long agentId) {
+        GameInfoSwitchingEntity gameInfoSwitchingEntity = gameAgentGameMapper.queryGameSwitchingInfo2(gameId, gameBrand, agentId);
+        if (gameInfoSwitchingEntity != null) {
+            return gameInfoSwitchingEntity;
+        }
         return gameAgentGameMapper.queryGameSwitchingInfo(gameId, gameBrand);
     }
 

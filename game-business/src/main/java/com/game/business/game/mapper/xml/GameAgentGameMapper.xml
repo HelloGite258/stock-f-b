@@ -76,7 +76,7 @@
           and gogi.is_maintain = false
           and gogi.is_hot = true
           and gogb.available = true
-        order by gogi.game_order asc
+        order by gogi.game_order is null,gogi.game_order asc
     </select>
     <select id="getBrBrandTypeList" resultMap="cameInfoResultMap">
         select gogb.brand_type         as id,
@@ -92,11 +92,11 @@
           and gogi.is_maintain = false
           and gogb.available = true
           and gogb.brand_name = #{playType}
-        order by gogi.game_order asc
+        order by gogi.game_order is null,gogi.game_order asc
     </select>
     <select id="queryGameSwitchingInfo"
             resultType="org.jeecg.modules.system.entity.brazil.GameInfoSwitchingEntity">
-        select gogis.*
+        select gogis.*, gogbs.brand_name, gogbs.type
         from game_oc_game_brand_switching gogbs
                  left join game_oc_game_info_switching gogis on gogis.game_brand = gogbs.brand_id
         where gogis.is_maintain = false
@@ -104,5 +104,71 @@
           and gogis.available = true
           and gogis.real_game_id = #{gameId}
           and gogbs.real_brand_id = #{gameBrand}
+          and gogbs.type = 1
+        order by gogbs.type asc limit 1
+    </select>
+    <select id="queryGameSwitchingInfo2"
+            resultType="org.jeecg.modules.system.entity.brazil.GameInfoSwitchingEntity">
+        select gogis.*, gogbs.brand_name, gogbs.type
+        from game_oc_game_brand_switching gogbs
+                 left join game_oc_game_agent_switching gogas on gogas.brand_id = gogbs.brand_id
+                 left join game_oc_game_info_switching gogis on gogis.game_brand = gogbs.brand_id
+                 left join game_oc_game_switching gogs
+                           on gogs.game_brand = gogis.game_brand and gogs.game_id = gogis.game_id
+                               and gogs.agent_id = gogas.agent_id
+        where gogis.is_maintain = false
+          and gogbs.available = true
+          and gogas.available = true
+          and gogis.available = true
+          and gogs.available = true
+          and gogas.agent_id = #{agentId}
+          and gogis.real_game_id = #{gameId}
+          and gogbs.real_brand_id = #{gameBrand}
+        order by gogbs.type asc limit 1
+    </select>
+    <select id="getBrBrandCount" resultType="java.lang.Integer">
+        select count(1) from game_oc_agent_game_brand where agent_id=#{agentId}
+    </select>
+    <select id="getBrBrandList2" resultMap="cameInfoResultMap">
+        select gogb.brand_type as id,
+               gogi.game_id,
+               gogi.game_code,
+               gogi.game_category,
+               gogi.game_img   as image,
+               gogi.game_order as weigh,
+               gogi.game_name
+        from game_oc_game_info gogi
+                 left join game_oc_game_brand gogb on gogb.brand_type = gogi.game_brand
+                 left join game_oc_agent_game_brand goagb on goagb.brand_id = gogb.brand_type
+                 left join game_oc_agent_game goag on goag.game_real_id = gogi.id and goagb.agent_id = goag.agent_id
+        where gogi.is_close = true
+          and gogi.is_maintain = false
+          and gogb.available = true
+          and goagb.available = true
+          and goag.game_status = true
+          and goag.is_hot = true
+          and goagb.agent_id = #{agentId}
+        order by goag.hot_order is null,goag.hot_order asc
+    </select>
+    <select id="getBrBrandTypeList2" resultMap="cameInfoResultMap">
+        select gogb.brand_type as id,
+               gogi.game_id,
+               gogi.game_code,
+               gogi.game_category,
+               gogi.game_img   as image,
+               gogi.game_order as weigh,
+               gogi.game_name
+        from game_oc_game_info gogi
+                 left join game_oc_game_brand gogb on gogb.brand_type = gogi.game_brand
+                 left join game_oc_agent_game_brand goagb on goagb.brand_id = gogb.brand_type
+                 left join game_oc_agent_game goag on goag.game_real_id = gogi.id and goagb.agent_id = goag.agent_id
+        where gogi.is_close = true
+          and gogi.is_maintain = false
+          and gogb.available = true
+          and goagb.available = true
+          and goag.game_status = true
+          and gogb.brand_name = #{playType}
+          and goagb.agent_id = #{agentId}
+        order by goag.game_order is null, goag.game_order asc
     </select>
 </mapper>

@@ -61,6 +61,9 @@ public class UserGameServiceImpl implements UserGameService {
     @Value("${game.brGameBaseUrl}")
     private String brGameBaseUrl;
 
+    @Value("${game.brGameBaseUrl2}")
+    private String brGameBaseUrl2;
+
     @Resource
     private GameBrandService gameBrandService;
 
@@ -97,7 +100,7 @@ public class UserGameServiceImpl implements UserGameService {
     @Override
     public List<GameInfoDto> getGameSlotList() {
         //获取列表
-        return gameBrandService.getBrBrandList();
+        return gameBrandService.getBrBrandList(ThreadLocalUserData.getAgent().getSiteId());
     }
 
     @Override
@@ -105,7 +108,7 @@ public class UserGameServiceImpl implements UserGameService {
         if (playType.equals("Slots")) {
             return getGameSlotList();
         } else {
-            return gameBrandService.getBrBrandList(playType);
+            return gameBrandService.getBrBrandList(playType, ThreadLocalUserData.getAgent().getSiteId());
         }
     }
 
@@ -138,9 +141,11 @@ public class UserGameServiceImpl implements UserGameService {
             throw new ServiceException("You have been banned from the game!");
         }
         GameInfoSwitchingEntity gameInfoSwitchingEntity = gameBrandService.queryGameSwitchingInfo(gameInfoDto.getGame_code(),
-                gameInfoDto.getId());
+                gameInfoDto.getId(), player.getAgentId());
         if (gameInfoSwitchingEntity != null) {
             gameInfoDto.setGame_code(gameInfoSwitchingEntity.getGameId());
+            gameInfoDto.setName(gameInfoSwitchingEntity.getBrandName());
+            gameInfoDto.setGame_type(gameInfoSwitchingEntity.getType());
         }
         return getGameUrl(gameInfoDto);
     }
@@ -166,17 +171,17 @@ public class UserGameServiceImpl implements UserGameService {
         if (info != null) {
             userInviteConfigDto.setId(info.getId());
             //获取对应的参数配置
-            BrazilInviteChestInfo brazilInviteChestInfo=getInviteChest();
-            List<JSONObject> parmList=new ArrayList<>();
-            if(brazilInviteChestInfo!=null) {
-                if(brazilInviteChestInfo.getOpenStatus()&& org.apache.commons.lang3.StringUtils.isNotBlank(brazilInviteChestInfo.getParams())){
-                    JSONObject jsonObject=new JSONObject();
-                    JSONObject player=new JSONObject();
-                    player.put("player",JSONObject.parseArray(brazilInviteChestInfo.getParams()).toJavaList(JSONObject.class));
-                    jsonObject.put("paramList",player);
+            BrazilInviteChestInfo brazilInviteChestInfo = getInviteChest();
+            List<JSONObject> parmList = new ArrayList<>();
+            if (brazilInviteChestInfo != null) {
+                if (brazilInviteChestInfo.getOpenStatus() && org.apache.commons.lang3.StringUtils.isNotBlank(brazilInviteChestInfo.getParams())) {
+                    JSONObject jsonObject = new JSONObject();
+                    JSONObject player = new JSONObject();
+                    player.put("player", JSONObject.parseArray(brazilInviteChestInfo.getParams()).toJavaList(JSONObject.class));
+                    jsonObject.put("paramList", player);
                     parmList.add(jsonObject);
                 }
-            }else{
+            } else {
                 parmList = JSONObject.parseArray(info.getParams()).toJavaList(JSONObject.class);
             }
 
@@ -262,7 +267,7 @@ public class UserGameServiceImpl implements UserGameService {
                         opPlayerBalanceInDto.setClickIp(ThreadLocalUserData.getUserIp());
                         playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
                         //打码任务
-                        if(datum.getDm()!=null&&datum.getDm().compareTo(BigDecimal.ZERO)==1){
+                        if (datum.getDm() != null && datum.getDm().compareTo(BigDecimal.ZERO) == 1) {
                             //增加打码
                             verificationOfWithdrawalLogService.upVerificationOfWithdrawal(
                                     playerRedisEntity.getAgentId(),
@@ -294,36 +299,36 @@ public class UserGameServiceImpl implements UserGameService {
 
     @Override
     public BrazilInviteChestInfo getInviteChest() {
-        Long workerId=ThreadLocalUserData.getHWorkerId();
-        Long agentId=ThreadLocalUserData.getHAgentId()!=null?ThreadLocalUserData.getHAgentId():ThreadLocalUserData.getAgent().getDefaultAgentId();
+        Long workerId = ThreadLocalUserData.getHWorkerId();
+        Long agentId = ThreadLocalUserData.getHAgentId() != null ? ThreadLocalUserData.getHAgentId() : ThreadLocalUserData.getAgent().getDefaultAgentId();
         try {
-            PlayerRedisEntity playerRedisEntity=ThreadLocalUserData.getUser();
-            workerId=playerRedisEntity.getPlayerInfo().getWorkerId();
-            agentId=playerRedisEntity.getPlayerInfo().getAgentId();
-        }catch (Exception e){
+            PlayerRedisEntity playerRedisEntity = ThreadLocalUserData.getUser();
+            workerId = playerRedisEntity.getPlayerInfo().getWorkerId();
+            agentId = playerRedisEntity.getPlayerInfo().getAgentId();
+        } catch (Exception e) {
             //未登录获取不到
         }
-        LambdaQueryWrapper<BrazilInviteChestInfo> queryWrapper=new LambdaQueryWrapper<BrazilInviteChestInfo>();
+        LambdaQueryWrapper<BrazilInviteChestInfo> queryWrapper = new LambdaQueryWrapper<BrazilInviteChestInfo>();
         queryWrapper.eq(BrazilInviteChestInfo::getAgentId, agentId);
-        Boolean queryWorker=false;
-        if(workerId!=null){
+        Boolean queryWorker = false;
+        if (workerId != null) {
             queryWrapper.eq(BrazilInviteChestInfo::getWorkerId, workerId);
-            queryWorker=true;
-        }else{
+            queryWorker = true;
+        } else {
             queryWrapper.isNull(BrazilInviteChestInfo::getWorkerId);
         }
         queryWrapper.last("limit 1");
 
-        BrazilInviteChestInfo brazilInviteChestInfo=brailInviteChestInfoMapper.selectOne(
+        BrazilInviteChestInfo brazilInviteChestInfo = brailInviteChestInfoMapper.selectOne(
                 queryWrapper
         );
-        if(queryWorker&&brazilInviteChestInfo==null){
+        if (queryWorker && brazilInviteChestInfo == null) {
             //查询代理的
-            LambdaQueryWrapper<BrazilInviteChestInfo> queryWrapper2=new LambdaQueryWrapper<>();
+            LambdaQueryWrapper<BrazilInviteChestInfo> queryWrapper2 = new LambdaQueryWrapper<>();
             queryWrapper2.eq(BrazilInviteChestInfo::getAgentId, agentId);
             queryWrapper2.isNull(BrazilInviteChestInfo::getWorkerId);
             queryWrapper2.last("limit 1");
-            brazilInviteChestInfo=brailInviteChestInfoMapper.selectOne(
+            brazilInviteChestInfo = brailInviteChestInfoMapper.selectOne(
                     queryWrapper2
             );
 
@@ -333,14 +338,14 @@ public class UserGameServiceImpl implements UserGameService {
 
     @Override
     public JSONArray getGiftParams(Integer id) {
-        BrazilGameCarouseInfo data=gameCarouseInfoMapper.selectOne(
+        BrazilGameCarouseInfo data = gameCarouseInfoMapper.selectOne(
                 new LambdaQueryWrapper<BrazilGameCarouseInfo>()
-                        .eq(BrazilGameCarouseInfo::getAgentId,ThreadLocalUserData.getAgent().getSiteId())
-                        .eq(BrazilGameCarouseInfo::getActivityType,id)
-                        .eq(BrazilGameCarouseInfo::getAvailable,true)
+                        .eq(BrazilGameCarouseInfo::getAgentId, ThreadLocalUserData.getAgent().getSiteId())
+                        .eq(BrazilGameCarouseInfo::getActivityType, id)
+                        .eq(BrazilGameCarouseInfo::getAvailable, true)
                         .last("limit 1")
         );
-        if(data!=null&& org.apache.commons.lang3.StringUtils.isNotBlank(data.getParams())){
+        if (data != null && org.apache.commons.lang3.StringUtils.isNotBlank(data.getParams())) {
             return JSONArray.parseArray(data.getParams());
         }
         return null;
@@ -349,6 +354,13 @@ public class UserGameServiceImpl implements UserGameService {
     private String getGameUrl(GameInfoDto dto) throws UnknownHostException {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         JSONObject reqDto = new JSONObject();
+        String url = "";
+        if (dto.getGame_type().equals(2)) {
+            url = brGameBaseUrl2 + "/yllwin/getGameLink";
+            reqDto.put("platform", dto.getName());
+        } else {
+            url = brGameBaseUrl + "/br/getGameLink";
+        }
         reqDto.put("gameId", dto.getGame_code());
         if (!ThreadLocalUserData.getUserIp().equals("0:0:0:0:0:0:0:1")) {
             reqDto.put("ip", ThreadLocalUserData.getUserIp());
@@ -359,7 +371,7 @@ public class UserGameServiceImpl implements UserGameService {
         httpHeaders.add(StaticConstant.X_ACCESS_TOKEN, player.getToken());
         //添加
         HttpEntity entity = new HttpEntity(InternalApiUtil.getParam(reqDto), httpHeaders);
-        ResponseEntity<JSONObject> response = restTemplateOfServe.postForEntity(brGameBaseUrl + "/br/getGameLink", entity, JSONObject.class);
+        ResponseEntity<JSONObject> response = restTemplateOfServe.postForEntity(url, entity, JSONObject.class);
         JSONObject result = response.getBody();
         if (!result.getBoolean("success")) {
             throw new ServiceException(result.getString("message"));

@@ -10,9 +10,9 @@ public interface GameBrandService {
 
     List<GameBrandOutDto> getBrandList(Long agentId);
 
-    List<GameInfoDto> getBrBrandList();
+    List<GameInfoDto> getBrBrandList(Long agentId);
 
-    List<GameInfoDto> getBrBrandList(String playType);
+    List<GameInfoDto> getBrBrandList(String playType, Long agentId);
 
-    GameInfoSwitchingEntity queryGameSwitchingInfo(String gameId, Integer gameBrand);
+    GameInfoSwitchingEntity queryGameSwitchingInfo(String gameId, Integer gameBrand, Long agentId);
 }
