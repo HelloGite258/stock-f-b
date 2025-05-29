@@ -6,6 +6,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.game.brazil.config.SystemConfigService;
+import com.game.brazil.config.dto.GameRtpBlackLevelDto;
 import com.game.brazil.deduct.DeductConfigService;
 import com.game.brazil.deduct.DepositCommissionConfigService;
 import com.game.brazil.opPLayerLog.BrazilOperatePlayerLogInfoService;
@@ -601,6 +602,15 @@ public class UserLeverServiceImpl implements UserLeverService {
                 }
             }
         }
+        try {
+            //设置rtp、及拉黑等级
+            GameRtpBlackLevelDto dto1=systemConfigService.queryRtpBlackLevel(playerInfoData);
+            playerInfoData.setRtpLevel(dto1.getBlackLevel());
+            playerInfoData.setRtp(dto1.getRtpLevel());
+        }catch (Exception e){
+            log.error("查询rtp、拉黑等级失败");
+        }
+
         brazilPlayerInfoMapper.insert(playerInfoData);
 
 
