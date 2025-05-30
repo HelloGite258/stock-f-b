@@ -273,7 +273,7 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
             HomeGameViewDto dto=new HomeGameViewDto();
             dto.setName(gameBrandEntity.getBrandName());
             dto.setIcon(gameBrandEntity.getBrandIcon());
-            dto.setGameList(gameAgentGameMapper.getBrBrandTypeList(gameBrandEntity.getBrandName(),1));
+            dto.setGameList(gameAgentGameMapper.getBrBrandTypeList(gameBrandEntity.getBrandName(),2));
             dto.setAll(dto.getGameList().size());
             list.add(dto);
         }
