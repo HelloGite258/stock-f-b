@@ -417,8 +417,7 @@ public class UserGameServiceImpl implements UserGameService {
         BrazilTranscationLogInfo brazilTranscationLogInfo = brazilTranscationLogInfoMapper.selectOne(new LambdaQueryWrapper<BrazilTranscationLogInfo>()
                 .eq(BrazilTranscationLogInfo::getPlayerId, ThreadLocalUserData.getUser().getPlayerId())
                 .eq(BrazilTranscationLogInfo::getOrderType, 2)
-                .ne(BrazilTranscationLogInfo::getOperateStatus, 0)
-                .eq(BrazilTranscationLogInfo::getIsRead, false)
+                .eq(BrazilTranscationLogInfo::getOperateStatus, 0)
                 .orderByDesc(BrazilTranscationLogInfo::getOperateTime)
                 .last(" limit 1"));
         if (brazilTranscationLogInfo != null) {
