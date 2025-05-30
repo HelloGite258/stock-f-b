@@ -28,4 +28,14 @@ public interface GameAgentGameMapper extends BaseMapper<AgentGameEntity> {
     List<GameInfoDto> getBrBrandTypeList(@Param("playType") String playType,@Param("categoryType") Integer categoryType);
 
     GameInfoSwitchingEntity queryGameSwitchingInfo(@Param("gameId") String gameId, @Param("gameBrand") Integer gameBrand);
+
+    GameInfoSwitchingEntity queryGameSwitchingInfo2(@Param("gameId") String gameId,
+                                                    @Param("gameBrand") Integer gameBrand,
+                                                    @Param("agentId") Long agentId);
+
+    Integer getBrBrandCount(Long agentId);
+
+    List<GameInfoDto> getBrBrandList2(@Param("agentId") Long agentId);
+
+    List<GameInfoDto> getBrBrandTypeList2(@Param("playType") String playType,@Param("agentId") Long agentId);
 }
