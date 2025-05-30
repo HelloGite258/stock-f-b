@@ -89,9 +89,9 @@
         from game_oc_game_info gogi
                  left join game_oc_game_brand gogb on gogb.brand_type = gogi.game_brand
         where gogi.is_close = true
-          and gogi.is_maintain = false
           and gogb.available = true
           and gogb.brand_name = #{playType}
+          and gogi.game_category = #{categoryType}
         order by gogi.game_order asc
     </select>
     <select id="queryGameSwitchingInfo"

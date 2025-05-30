@@ -30,8 +30,16 @@ public class UserGameController {
     @GetMapping("/ng")
     @ApiOperation(value = "根据品牌获取游戏列表", notes = "根据品牌获取游戏列表")
     @PassToken
-    public ProResult<List<GameInfoDto>> getGameTypeList(@RequestParam(name = "playType") String playType) {
-        return ProResult.success(gameService.getGameTypeList(playType));
+    public ProResult<List<GameInfoDto>> getGameTypeList(@RequestParam(name = "playType") String playType,
+            @RequestParam(name = "category",defaultValue = "slot") String category
+    ) {
+        return ProResult.success(gameService.getGameTypeList(playType,category));
+    }
+    @GetMapping("/blist")
+    @ApiOperation(value = "获取品牌列表", notes = "获取品牌列表")
+    @PassToken
+    public ProResult<List<String>> getGameTypeList( @RequestParam(name = "category",defaultValue = "slot") String category ) {
+        return ProResult.success(gameService.getGameBrandList(category));
     }
 
     @GetMapping("/gift")

@@ -29,8 +29,8 @@ public class GameBrandServiceImpl implements GameBrandService {
     }
 
     @Override
-    public List<GameInfoDto> getBrBrandList(String playType) {
-        return gameAgentGameMapper.getBrBrandTypeList(playType);
+    public List<GameInfoDto> getBrBrandList(String playType,Integer categoryType) {
+        return gameAgentGameMapper.getBrBrandTypeList(playType,categoryType);
     }
 
     @Override

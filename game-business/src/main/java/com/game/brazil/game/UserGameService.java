@@ -13,7 +13,14 @@ import java.util.List;
 public interface UserGameService {
     List<GameInfoDto> getGameSlotList();
 
-    List<GameInfoDto> getGameTypeList(String playType);
+    List<GameInfoDto> getGameTypeList(String playType,String category);
+
+    /**
+     * 获取游戏品牌
+     * @param category
+     * @return
+     */
+    List<String> getGameBrandList(String category);
 
     List<GiftOutDto> getGift();
 

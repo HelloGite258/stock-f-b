@@ -12,7 +12,7 @@ public interface GameBrandService {
 
     List<GameInfoDto> getBrBrandList();
 
-    List<GameInfoDto> getBrBrandList(String playType);
+    List<GameInfoDto> getBrBrandList(String playType,Integer categoryType);
 
     GameInfoSwitchingEntity queryGameSwitchingInfo(String gameId, Integer gameBrand);
 }
