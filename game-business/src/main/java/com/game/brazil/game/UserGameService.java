@@ -11,7 +11,7 @@ import java.net.UnknownHostException;
 import java.util.List;
 
 public interface UserGameService {
-    List<GameInfoDto> getGameSlotList();
+    List<GameInfoDto> getGameSlotList(String category);
 
     List<GameInfoDto> getGameTypeList(String playType,String category);
 
@@ -20,7 +20,7 @@ public interface UserGameService {
      * @param category
      * @return
      */
-    List<String> getGameBrandList(String category);
+    List<String> getGameBrandList(Integer category);
 
     List<GiftOutDto> getGift();
 

@@ -27,13 +27,12 @@ import com.game.utils.StringUtils;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import lombok.extern.slf4j.Slf4j;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
-import org.jeecg.modules.system.entity.brazil.BrazilGameCarouseInfo;
-import org.jeecg.modules.system.entity.brazil.BrazilInviteChestInfo;
-import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
-import org.jeecg.modules.system.entity.brazil.GameInfoSwitchingEntity;
+import org.jeecg.modules.system.dto.GameBrandInDto;
+import org.jeecg.modules.system.entity.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.BrailInviteChestInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilInviteChestInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerReferralInfoMapper;
+import org.jeecg.modules.system.mapper.brazil.GameBrandMapper;
 import org.jeecg.modules.system.mapper.brazil.area.entity.CustomerServiceConfiguration;
 import org.jeecg.modules.system.util.InternalApiUtil;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,6 +52,8 @@ import java.math.BigDecimal;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.*;
+
+import static com.YLZ.game.constants.GameConstants.*;
 
 @Slf4j
 @Service
@@ -101,22 +102,27 @@ public class UserGameServiceImpl implements UserGameService {
 
 
     @Override
-    public List<GameInfoDto> getGameSlotList() {
+    public List<GameInfoDto> getGameSlotList(String category) {
         //获取列表
-        return gameBrandService.getBrBrandList(ThreadLocalUserData.getAgent().getSiteId());
+        return gameBrandService.getBrBrandList(ThreadLocalUserData.getAgent().getSiteId(),getGameCategory(category));
     }
 
     @Override
     public List<GameInfoDto> getGameTypeList(String playType,String category) {
-        if (playType.equals("Slots")) {
-            return getGameSlotList();
+        if (
+                playType.equals("Slots")||
+                playType.equals("Blockchain")||
+                playType.equals("Cartas")||
+                playType.equals("Pescaria")||
+                playType.equals("Ao Vivo")||
+                playType.equals("Esporte")
+        ) {
+            return getGameSlotList(playType);
         } else {
-            return gameBrandService.getBrBrandList(playType,getGameCategory(category));
+            return gameBrandService.getBrBrandList(playType,getGameCategory(category),getAgentId());
         }
     }
-
-    @Override
-    public List<String> getGameBrandList(String category) {
+    private Long getAgentId(){
         Long agentId=ThreadLocalUserData.getHAgentId()!=null?ThreadLocalUserData.getHAgentId():ThreadLocalUserData.getAgent().getId();
         try {
             PlayerRedisEntity playerRedisEntity=ThreadLocalUserData.getUser();
@@ -124,8 +130,13 @@ public class UserGameServiceImpl implements UserGameService {
         }catch (Exception e){
 
         }
+        return agentId;
+    }
+    @Override
+    public List<String> getGameBrandList(Integer category) {
+        Long agentId=getAgentId();
         GameBrandInDto dto=new GameBrandInDto();
-        dto.setCategoryId(getGameCategory(category));
+        dto.setCategoryId(category);
         dto.setAgentId(agentId);
         List<GameBrandEntity> brandEntities=gameBrandMapper.getAgentGameBrandList(dto);
         List<String> list=new ArrayList<>();
@@ -151,7 +162,6 @@ public class UserGameServiceImpl implements UserGameService {
                 return GAME_CATEGORY_FISHING;
             default:
                 return null;
-            return gameBrandService.getBrBrandList(playType, ThreadLocalUserData.getAgent().getSiteId());
         }
     }
 
@@ -185,17 +195,13 @@ public class UserGameServiceImpl implements UserGameService {
         }
         GameInfoSwitchingEntity gameInfoSwitchingEntity = gameBrandService.queryGameSwitchingInfo(gameInfoDto.getGame_code(),
                 gameInfoDto.getId(), player.getAgentId());
-        if (gameInfoSwitchingEntity != null) {
-            gameInfoDto.setGame_code(gameInfoSwitchingEntity.getGameId());
-            gameInfoDto.setName(gameInfoSwitchingEntity.getBrandName());
-            gameInfoDto.setGame_type(gameInfoSwitchingEntity.getType());
-        }
-                gameInfoDto.getId());
         if (gameInfoSwitchingEntity == null) {
             //游戏未开启或关闭中
             throw new ServiceBaseException(ServiceErrorCode.ERROR1108);
         }
         gameInfoDto.setGame_code(gameInfoSwitchingEntity.getGameId());
+        gameInfoDto.setName(gameInfoSwitchingEntity.getBrandName());
+        gameInfoDto.setGame_type(gameInfoSwitchingEntity.getType());
         return getGameUrl(gameInfoDto);
     }
 

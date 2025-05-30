@@ -72,10 +72,10 @@
                gogi.game_name
         from game_oc_game_info gogi
                  left join game_oc_game_brand gogb on gogb.brand_type = gogi.game_brand
-        where gogi.is_close = true
-          and gogi.is_maintain = false
+        where gogi.is_close = false
           and gogi.is_hot = true
           and gogb.available = true
+            and gogi.game_category=#{category}
         order by gogi.game_order is null,gogi.game_order asc
     </select>
     <select id="getBrBrandTypeList" resultMap="cameInfoResultMap">
@@ -88,10 +88,10 @@
                gogi.game_name
         from game_oc_game_info gogi
                  left join game_oc_game_brand gogb on gogb.brand_type = gogi.game_brand
-        where gogi.is_close = true
-          and gogi.is_maintain = false
+        where gogi.is_close = false
           and gogb.available = true
           and gogb.brand_name = #{playType}
+          and gogi.game_category = #{categoryType}
         order by gogi.game_order asc
     </select>
     <select id="queryGameSwitchingInfo"
@@ -141,14 +141,15 @@
                  left join game_oc_game_brand gogb on gogb.brand_type = gogi.game_brand
                  left join game_oc_agent_game_brand goagb on goagb.brand_id = gogb.brand_type
                  left join game_oc_agent_game goag on goag.game_real_id = gogi.id and goagb.agent_id = goag.agent_id
-        where gogi.is_close = true
+        where gogi.is_close = false
           and gogi.is_maintain = false
           and gogb.available = true
           and goagb.available = true
           and goag.game_status = true
           and goag.is_hot = true
           and goagb.agent_id = #{agentId}
-        order by goag.hot_order is null,goag.hot_order asc
+            and gogi.game_category = #{category}
+        order by goag.hot_order is null,goag.hot_order asc limit 999
     </select>
     <select id="getBrBrandTypeList2" resultMap="cameInfoResultMap">
         select gogb.brand_type as id,
@@ -162,7 +163,7 @@
                  left join game_oc_game_brand gogb on gogb.brand_type = gogi.game_brand
                  left join game_oc_agent_game_brand goagb on goagb.brand_id = gogb.brand_type
                  left join game_oc_agent_game goag on goag.game_real_id = gogi.id and goagb.agent_id = goag.agent_id
-        where gogi.is_close = true
+        where gogi.is_close = false
           and gogi.is_maintain = false
           and gogb.available = true
           and goagb.available = true
