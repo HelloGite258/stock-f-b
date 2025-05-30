@@ -125,17 +125,33 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
             if(worker!=null&&brazilAgentGameDomainNameBaseMapper.queryCountByDomainAgent(origin, worker.getAgentId()) > 0) {
                 ThreadLocalUserData.setHWorkerId(worker.getId().toString());
                 ThreadLocalUserData.setHAgentId(worker.getAgentId().toString());
-
+            }
+        }else{
+            String keyWorker = "FB:REGIS_WORKER:" + ip;
+            if(redisUtil.hasKey(keyWorker)){
+                workerCode=redisUtil.get(keyWorker).toString();
+                BrazilUserBindPlayerInfo worker=brazilUserBindPlayerInfoMapper.selectById(workerCode);
+                if(worker!=null&&brazilAgentGameDomainNameBaseMapper.queryCountByDomainAgent(origin, worker.getAgentId()) > 0) {
+                    ThreadLocalUserData.setHWorkerId(worker.getId().toString());
+                    ThreadLocalUserData.setHAgentId(worker.getAgentId().toString());
+                }
             }
         }
-        ThreadLocalUserData.setHWorkerId(request.getHeader("x-ic"));
         String agentInviteCode=request.getHeader("x-ia");
         if(org.apache.commons.lang3.StringUtils.isNotBlank(agentInviteCode)){
             Long agentId=getAgentId(agentInviteCode);
             if(agentId!=null){
                 ThreadLocalUserData.setHAgentId(agentId.toString());
             }
-
+        }else{
+            String keyAgent = "FB:REGIS_AGENT:" + ip;
+            if(redisUtil.hasKey(keyAgent)){
+                agentInviteCode=redisUtil.get(keyAgent).toString();
+                Long agentId=getAgentId(agentInviteCode);
+                if(agentId!=null){
+                    ThreadLocalUserData.setHAgentId(agentId.toString());
+                }
+            }
         }
 
 
