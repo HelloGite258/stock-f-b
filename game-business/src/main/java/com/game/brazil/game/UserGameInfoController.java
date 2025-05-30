@@ -3,6 +3,8 @@ package com.game.brazil.game;
 import com.game.brazil.game.dto.GameInfoDto;
 import com.game.brazil.game.dto.UserInviteConfigDto;
 import com.game.brazil.game.dto.UserInviteConfigInDto;
+import com.game.brazil.take.dto.OrderHistoryInDto;
+import com.game.brazil.take.dto.OrderHistoryOutDto;
 import com.game.common.annotation.token.PassToken;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.ApiOperation;
@@ -43,4 +45,19 @@ public class UserGameInfoController {
         gameService.getInvite(userInviteConfigInDto.getId(), request);
         return ProResult.success();
     }
+
+    @GetMapping("/getWithdrawalOrder")
+    @ApiOperation(value = "获取最新的提现订单", notes = "获取最新的提现订单")
+    public ProResult<OrderHistoryOutDto> getWithdrawalOrder() {
+        return ProResult.success(gameService.getWithdrawalOrder());
+    }
+
+
+    @PostMapping("/getWithdrawalOrder")
+    @ApiOperation(value = "获取最新的提现订单", notes = "获取最新的提现订单")
+    public ProResult<?> getWithdrawalOrder(@RequestBody @Validated OrderHistoryInDto orderHistoryInDto) {
+        gameService.getWithdrawalOrder(orderHistoryInDto);
+        return ProResult.success();
+    }
+
 }

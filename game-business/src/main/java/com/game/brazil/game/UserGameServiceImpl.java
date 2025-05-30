@@ -9,10 +9,11 @@ import com.game.brazil.game.dto.GameInfoDto;
 import com.game.brazil.game.dto.GiftOutDto;
 import com.game.brazil.game.dto.UserInviteConfigDto;
 import com.game.brazil.game.dto.UserInviteParamConfigDto;
+import com.game.brazil.take.dto.OrderHistoryInDto;
+import com.game.brazil.take.dto.OrderHistoryOutDto;
 import com.game.business.carouse.mapper.GameCarouseInfoMapper;
 import com.game.business.game.brand.GameBrandService;
 import com.game.business.referral.ChangePlayerInfoService;
-import com.game.business.referral.dto.InviteConfigDto;
 import com.game.business.verificationOfWithdrawalLog.service.VerificationOfWithdrawalLogService;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.business.welfareDeliveryLogs.mapper.WelfareDeliveryLogsMapper;
@@ -29,16 +30,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.dto.GameBrandInDto;
 import org.jeecg.modules.system.entity.brazil.*;
-import org.jeecg.modules.system.mapper.brazil.BrailInviteChestInfoMapper;
-import org.jeecg.modules.system.mapper.brazil.BrazilInviteChestInfoMapper;
-import org.jeecg.modules.system.mapper.brazil.BrazilPlayerReferralInfoMapper;
-import org.jeecg.modules.system.mapper.brazil.GameBrandMapper;
-import org.jeecg.modules.system.mapper.brazil.area.entity.CustomerServiceConfiguration;
+import org.jeecg.modules.system.mapper.brazil.*;
 import org.jeecg.modules.system.util.InternalApiUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
@@ -51,6 +47,7 @@ import javax.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import java.text.SimpleDateFormat;
 import java.util.*;
 
 import static com.YLZ.game.constants.GameConstants.*;
@@ -100,55 +97,60 @@ public class UserGameServiceImpl implements UserGameService {
     @Resource
     GameBrandMapper gameBrandMapper;
 
+    @Resource
+    BrazilTranscationLogInfoMapper brazilTranscationLogInfoMapper;
+
 
     @Override
     public List<GameInfoDto> getGameSlotList(String category) {
         //获取列表
-        return gameBrandService.getBrBrandList(ThreadLocalUserData.getAgent().getSiteId(),getGameCategory(category));
+        return gameBrandService.getBrBrandList(ThreadLocalUserData.getAgent().getSiteId(), getGameCategory(category));
     }
 
     @Override
-    public List<GameInfoDto> getGameTypeList(String playType,String category) {
+    public List<GameInfoDto> getGameTypeList(String playType, String category) {
         if (
-                playType.equals("Slots")||
-                playType.equals("Blockchain")||
-                playType.equals("Cartas")||
-                playType.equals("Pescaria")||
-                playType.equals("Ao Vivo")||
-                playType.equals("Esporte")
+                playType.equals("Slots") ||
+                        playType.equals("Blockchain") ||
+                        playType.equals("Cartas") ||
+                        playType.equals("Pescaria") ||
+                        playType.equals("Ao Vivo") ||
+                        playType.equals("Esporte")
         ) {
             return getGameSlotList(playType);
         } else {
-            return gameBrandService.getBrBrandList(playType,getGameCategory(category),getAgentId());
+            return gameBrandService.getBrBrandList(playType, getGameCategory(category), getAgentId());
         }
     }
-    private Long getAgentId(){
-        Long agentId=ThreadLocalUserData.getHAgentId()!=null?ThreadLocalUserData.getHAgentId():ThreadLocalUserData.getAgent().getId();
+
+    private Long getAgentId() {
+        Long agentId = ThreadLocalUserData.getHAgentId() != null ? ThreadLocalUserData.getHAgentId() : ThreadLocalUserData.getAgent().getId();
         try {
-            PlayerRedisEntity playerRedisEntity=ThreadLocalUserData.getUser();
-            agentId=playerRedisEntity.getAgentId();
-        }catch (Exception e){
+            PlayerRedisEntity playerRedisEntity = ThreadLocalUserData.getUser();
+            agentId = playerRedisEntity.getAgentId();
+        } catch (Exception e) {
 
         }
         return agentId;
     }
+
     @Override
     public List<String> getGameBrandList(Integer category) {
-        Long agentId=getAgentId();
-        GameBrandInDto dto=new GameBrandInDto();
+        Long agentId = getAgentId();
+        GameBrandInDto dto = new GameBrandInDto();
         dto.setCategoryId(category);
         dto.setAgentId(agentId);
-        List<GameBrandEntity> brandEntities=gameBrandMapper.getAgentGameBrandList(dto);
-        List<String> list=new ArrayList<>();
-        brandEntities.forEach(item->{
+        List<GameBrandEntity> brandEntities = gameBrandMapper.getAgentGameBrandList(dto);
+        List<String> list = new ArrayList<>();
+        brandEntities.forEach(item -> {
             list.add(item.getBrandName());
         });
         return list;
     }
 
-    public Integer getGameCategory(String category){
-        category=category.replaceAll(" ","").toLowerCase();
-        switch (category){
+    public Integer getGameCategory(String category) {
+        category = category.replaceAll(" ", "").toLowerCase();
+        switch (category) {
             case "slots":
                 return GAME_CATEGORY_SLOT;
             case "cartas":
@@ -191,7 +193,7 @@ public class UserGameServiceImpl implements UserGameService {
         //禁止游戏判断
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         if (player.getPlayerInfo().getGameStatus()) {
-            throw new ServiceException("You have been banned from the game!");
+            throw new ServiceException("Você foi banido do jogo!");
         }
         GameInfoSwitchingEntity gameInfoSwitchingEntity = gameBrandService.queryGameSwitchingInfo(gameInfoDto.getGame_code(),
                 gameInfoDto.getId(), player.getAgentId());
@@ -228,18 +230,21 @@ public class UserGameServiceImpl implements UserGameService {
             //获取对应的参数配置
             BrazilInviteChestInfo brazilInviteChestInfo = getInviteChest();
             List<JSONObject> parmList = new ArrayList<>();
-            if (brazilInviteChestInfo != null) {
-                if (brazilInviteChestInfo.getOpenStatus() && org.apache.commons.lang3.StringUtils.isNotBlank(brazilInviteChestInfo.getParams())) {
-                    JSONObject jsonObject = new JSONObject();
-                    JSONObject player = new JSONObject();
-                    player.put("player", JSONObject.parseArray(brazilInviteChestInfo.getParams()).toJavaList(JSONObject.class));
-                    jsonObject.put("paramList", player);
-                    parmList.add(jsonObject);
+            try {
+                if (brazilInviteChestInfo != null) {
+                    if (brazilInviteChestInfo.getOpenStatus() && org.apache.commons.lang3.StringUtils.isNotBlank(brazilInviteChestInfo.getParams())) {
+                        JSONObject jsonObject = new JSONObject();
+                        JSONObject player = new JSONObject();
+                        player.put("player", JSONObject.parseArray(brazilInviteChestInfo.getParams()).toJavaList(JSONObject.class));
+                        jsonObject.put("paramList", player);
+                        parmList.add(jsonObject);
+                    }
+                } else if (StringUtils.isNotBlank(info.getParams())) {
+                    parmList = JSONObject.parseArray(info.getParams()).toJavaList(JSONObject.class);
                 }
-            } else {
-                parmList = JSONObject.parseArray(info.getParams()).toJavaList(JSONObject.class);
+            } catch (Exception e) {
+                log.error(e.getMessage(), e);
             }
-
             if (parmList != null && parmList.size() > 0) {
                 JSONObject paramDto = parmList.get(0).getJSONObject("paramList");
                 JSONArray paramList = paramDto.getJSONArray("player");//默认获取玩家的
@@ -404,6 +409,37 @@ public class UserGameServiceImpl implements UserGameService {
             return JSONArray.parseArray(data.getParams());
         }
         return null;
+    }
+
+    @Override
+    public OrderHistoryOutDto getWithdrawalOrder() {
+        OrderHistoryOutDto orderHistoryOutDto = new OrderHistoryOutDto();
+        BrazilTranscationLogInfo brazilTranscationLogInfo = brazilTranscationLogInfoMapper.selectOne(new LambdaQueryWrapper<BrazilTranscationLogInfo>()
+                .eq(BrazilTranscationLogInfo::getPlayerId, ThreadLocalUserData.getUser().getPlayerId())
+                .eq(BrazilTranscationLogInfo::getOrderType, 2)
+                .ne(BrazilTranscationLogInfo::getOperateStatus, 0)
+                .eq(BrazilTranscationLogInfo::getIsRead, false)
+                .orderByDesc(BrazilTranscationLogInfo::getOperateTime)
+                .last(" limit 1"));
+        if (brazilTranscationLogInfo != null) {
+            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+            if (brazilTranscationLogInfo.getOperateTime() != null) {
+                orderHistoryOutDto.setCreate_time(dateFormat.format(brazilTranscationLogInfo.getOperateTime()));
+            }
+            orderHistoryOutDto.setId(brazilTranscationLogInfo.getId());
+            orderHistoryOutDto.setAdd_order(brazilTranscationLogInfo.getTransactionId());
+            orderHistoryOutDto.setTake_order(brazilTranscationLogInfo.getThirdTransactionId());
+            orderHistoryOutDto.setMoney(brazilTranscationLogInfo.getOperateAmount());
+            orderHistoryOutDto.setStatus(brazilTranscationLogInfo.getOperateStatus());
+            orderHistoryOutDto.setCard(brazilTranscationLogInfo.getTargetSourceBankAccountNum().substring(0, 4) + "****");
+            orderHistoryOutDto.setTrue_money(brazilTranscationLogInfo.getOperateRealAmount());
+        }
+        return orderHistoryOutDto;
+    }
+
+    @Override
+    public void getWithdrawalOrder(OrderHistoryInDto orderHistoryInDto) {
+        brazilTranscationLogInfoMapper.withdrawalOrder(orderHistoryInDto.getId());
     }
 
     private String getGameUrl(GameInfoDto dto) throws UnknownHostException {

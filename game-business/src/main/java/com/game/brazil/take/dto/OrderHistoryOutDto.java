@@ -3,10 +3,11 @@ package com.game.brazil.take.dto;
 import lombok.Data;
 
 import java.math.BigDecimal;
-import java.util.Date;
 
 @Data
 public class OrderHistoryOutDto {
+    private Long id;
+
     private String create_time;
 
     private BigDecimal money;

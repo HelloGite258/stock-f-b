@@ -4,6 +4,8 @@ import com.alibaba.fastjson.JSONArray;
 import com.game.brazil.game.dto.GameInfoDto;
 import com.game.brazil.game.dto.GiftOutDto;
 import com.game.brazil.game.dto.UserInviteConfigDto;
+import com.game.brazil.take.dto.OrderHistoryInDto;
+import com.game.brazil.take.dto.OrderHistoryOutDto;
 import org.jeecg.modules.system.entity.brazil.BrazilInviteChestInfo;
 
 import javax.servlet.http.HttpServletRequest;
@@ -42,4 +44,8 @@ public interface UserGameService {
      * @return
      */
     JSONArray getGiftParams(Integer id);
+
+    OrderHistoryOutDto getWithdrawalOrder();
+
+    void getWithdrawalOrder(OrderHistoryInDto orderHistoryInDto);
 }
