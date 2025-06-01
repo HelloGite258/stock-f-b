@@ -605,8 +605,8 @@ public class UserLeverServiceImpl implements UserLeverService {
         try {
             //设置rtp、及拉黑等级
             GameRtpBlackLevelDto dto1=systemConfigService.queryRtpBlackLevel(playerInfoData);
-            playerInfoData.setRtpLevel(dto1.getRtpLevel()==null?0:dto1.getRtpLevel());
-            playerInfoData.setRtp(dto1.getBlackLevel()==null?-1:dto1.getBlackLevel());
+            playerInfoData.setRtpLevel(dto1.getBlackLevel()==null?0:dto1.getBlackLevel());
+            playerInfoData.setRtp(dto1.getRtpLevel()==null?-1:dto1.getRtpLevel());
         }catch (Exception e){
             log.error("查询rtp、拉黑等级失败");
         }

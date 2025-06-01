@@ -4,6 +4,6 @@ import lombok.Data;
 
 @Data
 public class GameRtpBlackLevelDto {
-    Integer rtpLevel=0;
-    Integer blackLevel=-1;
+    Integer rtpLevel=-1;
+    Integer blackLevel=0;
 }
