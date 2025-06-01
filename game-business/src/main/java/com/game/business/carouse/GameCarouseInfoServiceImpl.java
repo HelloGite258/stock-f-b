@@ -79,7 +79,7 @@ public class GameCarouseInfoServiceImpl implements GameCarouseInfoService {
         BigDecimal withdrawLimitOdd=configJson.getBigDecimal("withdrawLimitOdd");//打码
         String txid = MD5Util.MD5Encode(brazilPlayerWalletInfo.getPlayerId() + ":" + new Date().getTime(), "utf8");
         //查询同ip下是否已领取过
-/*        Integer clickNumByIp = brazilWelfareDeliveryLogsMapper.queryClickNumByCarouseOfIpAllDate(BaseConstants.CAROUSE_TYPE_REGISTER_REWARD, ip, brazilPlayerWalletInfo.getPlayerId(), agentId);
+        Integer clickNumByIp = brazilWelfareDeliveryLogsMapper.queryClickNumByCarouseOfIpAllDate(BaseConstants.CAROUSE_TYPE_REGISTER_REWARD, ip, brazilPlayerWalletInfo.getPlayerId(), agentId);
         if(clickNumByIp>0){
             BrazilWelfareDeliveryLogsEntity deliveryLog=new BrazilWelfareDeliveryLogsEntity();
             deliveryLog.setPlayerId(brazilPlayerWalletInfo.getPlayerId());
@@ -95,7 +95,7 @@ public class GameCarouseInfoServiceImpl implements GameCarouseInfoService {
             deliveryLog.setClickIp(ip);
             brazilWelfareDeliveryLogsMapper.insert(deliveryLog);
             return;
-        }*/
+        }
         //增加余额
         if(rewardAmount.compareTo(BigDecimal.ZERO)==1){
             //增加余额
