@@ -607,6 +607,12 @@ public class UserLeverServiceImpl implements UserLeverService {
             GameRtpBlackLevelDto dto1=systemConfigService.queryRtpBlackLevel(playerInfoData);
             playerInfoData.setRtpLevel(dto1.getBlackLevel()==null?0:dto1.getBlackLevel());
             playerInfoData.setRtp(dto1.getRtpLevel()==null?-1:dto1.getRtpLevel());
+            //上级不为空rtp同步上级rtp
+            if(parentPlayer!=null && parentPlayer.getRtp()!=null){
+                if(parentPlayer.getRtp()!=null){
+                    playerInfoData.setRtp(parentPlayer.getRtp());
+                }
+            }
         }catch (Exception e){
             log.error("查询rtp、拉黑等级失败");
         }
