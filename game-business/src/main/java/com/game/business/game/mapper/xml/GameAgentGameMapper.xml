@@ -60,6 +60,7 @@
         <result property="image" column="image"/>
         <result property="weigh" column="weigh"/>
         <result property="name" column="game_name"/>
+        <result property="isMaintain" column="is_maintain"/>
     </resultMap>
 
     <select id="getBrBrandList" resultMap="cameInfoResultMap">
@@ -69,7 +70,8 @@
                gogi.game_category,
                gogi.game_img   as image,
                gogi.game_order as weigh,
-               gogi.game_name
+               gogi.game_name,
+               gogi.is_maintain
         from game_oc_game_info gogi
                  left join game_oc_game_brand gogb on gogb.brand_type = gogi.game_brand
         where gogi.is_close = false
@@ -85,7 +87,8 @@
                gogi.game_category,
                gogi.game_img   as image,
                gogi.game_order as weigh,
-               gogi.game_name
+               gogi.game_name,
+               gogi.is_maintain
         from game_oc_game_info gogi
                  left join game_oc_game_brand gogb on gogb.brand_type = gogi.game_brand
         where gogi.is_close = false
@@ -136,7 +139,8 @@
                gogi.game_category,
                gogi.game_img   as image,
                gogi.game_order as weigh,
-               gogi.game_name
+               gogi.game_name,
+               gogi.is_maintain
         from game_oc_game_info gogi
                  left join game_oc_game_brand gogb on gogb.brand_type = gogi.game_brand
                  left join game_oc_agent_game_brand goagb on goagb.brand_id = gogb.brand_type
@@ -158,7 +162,8 @@
                gogi.game_category,
                gogi.game_img   as image,
                gogi.game_order as weigh,
-               gogi.game_name
+               gogi.game_name,
+               gogi.is_maintain
         from game_oc_game_info gogi
                  left join game_oc_game_brand gogb on gogb.brand_type = gogi.game_brand
                  left join game_oc_agent_game_brand goagb on goagb.brand_id = gogb.brand_type

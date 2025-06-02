@@ -24,4 +24,6 @@ public class GameInfoDto {
     //是否热门
     private Boolean isHot;
     private String name;
+    //是否维护
+    private Boolean isMaintain;
 }
