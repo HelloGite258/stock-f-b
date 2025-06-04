@@ -779,8 +779,8 @@ public class UserLeverServiceImpl implements UserLeverService {
             TakeCardDto takeCardDto = new TakeCardDto();
             takeCardDto.setId(bankInfo.getId());
             takeCardDto.setName(bankInfo.getRealName());
-            takeCardDto.setCard(bankInfo.getBankCode());
-            takeCardDto.setPhone(bankInfo.getPix());
+            takeCardDto.setCard(bankInfo.getBankCode().substring(0, 4) + "****");
+            takeCardDto.setPhone(bankInfo.getPix().substring(0, 4) + "****");
             takeCardDto.setType(bankInfo.getBankName());
             takeCardDto.setUser_id(bankInfo.getPlayerId());
             return takeCardDto;
