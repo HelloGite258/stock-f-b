@@ -10,9 +10,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.util.Map;
@@ -28,7 +26,8 @@ public class AnnouncementSendController {
 
     @ApiOperation(value = "获取消息列表", notes = "获取消息列表")
     @GetMapping("getPlayEmailList")
-    public ProResult<IPage<PlayerNotice>> getPlayEmailList(@ApiParam("页") Integer pageNo, @ApiParam("数量") Integer pageSize,
+    public ProResult<IPage<PlayerNotice>> getPlayEmailList(@ApiParam("页") Integer pageNo,
+                                                           @ApiParam("数量") Integer pageSize,
                                                            @ApiParam("消息类型 1:通知公告2:系统消息3:普通邮件4:奖励邮件 不传获取所有") Integer type,
                                                            @ApiParam("是否已读 0 未读 1 已读") Integer readFlag) {
         return ProResult.success(announcementSendService.getPlayEmailList(pageNo, pageSize, type, readFlag));
@@ -36,7 +35,8 @@ public class AnnouncementSendController {
 
     @ApiOperation(value = "获取未读消息数量", notes = "获取未读消息数量")
     @GetMapping("getPlayNotReadEmailNum")
-    public ProResult<Integer> getPlayNotReadEmailNum(@ApiParam("消息类型 1:通知公告2:系统消息3:普通邮件4:奖励邮件 不传获取所有") Integer type) {
+    public ProResult<Integer> getPlayNotReadEmailNum(@ApiParam("消息类型 1:通知公告2:系统消息3:普通邮件4:奖励邮件 不传获取所有")
+                                                     @RequestParam(name = "type", required = false) Integer type) {
         return ProResult.success(announcementSendService.getPlayNotReadEmailNum(type));
     }
 
@@ -58,9 +58,9 @@ public class AnnouncementSendController {
     }
 
     @ApiOperation(value = "更新阅读状态", notes = "更新阅读状态")
-    @GetMapping("editById")
-    public ProResult<?> editById(@ApiParam("邮件ID") String id) {
-        announcementSendService.editById(id);
+    @PostMapping("editById")
+    public ProResult<?> editById(@ApiParam("邮件ID") @RequestBody PlayerNotice playerNotice) {
+        announcementSendService.editById(playerNotice.getId());
         return ProResult.success();
     }
 

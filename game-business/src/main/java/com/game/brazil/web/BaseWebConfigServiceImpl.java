@@ -4,18 +4,13 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.brazil.config.SystemConfigService;
 import com.game.brazil.game.dto.GiftOutDto;
-import com.game.brazil.game.dto.HomeCategoryDto;
 import com.game.brazil.game.dto.HomeGameViewBaseDto;
 import com.game.brazil.game.dto.HomeGameViewDto;
 import com.game.brazil.user.dto.*;
 import com.game.business.game.mapper.GameAgentGameMapper;
-import com.game.business.game.mapper.GameCategoryGameMapper;
 import com.game.business.webConfig.WebConfigService;
 import com.game.business.webConfig.dto.out.WebConfigOutDto;
-import com.game.business.webConfig.dto.out.WebNavigationButtonInfoOutDto;
-import com.game.business.webConfig.mapper.WebConfigMapper;
 import com.game.config.ThreadLocalUserData;
-import com.game.utils.StringUtils;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import org.jeecg.modules.system.entity.brazil.BrazilCoinConfig;
 import org.jeecg.modules.system.entity.brazil.BrazilPayBankLimitInfo;
@@ -24,10 +19,8 @@ import org.jeecg.modules.system.mapper.brazil.BrazilCoinConfigMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPayBankLimitMapper;
 import org.jeecg.modules.system.mapper.brazil.GameBrandMapper;
 import org.jeecg.modules.system.mapper.brazil.area.entity.Announcement;
-import org.jeecg.modules.system.mapper.brazil.area.entity.BannerChartConfig;
 import org.jeecg.modules.system.mapper.brazil.area.entity.CustomerServiceConfiguration;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilAnnouncementConfigMapper;
-import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilBannerChartConfigMapper;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilCustomerServiceConfigurationMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -38,9 +31,6 @@ import java.util.*;
 
 @Service
 public class BaseWebConfigServiceImpl implements BaseWebConfigService {
-
-    @Resource
-    private BrazilBannerChartConfigMapper brazilBannerChartConfigMapper;
 
     @Resource
     private GameBrandMapper gameBrandMapper;
@@ -55,17 +45,15 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
 
     @Resource
     private BrazilCoinConfigMapper brazilCoinConfigMapper;
+
     @Resource
     private SystemConfigService systemConfigService;
+
     @Resource
     private BrazilCustomerServiceConfigurationMapper brazilCustomerServiceConfigurationMapper;
-    @Autowired
-    private WebConfigMapper webConfigMapper;
-    @Autowired
-    WebConfigService webConfigService;
-    @Autowired
-    GameCategoryGameMapper gameCategoryGameMapper;
 
+    @Resource
+    private WebConfigService webConfigService;
 
     @Override
     public List<VipBottom> getVipBottom() {
@@ -74,27 +62,27 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
 
     @Override
     public List<CustomerServiceConfiguration> queryCsList() {
-        Long workerId=ThreadLocalUserData.getHWorkerId();
-        Long agentId=ThreadLocalUserData.getHAgentId()!=null?ThreadLocalUserData.getHAgentId():ThreadLocalUserData.getAgent().getDefaultAgentId();
-        Long siteId=ThreadLocalUserData.getAgent().getSiteId();
+        Long workerId = ThreadLocalUserData.getHWorkerId();
+        Long agentId = ThreadLocalUserData.getHAgentId() != null ? ThreadLocalUserData.getHAgentId() : ThreadLocalUserData.getAgent().getDefaultAgentId();
+        Long siteId = ThreadLocalUserData.getAgent().getSiteId();
         try {
-            PlayerRedisEntity playerRedisEntity=ThreadLocalUserData.getUser();
-            workerId=playerRedisEntity.getPlayerInfo().getWorkerId();
-            agentId=playerRedisEntity.getPlayerInfo().getAgentId();
-        }catch (Exception e){
+            PlayerRedisEntity playerRedisEntity = ThreadLocalUserData.getUser();
+            workerId = playerRedisEntity.getPlayerInfo().getWorkerId();
+            agentId = playerRedisEntity.getPlayerInfo().getAgentId();
+        } catch (Exception e) {
             //未登录获取不到
         }
-        LambdaQueryWrapper<CustomerServiceConfiguration> lambdaQueryWrapper=new LambdaQueryWrapper();
+        LambdaQueryWrapper<CustomerServiceConfiguration> lambdaQueryWrapper = new LambdaQueryWrapper();
         lambdaQueryWrapper.eq(CustomerServiceConfiguration::getAgentId, agentId);
         lambdaQueryWrapper.eq(CustomerServiceConfiguration::getSiteId, siteId);
-        if(workerId!=null){
+        if (workerId != null) {
             lambdaQueryWrapper.eq(CustomerServiceConfiguration::getWorkerId, workerId);
-        }else{
+        } else {
             lambdaQueryWrapper.isNull(CustomerServiceConfiguration::getWorkerId);
         }
         lambdaQueryWrapper.orderByDesc(CustomerServiceConfiguration::getId);
         //客服链接获取
-        List<CustomerServiceConfiguration> configurationList=brazilCustomerServiceConfigurationMapper.selectList(
+        List<CustomerServiceConfiguration> configurationList = brazilCustomerServiceConfigurationMapper.selectList(
                 lambdaQueryWrapper
         );
         return configurationList;
@@ -136,7 +124,7 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         Map<String, WebConfigOutDto> map = webConfigService.webConfigList(siteId);
 
         gameBaseSetOutDto.getImage_other().setBoxButton("temp/menu1.642e743c87a6dceae024c8674c098c194224e754de6a5d51.gif");
-        gameBaseSetOutDto.getImage_other().setLogo(map.containsKey("WEB_LOGO")?map.get("WEB_LOGO").getValue():"");
+        gameBaseSetOutDto.getImage_other().setLogo(map.containsKey("WEB_LOGO") ? map.get("WEB_LOGO").getValue() : "");
         gameBaseSetOutDto.getImage_other().setKefu("temp/instagram.5c91f943c28fcd5c37cfdd182f1cabbe9daa4fcf57019.gif");
         gameBaseSetOutDto.getImage_other().setTgKefu("temp/telegram.1311b4b148342ffeb72004c1a3a2ad0bf197bed1aae342.gif");
         //gameBaseSetOutDto.getBase().setJackpot(map.containsKey("JACKPOT")?map.get("JACKPOT").getValue():"");
@@ -161,36 +149,36 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
             gameBaseSetOutDto.getBase().setMin_take(limitInfo.getWithdrawMin());
         }
         List<BrazilCoinConfig> list = brazilCoinConfigMapper.selectList(new LambdaQueryWrapper<BrazilCoinConfig>()
-                .select(BrazilCoinConfig::getAmount,BrazilCoinConfig::getReward)
+                .select(BrazilCoinConfig::getAmount, BrazilCoinConfig::getReward)
                 .eq(BrazilCoinConfig::getAgentId, siteId)
                 .eq(BrazilCoinConfig::getOpenStatus, true)
                 .orderByAsc(BrazilCoinConfig::getAmount));
         StringBuilder addList = new StringBuilder("[");
         StringBuilder addRewardList = new StringBuilder("[");
         StringBuilder addRewardFirstDepositList = new StringBuilder("[");
-        JSONObject config=systemConfigService.getSystemConfig(siteId);
+        JSONObject config = systemConfigService.getSystemConfig(siteId);
         BigDecimal firstDepositRate;
         if (list != null && !list.isEmpty()) {
             //获取首充奖励配置
             //获取参数配置
-            JSONObject depositConfig=config.getJSONObject("depositConfig");
+            JSONObject depositConfig = config.getJSONObject("depositConfig");
             //最小充值金额
-            BigDecimal minDeposit=depositConfig.getBigDecimal("first_deposit_reward_limit");
+            BigDecimal minDeposit = depositConfig.getBigDecimal("first_deposit_reward_limit");
             //赠送百分比
-            BigDecimal firstDepositRewardPercent=depositConfig.getBigDecimal("first_deposit_reward_percent");
-            firstDepositRate=firstDepositRewardPercent;
+            BigDecimal firstDepositRewardPercent = depositConfig.getBigDecimal("first_deposit_reward_percent");
+            firstDepositRate = firstDepositRewardPercent;
             //最大奖励上限
-            BigDecimal maxSafeAmount=depositConfig.getBigDecimal("new_user_max_safe_amount");
+            BigDecimal maxSafeAmount = depositConfig.getBigDecimal("new_user_max_safe_amount");
             for (BrazilCoinConfig brazilCoinConfig : list) {
                 addList.append(brazilCoinConfig.getAmount()).append(",");
                 addRewardList.append(brazilCoinConfig.getReward()).append(",");
-                BigDecimal reward=BigDecimal.ZERO;
-                if(brazilCoinConfig.getAmount().compareTo(minDeposit)>-1){
-                    reward=brazilCoinConfig.getAmount().multiply(
+                BigDecimal reward = BigDecimal.ZERO;
+                if (brazilCoinConfig.getAmount().compareTo(minDeposit) > -1) {
+                    reward = brazilCoinConfig.getAmount().multiply(
                             firstDepositRewardPercent.divide(BigDecimal.valueOf(100), 4, BigDecimal.ROUND_HALF_DOWN));
                     //判断奖励金额是否大于 最大赠送金额
-                    if(reward.compareTo(maxSafeAmount)==1){
-                        reward=maxSafeAmount;
+                    if (reward.compareTo(maxSafeAmount) == 1) {
+                        reward = maxSafeAmount;
                     }
                 }
                 addRewardFirstDepositList.append(reward).append(",");
@@ -213,22 +201,22 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
 
         //gameBaseSetOutDto.getBase().setScroll_text(map.containsKey("WEB_NOTICE")?map.get("WEB_NOTICE").getValue().toString():"");
         //客服链接获取
-        List<CustomerServiceConfiguration> configurationList=this.queryCsList();
+        List<CustomerServiceConfiguration> configurationList = this.queryCsList();
         for (CustomerServiceConfiguration configuration : configurationList) {
-            if(configuration.getCustomerType().equals("Telegram")){
+            if (configuration.getCustomerType().equals("Telegram")) {
                 gameBaseSetOutDto.getBase().setTelegram_server(configuration.getAttrValue());
-            }else if(configuration.getCustomerType().equals("Instagram")){
+            } else if (configuration.getCustomerType().equals("Instagram")) {
                 gameBaseSetOutDto.getBase().setIns_server(configuration.getAttrValue());
-            }else if(configuration.getCustomerType().equals("WhatsApp")){
+            } else if (configuration.getCustomerType().equals("WhatsApp")) {
                 gameBaseSetOutDto.getBase().setWhatsapp_server(configuration.getAttrValue());
-            }else if(configuration.getCustomerType().equals("Facebook")){
+            } else if (configuration.getCustomerType().equals("Facebook")) {
                 gameBaseSetOutDto.getBase().setFb_server(configuration.getAttrValue());
-            }else if(configuration.getCustomerType().equals("LiveChat")){
+            } else if (configuration.getCustomerType().equals("LiveChat")) {
                 gameBaseSetOutDto.getBase().setLivechat_server(configuration.getAttrValue());
             }
         }
 
-        JSONObject baseConfig=config.getJSONObject("baseConfig");
+        JSONObject baseConfig = config.getJSONObject("baseConfig");
         //首页tg群组链接
         gameBaseSetOutDto.getBase().setSupport_link(baseConfig.getString("telegram_group_link"));
         //底部导航栏按钮
@@ -250,45 +238,45 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
 
     @Override
     public HomeGameViewBaseDto gameView() {
-        HomeGameViewBaseDto data=new HomeGameViewBaseDto();
+        HomeGameViewBaseDto data = new HomeGameViewBaseDto();
         //webconfig 获取网站配置
         Map<String, WebConfigOutDto> map = webConfigService.webConfigList(ThreadLocalUserData.getAgent().getSiteId());
         //游戏布局排版
-        Integer view=map.containsKey("WEB_HOME_LAYOUT")?Integer.valueOf(map.get("WEB_HOME_LAYOUT").getValue()):0;
-        if(view==1){
+        Integer view = map.containsKey("WEB_HOME_LAYOUT") ? Integer.valueOf(map.get("WEB_HOME_LAYOUT").getValue()) : 0;
+        if (view == 1) {
             data.setType(view);
             data.setGameList(getHomeGameView1());
         }
         return data;
     }
 
-    public List<HomeGameViewDto> getHomeGameView1(){
-        List<HomeGameViewDto> list=new ArrayList<>();
+    public List<HomeGameViewDto> getHomeGameView1() {
+        List<HomeGameViewDto> list = new ArrayList<>();
         List<GameBrandEntity> gameBrandEntities = gameBrandMapper.selectList(new LambdaQueryWrapper<GameBrandEntity>()
                 .eq(GameBrandEntity::getAvailable, true)
                 .eq(GameBrandEntity::getIsHot, true)
                 .orderByAsc(GameBrandEntity::getBrandOrder)
         );
         for (GameBrandEntity gameBrandEntity : gameBrandEntities) {
-            HomeGameViewDto dto=new HomeGameViewDto();
+            HomeGameViewDto dto = new HomeGameViewDto();
             dto.setName(gameBrandEntity.getBrandName());
             dto.setIcon(gameBrandEntity.getBrandIcon());
-            dto.setGameList(gameAgentGameMapper.getBrBrandTypeList(gameBrandEntity.getBrandName(),2));
+            dto.setGameList(gameAgentGameMapper.getBrBrandTypeList(gameBrandEntity.getBrandName(), 2));
             dto.setAll(dto.getGameList().size());
             list.add(dto);
         }
         return list;
     }
 
-    public List<GiftOutDto> getHomeGameView2(){
-        List<GiftOutDto> list=new ArrayList<>();
+    public List<GiftOutDto> getHomeGameView2() {
+        List<GiftOutDto> list = new ArrayList<>();
         //布局2-品牌图片
         List<GameBrandEntity> gameBrandEntities = gameBrandMapper.selectList(new LambdaQueryWrapper<GameBrandEntity>()
                 .eq(GameBrandEntity::getAvailable, true)
                 .orderByDesc(GameBrandEntity::getBrandOrder)
         );
         gameBrandEntities.forEach(gameBrandEntity -> {
-            if(gameBrandEntity.getIsHot()!=null&&gameBrandEntity.getIsHot()){
+            if (gameBrandEntity.getIsHot() != null && gameBrandEntity.getIsHot()) {
                 GiftOutDto giftOutDto = new GiftOutDto();
                 giftOutDto.setId(gameBrandEntity.getId().longValue());
                 giftOutDto.setImage(gameBrandEntity.getBrandIcon());

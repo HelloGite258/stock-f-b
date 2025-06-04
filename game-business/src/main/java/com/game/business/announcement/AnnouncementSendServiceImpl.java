@@ -123,12 +123,12 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
 
     @Override
     public IPage<PlayerNotice> getPlayEmailList(Integer pageNo, Integer pageSize, Integer type, Integer readFlag) {
-        return messageMapper.getPlayerMessage(new Page<>(pageNo, pageSize), type, readFlag, ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId());
+        return messageMapper.getPlayerMessage(new Page<>(pageNo, pageSize), type, readFlag, ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getUser().getAgentId());
     }
 
     @Override
     public Integer getPlayNotReadEmailNum(Integer type) {
-        return messageMapper.getPlayerMessageUnReadNum(type, ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getAgent().getId());
+        return messageMapper.getPlayerMessageUnReadNum(type, ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getUser().getAgentId());
     }
 
     @Override
