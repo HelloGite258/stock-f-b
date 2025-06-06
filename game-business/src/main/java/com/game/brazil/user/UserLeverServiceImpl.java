@@ -505,6 +505,7 @@ public class UserLeverServiceImpl implements UserLeverService {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
             }
 
+
         }
 
         if (StringUtils.isNotBlank(dto.getInviteCode()) && agentId == null) {
@@ -629,6 +630,13 @@ public class UserLeverServiceImpl implements UserLeverService {
 
         // 生成转介信息
         if (parentPlayer != null) {
+            //同步暗扣配置
+            try {
+                deductConfigService.addDeductConfigByRegister(parentPlayer,playerInfoData.getId());
+            }catch (Exception e){
+                log.error("同步上级玩家暗扣配置失败");
+                log.error(e.getMessage(),e);
+            }
             //生成充值分成配置
             depositCommissionConfigService.depositCommissionConfig(parentPlayer.getId(), playerInfoData.getId());
             //判断该上级是否掉绑-最多查询3级

@@ -1,5 +1,7 @@
 package com.game.brazil.deduct;
 
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
+
 public interface DeductConfigService {
 
     /**
@@ -10,5 +12,12 @@ public interface DeductConfigService {
      * @return
      */
     Boolean processDeductConfigByRegister(Long agentId,Long agentWorkerId,Long playerId);
+
+    /**
+     * 注册掉绑配置同步上级
+     * @param parentPlayer
+     * @param playerId
+     */
+    void addDeductConfigByRegister(BrazilPlayerInfo parentPlayer, Long playerId);
 
 }

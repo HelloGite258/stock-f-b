@@ -9,6 +9,7 @@ import org.jeecg.modules.system.entity.brazil.BrazilPlayerReferralInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilDeductConfigMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerReferralInfoMapper;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -112,6 +113,22 @@ public class DeductConfigServiceImpl implements DeductConfigService{
         }
 
         return false;
+    }
+
+    @Override
+    public void addDeductConfigByRegister(BrazilPlayerInfo parentPlayer, Long playerId) {
+        BrazilDeductConfig playerDeductConfig = brazilDeductConfigMapper.selectOne(
+                new LambdaQueryWrapper<BrazilDeductConfig>()
+                        .eq(BrazilDeductConfig::getAgentId,parentPlayer.getAgentId())
+                        .eq(BrazilDeductConfig::getPlayerId,parentPlayer.getId())
+        );
+        if(playerDeductConfig!=null && playerDeductConfig.getSyncAllPlayer()){
+            BrazilDeductConfig config=new BrazilDeductConfig();
+            BeanUtils.copyProperties(playerDeductConfig,config);
+            config.setId(null);
+            config.setPlayerId(playerId);
+            brazilDeductConfigMapper.insert(config);
+        }
     }
 
     public static void main(String[] args) {
