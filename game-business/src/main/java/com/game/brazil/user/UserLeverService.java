@@ -49,11 +49,17 @@ public interface UserLeverService {
     void setRegisIp(String code, HttpServletRequest request);
     void setRegisIpAgentInviteCode(String code, HttpServletRequest request);
     void setRegisIpWorkerInviteCode(String code, HttpServletRequest request);
-
     /**
      * 查询上级玩家是否掉链接-往上查3级
      * @param playerId
      * @return
      */
     Boolean queryParentIsDropLink(Long playerId,Integer num);
+
+    /**
+     * 复充隐藏数据
+     * @param parentId
+     * @param playerId
+     */
+    void buildRechargeConfig(Long parentId,Long playerId);
 }

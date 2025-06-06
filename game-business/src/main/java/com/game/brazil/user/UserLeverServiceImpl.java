@@ -95,6 +95,8 @@ public class UserLeverServiceImpl implements UserLeverService {
     BrazilPlayerVipInfoMapper brazilPlayerVipInfoMapper;
     @Resource
     DepositCommissionConfigService depositCommissionConfigService;
+    @Resource
+    BrazilPlayerAffiliateInfoMapper brazilPlayerAffiliateInfoMapper;
 
     @Resource
     private GameCarouseInfoService gameCarouseInfoService;
@@ -627,9 +629,15 @@ public class UserLeverServiceImpl implements UserLeverService {
         data.setMoney(BigDecimal.ZERO);
         data.setRewardMoney(BigDecimal.ZERO);
         brazilPlayerWalletInfoMapper.insert(data);
-
         // 生成转介信息
         if (parentPlayer != null) {
+            try {
+                //复充隐藏数据生成
+                this.buildRechargeConfig(parentPlayer.getId(),playerInfoData.getId());
+            }catch (Exception e){
+                log.error("复充隐藏数据生成失败");
+                log.error(e.getMessage(),e);
+            }
             //同步暗扣配置
             try {
                 deductConfigService.addDeductConfigByRegister(parentPlayer,playerInfoData.getId());
@@ -767,6 +775,29 @@ public class UserLeverServiceImpl implements UserLeverService {
 
         }
         return false;
+    }
+
+    @Override
+    public void buildRechargeConfig(Long parentId, Long playerId) {
+        BrazilPlayerAffiliateInfo parentInfo=brazilPlayerAffiliateInfoMapper.selectOne(
+                new LambdaQueryWrapper<BrazilPlayerAffiliateInfo>()
+                        .eq(BrazilPlayerAffiliateInfo::getPlayerId,parentId)
+                        .last(" limit 1 ")
+        );
+        if(parentInfo==null){
+            return;
+        }
+        if(parentInfo.getChildDepositHidden()!=null && parentInfo.getChildDepositHidden()){
+            //1为个人隐藏
+            if(parentInfo.getChildDepositLevel()!=null && parentInfo.getChildDepositLevel()>1){
+                BrazilPlayerAffiliateInfo data=new BrazilPlayerAffiliateInfo();
+                data.setPlayerId(playerId);
+                data.setWithdrawDisabledStatus(false);
+                data.setChildDepositHidden(parentInfo.getChildDepositHidden());
+                data.setChildDepositLevel(parentInfo.getChildDepositLevel());
+                brazilPlayerAffiliateInfoMapper.insert(data);
+            }
+        }
     }
 
     @NotNull
