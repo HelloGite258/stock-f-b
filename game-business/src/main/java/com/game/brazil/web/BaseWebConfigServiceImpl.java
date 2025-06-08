@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.brazil.config.SystemConfigService;
 import com.game.brazil.game.dto.GiftOutDto;
+import com.game.brazil.game.dto.HomeGameView3Dto;
 import com.game.brazil.game.dto.HomeGameViewBaseDto;
 import com.game.brazil.game.dto.HomeGameViewDto;
 import com.game.brazil.user.dto.*;
@@ -15,9 +16,11 @@ import com.game.utils.login.dto.PlayerRedisEntity;
 import org.jeecg.modules.system.entity.brazil.BrazilCoinConfig;
 import org.jeecg.modules.system.entity.brazil.BrazilPayBankLimitInfo;
 import org.jeecg.modules.system.entity.brazil.GameBrandEntity;
+import org.jeecg.modules.system.entity.brazil.GameCategoryEntity;
 import org.jeecg.modules.system.mapper.brazil.BrazilCoinConfigMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPayBankLimitMapper;
 import org.jeecg.modules.system.mapper.brazil.GameBrandMapper;
+import org.jeecg.modules.system.mapper.brazil.GameCategoryMapper;
 import org.jeecg.modules.system.mapper.brazil.area.entity.Announcement;
 import org.jeecg.modules.system.mapper.brazil.area.entity.CustomerServiceConfiguration;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilAnnouncementConfigMapper;
@@ -34,6 +37,8 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
 
     @Resource
     private GameBrandMapper gameBrandMapper;
+    @Resource
+    private GameCategoryMapper gameCategoryMapper;
     @Resource
     GameAgentGameMapper gameAgentGameMapper;
 
@@ -243,9 +248,11 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         Map<String, WebConfigOutDto> map = webConfigService.webConfigList(ThreadLocalUserData.getAgent().getSiteId());
         //游戏布局排版
         Integer view = map.containsKey("WEB_HOME_LAYOUT") ? Integer.valueOf(map.get("WEB_HOME_LAYOUT").getValue()) : 0;
+        data.setType(view);
         if (view == 1) {
-            data.setType(view);
             data.setGameList(getHomeGameView1());
+        }else if(view == 3){
+            data.setGameList(getHomeGameView3());
         }
         return data;
     }
@@ -283,7 +290,15 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
                 giftOutDto.setWeigh(gameBrandEntity.getBrandOrder());
                 list.add(giftOutDto);
             }
-
+        });
+        return list;
+    }
+    public List<HomeGameView3Dto> getHomeGameView3(){
+        List<HomeGameView3Dto> list=new ArrayList<>();
+        List<GameCategoryEntity> categorys=gameCategoryMapper.getAgentGameCategorys(ThreadLocalUserData.getAgent().getSiteId());
+        categorys.forEach(item->{
+            HomeGameView3Dto dto=new HomeGameView3Dto(item);
+            list.add(dto);
         });
         return list;
     }
