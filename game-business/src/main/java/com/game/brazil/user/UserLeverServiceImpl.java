@@ -131,6 +131,7 @@ public class UserLeverServiceImpl implements UserLeverService {
         userInfo.setTake_password(StringUtils.isNotBlank(playerInfo.getSecurityPassword()) ? 1 : 0);
         userInfo.setDeposit_num(playerInfo.getDepositNum());
         userInfo.setTake_game(redisEntity.getPlayerInfo().getWithdrawLimitAmount());
+        userInfo.setUserType(playerInfo.getPlayerRole());
         //测试玩家-余额不足时自动加钱
         if (playerInfo.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST)) {
             JSONObject baseConfig = systemConfigService.getSystemConfig(playerInfo.getAgentId(), "baseConfig");
