@@ -10,4 +10,5 @@ public class HomeGameView3DetailDto {
     String img;
     String value;
     Boolean isMaintain;
+    Boolean isShowText;
 }

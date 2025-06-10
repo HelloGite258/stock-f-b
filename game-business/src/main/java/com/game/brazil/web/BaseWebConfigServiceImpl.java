@@ -3,10 +3,7 @@ package com.game.brazil.web;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.brazil.config.SystemConfigService;
-import com.game.brazil.game.dto.GiftOutDto;
-import com.game.brazil.game.dto.HomeGameView3Dto;
-import com.game.brazil.game.dto.HomeGameViewBaseDto;
-import com.game.brazil.game.dto.HomeGameViewDto;
+import com.game.brazil.game.dto.*;
 import com.game.brazil.user.dto.*;
 import com.game.business.game.mapper.GameAgentGameMapper;
 import com.game.business.webConfig.WebConfigService;
@@ -251,8 +248,8 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         data.setType(view);
         if (view == 1) {
             data.setGameList(getHomeGameView1());
-        }else if(view == 3){
-            data.setGameList(getHomeGameView3());
+        }else if(view == 3||view == 4){
+            getHomeGameView3and4(data);
         }
         return data;
     }
@@ -293,14 +290,31 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         });
         return list;
     }
-    public List<HomeGameView3Dto> getHomeGameView3(){
+
+    public void getHomeGameView3and4(HomeGameViewBaseDto data){
         List<HomeGameView3Dto> list=new ArrayList<>();
-        List<GameCategoryEntity> categorys=gameCategoryMapper.getAgentGameCategorys(ThreadLocalUserData.getAgent().getSiteId());
-        categorys.forEach(item->{
-            HomeGameView3Dto dto=new HomeGameView3Dto(item);
-            list.add(dto);
+        List<HomeGameViewCategoryDto> categorys = new ArrayList<>();
+
+        List<GameCategoryEntity> dataList=gameCategoryMapper.getAgentGameCategorys(ThreadLocalUserData.getAgent().getSiteId());
+        List<Integer> categoryList = new ArrayList<>(Arrays.asList(2, 3, 4, 5, 6));
+        dataList.forEach(item->{
+            if(categoryList.contains(item.getId())){
+                HomeGameView3Dto dto=new HomeGameView3Dto(item);
+                list.add(dto);
+            }
+
+
+
+            HomeGameViewCategoryDto categoryDto=new HomeGameViewCategoryDto(item);
+            if(categorys.size()>0){
+                categoryDto.setId("category-"+(categorys.size()-1));
+            }else{
+                categoryDto.setId("popular");
+            }
+            categorys.add(categoryDto);
         });
-        return list;
+        data.setGameList(list);
+        data.setCategorys(categorys);
     }
 
     @Override
