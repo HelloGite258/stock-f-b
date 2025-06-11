@@ -6,6 +6,8 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.TypeReference;
 import com.alibaba.nacos.common.utils.CollectionUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.game.brazil.channel.ChannelService;
+import com.game.brazil.channel.dto.ChannelUpInDto;
 import com.game.business.financialInvestment.dto.out.FinancialInvestmentConfigOutDto;
 import com.game.business.financialInvestment.dto.out.FinancialInvestmentOutDto;
 import com.game.business.financialInvestment.mapper.FinancialInvestmentMapper;
@@ -20,6 +22,7 @@ import com.game.utils.StringUtils;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.entity.brazil.BrazilFinancialInvestment;
 import org.jeecg.modules.system.entity.brazil.BrazilGameCarouseInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilFinancialInvestmentMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,11 +52,14 @@ public class FinancialInvestmentServiceImpl implements FinancialInvestmentServic
     @Resource
     private FinancialInvestmentMapper financialInvestmentMapper;
 
+    @Resource
+    private ChannelService channelService;
+
     @Override
     public List<FinancialInvestmentOutDto> getFinancialInvestmentConfig(Long agentId) {
         List<FinancialInvestmentOutDto> dto = new ArrayList<>();
         //活动信息查询
-        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(BaseConstants.CAROUSE_TYPE_FINANCIAL_INVESTMENT, ThreadLocalUserData.getAgent().getId(), 0);
+        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(BaseConstants.CAROUSE_TYPE_FINANCIAL_INVESTMENT, agentId, 0);
         try {
             Long playerId = ThreadLocalUserData.getUser().getPlayerId();
             financialInvestmentJson(dto, brazilGameCarouseInfo, playerId, agentId);
@@ -65,17 +71,17 @@ public class FinancialInvestmentServiceImpl implements FinancialInvestmentServic
 
     @Override
     @Transactional
-    public void getFinancialInvestmentReceive(Long agentId, Integer activityType) {
-        Long playerId = ThreadLocalUserData.getUser().getPlayerId();
+    public void getFinancialInvestmentReceive(Integer activityType) {
+        BrazilPlayerInfo brazilPlayerInfo = ThreadLocalUserData.getUser().getPlayerInfo();
         //活动信息查询
-        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(BaseConstants.CAROUSE_TYPE_FINANCIAL_INVESTMENT, ThreadLocalUserData.getAgent().getId(), 0);
+        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(BaseConstants.CAROUSE_TYPE_FINANCIAL_INVESTMENT, brazilPlayerInfo.getSiteId(), 0);
         if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
             List<Map<String, String>> mapList = JSON.parseObject(JSON.toJSONString(JSONArray.parseArray(brazilGameCarouseInfo.getParams())), new TypeReference<List<Map<String, String>>>() {
             });
             //查询投资记录
             LambdaQueryWrapper<BrazilFinancialInvestment> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(BrazilFinancialInvestment::getAgentId, agentId);
-            wrapper.eq(BrazilFinancialInvestment::getPlayerId, playerId);
+            wrapper.eq(BrazilFinancialInvestment::getAgentId, brazilPlayerInfo.getAgentId());
+            wrapper.eq(BrazilFinancialInvestment::getPlayerId, brazilPlayerInfo.getId());
             wrapper.eq(BrazilFinancialInvestment::getInvestmentState, true);
             wrapper.eq(BrazilFinancialInvestment::getInvestmentType, activityType);
             wrapper.last("limit 1");
@@ -111,11 +117,11 @@ public class FinancialInvestmentServiceImpl implements FinancialInvestmentServic
                         //奖励金额 加setScale防止精度丢失
                         BigDecimal rewardMoney = investmentAmount.multiply(rebate).multiply(new BigDecimal(0.01)).setScale(2, BigDecimal.ROUND_FLOOR);
                         //设置订单id
-                        String txId = MD5Util.MD5Encode(playerId + ":" + new Date().getTime(), "utf8");
+                        String txId = MD5Util.MD5Encode(brazilPlayerInfo.getId() + ":" + new Date().getTime(), "utf8");
                         OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
                         opPlayerBalanceInDto.setTransactionId(txId);
-                        opPlayerBalanceInDto.setPlayerId(playerId);
-                        opPlayerBalanceInDto.setAgentId(agentId);
+                        opPlayerBalanceInDto.setPlayerId(brazilPlayerInfo.getId());
+                        opPlayerBalanceInDto.setAgentId(brazilPlayerInfo.getAgentId());
                         opPlayerBalanceInDto.setOpAmount(rewardMoney);
                         opPlayerBalanceInDto.setCarouseId(brazilGameCarouseInfo.getId());
                         opPlayerBalanceInDto.setCarouseType(brazilGameCarouseInfo.getActivityType());
@@ -128,8 +134,8 @@ public class FinancialInvestmentServiceImpl implements FinancialInvestmentServic
                         if (betAmountOdd.compareTo(BigDecimal.ZERO) > 0) {
                             //增加打码
                             verificationOfWithdrawalLogService.upVerificationOfWithdrawal(
-                                    agentId,
-                                    playerId,
+                                    brazilPlayerInfo.getAgentId(),
+                                    brazilPlayerInfo.getId(),
                                     rewardMoney,
                                     BigDecimal.ZERO,
                                     betAmountOdd,
@@ -137,8 +143,8 @@ public class FinancialInvestmentServiceImpl implements FinancialInvestmentServic
                                     false);
                         }
                         financialInvestmentMapper.addPlayerCollectionRecord(
-                                agentId,
-                                playerId,
+                                brazilPlayerInfo.getAgentId(),
+                                brazilPlayerInfo.getId(),
                                 ThreadLocalUserData.getUser().getCustId(),
                                 brazilFinancialInvestments.get(0).getId(),
                                 rewardMoney,
@@ -152,6 +158,30 @@ public class FinancialInvestmentServiceImpl implements FinancialInvestmentServic
                     operateType++;
                 }
             }
+        }
+    }
+
+    @Override
+    public String getFinancialInvestmentParticipate(Integer activityType, Long payType) {
+        BrazilPlayerInfo brazilPlayerInfo = ThreadLocalUserData.getUser().getPlayerInfo();
+        //活动信息查询
+        BrazilGameCarouseInfo brazilGameCarouseInfo = getActivitiesService.getSignInReward(BaseConstants.CAROUSE_TYPE_FINANCIAL_INVESTMENT, brazilPlayerInfo.getSiteId(), 0);
+        if (brazilGameCarouseInfo != null && StringUtils.isNotBlank(brazilGameCarouseInfo.getParams())) {
+            List<Map<String, String>> mapList = JSON.parseObject(JSON.toJSONString(JSONArray.parseArray(brazilGameCarouseInfo.getParams())), new TypeReference<List<Map<String, String>>>() {
+            });
+
+            Map<String, String> map = mapList.get(activityType - 1);
+            //投资金额
+            BigDecimal investmentAmount = new BigDecimal(map.get("investmentAmount"));
+            if (investmentAmount.compareTo(BigDecimal.ZERO) < 1) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1030);
+            }
+            ChannelUpInDto cup = new ChannelUpInDto();
+            cup.setMoney(investmentAmount);
+            cup.setPay_type(payType);
+            return channelService.topUp(1, cup);
+        } else {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1030);
         }
     }
 

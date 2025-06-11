@@ -34,17 +34,19 @@ public class FinancialInvestmentController {
         if (agentInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
         }
-        return ProResult.success(financialInvestmentService.getFinancialInvestmentConfig(agentInfo.getId()));
+        return ProResult.success(financialInvestmentService.getFinancialInvestmentConfig(agentInfo.getSiteId()));
+    }
+
+    @PostMapping("getFinancialInvestmentParticipate")
+    @ApiOperation(value = "投资理财参与", notes = "投资理财参与")
+    public ProResult<?> getFinancialInvestmentParticipate(@RequestBody @Validated FinancialInvestmentInDto financialInvestmentInDto) {
+        return ProResult.success(financialInvestmentService.getFinancialInvestmentParticipate(financialInvestmentInDto.getActivityType(), financialInvestmentInDto.getPayType()));
     }
 
     @PostMapping("getFinancialInvestmentReceive")
     @ApiOperation(value = "投资理财领取", notes = "投资理财领取")
     public ProResult<?> getFinancialInvestmentReceive(@RequestBody @Validated FinancialInvestmentInDto financialInvestmentInDto) {
-        AgentInfo agentInfo = ThreadLocalUserData.getAgent();
-        if (agentInfo == null) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
-        }
-        financialInvestmentService.getFinancialInvestmentReceive(agentInfo.getId(), financialInvestmentInDto.getActivityType());
+        financialInvestmentService.getFinancialInvestmentReceive(financialInvestmentInDto.getActivityType());
         return ProResult.success();
     }
 }
