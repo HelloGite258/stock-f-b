@@ -151,9 +151,9 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         if (player == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
         }
-        if (playerInfo.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST)) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1088);
-        }
+//        if (playerInfo.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST)) {
+//            throw new ServiceBaseException(ServiceErrorCode.ERROR1088);
+//        }
         // 校验安全密码
         String url = "account=" + playerInfo.getAccountId() + "&password=" + takeWithdrawalOrderInDto.getTake_password() + "&salt" + playerInfo.getSalt();
         String securityPassword = MD5Util.MD5Encode(url, "utf8");
