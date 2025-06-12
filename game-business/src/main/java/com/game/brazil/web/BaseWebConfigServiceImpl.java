@@ -229,15 +229,15 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         //客服链接获取
         Map<String,CustomerServiceConfiguration> configurationList = this.queryCsList();
         for (String key : configurationList.keySet()) {
-            if (key.equals("Telegram")) {
+            if (key.equals("Telegram")&&configurationList.get(key)!=null) {
                 gameBaseSetOutDto.getBase().setTelegram_server(configurationList.get(key).getAttrValue());
-            } else if (key.equals("Instagram")) {
+            } else if (key.equals("Instagram")&&configurationList.get(key)!=null) {
                 gameBaseSetOutDto.getBase().setIns_server(configurationList.get(key).getAttrValue());
-            } else if (key.equals("WhatsApp")) {
+            } else if (key.equals("WhatsApp")&&configurationList.get(key)!=null) {
                 gameBaseSetOutDto.getBase().setWhatsapp_server(configurationList.get(key).getAttrValue());
-            } else if (key.equals("Facebook")) {
+            } else if (key.equals("Facebook")&&configurationList.get(key)!=null) {
                 gameBaseSetOutDto.getBase().setFb_server(configurationList.get(key).getAttrValue());
-            } else if (key.equals("LiveChat")) {
+            } else if (key.equals("LiveChat")&&configurationList.get(key)!=null) {
                 gameBaseSetOutDto.getBase().setLivechat_server(configurationList.get(key).getAttrValue());
             }
         }
