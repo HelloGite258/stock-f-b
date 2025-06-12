@@ -241,15 +241,16 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
     @Override
     public HomeGameViewBaseDto gameView(Long siteId) {
         HomeGameViewBaseDto data = new HomeGameViewBaseDto();
+        siteId=siteId==null?ThreadLocalUserData.getAgent().getSiteId():siteId;
         //webconfig 获取网站配置
-        Map<String, WebConfigOutDto> map = webConfigService.webConfigList(siteId==null?ThreadLocalUserData.getAgent().getSiteId():siteId);
+        Map<String, WebConfigOutDto> map = webConfigService.webConfigList(siteId);
         //游戏布局排版
         Integer view = map.containsKey("WEB_HOME_LAYOUT") ? Integer.valueOf(map.get("WEB_HOME_LAYOUT").getValue()) : 0;
         data.setType(view);
         if (view == 1) {
             data.setGameList(getHomeGameView1());
         }else if(view == 2||view == 3||view == 4){
-            getHomeGameView234(data);
+            getHomeGameView234(data,siteId);
         }
         return data;
     }
@@ -296,11 +297,11 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         return list;
     }
 
-    public void getHomeGameView234(HomeGameViewBaseDto data){
+    public void getHomeGameView234(HomeGameViewBaseDto data,Long siteId){
         List<HomeGameView3Dto> list=new ArrayList<>();
         List<HomeGameViewCategoryDto> categorys = new ArrayList<>();
 
-        List<GameCategoryEntity> dataList=gameCategoryMapper.getAgentGameCategorys(ThreadLocalUserData.getAgent().getSiteId());
+        List<GameCategoryEntity> dataList=gameCategoryMapper.getAgentGameCategorys(siteId);
         List<Integer> categoryList = new ArrayList<>(Arrays.asList(2, 3, 4, 5, 6));
         dataList.forEach(item->{
             if(categoryList.contains(item.getId())){

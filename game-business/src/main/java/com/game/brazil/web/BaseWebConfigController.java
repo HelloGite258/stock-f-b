@@ -1,9 +1,11 @@
 package com.game.brazil.web;
 
+import com.game.brazil.game.dto.HomeGameViewBaseDto;
 import com.game.brazil.user.dto.GameBaseSetOutDto;
 import com.game.brazil.user.dto.MusicDto;
 import com.game.brazil.user.dto.NoticeDto;
 import com.game.brazil.user.dto.VipBottom;
+import com.game.common.annotation.token.PassOrigin;
 import com.game.common.annotation.token.PassToken;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.ApiOperation;
@@ -34,10 +36,11 @@ public class BaseWebConfigController {
         return ProResult.success(webConfigService.gameView(null));
     }
     @PassToken
-    @PostMapping("/gameViewOffice")
+    @GetMapping("/gameViewOffice")
     @ApiOperation(value = "首页游戏布局-后台", notes = "首页游戏布局-后台")
-    public ProResult<?> gameViewOffice(@RequestParam Long siteId) {
-        return ProResult.success(webConfigService.gameView(siteId));
+    @PassOrigin
+    public HomeGameViewBaseDto gameViewOffice(@RequestParam Long siteId) {
+        return webConfigService.gameView(siteId);
     }
 
     @PassToken

@@ -43,7 +43,7 @@ public class WebConfigServiceImpl implements WebConfigService{
         list.forEach(item->{
             map.put(item.getKey(),item);
         });
-        List<WebNavigationButtonInfoOutDto> webNavigationButtonInfoOutDtoList=queryWebNavigationButtonInfo();
+        List<WebNavigationButtonInfoOutDto> webNavigationButtonInfoOutDtoList=queryWebNavigationButtonInfo(agentId);
         String key="WEB_NAVIGATION_BUTTON";
         if(webNavigationButtonInfoOutDtoList!=null && webNavigationButtonInfoOutDtoList.size()>0){
             WebConfigOutDto dto=new WebConfigOutDto();
@@ -56,8 +56,8 @@ public class WebConfigServiceImpl implements WebConfigService{
     }
 
     @Override
-    public List<WebNavigationButtonInfoOutDto> queryWebNavigationButtonInfo() {
-        Long agentId= ThreadLocalUserData.getAgent().getSiteId();
+    public List<WebNavigationButtonInfoOutDto> queryWebNavigationButtonInfo(Long agentId) {
+        //Long agentId= ThreadLocalUserData.getAgent().getSiteId();
         List<WebNavigationButtonInfoOutDto> outList=new ArrayList<>();
         Object obj=redisUtil.get(CacheConstant.BRAZIL_WEB_NAVIGATION_BUTTON_INFO+agentId);
         List<BrazilWebNavigationButtonInfo> list=null;

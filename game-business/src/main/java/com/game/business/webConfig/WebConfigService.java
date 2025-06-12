@@ -10,7 +10,7 @@ import java.util.Map;
 public interface WebConfigService {
     Map<String,WebConfigOutDto> webConfigList(Long agentId);
 
-    List<WebNavigationButtonInfoOutDto> queryWebNavigationButtonInfo();
+    List<WebNavigationButtonInfoOutDto> queryWebNavigationButtonInfo(Long agentId);
 
     MaintainConfigOutDto queryMaintainData();
 

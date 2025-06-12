@@ -72,7 +72,7 @@ public class WebConfigController {
     @GetMapping("/webNavigationButtonInfo")
     @ApiOperation(value = "网站导航栏配置", notes = "网站导航栏配置")
     public ProResult<List<WebNavigationButtonInfoOutDto>> queryWebNavigationButtonInfo() {
-        return ProResult.success(webConfigService.queryWebNavigationButtonInfo());
+        return ProResult.success(webConfigService.queryWebNavigationButtonInfo(ThreadLocalUserData.getAgent().getSiteId()));
     }
 
     @PassToken
