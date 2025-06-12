@@ -239,10 +239,10 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
     }
 
     @Override
-    public HomeGameViewBaseDto gameView() {
+    public HomeGameViewBaseDto gameView(Long siteId) {
         HomeGameViewBaseDto data = new HomeGameViewBaseDto();
         //webconfig 获取网站配置
-        Map<String, WebConfigOutDto> map = webConfigService.webConfigList(ThreadLocalUserData.getAgent().getSiteId());
+        Map<String, WebConfigOutDto> map = webConfigService.webConfigList(siteId==null?ThreadLocalUserData.getAgent().getSiteId():siteId);
         //游戏布局排版
         Integer view = map.containsKey("WEB_HOME_LAYOUT") ? Integer.valueOf(map.get("WEB_HOME_LAYOUT").getValue()) : 0;
         data.setType(view);
@@ -252,6 +252,11 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
             getHomeGameView234(data);
         }
         return data;
+    }
+
+    @Override
+    public HomeGameViewBaseDto gameViewByOffice(Long siteId) {
+        return gameView(siteId);
     }
 
     public List<HomeGameViewDto> getHomeGameView1() {

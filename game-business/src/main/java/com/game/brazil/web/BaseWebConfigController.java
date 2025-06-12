@@ -7,10 +7,7 @@ import com.game.brazil.user.dto.VipBottom;
 import com.game.common.annotation.token.PassToken;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.ApiOperation;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
@@ -34,7 +31,13 @@ public class BaseWebConfigController {
     @PostMapping("/gameView")
     @ApiOperation(value = "首页游戏布局", notes = "首页游戏布局")
     public ProResult<?> gameView() {
-        return ProResult.success(webConfigService.gameView());
+        return ProResult.success(webConfigService.gameView(null));
+    }
+    @PassToken
+    @PostMapping("/gameViewOffice")
+    @ApiOperation(value = "首页游戏布局-后台", notes = "首页游戏布局-后台")
+    public ProResult<?> gameViewOffice(@RequestParam Long siteId) {
+        return ProResult.success(webConfigService.gameView(siteId));
     }
 
     @PassToken

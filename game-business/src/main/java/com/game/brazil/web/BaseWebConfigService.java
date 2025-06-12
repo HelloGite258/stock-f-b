@@ -13,7 +13,9 @@ import java.util.Map;
 public interface BaseWebConfigService {
     GameBaseSetOutDto getGameBaseSet();
 
-    HomeGameViewBaseDto gameView();
+    HomeGameViewBaseDto gameView(Long siteId);
+    //用于后台生成配置
+    HomeGameViewBaseDto gameViewByOffice(Long siteId);
 
     List<NoticeDto> postGameBaseSet();
 
