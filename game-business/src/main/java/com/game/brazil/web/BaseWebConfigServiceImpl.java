@@ -63,10 +63,23 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
     }
 
     @Override
-    public List<CustomerServiceConfiguration> queryCsList() {
+    public Map<String,CustomerServiceConfiguration> queryCsList() {
+        //先查主站的-主站存在 用主站的
+        Long defaultAgentId=ThreadLocalUserData.getAgent().getDefaultAgentId();
+        Long siteId = ThreadLocalUserData.getAgent().getSiteId();
+        Map<String,CustomerServiceConfiguration> defaultMap=new HashMap<>();
+        List<CustomerServiceConfiguration> defalutList=brazilCustomerServiceConfigurationMapper.selectList(
+                new LambdaQueryWrapper<CustomerServiceConfiguration>()
+                        .eq(CustomerServiceConfiguration::getAgentId, defaultAgentId)
+                        .eq(CustomerServiceConfiguration::getSiteId,siteId)
+                        .isNull(CustomerServiceConfiguration::getWorkerId)
+        );
+        for (CustomerServiceConfiguration customerServiceConfiguration : defalutList) {
+            defaultMap.put(customerServiceConfiguration.getCustomerType(),customerServiceConfiguration);
+        }
+
         Long workerId = ThreadLocalUserData.getHWorkerId();
         Long agentId = ThreadLocalUserData.getHAgentId() != null ? ThreadLocalUserData.getHAgentId() : ThreadLocalUserData.getAgent().getDefaultAgentId();
-        Long siteId = ThreadLocalUserData.getAgent().getSiteId();
         try {
             PlayerRedisEntity playerRedisEntity = ThreadLocalUserData.getUser();
             workerId = playerRedisEntity.getPlayerInfo().getWorkerId();
@@ -87,7 +100,18 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         List<CustomerServiceConfiguration> configurationList = brazilCustomerServiceConfigurationMapper.selectList(
                 lambdaQueryWrapper
         );
-        return configurationList;
+        Map<String,CustomerServiceConfiguration> dataMap=new HashMap<>();
+        for (CustomerServiceConfiguration customerServiceConfiguration : configurationList) {
+            dataMap.put(customerServiceConfiguration.getCustomerType(),customerServiceConfiguration);
+        }
+        Map<String,CustomerServiceConfiguration> returnMap=new HashMap<>();
+        List<String> keys = new ArrayList<>(Arrays.asList("Telegram", "Instagram", "WhatsApp","Facebook","LiveChat"));
+        for (String key : keys) {
+            CustomerServiceConfiguration data=defaultMap.containsKey(key) ? defaultMap.get(key) : dataMap.get(key);
+            returnMap.put(key,data);
+        }
+
+        return returnMap;
     }
 
     @Override
@@ -203,18 +227,18 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
 
         //gameBaseSetOutDto.getBase().setScroll_text(map.containsKey("WEB_NOTICE")?map.get("WEB_NOTICE").getValue().toString():"");
         //客服链接获取
-        List<CustomerServiceConfiguration> configurationList = this.queryCsList();
-        for (CustomerServiceConfiguration configuration : configurationList) {
-            if (configuration.getCustomerType().equals("Telegram")) {
-                gameBaseSetOutDto.getBase().setTelegram_server(configuration.getAttrValue());
-            } else if (configuration.getCustomerType().equals("Instagram")) {
-                gameBaseSetOutDto.getBase().setIns_server(configuration.getAttrValue());
-            } else if (configuration.getCustomerType().equals("WhatsApp")) {
-                gameBaseSetOutDto.getBase().setWhatsapp_server(configuration.getAttrValue());
-            } else if (configuration.getCustomerType().equals("Facebook")) {
-                gameBaseSetOutDto.getBase().setFb_server(configuration.getAttrValue());
-            } else if (configuration.getCustomerType().equals("LiveChat")) {
-                gameBaseSetOutDto.getBase().setLivechat_server(configuration.getAttrValue());
+        Map<String,CustomerServiceConfiguration> configurationList = this.queryCsList();
+        for (String key : configurationList.keySet()) {
+            if (key.equals("Telegram")) {
+                gameBaseSetOutDto.getBase().setTelegram_server(configurationList.get(key).getAttrValue());
+            } else if (key.equals("Instagram")) {
+                gameBaseSetOutDto.getBase().setIns_server(configurationList.get(key).getAttrValue());
+            } else if (key.equals("WhatsApp")) {
+                gameBaseSetOutDto.getBase().setWhatsapp_server(configurationList.get(key).getAttrValue());
+            } else if (key.equals("Facebook")) {
+                gameBaseSetOutDto.getBase().setFb_server(configurationList.get(key).getAttrValue());
+            } else if (key.equals("LiveChat")) {
+                gameBaseSetOutDto.getBase().setLivechat_server(configurationList.get(key).getAttrValue());
             }
         }
 

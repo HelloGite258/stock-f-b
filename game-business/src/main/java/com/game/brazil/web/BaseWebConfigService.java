@@ -25,6 +25,6 @@ public interface BaseWebConfigService {
      * 获取客服链接
      * @return
      */
-    List<CustomerServiceConfiguration> queryCsList();
+    Map<String,CustomerServiceConfiguration> queryCsList();
 
 }
