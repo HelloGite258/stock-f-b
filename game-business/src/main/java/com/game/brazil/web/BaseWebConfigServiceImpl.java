@@ -248,8 +248,8 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         data.setType(view);
         if (view == 1) {
             data.setGameList(getHomeGameView1());
-        }else if(view == 3||view == 4){
-            getHomeGameView3and4(data);
+        }else if(view == 2||view == 3||view == 4){
+            getHomeGameView234(data);
         }
         return data;
     }
@@ -291,7 +291,7 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         return list;
     }
 
-    public void getHomeGameView3and4(HomeGameViewBaseDto data){
+    public void getHomeGameView234(HomeGameViewBaseDto data){
         List<HomeGameView3Dto> list=new ArrayList<>();
         List<HomeGameViewCategoryDto> categorys = new ArrayList<>();
 
