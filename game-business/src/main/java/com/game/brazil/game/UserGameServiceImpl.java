@@ -13,7 +13,6 @@ import com.game.brazil.take.dto.OrderHistoryInDto;
 import com.game.brazil.take.dto.OrderHistoryOutDto;
 import com.game.business.carouse.mapper.GameCarouseInfoMapper;
 import com.game.business.game.brand.GameBrandService;
-import com.game.business.referral.ChangePlayerInfoService;
 import com.game.business.verificationOfWithdrawalLog.service.VerificationOfWithdrawalLogService;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.business.welfareDeliveryLogs.mapper.WelfareDeliveryLogsMapper;
@@ -69,14 +68,11 @@ public class UserGameServiceImpl implements UserGameService {
     private GameCarouseInfoMapper gameCarouseInfoMapper;
 
     @Resource
-    private ChangePlayerInfoService changePlayerInfoService;
-
-    @Resource
     private SystemConfigService systemConfigService;
 
-    @Autowired(required = false) // 这个可以解决idea报错
-    @Qualifier("restTemplateOfServe") // 表示根据名称来找bean
-    private RestTemplate restTemplateOfServe;
+    @Autowired // 这个可以解决idea报错
+    @Qualifier("restTemplate") // 表示根据名称来找bean
+    private RestTemplate restTemplate;
 
     @Resource
     private WelfareDeliveryLogsMapper welfareDeliveryLogsMapper;
@@ -461,7 +457,7 @@ public class UserGameServiceImpl implements UserGameService {
         httpHeaders.add(StaticConstant.X_ACCESS_TOKEN, player.getToken());
         //添加
         HttpEntity entity = new HttpEntity(InternalApiUtil.getParam(reqDto), httpHeaders);
-        ResponseEntity<JSONObject> response = restTemplateOfServe.postForEntity(url, entity, JSONObject.class);
+        ResponseEntity<JSONObject> response = restTemplate.postForEntity(url, entity, JSONObject.class);
         JSONObject result = response.getBody();
         if (!result.getBoolean("success")) {
             throw new ServiceException(result.getString("message"));
