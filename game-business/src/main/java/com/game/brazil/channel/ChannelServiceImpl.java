@@ -20,6 +20,7 @@ import org.jeecg.modules.system.entity.brazil.BrazilPayBankLimitInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPayChannelInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilPayChannelInfoMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -57,9 +58,9 @@ public class ChannelServiceImpl implements ChannelService {
     @Value("${game.generalPayUrl2}")
     private String generalPayUrl2;
 
-    @Resource
-    @Qualifier("restTemplateOfServe")
-    private RestTemplate restTemplateOfServe;
+    @Autowired
+    @Qualifier("restTemplate")
+    private RestTemplate restTemplate;
 
     @Override
     public List<ChannelOutDto> addOrder() {
@@ -148,7 +149,7 @@ public class ChannelServiceImpl implements ChannelService {
             reqData.put("currency", "BRL");
             reqData.put("clientIp", ThreadLocalUserData.getUserIp());
             HttpEntity<JSONObject> httpEntity = new HttpEntity<>(reqData, headers);
-            ResponseEntity<JSONObject> rsp = restTemplateOfServe.exchange(reqUrl, HttpMethod.POST, httpEntity, JSONObject.class);
+            ResponseEntity<JSONObject> rsp = restTemplate.exchange(reqUrl, HttpMethod.POST, httpEntity, JSONObject.class);
             JSONObject data = rsp.getBody();
             if (data == null || !data.getString("code").equals("200")) {
                 log.error("代收请求失败，请求成功-返回错误,dto:{}", data);
@@ -181,7 +182,7 @@ public class ChannelServiceImpl implements ChannelService {
             reqData.put("amount", dto.getMoney());
             reqData.put("channelType", dto.getPay_type());
             HttpEntity<JSONObject> httpEntity = new HttpEntity<>(reqData, headers);
-            ResponseEntity<JSONObject> rsp = restTemplateOfServe.exchange(reqUrl, HttpMethod.POST, httpEntity, JSONObject.class);
+            ResponseEntity<JSONObject> rsp = restTemplate.exchange(reqUrl, HttpMethod.POST, httpEntity, JSONObject.class);
             JSONObject data = rsp.getBody();
             if (data == null || !data.getString("code").equals("200")) {
                 log.error("代收请求失败，请求成功-返回错误,dto:{}", data);
