@@ -25,33 +25,35 @@ import org.springframework.web.client.RestTemplate;
 @Service
 @Slf4j
 public class CommonServiceImpl implements CommonService {
-    @Autowired(required = false)
-    @Qualifier("restTemplateOfServe")
-    private RestTemplate restTemplateOfServe;
+
+    @Autowired
+    @Qualifier("restTemplate")
+    private RestTemplate restTemplate;
+
     @Override
     @Async
     public void pushOrder(QueryDwDetailInfoOutDto dto) {
         //String url="http://172.22.0.8:8000/gameoc/transaction/api/pushOrder";
-        String url="http://jeecg-system/gameoc/transaction/api/pushOrder";
+        String url = "https://b1.benz-777.com/game-oc/transaction/api/pushOrder";
         try {
             HttpHeaders headers = new HttpHeaders();
             HttpEntity<QueryDwDetailInfoOutDto> httpEntity = new HttpEntity<QueryDwDetailInfoOutDto>(dto, headers);
-            restTemplateOfServe.exchange(url, HttpMethod.POST, httpEntity, JSONObject.class);
-        }catch (Exception e){
-            log.error(e.getMessage(),e);
+            restTemplate.exchange(url, HttpMethod.POST, httpEntity, JSONObject.class);
+        } catch (Exception e) {
+            log.error(e.getMessage(), e);
         }
     }
 
     @Override
     @Async
     public void processOrderBatch(QueryDwDetailInfoOutDto dto) {
-        String url = "http://jeecg-system/gameoc/transaction/api/withdrawThrough";
+        String url = "https://b1.benz-777.com/gameoc/transaction/api/withdrawThrough";
         try {
             ProcessOrderByPaymentDto processOrderByPaymentDto = new ProcessOrderByPaymentDto();
             processOrderByPaymentDto.setOrderId(dto.getId());
             HttpHeaders headers = new HttpHeaders();
             HttpEntity<ProcessOrderByPaymentDto> httpEntity = new HttpEntity<>(processOrderByPaymentDto, headers);
-            restTemplateOfServe.exchange(url, HttpMethod.POST, httpEntity, JSONObject.class);
+            restTemplate.exchange(url, HttpMethod.POST, httpEntity, JSONObject.class);
         } catch (Exception e) {
             log.error(e.getMessage(), e);
         }
