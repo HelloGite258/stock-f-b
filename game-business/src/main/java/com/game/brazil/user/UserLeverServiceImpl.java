@@ -830,7 +830,7 @@ public class UserLeverServiceImpl implements UserLeverService {
     }
 
     public void checkPlayerAccount(String playerAccount, Long agentId) {
-        log.info(playerAccount);
+        log.info("玩家账号----------{}",playerAccount);
 
         // 允许 Unicode 字母、数字、下划线和连字符，长度限制 6-15
         Pattern pattern = Pattern.compile("^[\\p{L}\\p{N}_-]{6,15}$", Pattern.UNICODE_CHARACTER_CLASS);
