@@ -2,11 +2,11 @@ spring:
   datasource:
     username: brazil_office
     password: pkN6CMGP1ABw6WRJYhfo
-    url: jdbc:mysql://127.0.0.1:3306/brazil_office?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=America/Sao_Paulo
+    url: jdbc:mysql://172.31.0.255:3306/brazil_office?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=America/Sao_Paulo
     driver-class-name: com.mysql.cj.jdbc.Driver
   redis:
     database: 0
-    host: 127.0.0.1
+    host: 172.31.0.255
     password: 'pkN6CMGP1ABw6WRJYhfo'
     port: 6379
   mail:
