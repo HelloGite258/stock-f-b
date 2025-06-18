@@ -115,7 +115,7 @@ public class UserGameServiceImpl implements UserGameService {
         ) {
             return getGameSlotList(playType);
         } else {
-            return gameBrandService.getBrBrandList(playType, getGameCategory(category), getAgentId());
+            return gameBrandService.getBrBrandList(playType, getGameCategory(category), ThreadLocalUserData.getAgent().getSiteId());
         }
     }
 
@@ -132,7 +132,7 @@ public class UserGameServiceImpl implements UserGameService {
 
     @Override
     public List<String> getGameBrandList(Integer category) {
-        Long agentId = getAgentId();
+        Long agentId = ThreadLocalUserData.getAgent().getSiteId();
         GameBrandInDto dto = new GameBrandInDto();
         dto.setCategoryId(category);
         dto.setAgentId(agentId);
