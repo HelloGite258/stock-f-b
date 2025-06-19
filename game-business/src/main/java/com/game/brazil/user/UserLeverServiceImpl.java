@@ -613,7 +613,7 @@ public class UserLeverServiceImpl implements UserLeverService {
             playerInfoData.setRtp(dto1.getRtpLevel()==null?-1:dto1.getRtpLevel());
             //上级不为空rtp同步上级rtp
             if(parentPlayer!=null && parentPlayer.getRtp()!=null){
-                if(parentPlayer.getRtp()!=null){
+                if(parentPlayer.getRtp()>0){
                     playerInfoData.setRtp(parentPlayer.getRtp());
                 }
             }
