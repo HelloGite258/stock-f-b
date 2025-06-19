@@ -189,7 +189,7 @@ public class UserGameServiceImpl implements UserGameService {
         //禁止游戏判断
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         if (player.getPlayerInfo().getGameStatus()) {
-            throw new ServiceException("Você foi banido do jogo!");
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1106);
         }
         GameInfoSwitchingEntity gameInfoSwitchingEntity = gameBrandService.queryGameSwitchingInfo(gameInfoDto.getGame_code(),
                 gameInfoDto.getId(), player.getAgentId());
