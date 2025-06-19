@@ -271,7 +271,7 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         //游戏布局排版
         Integer view = map.containsKey("WEB_HOME_LAYOUT") ? Integer.valueOf(map.get("WEB_HOME_LAYOUT").getValue()) : 0;
         data.setType(view);
-        if (view == 1) {
+        if (view == 1||view == 5) {
             data.setGameList(getHomeGameView1());
         }else if(view == 2||view == 3||view == 4){
             getHomeGameView234(data,siteId);
