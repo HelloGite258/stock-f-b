@@ -174,7 +174,7 @@ public class UserLeverServiceImpl implements UserLeverService {
             if (playerInfo != null) {
                 //判断agentid是否属于该站点
                 Long sId = brazilAgentGameDomainNameBaseMapper.querySiteId(playerInfo.getAgentId());
-                if (sId == null || sId != siteId) {
+                if (sId == null || !sId.equals(siteId)) {
                     playerInfo = null;
                 } else {
                     playerAccount = playerInfo.getCustId().toLowerCase(Locale.ROOT);
@@ -415,7 +415,24 @@ public class UserLeverServiceImpl implements UserLeverService {
             brazilPlayerInfoMapper.updateById(playerInfo);
         }
     }
-
+    private Long getCacheId(String... keys) {
+        for (String key : keys) {
+            Object val = redisUtil.get(key);
+            Long id = safeParseLong(val);
+            if (id != null) {
+                return id;
+            }
+        }
+        return null;
+    }
+    private Long safeParseLong(Object obj) {
+        if (obj == null) return null;
+        try {
+            return Long.valueOf(obj.toString());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
     @Override
     @Transactional(rollbackFor = Exception.class)
     public UserLoginOutDto regis(UserRegisDto dto) {
@@ -441,39 +458,52 @@ public class UserLeverServiceImpl implements UserLeverService {
         if (agentGameDomainName == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1110);
         }
+        Long siteId=ThreadLocalUserData.getAgent().getSiteId();
         Long agentId = null;
         String ip = ThreadLocalUserData.getUserIp();
+
+        //从缓存拿到 设置的怕邀请码
         String key = "FB:REGIS:" + ip;
         String keyAgent = "FB:REGIS_AGENT:" + ip;
         String keyWorker = "FB:REGIS_WORKER:" + ip;
+
+        String key2 = "FB:REGIS:"+siteId+":" + ip;
+        String keyAgent2 = "FB:REGIS_AGENT:"+siteId+":" + ip;
+        String keyWorker2 = "FB:REGIS_WORKER:"+siteId+":" + ip;
+
+        Long cacheParentId = getCacheId(key2, key);
+        Long cacheAgentId = getCacheId(keyAgent2, keyAgent);
+        Long cacheWorkerId = getCacheId(keyWorker2, keyWorker);
+        //头部参数拿-会比ip取保险
+        if (ThreadLocalUserData.getHAgentId() != null) cacheAgentId = ThreadLocalUserData.getHAgentId();
+        if (ThreadLocalUserData.getHWorkerId() != null) cacheWorkerId = ThreadLocalUserData.getHWorkerId();
+
+
+
         //必填邀请码开启
         if (agentGameDomainName.getMustInviteStatus() != null && agentGameDomainName.getMustInviteStatus()) {
             //如果都为空  进行判断
             if ((dto.getFather1() == null || dto.getFather1() == 0) && dto.getWorkerId() == null && org.apache.commons.lang3.StringUtils.isBlank(dto.getInviteCode())) {
-                //3个邀请码同时判断
-                if (!redisUtil.hasKey(key) && !redisUtil.hasKey(keyAgent) && !redisUtil.hasKey(keyWorker)) {
+                //3个邀请码同时判断缓存中 是否存在
+                if (cacheParentId==null && cacheAgentId==null && cacheWorkerId==null ) {
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1111);
                 }
             }
 
         }
         //设置玩家邀请码
-        if (redisUtil.hasKey(key) && (dto.getFather1() == null || dto.getFather1() == 0)) {
-            Object code = redisUtil.get(key);
-            dto.setFather1(Long.valueOf(code.toString()));
+        if (cacheParentId!=null && (dto.getFather1() == null || dto.getFather1() == 0)) {
+            dto.setFather1(cacheParentId);
         }
         //设置代理邀请码
-        if (redisUtil.hasKey(keyAgent) && org.apache.commons.lang3.StringUtils.isBlank(dto.getInviteCode())) {
-            Object object = redisUtil.get(keyAgent);
-            agentId = getAgentId(object.toString());
-            dto.setInviteCode(object.toString());
-        } else if (org.apache.commons.lang3.StringUtils.isNotBlank(dto.getInviteCode())) {
+        if (org.apache.commons.lang3.StringUtils.isNotBlank(dto.getInviteCode())) {
             agentId = getAgentId(dto.getInviteCode());
+        } else if (cacheAgentId!=null) {
+            agentId = getAgentId(cacheAgentId.toString());
         }
         //设置业务员邀请码
-        if (redisUtil.hasKey(keyWorker) && dto.getWorkerId() == null) {
-            Object object = redisUtil.get(keyWorker);
-            dto.setWorkerId(Long.valueOf(object.toString()));
+        if (cacheWorkerId!=null && dto.getWorkerId() == null) {
+            dto.setWorkerId(cacheWorkerId);
         }
         //代理账号状态校验
         PlayerLoginUtils.verifyAgentStatus(agentInfo);
@@ -505,6 +535,10 @@ public class UserLeverServiceImpl implements UserLeverService {
                     new LambdaQueryWrapper<BrazilPlayerInfo>()
                             .eq(BrazilPlayerInfo::getId, referralCode));
             if (parentPlayer == null) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
+            }
+            //判断站点是否统一
+            if(!parentPlayer.getSiteId().equals(siteId)){
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
             }
 
@@ -562,16 +596,21 @@ public class UserLeverServiceImpl implements UserLeverService {
             playerInfoData.setRealName(dto.getTrue_name());
         }
         //获取业务员
-        if (dto.getWorkerId() != null) {
-            BrazilUserBindPlayerInfo worker = brazilUserBindPlayerInfoMapper.selectById(dto.getWorkerId());
-            if (worker != null) {
-                playerInfoData.setWorkerId(worker.getId());
-                playerInfoData.setAgentId(worker.getAgentId());
-            }
-        } else if (parentPlayer != null) {
+        if (parentPlayer != null) {
             //获取上级是否有绑定业务员id
             playerInfoData.setAgentId(parentPlayer.getAgentId());
             playerInfoData.setWorkerId(parentPlayer.getWorkerId());
+        } else if (dto.getWorkerId() != null) {
+            BrazilUserBindPlayerInfo worker = brazilUserBindPlayerInfoMapper.selectById(dto.getWorkerId());
+            if (worker != null) {
+                //判断业务员的站点id是否对应
+                Long workerSiteId=brazilAgentGameDomainNameBaseMapper.querySiteId(worker.getAgentId());
+                if(!workerSiteId.equals(siteId)){
+                    throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
+                }
+                playerInfoData.setWorkerId(worker.getId());
+                playerInfoData.setAgentId(worker.getAgentId());
+            }
         }
         //代理掉链接 判断
         JSONObject agentConfig = baseConfig.getJSONObject("agentConfig");
@@ -732,27 +771,30 @@ public class UserLeverServiceImpl implements UserLeverService {
     @Override
     public void setRegisIp(String code, HttpServletRequest request) {
         if (StringUtils.isNotBlank(code)) {
+            Long siteId=ThreadLocalUserData.getAgent().getSiteId();
             code = code.replace(" ", "");
             String ip = ThreadLocalUserData.getUserIp();
-            redisUtil.set("FB:REGIS:" + ip, code, 1800);
+            redisUtil.set("FB:REGIS:" +siteId+":"+ ip, code, 1800);
         }
     }
 
     @Override
     public void setRegisIpAgentInviteCode(String code, HttpServletRequest request) {
         if (StringUtils.isNotBlank(code)) {
+            Long siteId=ThreadLocalUserData.getAgent().getSiteId();
             code = code.replace(" ", "");
             String ip = ThreadLocalUserData.getUserIp();
-            redisUtil.set("FB:REGIS_AGENT:" + ip, code, 1800);
+            redisUtil.set("FB:REGIS_AGENT:" +siteId+":"+ ip, code, 1800);
         }
     }
 
     @Override
     public void setRegisIpWorkerInviteCode(String code, HttpServletRequest request) {
         if (StringUtils.isNotBlank(code)) {
+            Long siteId=ThreadLocalUserData.getAgent().getSiteId();
             code = code.replace(" ", "");
             String ip = ThreadLocalUserData.getUserIp();
-            redisUtil.set("FB:REGIS_WORKER:" + ip, code, 1800);
+            redisUtil.set("FB:REGIS_WORKER:" +siteId+":"+ ip, code, 1800);
         }
     }
 
