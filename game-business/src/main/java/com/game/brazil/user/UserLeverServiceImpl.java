@@ -349,10 +349,8 @@ public class UserLeverServiceImpl implements UserLeverService {
         if (count > 0) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1017);
         }
-
-        Long bankCount = brazilPlayerAttachBankInfoMapper.selectCount(new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
-                .eq(BrazilPlayerAttachBankInfo::getBankCode, takeCardAddInDto.getCard())
-                .eq(BrazilPlayerAttachBankInfo::getAgentId, ThreadLocalUserData.getUser().getAgentId()));
+        String card = takeCardAddInDto.getCard().replaceAll(" ", "");
+        Long bankCount = brazilPlayerAttachBankInfoMapper.getBankIdByBankNoCount(card, ThreadLocalUserData.getUser().getAgentId());
 
         if (bankCount > 0) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1017);
@@ -362,7 +360,7 @@ public class UserLeverServiceImpl implements UserLeverService {
         bankInfo.setAgentId(ThreadLocalUserData.getUser().getAgentId());
         bankInfo.setPlayerId(ThreadLocalUserData.getUser().getPlayerId());
         bankInfo.setBankName(takeCardAddInDto.getType());
-        bankInfo.setBankCode(takeCardAddInDto.getCard());
+        bankInfo.setBankCode(card);
         bankInfo.setPix(takeCardAddInDto.getPhone());
         bankInfo.setRealName(takeCardAddInDto.getName());
         brazilPlayerAttachBankInfoMapper.insert(bankInfo);
@@ -415,6 +413,7 @@ public class UserLeverServiceImpl implements UserLeverService {
             brazilPlayerInfoMapper.updateById(playerInfo);
         }
     }
+
     private Long getCacheId(String... keys) {
         for (String key : keys) {
             Object val = redisUtil.get(key);
@@ -425,6 +424,7 @@ public class UserLeverServiceImpl implements UserLeverService {
         }
         return null;
     }
+
     private Long safeParseLong(Object obj) {
         if (obj == null) return null;
         try {
@@ -433,6 +433,7 @@ public class UserLeverServiceImpl implements UserLeverService {
             return null;
         }
     }
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public UserLoginOutDto regis(UserRegisDto dto) {
@@ -458,7 +459,7 @@ public class UserLeverServiceImpl implements UserLeverService {
         if (agentGameDomainName == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1110);
         }
-        Long siteId=ThreadLocalUserData.getAgent().getSiteId();
+        Long siteId = ThreadLocalUserData.getAgent().getSiteId();
         Long agentId = null;
         String ip = ThreadLocalUserData.getUserIp();
 
@@ -467,9 +468,9 @@ public class UserLeverServiceImpl implements UserLeverService {
         String keyAgent = "FB:REGIS_AGENT:" + ip;
         String keyWorker = "FB:REGIS_WORKER:" + ip;
 
-        String key2 = "FB:REGIS:"+siteId+":" + ip;
-        String keyAgent2 = "FB:REGIS_AGENT:"+siteId+":" + ip;
-        String keyWorker2 = "FB:REGIS_WORKER:"+siteId+":" + ip;
+        String key2 = "FB:REGIS:" + siteId + ":" + ip;
+        String keyAgent2 = "FB:REGIS_AGENT:" + siteId + ":" + ip;
+        String keyWorker2 = "FB:REGIS_WORKER:" + siteId + ":" + ip;
 
         Long cacheParentId = getCacheId(key2, key);
         Long cacheAgentId = getCacheId(keyAgent2, keyAgent);
@@ -479,30 +480,29 @@ public class UserLeverServiceImpl implements UserLeverService {
         if (ThreadLocalUserData.getHWorkerId() != null) cacheWorkerId = ThreadLocalUserData.getHWorkerId();
 
 
-
         //必填邀请码开启
         if (agentGameDomainName.getMustInviteStatus() != null && agentGameDomainName.getMustInviteStatus()) {
             //如果都为空  进行判断
             if ((dto.getFather1() == null || dto.getFather1() == 0) && dto.getWorkerId() == null && org.apache.commons.lang3.StringUtils.isBlank(dto.getInviteCode())) {
                 //3个邀请码同时判断缓存中 是否存在
-                if (cacheParentId==null && cacheAgentId==null && cacheWorkerId==null ) {
+                if (cacheParentId == null && cacheAgentId == null && cacheWorkerId == null) {
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1111);
                 }
             }
 
         }
         //设置玩家邀请码
-        if (cacheParentId!=null && (dto.getFather1() == null || dto.getFather1() == 0)) {
+        if (cacheParentId != null && (dto.getFather1() == null || dto.getFather1() == 0)) {
             dto.setFather1(cacheParentId);
         }
         //设置代理邀请码
         if (org.apache.commons.lang3.StringUtils.isNotBlank(dto.getInviteCode())) {
             agentId = getAgentId(dto.getInviteCode());
-        } else if (cacheAgentId!=null) {
+        } else if (cacheAgentId != null) {
             agentId = getAgentId(cacheAgentId.toString());
         }
         //设置业务员邀请码
-        if (cacheWorkerId!=null && dto.getWorkerId() == null) {
+        if (cacheWorkerId != null && dto.getWorkerId() == null) {
             dto.setWorkerId(cacheWorkerId);
         }
         //代理账号状态校验
@@ -538,7 +538,7 @@ public class UserLeverServiceImpl implements UserLeverService {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
             }
             //判断站点是否统一
-            if(!parentPlayer.getSiteId().equals(siteId)){
+            if (!parentPlayer.getSiteId().equals(siteId)) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
             }
 
@@ -580,7 +580,7 @@ public class UserLeverServiceImpl implements UserLeverService {
         playerInfoData.setMobile(dto.getPhone());
         playerInfoData.setLockFlag(0);
         //VIP默认等级-从系统配置获取
-        Integer status = baseConfig.getJSONObject("baseConfig").containsKey("default_vip_level")?baseConfig.getJSONObject("baseConfig").getInteger("default_vip_level"):0;
+        Integer status = baseConfig.getJSONObject("baseConfig").containsKey("default_vip_level") ? baseConfig.getJSONObject("baseConfig").getInteger("default_vip_level") : 0;
 /*        if (agentInfo.getSiteId() != null) {
             BrazilPlayerVipInfo brazilPlayerVipInfo = brazilPlayerVipInfoMapper.selectOne(new LambdaQueryWrapper<BrazilPlayerVipInfo>()
                     .eq(BrazilPlayerVipInfo::getAgentId, agentInfo.getSiteId())
@@ -604,8 +604,8 @@ public class UserLeverServiceImpl implements UserLeverService {
             BrazilUserBindPlayerInfo worker = brazilUserBindPlayerInfoMapper.selectById(dto.getWorkerId());
             if (worker != null) {
                 //判断业务员的站点id是否对应
-                Long workerSiteId=brazilAgentGameDomainNameBaseMapper.querySiteId(worker.getAgentId());
-                if(!workerSiteId.equals(siteId)){
+                Long workerSiteId = brazilAgentGameDomainNameBaseMapper.querySiteId(worker.getAgentId());
+                if (!workerSiteId.equals(siteId)) {
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
                 }
                 playerInfoData.setWorkerId(worker.getId());
@@ -647,16 +647,16 @@ public class UserLeverServiceImpl implements UserLeverService {
         }
         try {
             //设置rtp、及拉黑等级
-            GameRtpBlackLevelDto dto1=systemConfigService.queryRtpBlackLevel(playerInfoData);
-            playerInfoData.setRtpLevel(dto1.getBlackLevel()==null?0:dto1.getBlackLevel());
-            playerInfoData.setRtp(dto1.getRtpLevel()==null?-1:dto1.getRtpLevel());
+            GameRtpBlackLevelDto dto1 = systemConfigService.queryRtpBlackLevel(playerInfoData);
+            playerInfoData.setRtpLevel(dto1.getBlackLevel() == null ? 0 : dto1.getBlackLevel());
+            playerInfoData.setRtp(dto1.getRtpLevel() == null ? -1 : dto1.getRtpLevel());
             //上级不为空rtp同步上级rtp
-            if(parentPlayer!=null && parentPlayer.getRtp()!=null){
-                if(parentPlayer.getRtp()>0){
+            if (parentPlayer != null && parentPlayer.getRtp() != null) {
+                if (parentPlayer.getRtp() > 0) {
                     playerInfoData.setRtp(parentPlayer.getRtp());
                 }
             }
-        }catch (Exception e){
+        } catch (Exception e) {
             log.error("查询rtp、拉黑等级失败");
         }
 
@@ -673,17 +673,17 @@ public class UserLeverServiceImpl implements UserLeverService {
         if (parentPlayer != null) {
             try {
                 //复充隐藏数据生成
-                this.buildRechargeConfig(parentPlayer.getId(),playerInfoData.getId());
-            }catch (Exception e){
+                this.buildRechargeConfig(parentPlayer.getId(), playerInfoData.getId());
+            } catch (Exception e) {
                 log.error("复充隐藏数据生成失败");
-                log.error(e.getMessage(),e);
+                log.error(e.getMessage(), e);
             }
             //同步暗扣配置
             try {
-                deductConfigService.addDeductConfigByRegister(parentPlayer,playerInfoData.getId());
-            }catch (Exception e){
+                deductConfigService.addDeductConfigByRegister(parentPlayer, playerInfoData.getId());
+            } catch (Exception e) {
                 log.error("同步上级玩家暗扣配置失败");
-                log.error(e.getMessage(),e);
+                log.error(e.getMessage(), e);
             }
             //生成充值分成配置
             depositCommissionConfigService.depositCommissionConfig(parentPlayer.getId(), playerInfoData.getId());
@@ -760,7 +760,7 @@ public class UserLeverServiceImpl implements UserLeverService {
         brazilPlayerLoginLogInfoMapper.insert(loginLog);
         //注册奖金
         try {
-            gameCarouseInfoService.registerReward(agentInfo.getSiteId(),playerInfoData.getAgentId(), data, ip);
+            gameCarouseInfoService.registerReward(agentInfo.getSiteId(), playerInfoData.getAgentId(), data, ip);
         } catch (Exception e) {
             log.error(e.getMessage(), e);
         }
@@ -771,30 +771,30 @@ public class UserLeverServiceImpl implements UserLeverService {
     @Override
     public void setRegisIp(String code, HttpServletRequest request) {
         if (StringUtils.isNotBlank(code)) {
-            Long siteId=ThreadLocalUserData.getAgent().getSiteId();
+            Long siteId = ThreadLocalUserData.getAgent().getSiteId();
             code = code.replace(" ", "");
             String ip = ThreadLocalUserData.getUserIp();
-            redisUtil.set("FB:REGIS:" +siteId+":"+ ip, code, 1800);
+            redisUtil.set("FB:REGIS:" + siteId + ":" + ip, code, 1800);
         }
     }
 
     @Override
     public void setRegisIpAgentInviteCode(String code, HttpServletRequest request) {
         if (StringUtils.isNotBlank(code)) {
-            Long siteId=ThreadLocalUserData.getAgent().getSiteId();
+            Long siteId = ThreadLocalUserData.getAgent().getSiteId();
             code = code.replace(" ", "");
             String ip = ThreadLocalUserData.getUserIp();
-            redisUtil.set("FB:REGIS_AGENT:" +siteId+":"+ ip, code, 1800);
+            redisUtil.set("FB:REGIS_AGENT:" + siteId + ":" + ip, code, 1800);
         }
     }
 
     @Override
     public void setRegisIpWorkerInviteCode(String code, HttpServletRequest request) {
         if (StringUtils.isNotBlank(code)) {
-            Long siteId=ThreadLocalUserData.getAgent().getSiteId();
+            Long siteId = ThreadLocalUserData.getAgent().getSiteId();
             code = code.replace(" ", "");
             String ip = ThreadLocalUserData.getUserIp();
-            redisUtil.set("FB:REGIS_WORKER:" +siteId+":"+ ip, code, 1800);
+            redisUtil.set("FB:REGIS_WORKER:" + siteId + ":" + ip, code, 1800);
         }
     }
 
@@ -822,18 +822,18 @@ public class UserLeverServiceImpl implements UserLeverService {
 
     @Override
     public void buildRechargeConfig(Long parentId, Long playerId) {
-        BrazilPlayerAffiliateInfo parentInfo=brazilPlayerAffiliateInfoMapper.selectOne(
+        BrazilPlayerAffiliateInfo parentInfo = brazilPlayerAffiliateInfoMapper.selectOne(
                 new LambdaQueryWrapper<BrazilPlayerAffiliateInfo>()
-                        .eq(BrazilPlayerAffiliateInfo::getPlayerId,parentId)
+                        .eq(BrazilPlayerAffiliateInfo::getPlayerId, parentId)
                         .last(" limit 1 ")
         );
-        if(parentInfo==null){
+        if (parentInfo == null) {
             return;
         }
-        if(parentInfo.getChildDepositHidden()!=null && parentInfo.getChildDepositHidden()){
+        if (parentInfo.getChildDepositHidden() != null && parentInfo.getChildDepositHidden()) {
             //1为个人隐藏
-            if(parentInfo.getChildDepositLevel()!=null && parentInfo.getChildDepositLevel()>1){
-                BrazilPlayerAffiliateInfo data=new BrazilPlayerAffiliateInfo();
+            if (parentInfo.getChildDepositLevel() != null && parentInfo.getChildDepositLevel() > 1) {
+                BrazilPlayerAffiliateInfo data = new BrazilPlayerAffiliateInfo();
                 data.setPlayerId(playerId);
                 data.setWithdrawDisabledStatus(false);
                 data.setChildDepositHidden(parentInfo.getChildDepositHidden());
@@ -872,7 +872,7 @@ public class UserLeverServiceImpl implements UserLeverService {
     }
 
     public void checkPlayerAccount(String playerAccount, Long agentId) {
-        log.info("玩家账号----------{}",playerAccount);
+        log.info("玩家账号----------{}", playerAccount);
 
         // 允许 Unicode 字母、数字、下划线和连字符，长度限制 6-15
         Pattern pattern = Pattern.compile("^[\\p{L}\\p{N}_-]{6,15}$", Pattern.UNICODE_CHARACTER_CLASS);
