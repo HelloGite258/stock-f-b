@@ -14,6 +14,7 @@ public class TakeCardAddInDto {
     @NotBlank
     private String name;
 
+    @NotBlank
     private String phone;
 
     @NotBlank
