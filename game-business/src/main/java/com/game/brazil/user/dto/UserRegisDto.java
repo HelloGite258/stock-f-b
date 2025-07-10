@@ -22,7 +22,7 @@ public class UserRegisDto {
     @NotBlank
     private String password2;
     //手机号
-    @NotBlank
+
     private String phone;
     //真实名称
     private String true_name;
