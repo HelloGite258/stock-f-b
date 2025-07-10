@@ -66,8 +66,10 @@ public class ChannelServiceImpl implements ChannelService {
     public List<ChannelOutDto> addOrder() {
         List<ChannelOutDto> channelDtoList = new ArrayList<>();
         List<BrazilPayChannelInfo> brazilPayChannelInfos = brazilPayChannelInfoMapper.selectList(
-                new LambdaQueryWrapper<BrazilPayChannelInfo>().eq(BrazilPayChannelInfo::getAgentId, ThreadLocalUserData.getAgent().getSiteId()).eq(BrazilPayChannelInfo::getDepositAvailable, true)
-        );
+                new LambdaQueryWrapper<BrazilPayChannelInfo>()
+                        .eq(BrazilPayChannelInfo::getAgentId, ThreadLocalUserData.getAgent().getSiteId())
+                        .eq(BrazilPayChannelInfo::getDepositAvailable, true)
+                        .orderByAsc(BrazilPayChannelInfo::getChannelSort));
 
         brazilPayChannelInfos.forEach(channelInfo -> {
             ChannelOutDto channelDto = new ChannelOutDto();
