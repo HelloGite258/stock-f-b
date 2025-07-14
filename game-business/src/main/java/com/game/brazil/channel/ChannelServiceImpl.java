@@ -58,8 +58,8 @@ public class ChannelServiceImpl implements ChannelService {
     @Value("${game.generalPayUrl2}")
     private String generalPayUrl2;
 
-    @Autowired
-    @Qualifier("restTemplate")
+    @Autowired(required = false) // 这个可以解决idea报错
+    @Qualifier("restTemplateOfServe")
     private RestTemplate restTemplate;
 
     @Override

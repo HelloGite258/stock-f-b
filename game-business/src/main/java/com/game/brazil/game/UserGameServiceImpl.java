@@ -70,8 +70,8 @@ public class UserGameServiceImpl implements UserGameService {
     @Resource
     private SystemConfigService systemConfigService;
 
-    @Autowired // 这个可以解决idea报错
-    @Qualifier("restTemplate") // 表示根据名称来找bean
+    @Autowired(required = false) // 这个可以解决idea报错
+    @Qualifier("restTemplateOfServe")// 表示根据名称来找bean
     private RestTemplate restTemplate;
 
     @Resource
