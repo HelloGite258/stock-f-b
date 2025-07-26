@@ -875,7 +875,7 @@ public class UserLeverServiceImpl implements UserLeverService {
         log.info("玩家账号----------{}", playerAccount);
 
         // 允许 Unicode 字母、数字、下划线和连字符，长度限制 6-15
-        Pattern pattern = Pattern.compile("^[\\p{L}\\p{N}_-]{6,15}$", Pattern.UNICODE_CHARACTER_CLASS);
+        Pattern pattern = Pattern.compile("^[\\p{L}\\p{N}_-]{4,16}$", Pattern.UNICODE_CHARACTER_CLASS);
 
         // 至少包含一个字母（Unicode 范围）
         Pattern patternLetter = Pattern.compile(".*\\p{L}.*", Pattern.UNICODE_CHARACTER_CLASS);
