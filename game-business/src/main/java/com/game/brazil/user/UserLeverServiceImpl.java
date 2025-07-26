@@ -651,10 +651,9 @@ public class UserLeverServiceImpl implements UserLeverService {
             playerInfoData.setRtpLevel(dto1.getBlackLevel() == null ? 0 : dto1.getBlackLevel());
             playerInfoData.setRtp(dto1.getRtpLevel() == null ? -1 : dto1.getRtpLevel());
             //上级不为空rtp同步上级rtp
-            if (parentPlayer != null && parentPlayer.getRtp() != null) {
-                if (parentPlayer.getRtp() > 0) {
-                    playerInfoData.setRtp(parentPlayer.getRtp());
-                }
+            if (parentPlayer != null && parentPlayer.getTeamRtp() != null && parentPlayer.getTeamRtp() > 0) {
+                playerInfoData.setTeamRtp(parentPlayer.getTeamRtp());
+                playerInfoData.setRtp(parentPlayer.getTeamRtp());
             }
         } catch (Exception e) {
             log.error("查询rtp、拉黑等级失败");
