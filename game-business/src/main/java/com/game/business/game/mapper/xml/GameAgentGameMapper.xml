@@ -107,7 +107,6 @@
           and gogis.available = true
           and gogis.real_game_id = #{gameId}
           and gogbs.real_brand_id = #{gameBrand}
-          and gogbs.type = 1
         order by gogbs.type asc limit 1
     </select>
     <select id="queryGameSwitchingInfo2"
