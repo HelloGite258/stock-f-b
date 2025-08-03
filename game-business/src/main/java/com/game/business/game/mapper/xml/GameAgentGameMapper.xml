@@ -99,7 +99,7 @@
     </select>
     <select id="queryGameSwitchingInfo"
             resultType="org.jeecg.modules.system.entity.brazil.GameInfoSwitchingEntity">
-        select gogis.*, gogbs.brand_name, gogbs.type
+        select gogis.*, gogbs.api_name as brand_name, gogbs.type
         from game_oc_game_brand_switching gogbs
                  left join game_oc_game_info_switching gogis on gogis.game_brand = gogbs.brand_id
         where gogis.is_maintain = false
@@ -111,7 +111,7 @@
     </select>
     <select id="queryGameSwitchingInfo2"
             resultType="org.jeecg.modules.system.entity.brazil.GameInfoSwitchingEntity">
-        select gogis.*, gogbs.brand_name, gogbs.type
+        select gogis.*, gogbs.api_name as brand_name, gogbs.type
         from game_oc_game_brand_switching gogbs
                  left join game_oc_game_agent_switching gogas on gogas.brand_id = gogbs.brand_id
                  left join game_oc_game_info_switching gogis on gogis.game_brand = gogbs.brand_id
