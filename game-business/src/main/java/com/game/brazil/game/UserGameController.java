@@ -31,10 +31,10 @@ public class UserGameController {
     @ApiOperation(value = "根据品牌获取游戏列表", notes = "根据品牌获取游戏列表")
     @PassToken
     public ProResult<List<GameInfoDto>> getGameTypeList(@RequestParam(name = "playType") String playType,
-            @RequestParam(name = "category",defaultValue = "slot") String category
-    ) {
+            @RequestParam(name = "category",defaultValue = "slot") String category) {
         return ProResult.success(gameService.getGameTypeList(playType,category));
     }
+
     @GetMapping("/blist")
     @ApiOperation(value = "获取品牌列表", notes = "获取品牌列表")
     @PassToken
@@ -48,8 +48,6 @@ public class UserGameController {
     public ProResult<List<GiftOutDto>> getGift() {
         return ProResult.success(gameService.getGift());
     }
-
-
 
 
 
