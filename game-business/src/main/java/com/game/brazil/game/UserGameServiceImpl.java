@@ -444,6 +444,10 @@ public class UserGameServiceImpl implements UserGameService {
         if (dto.getGame_type().equals(2)) {
             url = brGameBaseUrl2 + "/yllwin/getGameLink";
             reqDto.put("platform", dto.getName());
+        } else if (dto.getGame_type().equals(3)) {
+            url = brGameBaseUrl2 + "/pg/getGameLink";
+        } else if (dto.getGame_type().equals(4)) {
+            url = brGameBaseUrl2 + "/pp/getGameLink";
         } else {
             url = brGameBaseUrl + "/br/getGameLink";
         }
