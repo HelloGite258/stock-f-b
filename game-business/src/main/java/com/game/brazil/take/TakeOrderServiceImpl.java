@@ -66,6 +66,9 @@ public class TakeOrderServiceImpl implements TakeOrderService {
     @Resource
     private BrazilPlayerGameLogMapper brazilPlayerGameLogMapper;
 
+    @Resource
+    private BrazilPlayerFakeMapper brazilPlayerFakeMapper;
+
     @Override
     public List<TakeOrderOutDto> takeGameAddHistory() {
         List<TakeOrderOutDto> list = new ArrayList<>();
@@ -116,6 +119,17 @@ public class TakeOrderServiceImpl implements TakeOrderService {
                 .between(BrazilTranscationLogInfo::getOperateTime, timeQuery.getStartTime() + " 00:00:00", timeQuery.getEndTime() + " 23:59:59")
         );
         if (list != null && !list.isEmpty()) {
+            BigDecimal runningWaterMultiples;
+            if (takeOrderInDto.getType().equals("2")) {
+                BrazilPlayerFake brazilPlayerFake = brazilPlayerFakeMapper.selectById(ThreadLocalUserData.getUser().getPlayerId());
+                if (brazilPlayerFake != null && brazilPlayerFake.getWithdrawFakeData() && brazilPlayerFake.getRunningWaterMultiples() != null) {
+                    runningWaterMultiples = brazilPlayerFake.getRunningWaterMultiples();
+                } else {
+                    runningWaterMultiples = BigDecimal.ONE;
+                }
+            } else {
+                runningWaterMultiples = BigDecimal.ONE;
+            }
             SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
             list.forEach(brazilTranscationLogInfo -> {
                 OrderHistoryOutDto orderHistoryOutDto = new OrderHistoryOutDto();
@@ -135,7 +149,7 @@ public class TakeOrderServiceImpl implements TakeOrderService {
                     if (brazilTranscationLogInfo.getOperateStatus() != null && brazilTranscationLogInfo.getOperateStatus().equals(1)) {
                         orderOutDto.setTake_total(orderOutDto.getTake_total().add(brazilTranscationLogInfo.getOperateAmount()));
                     }
-                    orderHistoryOutDto.setTrue_money(brazilTranscationLogInfo.getOperateRealAmount());
+                    orderHistoryOutDto.setTrue_money(brazilTranscationLogInfo.getOperateRealAmount().multiply(runningWaterMultiples));
                 }
                 orderOutDto.getList().add(orderHistoryOutDto);
             });
@@ -278,13 +292,21 @@ public class TakeOrderServiceImpl implements TakeOrderService {
                     .between(BrazilPlayerGameLog::getBetTime, TimeQueryUtil.getTimestampInMillis(timeQuery.getStartTime() + " 00:00:00"), TimeQueryUtil.getTimestampInMillis(timeQuery.getEndTime() + " 23:59:59"))
                     .orderByDesc(BrazilPlayerGameLog::getBetTime));
             if (list != null && !list.isEmpty()) {
+                BigDecimal runningWaterMultiples;
+                BrazilPlayerFake brazilPlayerFake = brazilPlayerFakeMapper.selectById(ThreadLocalUserData.getUser().getPlayerId());
+                if (brazilPlayerFake != null && brazilPlayerFake.getWaterFakeData() && brazilPlayerFake.getRunningWaterMultiples() != null) {
+                    runningWaterMultiples = brazilPlayerFake.getRunningWaterMultiples();
+                } else {
+                    runningWaterMultiples = BigDecimal.ONE;
+                }
                 SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
                 list.forEach(brazilPlayerGameLog -> {
+                    BigDecimal winAmount = brazilPlayerGameLog.getWinAmount().multiply(runningWaterMultiples);
                     OrderHistoryOutDto orderHistoryOutDto = new OrderHistoryOutDto();
                     //投注金额
                     orderHistoryOutDto.setMoney(brazilPlayerGameLog.getBetAmount());
                     //派彩金额
-                    orderHistoryOutDto.setTrue_money(brazilPlayerGameLog.getWinAmount());
+                    orderHistoryOutDto.setTrue_money(winAmount);
                     //投注时间
                     orderHistoryOutDto.setCreate_time(dateFormat.format(brazilPlayerGameLog.getBetTime()));
                     //投注单号
@@ -295,7 +317,7 @@ public class TakeOrderServiceImpl implements TakeOrderService {
                     //投注总金额
                     orderOutDto.setTake_total(orderOutDto.getTake_total().add(brazilPlayerGameLog.getBetAmount()));
                     //派彩总金额
-                    orderOutDto.setTotal_add(orderOutDto.getTotal_add().add(brazilPlayerGameLog.getWinAmount()));
+                    orderOutDto.setTotal_add(orderOutDto.getTotal_add().add(winAmount));
                 });
                 orderOutDto.setTake_profit(orderOutDto.getTotal_add().subtract(orderOutDto.getTake_total()));
             }

@@ -10,10 +10,10 @@ import java.util.List;
 public class OrderOutDto {
     private List<OrderHistoryOutDto> list = new ArrayList();
 
-    //总存款
+    //总投注
     private BigDecimal total_add = BigDecimal.ZERO;
 
-    //总提款
+    //总派彩
     private BigDecimal take_total = BigDecimal.ZERO;
 
     //总收益
