@@ -136,18 +136,19 @@ public class TakeOrderServiceImpl implements TakeOrderService {
                 if (brazilTranscationLogInfo.getOperateTime() != null) {
                     orderHistoryOutDto.setCreate_time(dateFormat.format(brazilTranscationLogInfo.getOperateTime()));
                 }
+                BigDecimal operateAmount = brazilTranscationLogInfo.getOperateAmount().multiply(runningWaterMultiples);
                 orderHistoryOutDto.setAdd_order(brazilTranscationLogInfo.getTransactionId());
                 orderHistoryOutDto.setTake_order(brazilTranscationLogInfo.getThirdTransactionId());
-                orderHistoryOutDto.setMoney(brazilTranscationLogInfo.getOperateAmount());
+                orderHistoryOutDto.setMoney(operateAmount);
                 orderHistoryOutDto.setStatus(brazilTranscationLogInfo.getOperateStatus());
                 if (takeOrderInDto.getType().equals("1")) {
                     if (brazilTranscationLogInfo.getOperateStatus() != null && brazilTranscationLogInfo.getOperateStatus().equals(1)) {
-                        orderOutDto.setTotal_add(orderOutDto.getTotal_add().add(brazilTranscationLogInfo.getOperateAmount()));
+                        orderOutDto.setTotal_add(orderOutDto.getTotal_add().add(operateAmount));
                     }
                 } else if (takeOrderInDto.getType().equals("2")) {
                     orderHistoryOutDto.setCard(brazilTranscationLogInfo.getTargetSourceBankAccountNum().substring(0, 4) + "****");
                     if (brazilTranscationLogInfo.getOperateStatus() != null && brazilTranscationLogInfo.getOperateStatus().equals(1)) {
-                        orderOutDto.setTake_total(orderOutDto.getTake_total().add(brazilTranscationLogInfo.getOperateAmount()));
+                        orderOutDto.setTake_total(orderOutDto.getTake_total().add(operateAmount));
                     }
                     orderHistoryOutDto.setTrue_money(brazilTranscationLogInfo.getOperateRealAmount().multiply(runningWaterMultiples));
                 }
