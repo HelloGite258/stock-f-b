@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.brazil.gglgame.dto.GglGameItemDto;
 import com.game.brazil.gglgame.dto.GglGamePlayOutDto;
 import com.game.brazil.gglgame.dto.HomeGameItemDto;
+import com.game.brazil.gglgame.dto.HomeGamePrizeItemDto;
 import com.game.brazil.gglgame.service.GglGameService;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.config.ThreadLocalUserData;
@@ -72,6 +73,19 @@ public class GglGameServiceImpl implements GglGameService {
             HomeGameItemDto itemDto=new HomeGameItemDto();
             BeanUtils.copyProperties(gglGameItem,itemDto);
             itemDto.setGameId(gglGameItem.getId());
+            List<GglGamePrizeItemConfig> configs=gglGamePrizeItemConfigMapper.selectList(
+                    new LambdaQueryWrapper<GglGamePrizeItemConfig>()
+                            .eq(GglGamePrizeItemConfig::getGameId,itemDto.getGameId())
+                            .orderByDesc(GglGamePrizeItemConfig::getReward)
+            );
+            List<HomeGamePrizeItemDto> rewardList=new ArrayList<>();
+            for (GglGamePrizeItemConfig config : configs) {
+                HomeGamePrizeItemDto dto=new HomeGamePrizeItemDto();
+                dto.setImg(config.getImg());
+                dto.setReward(config.getReward());
+                rewardList.add(dto);
+            }
+            itemDto.setRewardList(rewardList);
             list.add(itemDto);
         }
         return list;
