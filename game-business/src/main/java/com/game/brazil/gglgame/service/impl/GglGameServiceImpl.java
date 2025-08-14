@@ -140,7 +140,7 @@ public class GglGameServiceImpl implements GglGameService {
                 betAmount=gglGameItem.getBetAmount();
                 BigDecimal beforeAmount=walletInfo.getMoney();
                 BigDecimal afterAmount= beforeAmount.subtract(betAmount);
-                if(afterAmount.compareTo(BigDecimal.ZERO)<1){
+                if(afterAmount.compareTo(BigDecimal.ZERO)==-1){
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1002);
                 }
                 walletInfo.setMoney(afterAmount);
