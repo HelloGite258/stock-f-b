@@ -20,11 +20,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.jeecg.modules.brazil.base.utils.TimeUtils;
 import org.jeecg.modules.system.entity.brazil.BrazilCoinChangeLog;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerWalletInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilVerificationOfWithdrawalConsumeLog;
+import org.jeecg.modules.system.entity.brazil.GameBrandEntity;
 import org.jeecg.modules.system.entity.brazil.gglGame.GglGameFreeLog;
 import org.jeecg.modules.system.entity.brazil.gglGame.GglGameItem;
 import org.jeecg.modules.system.entity.brazil.gglGame.GglGameLog;
 import org.jeecg.modules.system.entity.brazil.gglGame.GglGamePrizeItemConfig;
-import org.jeecg.modules.system.mapper.brazil.BrazilCoinChangeLogMapper;
+import org.jeecg.modules.system.mapper.brazil.*;
+import org.jeecg.modules.system.mapper.brazil.area.entity.AgentVipConfig;
 import org.jeecg.modules.system.mapper.brazil.gglGame.GglGameFreeLogMapper;
 import org.jeecg.modules.system.mapper.brazil.gglGame.GglGameItemMapper;
 import org.jeecg.modules.system.mapper.brazil.gglGame.GglGameLogMapper;
@@ -50,6 +53,12 @@ public class GglGameServiceImpl implements GglGameService {
     @Resource
     BrazilPlayerWalletInfoService brazilPlayerWalletInfoService;
     @Resource
+    BrazilPlayerWalletInfoMapper brazilPlayerWalletInfoMapper;
+
+
+    @Resource
+    private BrazilVerificationOfWithdrawalConsumeLogMapper brazilVerificationOfWithdrawalConsumeLogMapper;
+    @Resource
     BrazilCoinChangeLogMapper brazilCoinChangeLogMapper;
 
     @Resource
@@ -60,6 +69,15 @@ public class GglGameServiceImpl implements GglGameService {
     GglGameLogMapper gglGameLogMapper;
     @Resource
     GglGameItemMapper gglGameItemMapper;
+
+    @Resource
+    private BrazilAgentVipConfigMapper brazilAgentVipConfigMapper;
+
+    @Resource
+    BrazilPlayerInfoMapper brazilPlayerInfoMapper;
+
+    @Resource
+    private GameBrandMapper gameBrandEntityMapper;
 
     @Override
     @Cacheable(value = CacheConstant.GGL_HOME_GAME_LIST,key = "0",unless = "#result == null or #result.size()==0 ")
@@ -163,6 +181,7 @@ public class GglGameServiceImpl implements GglGameService {
                 coinChangeLogDto.setGameType(999);
                 coinChangeLogDto.setOperator("刮刮乐投注");
                 brazilCoinChangeLogMapper.insert(coinChangeLogDto);
+                processCoinLog(coinChangeLogDto,walletInfo);
             }
             //生成游戏记录
             GglGameLog gameLog=new GglGameLog();
@@ -210,6 +229,7 @@ public class GglGameServiceImpl implements GglGameService {
                 coinChangeLogDto.setGameType(999);
                 coinChangeLogDto.setOperator("刮刮乐派彩");
                 brazilCoinChangeLogMapper.insert(coinChangeLogDto);
+                processCoinLog(coinChangeLogDto,walletInfo);
             }
             //插入游戏日志
             gglGameLogMapper.insert(gameLog);
@@ -253,6 +273,99 @@ public class GglGameServiceImpl implements GglGameService {
             }
         }
     }
+
+
+    private void processCoinLog(BrazilCoinChangeLog data,BrazilPlayerWalletInfo walletInfo){
+        try {
+            //成长值,总打码量
+            gradeStatisticsInfo(data);
+            //打码任务
+            amountOfCodingStatisticsInfo(data,walletInfo);
+        }catch (Exception e){
+            log.error("刮刮乐游戏-处理金币日志失败：{}",data);
+        }
+    }
+
+    /**
+     * VIP成长值处理,总打码量
+     */
+    private void gradeStatisticsInfo(BrazilCoinChangeLog data) {
+        if (data.getOperateAmount().compareTo(BigDecimal.ZERO) == 0) {
+            return;
+        }
+        LambdaQueryWrapper<AgentVipConfig> wrapper = new LambdaQueryWrapper();
+        wrapper.eq(AgentVipConfig::getAgentId, data.getAgentId());
+        AgentVipConfig brazilAgentVipConfig = brazilAgentVipConfigMapper.selectOne(wrapper);
+        if (BaseConstants.WALLET_LOG_OPERATE_BET.equals(data.getOperateType())) {
+            if (brazilAgentVipConfig != null && brazilAgentVipConfig.getUpgrade().equals(2)) {
+                //投注
+                brazilPlayerInfoMapper.updatePlayerAddMosaic(data.getPlayerId(), data.getOperateAmount());
+            } else {
+                //投注
+                brazilPlayerInfoMapper.updatePlayerVipAddMosaic(data.getPlayerId(), data.getOperateAmount());
+            }
+        } else if (BaseConstants.WALLET_LOG_OPERATE_BET_CANCEL.equals(data.getOperateType())) {
+            if (brazilAgentVipConfig != null && brazilAgentVipConfig.getUpgrade().equals(2)) {
+                //投注取消
+                brazilPlayerInfoMapper.updatePlayerAddMosaic(data.getPlayerId(), data.getOperateAmount().negate());
+            } else {
+                //投注取消
+                brazilPlayerInfoMapper.updatePlayerVipAddMosaic(data.getPlayerId(), data.getOperateAmount().negate());
+            }
+        } else if (BaseConstants.WALLET_LOG_OPERATE_PAYOFF.equals(data.getOperateType())) {
+            //派彩 增加派彩统计值
+            brazilPlayerInfoMapper.updatePlayerPayoffValue(data.getPlayerId(), data.getOperateAmount());
+        } else if (BaseConstants.WALLET_LOG_OPERATE_PAYOFF_CANCEL.equals(data.getOperateType())) {
+            //派彩 增加派彩统计值
+            brazilPlayerInfoMapper.updatePlayerPayoffValue(data.getPlayerId(), data.getOperateAmount().negate());
+        }
+    }
+
+    /**
+     * 打码任务处理
+     */
+    private void amountOfCodingStatisticsInfo(BrazilCoinChangeLog data,BrazilPlayerWalletInfo walletInfo) {
+        if(walletInfo.getWithdrawLimitAmount()==null){
+            walletInfo.setWithdrawLimitAmount(BigDecimal.ZERO);
+        }
+        if (data.getOperateAmount().compareTo(BigDecimal.ZERO) == 0) {
+            return;
+        }
+        BigDecimal opAmount = data.getOperateAmount();
+        //投注
+        if (BaseConstants.WALLET_LOG_OPERATE_BET.equals(data.getOperateType())) {
+            //减少
+            //brazilPlayerWalletInfoMapper.updatePlayerWithdrawLimitValue(data.getPlayerId(), opAmount.negate());
+            walletInfo.setWithdrawLimitAmount(walletInfo.getWithdrawLimitAmount().add( opAmount.negate()));
+            //保存消耗日志
+            BrazilVerificationOfWithdrawalConsumeLog consumeLog = new BrazilVerificationOfWithdrawalConsumeLog();
+            consumeLog.setAgentId(data.getAgentId());
+            consumeLog.setPlayerId(data.getPlayerId());
+            consumeLog.setOperateType(1);
+            consumeLog.setOperateAmount(opAmount.negate());
+            consumeLog.setOperateTime(data.getOperateTime());
+            consumeLog.setOpAccount("Player bet");
+            brazilVerificationOfWithdrawalConsumeLogMapper.insert(consumeLog);
+        } else if (BaseConstants.WALLET_LOG_OPERATE_BET_CANCEL.equals(data.getOperateType())) {
+            //取消投注
+            //增加
+            //brazilPlayerWalletInfoMapper.updatePlayerWithdrawLimitValue(data.getPlayerId(), opAmount);
+            walletInfo.setWithdrawLimitAmount(walletInfo.getWithdrawLimitAmount().add( opAmount));
+            //保存消耗日志
+            BrazilVerificationOfWithdrawalConsumeLog consumeLog = new BrazilVerificationOfWithdrawalConsumeLog();
+            consumeLog.setAgentId(data.getAgentId());
+            consumeLog.setPlayerId(data.getPlayerId());
+            consumeLog.setOperateType(1);
+            consumeLog.setOperateAmount(opAmount);
+            consumeLog.setOperateTime(data.getOperateTime());
+            consumeLog.setOpAccount("Player bet cancel");
+            brazilVerificationOfWithdrawalConsumeLogMapper.insert(consumeLog);
+        }
+        if(walletInfo.getWithdrawLimitAmount().compareTo(BigDecimal.ZERO)==-1){
+            walletInfo.setWithdrawLimitAmount(BigDecimal.ZERO);
+        }
+    }
+
 
 //
 //
