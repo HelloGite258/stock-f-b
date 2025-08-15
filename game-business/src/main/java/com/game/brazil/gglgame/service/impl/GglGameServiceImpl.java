@@ -113,6 +113,9 @@ public class GglGameServiceImpl implements GglGameService {
     @Transactional(rollbackFor = Exception.class)
     public GglGamePlayOutDto playGglGmae(Integer gameId, HttpServletRequest request) {
         PlayerRedisEntity playerRedisEntity=ThreadLocalUserData.getUser();
+        if (playerRedisEntity.getPlayerInfo().getGameStatus()) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1106);
+        }
         // 缓存锁
         String cacheKey = "FB:PROCESS:GGL_GAME_BET:" + playerRedisEntity.getPlayerId();
         String cacheVal = "Locking...";
@@ -372,65 +375,65 @@ public class GglGameServiceImpl implements GglGameService {
     }
 
 
-//
-//
-//    // 测试用 main 方法
-//    public static void main(String[] args) {
-//        List<GglGamePrizeItemConfig> pool = Arrays.asList(
-//                new GglGamePrizeItemConfig(0l,1,0l,"", new BigDecimal(1), new BigDecimal(60),1),
-//                new GglGamePrizeItemConfig(1l,1,0l,"", new BigDecimal(2), new BigDecimal(30),1),
-//                new GglGamePrizeItemConfig(2l,1,0l,"", new BigDecimal(5), new BigDecimal(5),1),
-//                new GglGamePrizeItemConfig(3l,1,0l,"", new BigDecimal(10), new BigDecimal(4),1),
-//                new GglGamePrizeItemConfig(4l,1,0l,"", new BigDecimal(15), new BigDecimal(3),1),
-//                new GglGamePrizeItemConfig(5l,1,0l,"", new BigDecimal(20), new BigDecimal(2),1),
-//                new GglGamePrizeItemConfig(6l,1,0l,"", new BigDecimal(30), new BigDecimal(1),1),
-//                new GglGamePrizeItemConfig(7l,1,0l,"", new BigDecimal(50), new BigDecimal(0.5),1),
-//                new GglGamePrizeItemConfig(8l,1,0l,"", new BigDecimal(100), new BigDecimal(0.3),1),
-//                new GglGamePrizeItemConfig(9l,1,0l,"", new BigDecimal(188), new BigDecimal(0.2),1),
-//                new GglGamePrizeItemConfig(10l,1,0l,"", new BigDecimal(200), new BigDecimal(0),1),
-//                new GglGamePrizeItemConfig(11l,1,0l,"", new BigDecimal(300), new BigDecimal(0),1),
-//                new GglGamePrizeItemConfig(12l,1,0l,"", new BigDecimal(500), new BigDecimal(0),1),
-//                new GglGamePrizeItemConfig(13l,1,0l,"", new BigDecimal(800), new BigDecimal(0),1),
-//                new GglGamePrizeItemConfig(14l,1,0l,"", new BigDecimal(1000), new BigDecimal(0),1)
-//        );
-//
-//        Integer winNum = 0;
-//        Map<Long, Integer> winItems = new HashMap<>();
-//
-//        BigDecimal bet = BigDecimal.ZERO;    // 总投注金额
-//        BigDecimal payoff = BigDecimal.ZERO; // 总派彩金额
-//
-//        int testCount = 1000;
-//        for (int i = 0; i < testCount; i++) {
-//            bet = bet.add(BigDecimal.ONE); // 每局投注1元
-//
-//            Map<String, Object> card = generateScratchCard(pool, 4); // RTP=5%
-//            if (Boolean.TRUE.equals(card.get("win"))) {
-//                winNum++;
-//                Long winId = ((Number) card.get("winningId")).longValue();
-//
-//                // 查找中奖金额
-//                BigDecimal reward = pool.stream()
-//                        .filter(p -> Objects.equals(p.getId(), winId))
-//                        .map(GglGamePrizeItemConfig::getReward)
-//                        .findFirst()
-//                        .orElse(BigDecimal.ZERO);
-//
-//                payoff = payoff.add(reward);
-//
-//                // 统计次数
-//                winItems.merge(winId, 1, Integer::sum);
-//            }
-//        }
-//
-//        BigDecimal winlose = payoff.subtract(bet); // 输赢金额 = 派彩 - 投注
-//
-//        log.info("🎯 总投注金额：{}", bet);
-//        log.info("💰 总派彩金额：{}", payoff);
-//        log.info("📉 输赢金额（正数为平台亏）：{}", winlose);
-//        log.info("🏆 中奖次数：{}", winNum);
-//        log.info("🎁 中奖集合明细：{}", winItems);
-//    }
+
+
+    // 测试用 main 方法
+    public static void main(String[] args) {
+        List<GglGamePrizeItemConfig> pool = Arrays.asList(
+                new GglGamePrizeItemConfig(0l,1,0l,"", new BigDecimal(1), new BigDecimal(60),new BigDecimal(5),1),
+                new GglGamePrizeItemConfig(1l,1,0l,"", new BigDecimal(2), new BigDecimal(30),new BigDecimal(5),1),
+                new GglGamePrizeItemConfig(2l,1,0l,"", new BigDecimal(5), new BigDecimal(5),new BigDecimal(5),1),
+                new GglGamePrizeItemConfig(3l,1,0l,"", new BigDecimal(10), new BigDecimal(4),new BigDecimal(5),1),
+                new GglGamePrizeItemConfig(4l,1,0l,"", new BigDecimal(15), new BigDecimal(3),new BigDecimal(5),1),
+                new GglGamePrizeItemConfig(5l,1,0l,"", new BigDecimal(20), new BigDecimal(2),new BigDecimal(5),1),
+                new GglGamePrizeItemConfig(6l,1,0l,"", new BigDecimal(30), new BigDecimal(1),new BigDecimal(5),1),
+                new GglGamePrizeItemConfig(7l,1,0l,"", new BigDecimal(50), new BigDecimal(0.5),new BigDecimal(5),1),
+                new GglGamePrizeItemConfig(8l,1,0l,"", new BigDecimal(100), new BigDecimal(0.3),new BigDecimal(5),1),
+                new GglGamePrizeItemConfig(9l,1,0l,"", new BigDecimal(188), new BigDecimal(0.1),new BigDecimal(5),1),
+                new GglGamePrizeItemConfig(10l,1,0l,"", new BigDecimal(200), new BigDecimal(0.001),new BigDecimal(5),1),
+                new GglGamePrizeItemConfig(11l,1,0l,"", new BigDecimal(300), new BigDecimal(0.0001),new BigDecimal(5),1),
+                new GglGamePrizeItemConfig(12l,1,0l,"", new BigDecimal(500), new BigDecimal(0.00001),new BigDecimal(5),1),
+                new GglGamePrizeItemConfig(13l,1,0l,"", new BigDecimal(800), new BigDecimal(0.00001),new BigDecimal(5),1),
+                new GglGamePrizeItemConfig(14l,1,0l,"", new BigDecimal(1000), new BigDecimal(0.00001),new BigDecimal(5),1)
+        );
+
+        Integer winNum = 0;
+        Map<Long, Integer> winItems = new HashMap<>();
+
+        BigDecimal bet = BigDecimal.ZERO;    // 总投注金额
+        BigDecimal payoff = BigDecimal.ZERO; // 总派彩金额
+
+        int testCount = 100000;
+        for (int i = 0; i < testCount; i++) {
+            bet = bet.add(BigDecimal.ONE); // 每局投注1元
+
+            Map<String, Object> card = generateScratchCard(pool, 9,false); // RTP=5%
+            if (Boolean.TRUE.equals(card.get("win"))) {
+                winNum++;
+                Long winId = ((Number) card.get("winningId")).longValue();
+
+                // 查找中奖金额
+                BigDecimal reward = pool.stream()
+                        .filter(p -> Objects.equals(p.getId(), winId))
+                        .map(GglGamePrizeItemConfig::getReward)
+                        .findFirst()
+                        .orElse(BigDecimal.ZERO);
+
+                payoff = payoff.add(reward);
+
+                // 统计次数
+                winItems.merge(winId, 1, Integer::sum);
+            }
+        }
+
+        BigDecimal winlose = payoff.subtract(bet); // 输赢金额 = 派彩 - 投注
+
+        log.info("🎯 总投注金额：{}", bet);
+        log.info("💰 总派彩金额：{}", payoff);
+        log.info("📉 输赢金额（正数为平台亏）：{}", winlose);
+        log.info("🏆 中奖次数：{}", winNum);
+        log.info("🎁 中奖集合明细：{}", winItems);
+    }
 
 
     public static Map<String, Object> generateScratchCard(List<GglGamePrizeItemConfig>items,Integer rtp,Boolean isTest) {
