@@ -37,6 +37,8 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -149,8 +151,21 @@ public class GglGameServiceImpl implements GglGameService {
             if(playerRedisEntity.getPlayerInfo().getRtpLevel()!=null && playerRedisEntity.getPlayerInfo().getRtpLevel()>0){
                 playerRtp=1;
             }
+            //查询全局roi 盈利率
+            GglGameLog param=new GglGameLog();
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            param.setStartDate(LocalDate.now().minusDays(1).format(formatter)); // 昨天
+            param.setEndDate(LocalDate.now().format(formatter));               // 今天
+            param.setIsTest(false);
+            param.setGameId(gameId);
+            BigDecimal roi = gglGameLogMapper.queryRtp(param); // 获取当前 总盘近两日盈利率
+            roi=roi==null?BigDecimal.ZERO:roi;
+
+            //获取设置的 全局rtp
+            BigDecimal configRate = gglGameItem.getRtpRate() == null ? BigDecimal.valueOf(80) : gglGameItem.getRtpRate();
+            Boolean lose=roi.compareTo(configRate)==-1;
             //执行中奖逻辑
-            Map<String, Object> card = generateScratchCard(pools, playerRtp,playerRedisEntity.getPlayerInfo().getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST));
+            Map<String, Object> card = generateScratchCard(pools, playerRtp,playerRedisEntity.getPlayerInfo().getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST),lose);
             //生成交易单号
             String txid="G"+ TimeUtils.getNextSerialNumber()+ RandomUtil.randomLong(1000000,9999999);
             //判断是否存在freeGame游戏
@@ -374,11 +389,8 @@ public class GglGameServiceImpl implements GglGameService {
         }
     }
 
-
-
-
     // 测试用 main 方法
-    public static void main(String[] args) {
+    /*public static void main(String[] args) {
         List<GglGamePrizeItemConfig> pool = Arrays.asList(
                 new GglGamePrizeItemConfig(0l,1,0l,"", new BigDecimal(1), new BigDecimal(60),new BigDecimal(5),1),
                 new GglGamePrizeItemConfig(1l,1,0l,"", new BigDecimal(2), new BigDecimal(30),new BigDecimal(5),1),
@@ -434,14 +446,19 @@ public class GglGameServiceImpl implements GglGameService {
         log.info("🏆 中奖次数：{}", winNum);
         log.info("🎁 中奖集合明细：{}", winItems);
     }
+*/
 
-
-    public static Map<String, Object> generateScratchCard(List<GglGamePrizeItemConfig>items,Integer rtp,Boolean isTest) {
+    public static Map<String, Object> generateScratchCard(List<GglGamePrizeItemConfig>items,Integer rtp,Boolean isTest,Boolean lose) {
         //测试玩家修改rtp统一为8
         if(isTest){
             rtp=8;
-        }else if(rtp<=0){
-            rtp=2;
+        }else{
+            if(lose){
+                rtp=0;
+            }else if(rtp<=0){
+                rtp=2;
+            }
+
         }
         BigDecimal rtpPoint=new BigDecimal(rtp).multiply(new BigDecimal(1000));
         BigDecimal random=RandomUtil.randomBigDecimal(BigDecimal.ZERO,new BigDecimal(10000));
@@ -476,7 +493,7 @@ public class GglGameServiceImpl implements GglGameService {
             // 防止误中
             Map<Long, Long> freq = result.stream().collect(Collectors.groupingBy(e -> e, Collectors.counting()));
             boolean accidentalWin = freq.values().stream().anyMatch(v -> v >= 3);
-            if (accidentalWin) return generateScratchCard(items,rtp,isTest);
+            if (accidentalWin) return generateScratchCard(items,rtp,isTest,lose);
         }
         Collections.shuffle(result);
         //中奖下标
