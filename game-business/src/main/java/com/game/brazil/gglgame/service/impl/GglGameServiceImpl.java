@@ -141,8 +141,13 @@ public class GglGameServiceImpl implements GglGameService {
             if(pools==null||pools.size()==0){
                 throw new ServiceBaseException("Game items is empty!");
             }
+            Integer playerRtp=playerRedisEntity.getPlayerInfo().getRtp();
+            //存在拉黑 - 则设置rtp 为1
+            if(playerRedisEntity.getPlayerInfo().getRtpLevel()!=null && playerRedisEntity.getPlayerInfo().getRtpLevel()>0){
+                playerRtp=1;
+            }
             //执行中奖逻辑
-            Map<String, Object> card = generateScratchCard(pools, playerRedisEntity.getPlayerInfo().getRtp(),playerRedisEntity.getPlayerInfo().getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST));
+            Map<String, Object> card = generateScratchCard(pools, playerRtp,playerRedisEntity.getPlayerInfo().getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST));
             //生成交易单号
             String txid="G"+ TimeUtils.getNextSerialNumber()+ RandomUtil.randomLong(1000000,9999999);
             //判断是否存在freeGame游戏
