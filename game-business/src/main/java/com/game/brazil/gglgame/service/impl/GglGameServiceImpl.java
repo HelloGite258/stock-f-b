@@ -319,7 +319,7 @@ public class GglGameServiceImpl implements GglGameService {
         //测试玩家修改rtp统一为8
         if(isTest){
             rtp=8;
-        }else if(rtp==-1){
+        }else if(rtp<=0){
             rtp=2;
         }
         BigDecimal rtpPoint=new BigDecimal(rtp).multiply(new BigDecimal(1000));
