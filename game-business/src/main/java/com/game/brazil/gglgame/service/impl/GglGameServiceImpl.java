@@ -174,9 +174,13 @@ public class GglGameServiceImpl implements GglGameService {
             }
             //执行中奖逻辑
             Map<String, Object> card = generateScratchCard(pools, playerRtp,playerRedisEntity.getPlayerInfo().getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST),lose,mustLose);
-            if(lose){
+            if(lose&&!playerRedisEntity.getPlayerInfo().getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST)){
                 if (Boolean.TRUE.equals(card.get("win"))){
                     redisUtil.set(losekey,RandomUtil.randomInt(1,10),3600);
+                }
+            }else if(playerRedisEntity.getPlayerInfo().getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST)){
+                if (Boolean.TRUE.equals(card.get("win"))){
+                    redisUtil.set(losekey,RandomUtil.randomInt(1,5),3600);
                 }
             }
             if(mustLose){
