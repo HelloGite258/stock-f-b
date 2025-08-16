@@ -248,6 +248,7 @@
         left join game_oc_player_affiliate_info as gopai on gopai.player_id = gotl.player_id
         <where>
             gopri.deduct_status = false
+            and gotl.repeat_recharge_hidden = false
             and gotl.operate_status = 1
             and gotl.order_type = 1
             and gopri.player_id != #{playerId}
@@ -671,6 +672,7 @@
                 IFNULL(gopai.child_deposit_hidden, 0) = 0
                 OR (IFNULL(gopai.child_deposit_hidden, 0) = 1 AND gotl.is_first_charge = 1)
             )
+            and gotl.repeat_recharge_hidden = false
         </where>
     </select>
     <select id="getCommission" resultType="java.math.BigDecimal">
@@ -696,7 +698,7 @@
         (
             select count(1) from game_oc_transcation_log as gotl
             left join game_oc_player_affiliate_info as gopai on gopai.player_id = gopi.id
-            where gotl.player_id=gopi.id and gotl.operate_status = 1 and gotl.order_type = 1
+            where gotl.player_id=gopi.id and gotl.operate_status = 1 and gotl.order_type = 1 and gotl.repeat_recharge_hidden = false
             AND (
             -- 只有当 child_deposit_hidden = true 时才要求 first_deposit = true
             IFNULL(gopai.child_deposit_hidden, 0) = 0
@@ -707,7 +709,7 @@
         ifnull(
         (select sum(operate_amount) from game_oc_transcation_log as gotl
             left join game_oc_player_affiliate_info as gopai on gopai.player_id = gopi.id
-            where gotl.player_id=gopi.id and gotl.operate_status = 1 and gotl.order_type = 1
+            where gotl.player_id=gopi.id and gotl.operate_status = 1 and gotl.order_type = 1 and gotl.repeat_recharge_hidden = false
             AND (
             -- 只有当 child_deposit_hidden = true 时才要求 first_deposit = true
             IFNULL(gopai.child_deposit_hidden, 0) = 0
@@ -715,12 +717,11 @@
             )
             )
         ,0) as totalRecharge,
-        gopi.totalout as totalWithdrawal,
+        ifnull(gopi.totalout,0) as totalWithdrawal,
         gopi.cust_id as playerId,
         pw.money as currentBalance,
         gopi.status as level,
-        (select count(1) from game_oc_player_referral_info where parent_player_id=gopi.id and deduct_status = false )as childCount,
-        (ifnull(gopi.totalin, 0) - ifnull(gopi.totalout, 0)) as chargingDifference
+        (select count(1) from game_oc_player_referral_info where parent_player_id=gopi.id and deduct_status = false )as childCount
         from game_oc_player_info gopi
         left join game_oc_player_referral_info gopri on gopi.id = gopri.player_id
         left join game_oc_player_wallet as pw on gopi.id = pw.player_id
@@ -744,10 +745,10 @@
             gopi.lock_flag as lockFlag,
             gopi.bet_sum_value as totalBet,
             (
-                (ifnull(
+                ifnull(gopi.totalout,0)-(ifnull(
                 (select sum(operate_amount) from game_oc_transcation_log as gotl
                 left join game_oc_player_affiliate_info as gopai on gopai.player_id = gopi.id
-                where gotl.player_id=gopi.id and gotl.operate_status = 1 and gotl.order_type = 1
+                where gotl.player_id=gopi.id and gotl.operate_status = 1 and gotl.order_type = 1 and gotl.repeat_recharge_hidden = false
                 AND (
                 -- 只有当 child_deposit_hidden = true 时才要求 first_deposit = true
                 IFNULL(gopai.child_deposit_hidden, 0) = 0
@@ -755,7 +756,6 @@
                 )
                 )
                 ,0))
-                    -gopi.totalout
                 ) as netProfit,
             ifnull(
                     (
@@ -808,7 +808,7 @@
         from game_oc_player_referral_info as gopri
              left join game_oc_player_affiliate_info as gopai on gopai.player_id = gopri.player_id
                  left join game_oc_transcation_log as gotl on gotl.player_id = gopri.player_id
-        where gopai.child_deposit_hidden=true and gotl.is_first_charge!=true
+        where gopai.child_deposit_hidden=true and gotl.is_first_charge!=true and gotl.repeat_recharge_hidden = false
         and json_contains( gopri.path -> '$[*]',cast( concat('[',#{parentId}, ']') as json))
     </select>
 
