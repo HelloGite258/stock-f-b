@@ -467,14 +467,14 @@ public class GglGameServiceImpl implements GglGameService {
     public static Map<String, Object> generateScratchCard(List<GglGamePrizeItemConfig>items,Integer rtp,Boolean isTest,Boolean lose,Boolean mustLose) {
         //测试玩家修改rtp统一为8
         if(isTest){
-            rtp=8;
+            rtp= RandomUtil.randomInt(3, 10);
         }else{
             if (lose || rtp <= 0) {
                 rtp = RandomUtil.randomInt(0, 5); // 0%~30%
             }
         }
         //必输状态标识
-        if(mustLose){
+        if(!isTest&&mustLose){
             rtp=0;
         }
 
@@ -487,7 +487,7 @@ public class GglGameServiceImpl implements GglGameService {
         Long winningId = null;
         BigDecimal winAmount=BigDecimal.ZERO;
         if (isWin) {
-            winningId = pickPrizeByWeight(items,isTest,lose);
+            winningId = pickPrizeByWeight(items,isTest,!isTest&&lose);
             winAmount = getRewardById(items, winningId);
 
             int count = 3 ; // 3次
