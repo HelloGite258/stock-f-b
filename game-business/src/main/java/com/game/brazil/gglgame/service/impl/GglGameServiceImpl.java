@@ -176,7 +176,7 @@ public class GglGameServiceImpl implements GglGameService {
             Map<String, Object> card = generateScratchCard(pools, playerRtp,playerRedisEntity.getPlayerInfo().getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST),lose,mustLose);
             if(lose){
                 if (Boolean.TRUE.equals(card.get("win"))){
-                    redisUtil.set(losekey,RandomUtil.randomInt(1,5),3600);
+                    redisUtil.set(losekey,RandomUtil.randomInt(1,10),3600);
                 }
             }
             if(mustLose){
@@ -470,7 +470,7 @@ public class GglGameServiceImpl implements GglGameService {
             rtp=8;
         }else{
             if (lose || rtp <= 0) {
-                rtp = RandomUtil.randomInt(1, 5); // 0%~30%
+                rtp = RandomUtil.randomInt(0, 5); // 0%~30%
             }
         }
         //必输状态标识
