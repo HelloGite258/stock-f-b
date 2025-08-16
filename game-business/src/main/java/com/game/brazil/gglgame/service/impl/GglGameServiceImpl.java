@@ -164,8 +164,24 @@ public class GglGameServiceImpl implements GglGameService {
             //获取设置的 全局rtp
             BigDecimal configRate = gglGameItem.getRtpRate() == null ? BigDecimal.valueOf(80) : gglGameItem.getRtpRate();
             Boolean lose=roi.compareTo(configRate)==-1;
+            //防止连中
+            String losekey = "PLAYER_WIN_COOLDOWN:" + playerRedisEntity.getPlayerId();
+            Object obj = redisUtil.get(losekey);
+            Integer lastWin = (obj instanceof Integer) ? (Integer) obj : (obj != null ? Integer.valueOf(obj.toString()) : -1);
+            Boolean mustLose=false;
+            if(lastWin>0){
+                mustLose=true;
+            }
             //执行中奖逻辑
-            Map<String, Object> card = generateScratchCard(pools, playerRtp,playerRedisEntity.getPlayerInfo().getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST),lose);
+            Map<String, Object> card = generateScratchCard(pools, playerRtp,playerRedisEntity.getPlayerInfo().getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST),lose,mustLose);
+            if(lose){
+                if (Boolean.TRUE.equals(card.get("win"))){
+                    redisUtil.set(losekey,RandomUtil.randomInt(1,5),3600);
+                }
+            }
+            if(mustLose){
+                redisUtil.set(losekey,lastWin-1,3600);
+            }
             //生成交易单号
             String txid="G"+ TimeUtils.getNextSerialNumber()+ RandomUtil.randomLong(1000000,9999999);
             //判断是否存在freeGame游戏
@@ -448,18 +464,21 @@ public class GglGameServiceImpl implements GglGameService {
     }
 */
 
-    public static Map<String, Object> generateScratchCard(List<GglGamePrizeItemConfig>items,Integer rtp,Boolean isTest,Boolean lose) {
+    public static Map<String, Object> generateScratchCard(List<GglGamePrizeItemConfig>items,Integer rtp,Boolean isTest,Boolean lose,Boolean mustLose) {
         //测试玩家修改rtp统一为8
         if(isTest){
             rtp=8;
         }else{
-            if(lose){
-                rtp=0;
-            }else if(rtp<=0){
-                rtp=2;
+            if (lose || rtp <= 0) {
+                rtp = RandomUtil.randomInt(1, 5); // 0%~30%
             }
-
         }
+        //必输状态标识
+        if(mustLose){
+            rtp=0;
+        }
+
+
         BigDecimal rtpPoint=new BigDecimal(rtp).multiply(new BigDecimal(1000));
         BigDecimal random=RandomUtil.randomBigDecimal(BigDecimal.ZERO,new BigDecimal(10000));
 
@@ -468,7 +487,7 @@ public class GglGameServiceImpl implements GglGameService {
         Long winningId = null;
         BigDecimal winAmount=BigDecimal.ZERO;
         if (isWin) {
-            winningId = pickPrizeByWeight(items,isTest);
+            winningId = pickPrizeByWeight(items,isTest,lose);
             winAmount = getRewardById(items, winningId);
 
             int count = 3 ; // 3次
@@ -493,7 +512,7 @@ public class GglGameServiceImpl implements GglGameService {
             // 防止误中
             Map<Long, Long> freq = result.stream().collect(Collectors.groupingBy(e -> e, Collectors.counting()));
             boolean accidentalWin = freq.values().stream().anyMatch(v -> v >= 3);
-            if (accidentalWin) return generateScratchCard(items,rtp,isTest,lose);
+            if (accidentalWin) return generateScratchCard(items,rtp,isTest,lose,mustLose);
         }
         Collections.shuffle(result);
         //中奖下标
@@ -515,29 +534,45 @@ public class GglGameServiceImpl implements GglGameService {
         return res;
     }
 
-    private static Long pickPrizeByWeight(List<GglGamePrizeItemConfig> items,Boolean isTest) {
+    private static Long pickPrizeByWeight(List<GglGamePrizeItemConfig> items, Boolean isTest, Boolean onlyTop5) {
+        if (items == null || items.isEmpty()) {
+            return null; // ✅ 非空判断
+        }
+
+        // 如果需要限制只在前 5 个奖品里抽
+        List<GglGamePrizeItemConfig> candidateItems = onlyTop5
+                ? items.subList(0, Math.min(5, items.size()))
+                : items;
+
+        // 计算总权重
         BigDecimal totalWeight;
-        if(isTest){
-            totalWeight = items.stream()
+        if (isTest) {
+            totalWeight = candidateItems.stream()
                     .map(GglGamePrizeItemConfig::getTestWeight)
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
-        }else{
-            totalWeight = items.stream()
+        } else {
+            totalWeight = candidateItems.stream()
                     .map(GglGamePrizeItemConfig::getWeight)
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
         }
+
+        if (totalWeight.compareTo(BigDecimal.ZERO) == 0) {
+            return candidateItems.get(0).getId(); // ✅ 防止除零问题
+        }
+
+        // 生成随机数
         BigDecimal rand = BigDecimal.valueOf(Math.random()).multiply(totalWeight);
         BigDecimal current = BigDecimal.ZERO;
 
-        for (GglGamePrizeItemConfig p : items) {
-            current = current.add(isTest?p.getTestWeight():p.getWeight()); // ✅ 累加当前权重
+        for (GglGamePrizeItemConfig p : candidateItems) {
+            current = current.add(isTest ? p.getTestWeight() : p.getWeight());
             if (rand.compareTo(current) < 1) {
                 return p.getId();
             }
         }
 
-        // 理论上不应该到这里
-        return items.get(items.size() - 1).getId();
+        // 理论上不会到这里，保险返回最后一个
+        return candidateItems.get(candidateItems.size() - 1).getId();
     }
     private static BigDecimal getRewardById(List<GglGamePrizeItemConfig> list, Long id) {
         return list.stream()
