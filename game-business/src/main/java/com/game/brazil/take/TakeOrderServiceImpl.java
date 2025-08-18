@@ -23,8 +23,10 @@ import org.jeecg.modules.system.dto.VerificationOfWithdrawalValueMapOutDto;
 import org.jeecg.modules.system.dto.br.QueryWithdrawStaticPlayerDto;
 import org.jeecg.modules.system.entity.br.BrazilPlayerGameLog;
 import org.jeecg.modules.system.entity.brazil.*;
+import org.jeecg.modules.system.entity.brazil.gglGame.GglGameLog;
 import org.jeecg.modules.system.mapper.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.br.BrazilPlayerGameLogMapper;
+import org.jeecg.modules.system.mapper.brazil.gglGame.GglGameLogMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -68,6 +70,9 @@ public class TakeOrderServiceImpl implements TakeOrderService {
 
     @Resource
     private BrazilPlayerFakeMapper brazilPlayerFakeMapper;
+
+    @Resource
+    GglGameLogMapper gglGameLogMapper;
 
     @Override
     public List<TakeOrderOutDto> takeGameAddHistory() {
@@ -324,6 +329,47 @@ public class TakeOrderServiceImpl implements TakeOrderService {
             }
         }
 
+        return orderOutDto;
+    }
+
+    @Override
+    public OrderOutDto bettingHistoryGgl(TakeOrderInDto takeOrderInDto) {
+        OrderOutDto orderOutDto = new OrderOutDto();
+        TimeQueryUtil.TimeQuery timeQuery = TimeQueryUtil.timeQuery(takeOrderInDto.getTime());
+        List<GglGameLog> list = gglGameLogMapper.selectList(new LambdaQueryWrapper<GglGameLog>()
+                .eq(GglGameLog::getPlayerId, ThreadLocalUserData.getUser().getPlayerId())
+                .between(GglGameLog::getGameDate, timeQuery.getStartTime(), timeQuery.getEndTime())
+                .orderByDesc(GglGameLog::getGameTime));
+        if (list != null && !list.isEmpty()) {
+            BigDecimal runningWaterMultiples;
+            BrazilPlayerFake brazilPlayerFake = brazilPlayerFakeMapper.selectById(ThreadLocalUserData.getUser().getPlayerId());
+            if (brazilPlayerFake != null && brazilPlayerFake.getWaterFakeData() && brazilPlayerFake.getRunningWaterMultiples() != null) {
+                runningWaterMultiples = brazilPlayerFake.getRunningWaterMultiples();
+            } else {
+                runningWaterMultiples = BigDecimal.ONE;
+            }
+            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+            list.forEach(gglGameLog -> {
+                BigDecimal winAmount = gglGameLog.getPayoffAmount().multiply(runningWaterMultiples);
+                OrderHistoryOutDto orderHistoryOutDto = new OrderHistoryOutDto();
+                //投注金额
+                orderHistoryOutDto.setMoney(gglGameLog.getBetAmount());
+                //派彩金额
+                orderHistoryOutDto.setTrue_money(winAmount);
+                //投注时间
+                orderHistoryOutDto.setCreate_time(dateFormat.format(gglGameLog.getGameTime()));
+                //投注单号
+                orderHistoryOutDto.setAdd_order(gglGameLog.getTxid());
+                //派彩单号
+                orderHistoryOutDto.setTake_order(gglGameLog.getTxid());
+                orderOutDto.getList().add(orderHistoryOutDto);
+                //投注总金额
+                orderOutDto.setTake_total(orderOutDto.getTake_total().add(gglGameLog.getBetAmount()));
+                //派彩总金额
+                orderOutDto.setTotal_add(orderOutDto.getTotal_add().add(winAmount));
+            });
+            orderOutDto.setTake_profit(orderOutDto.getTotal_add().subtract(orderOutDto.getTake_total()));
+        }
         return orderOutDto;
     }
 

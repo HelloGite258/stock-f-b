@@ -103,6 +103,7 @@ public class GglGameServiceImpl implements GglGameService {
                 HomeGamePrizeItemDto dto=new HomeGamePrizeItemDto();
                 dto.setImg(config.getImg());
                 dto.setReward(config.getReward());
+                dto.setName(config.getName());
                 rewardList.add(dto);
             }
             itemDto.setRewardList(rewardList);

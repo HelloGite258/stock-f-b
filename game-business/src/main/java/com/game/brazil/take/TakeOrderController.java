@@ -46,5 +46,10 @@ public class TakeOrderController {
     public ProResult<OrderOutDto> bettingHistory(@Validated @RequestBody TakeOrderInDto takeOrderInDto) {
         return ProResult.success(takeOrderService.bettingHistory(takeOrderInDto));
     }
+    @PostMapping("/bettingHistoryGgl")
+    @ApiOperation(value = "投注记录-刮刮乐", notes = "投注记录-刮刮乐")
+    public ProResult<OrderOutDto> bettingHistoryGgl(@Validated @RequestBody TakeOrderInDto takeOrderInDto) {
+        return ProResult.success(takeOrderService.bettingHistoryGgl(takeOrderInDto));
+    }
 
 }

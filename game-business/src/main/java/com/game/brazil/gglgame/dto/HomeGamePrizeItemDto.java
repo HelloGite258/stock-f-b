@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 
 @Data
 public class HomeGamePrizeItemDto {
+    String name;
     String img;
     BigDecimal reward;
 }
