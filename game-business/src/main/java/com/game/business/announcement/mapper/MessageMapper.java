@@ -16,6 +16,9 @@ public interface MessageMapper {
                                          @Param("playerId") Long playerId,
                                          @Param("agentId") Long agentId);
 
+    IPage<PlayerNotice> getAgentMessage(Page<?> page, @Param("type") Integer type,
+                                         @Param("agentId") Long agentId);
+
     Integer getPlayerMessageUnReadNum(@Param("type") Integer type,
                                       @Param("playerId") Long playerId,
                                       @Param("agentId") Long agentId);

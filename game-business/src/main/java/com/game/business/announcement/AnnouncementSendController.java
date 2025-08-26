@@ -2,6 +2,7 @@ package com.game.business.announcement;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.game.business.announcement.dto.PlayerNotice;
+import com.game.common.annotation.token.PassToken;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
@@ -26,6 +27,7 @@ public class AnnouncementSendController {
 
     @ApiOperation(value = "获取消息列表", notes = "获取消息列表")
     @GetMapping("getPlayEmailList")
+    @PassToken
     public ProResult<IPage<PlayerNotice>> getPlayEmailList(@ApiParam("页") Integer pageNo,
                                                            @ApiParam("数量") Integer pageSize,
                                                            @ApiParam("消息类型 1:通知公告2:系统消息3:普通邮件4:奖励邮件 不传获取所有") Integer type,

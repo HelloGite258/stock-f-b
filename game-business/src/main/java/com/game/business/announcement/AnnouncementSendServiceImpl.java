@@ -10,6 +10,7 @@ import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
 import com.game.utils.StringUtils;
 import com.game.utils.login.dto.PlayerRedisEntity;
+import lombok.extern.slf4j.Slf4j;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerWalletInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerWalletInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.constants.BrazilConstants;
@@ -33,6 +34,7 @@ import java.util.Map;
  * @author 13676
  */
 @Service
+@Slf4j
 public class AnnouncementSendServiceImpl implements AnnouncementSendService {
 
     @Resource
@@ -123,7 +125,17 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
 
     @Override
     public IPage<PlayerNotice> getPlayEmailList(Integer pageNo, Integer pageSize, Integer type, Integer readFlag) {
-        return messageMapper.getPlayerMessage(new Page<>(pageNo, pageSize), type, readFlag, ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getUser().getAgentId());
+        IPage<PlayerNotice> page = null;
+        try {
+            page= messageMapper.getPlayerMessage(new Page<>(pageNo, pageSize), type, readFlag, ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getUser().getAgentId());
+        }catch (ServiceBaseException e){
+            if(e.getErrorId().equals(ServiceErrorCode.ERROR4013.errorCode)&&type==1){
+                page=messageMapper.getAgentMessage(new Page<>(pageNo, pageSize), type,ThreadLocalUserData.getAgent().getDefaultAgentId());
+            }
+        }catch (Exception e){
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1001);
+        }
+        return page;
     }
 
     @Override
