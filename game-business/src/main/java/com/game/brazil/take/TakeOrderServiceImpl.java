@@ -220,23 +220,25 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         if (totalWithdraw.compareTo(brazilPlayerVipInfo.getWithdrawMaxAmount()) > 0) {
             throw new ServiceBaseException("O valor acumulado da retirada excede " + brazilPlayerVipInfo.getWithdrawMaxAmount());
         }
-        //当日提现次数判断
-        QueryWithdrawStaticPlayerDto staticPlayerDto = brazilTranscationLogInfoMapper.queryWithdrawStaticPlayerInfo(
-                playerInfo.getId(), TimeUtils.getNowTime()
-        );
+
         //博主不效验提现次数
-        if (staticPlayerDto != null && (ObjectUtils.isEmpty(playerInfo) || playerInfo.getPlayerRole() == null || playerInfo.getPlayerRole() != 3)) {
-            if (staticPlayerDto.getWithdrawNum() != null && staticPlayerDto.getWithdrawNum() >= brazilPlayerVipInfo.getWithdrawNum()) {
-                throw new ServiceBaseException(String.format("%s retiradas foram feitas hoje", brazilPlayerVipInfo.getWithdrawNum()));
-            }
-            if (staticPlayerDto.getWithdrawAmountToday() != null) {
-                BigDecimal totalWithdrawAmount = staticPlayerDto.getWithdrawAmountToday().add(takeWithdrawalOrderInDto.getTake_money());
-                if (totalWithdrawAmount.compareTo(brazilPlayerVipInfo.getWithdrawMaxAmountDay()) == 1) {
-                    throw new ServiceBaseException("O valor total da retirada hoje ultrapassa " + brazilPlayerVipInfo.getWithdrawMaxAmountDay());
+        if(playerInfo.getPlayerRole() == null || playerInfo.getPlayerRole() != 3){
+            //当日提现次数判断
+            QueryWithdrawStaticPlayerDto staticPlayerDto = brazilTranscationLogInfoMapper.queryWithdrawStaticPlayerInfo(
+                    playerInfo.getId(), TimeUtils.getNowTime()
+            );
+            if (staticPlayerDto != null) {
+                if (staticPlayerDto.getWithdrawNum() != null && staticPlayerDto.getWithdrawNum() >= brazilPlayerVipInfo.getWithdrawNum()) {
+                    throw new ServiceBaseException(String.format("%s retiradas foram feitas hoje", brazilPlayerVipInfo.getWithdrawNum()));
+                }
+                if (staticPlayerDto.getWithdrawAmountToday() != null) {
+                    BigDecimal totalWithdrawAmount = staticPlayerDto.getWithdrawAmountToday().add(takeWithdrawalOrderInDto.getTake_money());
+                    if (totalWithdrawAmount.compareTo(brazilPlayerVipInfo.getWithdrawMaxAmountDay()) == 1) {
+                        throw new ServiceBaseException("O valor total da retirada hoje ultrapassa " + brazilPlayerVipInfo.getWithdrawMaxAmountDay());
+                    }
                 }
             }
         }
-
         // 校验提现时间是否允许
 //        BrazilPayBankLimitInfo limitInfo = bankInfoService.queryBankLimit(playerInfo.getAgentId(), 1);
 //        LocalTime now = LocalTime.now();
