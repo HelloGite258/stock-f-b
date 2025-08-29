@@ -16,6 +16,7 @@ import com.game.utils.MD5Util;
 import com.game.utils.StringUtils;
 import com.game.utils.TimeQueryUtil;
 import com.game.utils.login.dto.PlayerRedisEntity;
+import org.apache.commons.lang3.ObjectUtils;
 import org.jeecg.modules.brazil.base.utils.TimeUtils;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceOutDto;
@@ -223,7 +224,8 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         QueryWithdrawStaticPlayerDto staticPlayerDto = brazilTranscationLogInfoMapper.queryWithdrawStaticPlayerInfo(
                 playerInfo.getId(), TimeUtils.getNowTime()
         );
-        if (staticPlayerDto != null) {
+        //博主不效验提现次数
+        if (staticPlayerDto != null && (ObjectUtils.isEmpty(playerInfo) || playerInfo.getPlayerRole() == null || playerInfo.getPlayerRole() != 3)) {
             if (staticPlayerDto.getWithdrawNum() != null && staticPlayerDto.getWithdrawNum() >= brazilPlayerVipInfo.getWithdrawNum()) {
                 throw new ServiceBaseException(String.format("%s retiradas foram feitas hoje", brazilPlayerVipInfo.getWithdrawNum()));
             }
