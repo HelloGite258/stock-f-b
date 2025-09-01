@@ -22,6 +22,7 @@ import com.game.err.ServiceBaseException;
 import com.game.utils.*;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.ObjectUtils;
 import org.jeecg.modules.brazil.base.utils.TimeUtils;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.entity.brazil.*;
@@ -484,7 +485,8 @@ public class UserLeverServiceImpl implements UserLeverService {
         //必填邀请码开启
         if (agentGameDomainName.getMustInviteStatus() != null && agentGameDomainName.getMustInviteStatus()) {
             //如果都为空  进行判断
-            if ((dto.getFather1() == null || dto.getFather1() == 0) && dto.getWorkerId() == null && org.apache.commons.lang3.StringUtils.isBlank(dto.getInviteCode())) {
+            if ((dto.getFather1() == null || dto.getFather1() == 0) && dto.getWorkerId() == null
+                    && org.apache.commons.lang3.StringUtils.isBlank(dto.getInviteCode())) {
                 //3个邀请码同时判断缓存中 是否存在
                 if (cacheParentId == null && cacheAgentId == null && cacheWorkerId == null) {
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1111);
@@ -492,19 +494,29 @@ public class UserLeverServiceImpl implements UserLeverService {
             }
 
         }
+
         //设置玩家邀请码
-        if (cacheParentId != null && (dto.getFather1() == null || dto.getFather1() == 0)) {
+        if (org.apache.commons.lang3.StringUtils.isBlank(dto.getInviteCode()) && ObjectUtils.isEmpty(dto.getWorkerId())
+                && cacheParentId != null
+                && (dto.getFather1() == null || dto.getFather1() == 0)) {
             dto.setFather1(cacheParentId);
         }
-        //设置代理邀请码
-        if (org.apache.commons.lang3.StringUtils.isNotBlank(dto.getInviteCode())) {
-            agentId = getAgentId(dto.getInviteCode());
-        } else if (cacheAgentId != null) {
-            agentId = getAgentId(cacheAgentId.toString());
-        }
+
         //设置业务员邀请码
-        if (cacheWorkerId != null && dto.getWorkerId() == null) {
+        if (org.apache.commons.lang3.StringUtils.isBlank(dto.getInviteCode())
+                && (dto.getFather1() == null || dto.getFather1() == 0)
+                && cacheWorkerId != null && dto.getWorkerId() == null) {
             dto.setWorkerId(cacheWorkerId);
+        }
+
+        //设置代理邀请码
+        if((dto.getFather1() == null || dto.getFather1() == 0)
+                && ObjectUtils.isEmpty(dto.getWorkerId())){
+            if (org.apache.commons.lang3.StringUtils.isNotBlank(dto.getInviteCode())) {
+                agentId = getAgentId(dto.getInviteCode());
+            } else if (cacheAgentId != null) {
+                agentId = getAgentId(cacheAgentId.toString());
+            }
         }
         //代理账号状态校验
         PlayerLoginUtils.verifyAgentStatus(agentInfo);
@@ -565,11 +577,6 @@ public class UserLeverServiceImpl implements UserLeverService {
         playerInfoData.setCurrencyCode(agentInfo.getCurrencyCode());
         playerInfoData.setAreaId(agentInfo.getAreaId());
         playerInfoData.setAreaCode(agentInfo.getAreaCode());
-        if (agentId != null) {
-            playerInfoData.setAgentId(agentId);
-        } else {
-            playerInfoData.setAgentId(agentInfo.getDefaultAgentId() == null ? agentInfo.getId() : agentInfo.getDefaultAgentId());
-        }
         playerInfoData.setSiteId(agentInfo.getSiteId());
         playerInfoData.setRegisterIp(ThreadLocalUserData.getUserIp());
         playerInfoData.setLastLoginIp(ThreadLocalUserData.getUserIp());
@@ -612,6 +619,10 @@ public class UserLeverServiceImpl implements UserLeverService {
                 playerInfoData.setWorkerId(worker.getId());
                 playerInfoData.setAgentId(worker.getAgentId());
             }
+        } else if (agentId != null) {
+            playerInfoData.setAgentId(agentId);
+        } else {
+            playerInfoData.setAgentId(agentInfo.getDefaultAgentId() == null ? agentInfo.getId() : agentInfo.getDefaultAgentId());
         }
         //代理掉链接 判断
         JSONObject agentConfig = baseConfig.getJSONObject("agentConfig");
