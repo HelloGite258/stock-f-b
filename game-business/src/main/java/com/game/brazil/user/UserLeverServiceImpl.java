@@ -848,6 +848,7 @@ public class UserLeverServiceImpl implements UserLeverService {
                 data.setPlayerId(playerId);
                 data.setWithdrawDisabledStatus(false);
                 data.setChildDepositHidden(parentInfo.getChildDepositHidden());
+                data.setChildDepositHiddenForever(parentInfo.getChildDepositHiddenForever());
                 data.setChildDepositLevel(parentInfo.getChildDepositLevel());
                 brazilPlayerAffiliateInfoMapper.insert(data);
             }
