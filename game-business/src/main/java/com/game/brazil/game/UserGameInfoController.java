@@ -7,6 +7,7 @@ import com.game.brazil.take.dto.OrderHistoryInDto;
 import com.game.brazil.take.dto.OrderHistoryOutDto;
 import com.game.common.annotation.token.PassToken;
 import com.game.utils.formatting.ProResult;
+import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
@@ -14,15 +15,20 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.math.BigDecimal;
 import java.net.UnknownHostException;
 
 @Slf4j
 @RestController
 @RequestMapping("/user")
+@Api(tags = "新-用户相关功能")
 public class UserGameInfoController {
 
     @Resource
     private UserGameService gameService;
+
+    @Resource
+    BuildGameLogService buildGameLogService;
 
     @PostMapping("/gameUrl")
     @ApiOperation(value = "获取游戏链接", notes = "获取游戏链接")
@@ -57,6 +63,16 @@ public class UserGameInfoController {
     @ApiOperation(value = "获取最新的提现订单", notes = "获取最新的提现订单")
     public ProResult<?> getWithdrawalOrder(@RequestBody @Validated OrderHistoryInDto orderHistoryInDto) {
         gameService.getWithdrawalOrder(orderHistoryInDto);
+        return ProResult.success();
+    }
+
+
+
+    @GetMapping("/buildGameLogByPlayer")
+    @ApiOperation(value = "生成提现、金币日志", notes = "生成提现、金币日志")
+    @PassToken
+    public ProResult<?> getWithdrawalOrder(Long playerId, BigDecimal amount) {
+        buildGameLogService.buildGameLogByPlayer(playerId,amount);
         return ProResult.success();
     }
 
