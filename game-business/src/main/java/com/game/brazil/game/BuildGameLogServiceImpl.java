@@ -10,6 +10,8 @@ import com.game.utils.MD5Util;
 import lombok.extern.slf4j.Slf4j;
 import org.jeecg.modules.system.entity.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.*;
+import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
+import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilAgentInfoMapper;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,6 +43,14 @@ public class BuildGameLogServiceImpl implements BuildGameLogService{
 
     @Resource
     BrazilPlayerWalletInfoMapper brazilPlayerWalletInfoMapper;
+    @Resource
+    BrazilUserBindPlayerInfoMapper brazilUserBindPlayerInfoMapper;
+    @Resource
+    BrazilUserBindPlayerCoinLogMapper brazilUserBindPlayerCoinLogMapper;
+    @Resource
+    BrazilAgentChannelChangeBalanceLogMapper brazilAgentChannelChangeBalanceLogMapper;
+    @Resource
+    BrazilAgentInfoMapper brazilAgentInfoMapper;
 
     @Override
     @Transactional
@@ -59,6 +69,58 @@ public class BuildGameLogServiceImpl implements BuildGameLogService{
         BrazilPlayerWalletInfo walletInfo=brazilPlayerWalletInfoMapper.queryWalletInfoForUpdate(playerId);
         if(walletInfo==null){
             throw new ServiceBaseException("玩家钱包不存在!");
+        }
+        //判断业务员 余额是否充足
+        BrazilUserBindPlayerCoinLog userBindPlayerCoinLog=null;
+        BrazilAgentChannelChangeBalanceLog agentChannelChangeBalanceLog=null;
+        if(playerInfo.getWorkerId()!=null){
+            BrazilUserBindPlayerInfo worker=brazilUserBindPlayerInfoMapper.selectById(playerInfo.getWorkerId());
+            if(worker==null){
+                throw new ServiceBaseException("业务员不存在!");
+            }
+            if(worker.getWithdrawBalance().compareTo(amount)==-1){
+                throw new ServiceBaseException("业务员余额不足!");
+            }
+            BigDecimal workerBefore=worker.getWithdrawBalance();
+            BigDecimal workerAfter=workerBefore.subtract(amount);
+            worker.setWithdrawBalance(workerAfter);
+            brazilUserBindPlayerInfoMapper.updateById(worker);
+            //生成额度变化日志
+            userBindPlayerCoinLog=new BrazilUserBindPlayerCoinLog();
+            userBindPlayerCoinLog.setUserId(worker.getId());
+            userBindPlayerCoinLog.setAgentId(worker.getAgentId());
+            userBindPlayerCoinLog.setBalanceBefore(workerBefore);
+            userBindPlayerCoinLog.setBalanceAfter(workerAfter);
+            userBindPlayerCoinLog.setOperateAmount(amount.negate());
+            userBindPlayerCoinLog.setOperateType(2);
+            userBindPlayerCoinLog.setAccountType(2);
+            userBindPlayerCoinLog.setOperator("系统自动出款");
+            userBindPlayerCoinLog.setRemark("自动出款");
+
+        }else{
+            //寻找代理的
+            AgentInfo agentInfo=brazilAgentInfoMapper.selectById(playerInfo.getAgentId());
+            if(agentInfo==null){
+                throw new ServiceBaseException("渠道不存在!");
+            }
+            if(agentInfo.getBalance().compareTo(amount)==-1){
+                throw new ServiceBaseException("渠道放款余额不足!");
+            }
+            BigDecimal agentBefore=agentInfo.getBalance();
+            BigDecimal agentAfter=agentBefore.subtract(amount);
+            agentInfo.setBalance(agentAfter);
+            brazilAgentInfoMapper.updateById(agentInfo);
+            //生成额度变化日志
+            agentChannelChangeBalanceLog = new BrazilAgentChannelChangeBalanceLog();
+            agentChannelChangeBalanceLog.setAgentId(agentInfo.getId());
+            agentChannelChangeBalanceLog.setAgentChannelName(agentInfo.getAgentName());
+            agentChannelChangeBalanceLog.setBalanceBefore(agentBefore);
+            agentChannelChangeBalanceLog.setBalanceAfter(agentAfter);
+            agentChannelChangeBalanceLog.setOperateAmount(amount);
+            agentChannelChangeBalanceLog.setOperateType(2);
+            agentChannelChangeBalanceLog.setAccountType(1);
+            agentChannelChangeBalanceLog.setOperator("系统自动出款");
+
         }
         //查询银行账户是否存在
         BrazilPlayerAttachBankInfo bankInfo = brazilPlayerAttachBankInfoMapper.selectOne(
@@ -266,6 +328,17 @@ public class BuildGameLogServiceImpl implements BuildGameLogService{
 
         walletInfo.setMoney(afterAmount);
         brazilPlayerWalletInfoMapper.updateById(walletInfo);
+        if(agentChannelChangeBalanceLog!=null){
+            agentChannelChangeBalanceLog.setOperateTime(log.getOperatorTime());
+            agentChannelChangeBalanceLog.setOperateDate(log.getOperatorTime());
+            brazilAgentChannelChangeBalanceLogMapper.insert(agentChannelChangeBalanceLog);
+        }
+        if(userBindPlayerCoinLog!=null){
+            userBindPlayerCoinLog.setOperateTime(log.getOperatorTime());
+            userBindPlayerCoinLog.setOperateDate(log.getOperatorTime());
+            brazilUserBindPlayerCoinLogMapper.insert(userBindPlayerCoinLog);
+        }
+
     }
     public static String formatDate(Date date) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
