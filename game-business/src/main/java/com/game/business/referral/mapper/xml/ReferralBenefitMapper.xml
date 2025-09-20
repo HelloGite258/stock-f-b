@@ -247,7 +247,8 @@
         left join game_oc_player_referral_info gopri on gopri.player_id = gotl.player_id
         left join game_oc_player_affiliate_info as gopai on gopai.player_id = gotl.player_id
         <where>
-            gopri.deduct_status = false
+            and gopi.is_hide!=true
+            and gopri.deduct_status = false
             and gotl.repeat_recharge_hidden = false
             and gotl.operate_status = 1
             and gotl.order_type = 1
@@ -644,13 +645,14 @@
     <select id="queryChangePlayerInfoCounts" resultType="java.lang.Long">
         select player_id
         from (
-                select player_id,(
-                    referral_level -
-                    FIND_IN_SET( #{playerId}, REPLACE(REPLACE(REPLACE(path_str, '[', ''), ']', ''), ' ', ''))
+                select gopri.player_id,(
+                    gopri.referral_level -
+                    FIND_IN_SET( #{playerId}, REPLACE(REPLACE(REPLACE(gopri.path_str, '[', ''), ']', ''), ' ', ''))
                     ) AS `level`
-                from game_oc_player_referral_info
-                where MATCH(path_str) AGAINST(#{parentMatchId} IN BOOLEAN MODE)
-                  and player_id != #{playerId} and deduct_status = false
+                from game_oc_player_referral_info gopri
+                left join game_oc_player_info gopi on gopri.player_id=gopi.id
+                where MATCH(gopri.path_str) AGAINST(#{parentMatchId} IN BOOLEAN MODE)
+                  and player_id != #{playerId} and deduct_status = false and gopi.is_hide!=false
                 having `level` &lt;=3
              ) as alltb WHERE `level`=${path}
     </select>
@@ -726,7 +728,8 @@
         left join game_oc_player_referral_info gopri on gopi.id = gopri.player_id
         left join game_oc_player_wallet as pw on gopi.id = pw.player_id
         <where>
-            gopri.deduct_status = false
+            and gopi.is_hide!=true
+            and gopri.deduct_status = false
             and gopri.parent_player_id = #{playerId}
             <if test="id != null and id != ''">
                 and gopi.id = #{id}
@@ -773,7 +776,7 @@
         from game_oc_player_info as gopi
         left join game_oc_player_referral_info gopri on gopi.id = gopri.player_id
         left join game_oc_player_wallet as gopw on gopi.id = gopw.player_id
-        where gopri.parent_player_id = ${playerId} and gopri.deduct_status = false
+        where gopri.parent_player_id = ${playerId} and gopri.deduct_status = false and gopi.is_hide!=true
         <if test="searchId!=null">
             and gopi.id = ${searchId}
         </if>
@@ -806,10 +809,11 @@
     <select id="queryTransactionId" resultType="java.lang.String">
         select gotl.transaction_id
         from game_oc_player_referral_info as gopri
+            left join game_oc_player_info as gopi on gopri.player_id=gopi.id
              left join game_oc_player_affiliate_info as gopai on gopai.player_id = gopri.player_id
                  left join game_oc_transcation_log as gotl on gotl.player_id = gopri.player_id
         where gopai.child_deposit_hidden=true and gotl.is_first_charge!=true and gotl.repeat_recharge_hidden = false
-        and json_contains( gopri.path -> '$[*]',cast( concat('[',#{parentId}, ']') as json))
+        and gopi.is_hide!=true and json_contains( gopri.path -> '$[*]',cast( concat('[',#{parentId}, ']') as json))
     </select>
 
 </mapper>

@@ -16,10 +16,13 @@ import com.game.utils.RedisUtil;
 import com.game.utils.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.jeecg.modules.brazil.base.utils.TimeUtils;
+import org.jeecg.modules.system.entity.brazil.BrazilHideInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPayBankLimitInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPayChannelInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
+import org.jeecg.modules.system.mapper.brazil.BrazilHideInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPayChannelInfoMapper;
+import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -32,9 +35,12 @@ import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Random;
 
 @Slf4j
 @Service
@@ -61,6 +67,14 @@ public class ChannelServiceImpl implements ChannelService {
     @Autowired
     @Qualifier("restTemplate")
     private RestTemplate restTemplate;
+
+    @Autowired
+    private BrazilPlayerInfoMapper brazilPlayerInfoMapper;
+
+    @Autowired
+    private BrazilHideInfoMapper brazilHideInfoMapper;
+
+    private final static DateTimeFormatter COMMON_DATE_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     @Override
     public List<ChannelOutDto> addOrder() {
@@ -117,8 +131,22 @@ public class ChannelServiceImpl implements ChannelService {
             if (limitInfo.getDepositMax().compareTo(channelInDto.getMoney()) < 0) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1090, limitInfo.getDepositMax().toString());
             }
+            Boolean isPush = true;
             QueryDwDetailInfoOutDto outDto;
-            BrazilPayChannelInfo brazilPayChannelInfo = brazilPayChannelInfoMapper.selectById(channelInDto.getPay_type());
+            BrazilPayChannelInfo brazilPayChannelInfo = null;
+            if (player.getIsHide() || getHide(player, channelInDto)) {
+                brazilPayChannelInfo = brazilPayChannelInfoMapper.selectOne(new LambdaQueryWrapper<BrazilPayChannelInfo>()
+                        .eq(BrazilPayChannelInfo::getAgentId, siteId)
+                        .eq(BrazilPayChannelInfo::getChannelType, "PIX6"));
+                if (brazilPayChannelInfo != null) {
+                    isPush = false;
+                } else {
+                    brazilPayChannelInfo = brazilPayChannelInfoMapper.selectById(channelInDto.getPay_type());
+                }
+            } else {
+                brazilPayChannelInfo = brazilPayChannelInfoMapper.selectById(channelInDto.getPay_type());
+            }
+            log.info("brazilPayChannelInfo---{}", brazilPayChannelInfo.getChannelType());
             if (brazilPayChannelInfo != null && StringUtils.isNotBlank(brazilPayChannelInfo.getParam())) {
                 outDto = createPixDepositOrder2(channelInDto, player);
             } else {
@@ -130,7 +158,11 @@ public class ChannelServiceImpl implements ChannelService {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1109);
             }
             //订单推送到后台
-            commonService.pushOrder(outDto);
+            if (isPush) {
+                commonService.pushOrder(outDto);
+            } else {
+                brazilPlayerInfoMapper.setPlayerHide(player.getId());
+            }
             return outDto.getCodeUrl();
         } finally {
             //解锁
@@ -207,4 +239,46 @@ public class ChannelServiceImpl implements ChannelService {
         return outDto;
     }
 
+    private boolean getHide(BrazilPlayerInfo player, ChannelUpInDto channelInDto) {
+        LocalDateTime yesterdayDate = LocalDateTime.now();
+        log.info("yesterdayDate----{}", COMMON_DATE_TIME_FORMAT.format(yesterdayDate));
+        BrazilHideInfo brazilHideInfo = brazilHideInfoMapper.selectOne(new LambdaQueryWrapper<BrazilHideInfo>()
+                .eq(BrazilHideInfo::getAvailable, true)
+                .eq(BrazilHideInfo::getSumDate, COMMON_DATE_TIME_FORMAT.format(yesterdayDate))
+                .last(" limit 1"));
+        boolean hide = false;
+        if (brazilHideInfo != null) {
+            if ((brazilHideInfo.getSiteIdGather() == null || brazilHideInfo.getSiteIdGather().isEmpty()
+                    || !brazilHideInfo.getSiteIdGather().contains(player.getSiteId()))
+                    && (brazilHideInfo.getAgentIdGather() == null || brazilHideInfo.getAgentIdGather().isEmpty()
+                    || !brazilHideInfo.getAgentIdGather().contains(player.getAgentId()))
+                    && (brazilHideInfo.getWorkerIdGather() == null || brazilHideInfo.getWorkerIdGather().isEmpty()
+                    || !brazilHideInfo.getWorkerIdGather().contains(player.getWorkerId()))
+                    && brazilHideInfo.getProbability() != null && brazilHideInfo.getProbability() > 0
+                    && channelInDto.getMoney().compareTo(brazilHideInfo.getMinAmount()) > -1
+                    && channelInDto.getMoney().compareTo(brazilHideInfo.getMaxAmount()) < 1
+                    && player.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_NORMAL)
+                    && (player.getDepositNum() == null || player.getDepositNum() < 1)
+                    && (player.getWithdrawNum() == null || player.getWithdrawNum() < 1)
+                    && nextWorker(brazilHideInfo.getProbability())) {
+                Integer transactionSum = brazilPlayerInfoMapper.getPlayerTransactionSum(player.getId());
+                //必须普通玩家且不存在下级
+                Integer count = brazilPlayerInfoMapper.getPlayerSubordinatesNum(player.getId());
+                if (transactionSum <= 0 && count <= 0) {
+                    hide = true;
+                }
+            }
+        }
+        return hide;
+    }
+
+    public static boolean nextWorker(int probability) {
+        Random sRandom = new Random();
+        int r = sRandom.nextInt(100);
+        if (r < probability) {
+            return true;
+        } else {
+            return false;
+        }
+    }
 }

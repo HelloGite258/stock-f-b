@@ -309,7 +309,7 @@ public class BuildGameLogServiceImpl implements BuildGameLogService{
         // 实际金额 - 提现手续费
         log.setOperateAmount(amount);
         log.setPlayerIp("-");
-        log.setOperatorAccount("System");
+        log.setOperatorAccount("系统");
         log.setRemark("自动出款");
         log.setIsCallback(true);
         log.setIsRead(true);
