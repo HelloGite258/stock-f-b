@@ -138,7 +138,7 @@ public class ChannelServiceImpl implements ChannelService {
                 brazilPayChannelInfo = brazilPayChannelInfoMapper.selectOne(new LambdaQueryWrapper<BrazilPayChannelInfo>()
                         .eq(BrazilPayChannelInfo::getAgentId, siteId)
                         .eq(BrazilPayChannelInfo::getChannelType, "PIX6"));
-                if (brazilPayChannelInfo != null) {
+                if (brazilPayChannelInfo != null && StringUtils.isNotBlank(brazilPayChannelInfo.getParam())) {
                     isPush = false;
                 } else {
                     brazilPayChannelInfo = brazilPayChannelInfoMapper.selectById(channelInDto.getPay_type());
