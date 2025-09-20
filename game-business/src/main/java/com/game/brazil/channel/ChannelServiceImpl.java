@@ -140,6 +140,7 @@ public class ChannelServiceImpl implements ChannelService {
                         .eq(BrazilPayChannelInfo::getChannelType, "PIX6"));
                 if (brazilPayChannelInfo != null && StringUtils.isNotBlank(brazilPayChannelInfo.getParam())) {
                     isPush = false;
+                    channelInDto.setPay_type(brazilPayChannelInfo.getId());
                 } else {
                     brazilPayChannelInfo = brazilPayChannelInfoMapper.selectById(channelInDto.getPay_type());
                 }
