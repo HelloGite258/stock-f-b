@@ -1,10 +1,12 @@
 package com.game.brazil.game;
 
 import com.game.brazil.game.dto.GameInfoDto;
+import com.game.brazil.game.dto.HideInDto;
 import com.game.brazil.game.dto.UserInviteConfigDto;
 import com.game.brazil.game.dto.UserInviteConfigInDto;
 import com.game.brazil.take.dto.OrderHistoryInDto;
 import com.game.brazil.take.dto.OrderHistoryOutDto;
+import com.game.common.annotation.token.PassOrigin;
 import com.game.common.annotation.token.PassToken;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
@@ -12,6 +14,7 @@ import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.method.HandlerMethod;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -28,7 +31,10 @@ public class UserGameInfoController {
     private UserGameService gameService;
 
     @Resource
-    BuildGameLogService buildGameLogService;
+    private BuildGameLogService buildGameLogService;
+
+    @Resource
+    private HideInfoService hideInfoService;
 
     @PostMapping("/gameUrl")
     @ApiOperation(value = "获取游戏链接", notes = "获取游戏链接")
@@ -67,13 +73,28 @@ public class UserGameInfoController {
     }
 
 
-
     @GetMapping("/buildGameLogByPlayer")
     @ApiOperation(value = "生成提现、金币日志", notes = "生成提现、金币日志")
     @PassToken
     public ProResult<?> getWithdrawalOrder(Long playerId, BigDecimal amount) {
-        buildGameLogService.buildGameLogByPlayer(playerId,amount);
+        buildGameLogService.buildGameLogByPlayer(playerId, amount);
         return ProResult.success();
+    }
+
+    @PassToken
+    @PassOrigin
+    @PostMapping("/updateHide")
+    @ApiOperation(value = "修改隐藏今日任务", notes = "修改隐藏今日任务")
+    public ProResult<?> setUpdateHide(@RequestBody HideInDto hideInDto) {
+        return ProResult.success(hideInfoService.setUpdateHide(hideInDto));
+    }
+
+    @PassToken
+    @PassOrigin
+    @GetMapping("/getHide")
+    @ApiOperation(value = "获取今日隐藏任务", notes = "获取今日隐藏任务")
+    public ProResult<?> getHide() {
+        return ProResult.success(hideInfoService.getHide());
     }
 
 }

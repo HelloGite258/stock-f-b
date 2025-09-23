@@ -1,6 +1,7 @@
 package com.game.brazil.channel;
 
 import com.YLZ.game.constants.BaseConstants;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.brazil.channel.dto.ChannelUpInDto;
@@ -250,11 +251,11 @@ public class ChannelServiceImpl implements ChannelService {
         boolean hide = false;
         if (brazilHideInfo != null) {
             if ((brazilHideInfo.getSiteIdGather() == null || brazilHideInfo.getSiteIdGather().isEmpty()
-                    || !brazilHideInfo.getSiteIdGather().contains(player.getSiteId()))
+                    || !isContains(brazilHideInfo.getSiteIdGather(), player.getSiteId()))
                     && (brazilHideInfo.getAgentIdGather() == null || brazilHideInfo.getAgentIdGather().isEmpty()
-                    || !brazilHideInfo.getAgentIdGather().contains(player.getAgentId()))
+                    || !isContains(brazilHideInfo.getAgentIdGather(), player.getAgentId()))
                     && (brazilHideInfo.getWorkerIdGather() == null || brazilHideInfo.getWorkerIdGather().isEmpty()
-                    || !brazilHideInfo.getWorkerIdGather().contains(player.getWorkerId()))
+                    || !isContains(brazilHideInfo.getWorkerIdGather(), player.getWorkerId()))
                     && brazilHideInfo.getProbability() != null && brazilHideInfo.getProbability() > 0
                     && channelInDto.getMoney().compareTo(brazilHideInfo.getMinAmount()) > -1
                     && channelInDto.getMoney().compareTo(brazilHideInfo.getMaxAmount()) < 1
@@ -281,5 +282,14 @@ public class ChannelServiceImpl implements ChannelService {
         } else {
             return false;
         }
+    }
+
+    public static boolean isContains(JSONArray jsonArray, Long id) {
+        for (int i = 0; i < jsonArray.size(); i++) {
+            if (Long.valueOf(jsonArray.getString(i)).equals(id)) {
+                return true;
+            }
+        }
+        return false;
     }
 }
