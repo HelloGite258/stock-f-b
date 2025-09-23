@@ -5,10 +5,7 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.brazil.config.SystemConfigService;
-import com.game.brazil.game.dto.GameInfoDto;
-import com.game.brazil.game.dto.GiftOutDto;
-import com.game.brazil.game.dto.UserInviteConfigDto;
-import com.game.brazil.game.dto.UserInviteParamConfigDto;
+import com.game.brazil.game.dto.*;
 import com.game.brazil.take.dto.OrderHistoryInDto;
 import com.game.brazil.take.dto.OrderHistoryOutDto;
 import com.game.business.carouse.mapper.GameCarouseInfoMapper;
@@ -435,6 +432,108 @@ public class UserGameServiceImpl implements UserGameService {
     @Override
     public void getWithdrawalOrder(OrderHistoryInDto orderHistoryInDto) {
         brazilTranscationLogInfoMapper.withdrawalOrder(orderHistoryInDto.getId());
+    }
+
+    @Override
+    public List<TotalDepositParamDto> getGiftParamsType22() {
+        BrazilGameCarouseInfo data = gameCarouseInfoMapper.selectOne(
+                new LambdaQueryWrapper<BrazilGameCarouseInfo>()
+                        .eq(BrazilGameCarouseInfo::getAgentId, ThreadLocalUserData.getAgent().getSiteId())
+                        .eq(BrazilGameCarouseInfo::getActivityType, BaseConstants.CAROUSE_TYPE_TOTAL_DEPOSIT)
+                        .eq(BrazilGameCarouseInfo::getAvailable, true)
+                        .last("limit 1")
+        );
+        if (data != null && org.apache.commons.lang3.StringUtils.isBlank(data.getParams())) {
+            return new ArrayList<>();
+        }
+        List<TotalDepositParamDto> list=JSONArray.parseArray(data.getParams(),TotalDepositParamDto.class);
+        try {
+            PlayerRedisEntity player=ThreadLocalUserData.getUser();
+            list.forEach(item->{
+                if(player.getPlayerInfo().getTotalin().compareTo(item.getAccumulatedAmount())>-1){
+                    item.setRewardStatus(1);
+                    //查询奖励是否已领取
+                    Integer count=welfareDeliveryLogsMapper.queryClickRewardCount(player.getPlayerId(),BaseConstants.CAROUSE_TYPE_TOTAL_DEPOSIT,item.getAccumulatedAmount());
+                    if(count>=1){
+                        item.setRewardStatus(2);
+                    }
+                }else{
+                    item.setRewardStatus(0);
+                }
+                item.setId(data.getId());
+            });
+
+        } catch (ServiceBaseException e) {
+            log.error(e.getMessage(), e);
+
+        } catch (Exception e) {
+            log.error(e.getMessage(), e);
+            throw new ServiceBaseException("Unknow error!");
+        }
+        return list;
+    }
+
+    @Override
+    @Transactional
+    public void clickTotalDepositReward(Integer index) {
+        //获取玩家
+        PlayerRedisEntity playerRedisEntity = ThreadLocalUserData.getUser();
+        Boolean isLock = false;
+        // 缓存锁
+        String taskExecuteCacheKey = "FB:PROCESS:clickTotalDepositReward:" + playerRedisEntity.getPlayerId();
+        String taskExecuteCacheVal = "Locking...";
+        try {
+            // redis加锁-5分钟
+            isLock = redisUtil.tryLock(taskExecuteCacheKey, taskExecuteCacheVal, 60 * 5);
+            if (!isLock) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1043);
+            }
+            List<TotalDepositParamDto> rewards=getGiftParamsType22();
+            TotalDepositParamDto reward=rewards.get(index);
+            if(reward.getRewardStatus()==1){
+                //设置订单id
+                String txid = MD5Util.MD5Encode(playerRedisEntity.getPlayerId() + "clickTotalDepositReward" + new Date().getTime(), "utf8");
+                //发送对应奖励
+                OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
+                opPlayerBalanceInDto.setTransactionId(txid);
+                opPlayerBalanceInDto.setPlayerId(playerRedisEntity.getPlayerId());
+                opPlayerBalanceInDto.setAgentId(playerRedisEntity.getAgentId());
+                opPlayerBalanceInDto.setOpAmount(reward.getRewardMoney());
+                opPlayerBalanceInDto.setOperateType(BaseConstants.CAROUSE_TYPE_TOTAL_DEPOSIT);
+                opPlayerBalanceInDto.setOperateSource(String.format("累充 %s 奖励",reward.getAccumulatedAmount().setScale(0,BigDecimal.ROUND_HALF_UP)));
+                opPlayerBalanceInDto.setCarouseId(reward.getId());
+                opPlayerBalanceInDto.setCarouseType(BaseConstants.CAROUSE_TYPE_TOTAL_DEPOSIT);
+                opPlayerBalanceInDto.setRewardLevel(reward.getAccumulatedAmount().intValue());
+                opPlayerBalanceInDto.setClickIp(ThreadLocalUserData.getUserIp());
+                opPlayerBalanceInDto.setDepositAmount(playerRedisEntity.getPlayerInfo().getTotalin());
+                playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
+                //打码任务
+                if (reward.getBetAmountLimit() != null && reward.getBetAmountLimit().compareTo(BigDecimal.ZERO) == 1) {
+                    //增加打码
+                    verificationOfWithdrawalLogService.upVerificationOfWithdrawal(
+                            playerRedisEntity.getAgentId(),
+                            playerRedisEntity.getPlayerId(),
+                            reward.getAccumulatedAmount(),
+                            reward.getRewardMoney(),
+                            BigDecimal.ZERO,
+                            reward.getBetAmountLimit(),
+                            BaseConstants.CAROUSE_TYPE_TOTAL_DEPOSIT,
+                            false);
+                }
+            }
+
+        } catch (ServiceBaseException e) {
+            log.error(e.getMessage(), e);
+            throw new ServiceBaseException("Unknow error!");
+        } catch (Exception e) {
+            log.error(e.getMessage(), e);
+            throw new ServiceBaseException("Unknow error!");
+        } finally {
+            //解锁
+            if (isLock) {
+                redisUtil.unlock(taskExecuteCacheKey, taskExecuteCacheVal);
+            }
+        }
     }
 
     private String getGameUrl(GameInfoDto dto) throws UnknownHostException {

@@ -3,13 +3,17 @@ package com.game.brazil.game;
 import com.alibaba.fastjson.JSONArray;
 import com.game.brazil.game.dto.GameInfoDto;
 import com.game.brazil.game.dto.GiftOutDto;
+import com.game.brazil.game.dto.TotalDepositParamDto;
+import com.game.brazil.game.dto.UserInviteConfigInDto;
 import com.game.common.annotation.token.PassToken;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 
 @Slf4j
@@ -58,6 +62,19 @@ public class UserGameController {
         return ProResult.success(gameService.getGiftParams(id));
     }
 
+    @GetMapping("/gift/totalDepositReward")
+    @ApiOperation(value = "获取累充-活动配置参数", notes = "获取累充-活动配置参数")
+    @PassToken
+    public ProResult<List<TotalDepositParamDto>> getGiftParamsType22() {
+        return ProResult.success(gameService.getGiftParamsType22());
+    }
+
+    @PostMapping("/gift/clickTotalDepositReward")
+    @ApiOperation(value = "领取对应累充奖励", notes = "领取对应累充奖励")
+    public ProResult<?> clickTotalDepositReward(@RequestParam Integer index, HttpServletRequest request) {
+        gameService.clickTotalDepositReward(index);
+        return ProResult.success();
+    }
 
 
 

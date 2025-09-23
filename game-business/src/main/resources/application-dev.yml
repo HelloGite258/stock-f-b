@@ -1,11 +1,11 @@
 spring:
   datasource:
-#    username: root
-#    password: 123456
-#    url: jdbc:mysql://127.0.0.1:3306/brazil_office2?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=Asia/Jakarta
     username: root
-    password: JPeSmfDhXaxrZFKaGxrGXfeHtHwJ5rVu
-    url: jdbc:mysql://54.94.20.144:3366/brazil_office?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=Asia/Jakarta
+    password: 123456
+    url: jdbc:mysql://127.0.0.1:3306/brazil_office2?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=Asia/Jakarta
+#    username: root
+#    password: JPeSmfDhXaxrZFKaGxrGXfeHtHwJ5rVu
+#    url: jdbc:mysql://54.94.20.144:3366/brazil_office?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=Asia/Jakarta
     driver-class-name: com.mysql.cj.jdbc.Driver
   redis:
     database: 1

@@ -9,6 +9,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Mapper
@@ -35,5 +36,14 @@ public interface WelfareDeliveryLogsMapper extends BaseMapper<BrazilWelfareDeliv
      * @return
      */
     List<Long> queryInviteWelfareStatusList(Long playerId,Integer welfareType,Integer status);
+
+    /**
+     * 查询是否领取过该活动奖励
+     * @param playerId
+     * @param welfareType
+     * @param amount
+     * @return
+     */
+    Integer queryClickRewardCount(Long playerId, Integer welfareType, BigDecimal amount);
 
 }

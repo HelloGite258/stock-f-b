@@ -3,6 +3,7 @@ package com.game.brazil.game;
 import com.alibaba.fastjson.JSONArray;
 import com.game.brazil.game.dto.GameInfoDto;
 import com.game.brazil.game.dto.GiftOutDto;
+import com.game.brazil.game.dto.TotalDepositParamDto;
 import com.game.brazil.game.dto.UserInviteConfigDto;
 import com.game.brazil.take.dto.OrderHistoryInDto;
 import com.game.brazil.take.dto.OrderHistoryOutDto;
@@ -48,4 +49,15 @@ public interface UserGameService {
     OrderHistoryOutDto getWithdrawalOrder();
 
     void getWithdrawalOrder(OrderHistoryInDto orderHistoryInDto);
+
+    /**
+     * 获取累充活动配置
+     * @return
+     */
+    List<TotalDepositParamDto> getGiftParamsType22();
+    /**
+     * 领取累充活动奖励
+     * @return
+     */
+    void clickTotalDepositReward(Integer index);
 }

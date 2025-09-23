@@ -105,8 +105,8 @@ public class GameCarouseInfoServiceImpl implements GameCarouseInfoService {
             dto.setAgentId(agentId);
             dto.setOpAmount(rewardAmount);
             dto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_TYPE_REGISTER_REWARD);
-            dto.setOperateSource("Register reward");
-            dto.setOperator("Register reward");
+            dto.setOperateSource("注册赠送彩金");
+            dto.setOperator("注册赠送彩金");
             dto.setCarouseId(carouseInfo.getId());
             dto.setCarouseType(BaseConstants.CAROUSE_TYPE_REGISTER_REWARD);
             dto.setClickIp(ip);
@@ -114,10 +114,12 @@ public class GameCarouseInfoServiceImpl implements GameCarouseInfoService {
         }
         //添加打码任务
         if(withdrawLimitOdd.compareTo(BigDecimal.ZERO)==1){
+            //BigDecimal operateAmount = rewardAmount.multiply(withdrawLimitOdd);
             //增加打码
             verificationOfWithdrawalLogService.upVerificationOfWithdrawal(
                     agentId,
                     brazilPlayerWalletInfo.getPlayerId(),
+                    BigDecimal.ZERO,
                     rewardAmount,
                     BigDecimal.ZERO,
                     withdrawLimitOdd,
