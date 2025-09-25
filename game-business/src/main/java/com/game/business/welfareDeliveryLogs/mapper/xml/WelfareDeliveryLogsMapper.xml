@@ -31,6 +31,12 @@
         WHERE player_id = ${playerId} and welfare_type=${welfareType} and `status`=1
     </select>
 
+    <select id="queryInviteBaoxiangList" resultType="org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity">
+        SELECT *
+        FROM game_oc_welfare_distribution_log wdl
+        WHERE player_id = ${playerId} and welfare_type=${welfareType}
+    </select>
+
     <select id="queryInviteWelfareStatusList" resultType="java.lang.Long">
         select id
         from game_oc_welfare_distribution_log

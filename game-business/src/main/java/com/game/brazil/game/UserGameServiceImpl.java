@@ -44,6 +44,8 @@ import java.math.BigDecimal;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 
 import static com.YLZ.game.constants.GameConstants.*;
@@ -251,7 +253,7 @@ public class UserGameServiceImpl implements UserGameService {
                     fCount = brazilPlayerReferralInfoMapper.queryBaoxiangFinishChildCount(needDeposit, needBet, playerRedisEntity.getPlayerId());
 
                     //查询已领取的数量
-                    invites = welfareDeliveryLogsMapper.queryInviteWelfareList(
+                    invites = welfareDeliveryLogsMapper.queryInviteBaoxiangList(
                             playerRedisEntity.getPlayerId(),
                             BaseConstants.CAROUSE_TYPE_INVITE
                     );
@@ -306,6 +308,24 @@ public class UserGameServiceImpl implements UserGameService {
                     if (datum.getOpen() == 1) {//领取奖励
                         //设置订单id
                         String txid = MD5Util.MD5Encode(playerRedisEntity.getPlayerId() + "getbaoxiangreward" + new Date().getTime(), "utf8");
+                        //修改为审核发放
+                        BrazilWelfareDeliveryLogsEntity deliveryLog=new BrazilWelfareDeliveryLogsEntity();
+                        deliveryLog.setPlayerId(playerRedisEntity.getPlayerId());
+                        deliveryLog.setAgentId(playerRedisEntity.getAgentId());
+                        deliveryLog.setWelfareType(BaseConstants.CAROUSE_TYPE_INVITE);
+                        deliveryLog.setOperateAmount(datum.getPrize());
+                        deliveryLog.setStatisticalDate(LocalDate.now());
+                        deliveryLog.setStatisticalTime(LocalDateTime.now());
+                        deliveryLog.setClickTime(LocalDateTime.now());
+                        deliveryLog.setStatus(0);
+                        deliveryLog.setTxid(txid);
+                        deliveryLog.setRewardLevel(datum.getNum());
+                        deliveryLog.setClickIp(ThreadLocalUserData.getUserIp());
+                        deliveryLog.setDeviceId(null);
+                        deliveryLog.setTotalDepositAmount(playerRedisEntity.getPlayerInfo().getTotalin());
+                        deliveryLog.setOrderStatus(false);
+                        welfareDeliveryLogsMapper.insert(deliveryLog);
+                        /*
                         //发送对应奖励
                         OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
                         opPlayerBalanceInDto.setTransactionId(txid);
@@ -331,7 +351,7 @@ public class UserGameServiceImpl implements UserGameService {
                                     datum.getDm(),
                                     BaseConstants.CAROUSE_TYPE_INVITE,
                                     false);
-                        }
+                        }*/
                     }
                 }
             }

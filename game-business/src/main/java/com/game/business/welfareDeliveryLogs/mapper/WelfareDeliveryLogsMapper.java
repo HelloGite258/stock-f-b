@@ -28,6 +28,11 @@ public interface WelfareDeliveryLogsMapper extends BaseMapper<BrazilWelfareDeliv
     List<BrazilWelfareDeliveryLogsEntity> queryInviteWelfareList(Long playerId,Integer welfareType);
 
 
+
+    List<BrazilWelfareDeliveryLogsEntity> queryInviteBaoxiangList(Long playerId,Integer welfareType);
+
+
+
     /**
      * 查询玩家指定活动的未领取记录list
      * @param playerId
