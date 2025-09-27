@@ -6,6 +6,7 @@ import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 
 
@@ -24,8 +25,8 @@ public class UserSonController {
 
     @GetMapping("/userSon/reward")
     @ApiOperation(value = "代理佣金领取", notes = "代理佣金领取")
-    public ProResult<?> getUserSonReward() {
-        userSonService.getAgentReward();
+    public ProResult<?> getUserSonReward(HttpServletRequest request) {
+        userSonService.getAgentReward(request);
         return ProResult.success();
     }
 

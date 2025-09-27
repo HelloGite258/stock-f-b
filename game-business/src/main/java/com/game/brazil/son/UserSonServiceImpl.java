@@ -1,6 +1,9 @@
 package com.game.brazil.son;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.game.brazil.game.UserGameService;
+import com.game.brazil.game.dto.UserInviteConfigDto;
+import com.game.brazil.game.dto.UserInviteParamConfigDto;
 import com.game.brazil.son.dto.*;
 import com.game.business.referral.dto.*;
 import com.game.business.referral.mapper.ReferralBenefitMapper;
@@ -21,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
@@ -42,6 +46,9 @@ public class UserSonServiceImpl implements UserSonService {
     BrazilPlayerWalletInfoService brazilPlayerWalletInfoService;
     @Resource
     BrazilPlayerReferralInfoMapper brazilPlayerReferralInfoMapper;
+
+    @Resource
+    UserGameService userGameService;
 
     @Override
     public UserSonOutDto getUserSon() {
@@ -82,6 +89,15 @@ public class UserSonServiceImpl implements UserSonService {
             userSonOutDto.setCommission2(BigDecimal.ZERO);
         }
         BigDecimal reward = brazilWelfareDeliveryLogsMapper.queryTotalAgentRewardAmount(ThreadLocalUserData.getUser().getAgentId(), ThreadLocalUserData.getUser().getPlayerId());
+        reward=reward==null?BigDecimal.ZERO:reward;
+        //获取宝箱的待领取奖励
+        UserInviteConfigDto inviteConfigDto=userGameService.getInvite();
+        for (UserInviteParamConfigDto datum : inviteConfigDto.getData()) {
+            if(datum.getOpen()==1){
+                reward=reward.add(datum.getPrize());
+            }
+        }
+
         userSonOutDto.setNo_get_reward(reward == null ? BigDecimal.ZERO : reward);
 
         return userSonOutDto;
@@ -160,7 +176,7 @@ public class UserSonServiceImpl implements UserSonService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void getAgentReward() {
+    public void getAgentReward(HttpServletRequest request) {
         PlayerRedisEntity playerRedisEntity = ThreadLocalUserData.getUser();
         String taskExecuteCacheKey = "FB:PROCESS:AgentReward:" + playerRedisEntity.getPlayerId();
         String taskExecuteCacheVal = "Locking...";
@@ -223,6 +239,14 @@ public class UserSonServiceImpl implements UserSonService {
                 });
 
             }
+            //获取宝箱的待领取奖励
+            UserInviteConfigDto inviteConfigDto=userGameService.getInvite();
+            for (UserInviteParamConfigDto datum : inviteConfigDto.getData()) {
+                if(datum.getOpen()==1){
+                    userGameService.getInvite(datum.getId(),request);
+                }
+            }
+
         } catch (ServiceBaseException e) {
             throw new ServiceBaseException(e.getMessage());
         } catch (Exception e) {
