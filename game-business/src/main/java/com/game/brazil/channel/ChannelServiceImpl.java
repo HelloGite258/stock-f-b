@@ -297,48 +297,20 @@ public class ChannelServiceImpl implements ChannelService {
 
     private boolean getBrazilDeductConfig(Long playerId, Long agentId, Long agentWorkerId) {
         try {
-            //渠道偷人开启
-            BrazilDeductConfig agentDeductConfig = brazilDeductConfigMapper.selectOne(
-                    new LambdaQueryWrapper<BrazilDeductConfig>()
-                            .eq(BrazilDeductConfig::getAgentId, agentId)
-                            .isNull(BrazilDeductConfig::getPlayerId)
-                            .isNull(BrazilDeductConfig::getAgentWorkerId)
-                            .last(" limit 1 "));
-
-            if (agentDeductConfig != null && agentDeductConfig.getModelType() != 0 && (agentDeductConfig.getRegisterConfig() != 0 || agentDeductConfig.getDepositConfig() != 0)) {
-                return getDeductConfig(agentDeductConfig, agentId, playerId);
-            }
-
-            //业务员偷人开启
-            if (agentWorkerId != null) {
-                BrazilDeductConfig agentWorkerDeductConfig = brazilDeductConfigMapper.selectOne(
-                        new LambdaQueryWrapper<BrazilDeductConfig>()
-                                .eq(BrazilDeductConfig::getAgentId, agentId)
-                                .eq(BrazilDeductConfig::getAgentWorkerId, agentWorkerId)
-                                .isNull(BrazilDeductConfig::getPlayerId)
-                                .last(" limit 1 "));
-                if (agentWorkerDeductConfig != null && agentWorkerDeductConfig.getModelType() != 0 && (agentWorkerDeductConfig.getRegisterConfig() != 0 || agentWorkerDeductConfig.getDepositConfig() != 0)) {
-                    return getDeductConfig(agentWorkerDeductConfig, agentId, playerId);
-                }
-            }
-
-            //上级偷人开启
+            //上级是否存在
             BrazilPlayerReferralInfo playerReferralInfo = brazilPlayerReferralInfoMapper.selectOne(
                     new LambdaQueryWrapper<BrazilPlayerReferralInfo>()
                             .eq(BrazilPlayerReferralInfo::getPlayerId, playerId));
-            if (playerReferralInfo == null) {
-                return false;
-            }
 
-            BrazilDeductConfig brazilDeductConfig = brazilDeductConfigMapper.selectOne(new LambdaQueryWrapper<BrazilDeductConfig>()
-                    .eq(BrazilDeductConfig::getPlayerId, playerReferralInfo.getTopParentPlayerId()));
+            //渠道偷人开启
+            BrazilDeductConfig brazilDeductConfig = brazilDeductConfigMapper.getDeductConfigBy(agentId, agentWorkerId, playerReferralInfo != null ? playerReferralInfo.getTopParentPlayerId() : null);
             if (brazilDeductConfig != null && brazilDeductConfig.getModelType() != 0 &&
                     ((brazilDeductConfig.getRegisterConfig() != null && brazilDeductConfig.getRegisterConfig() != 0) ||
                             (brazilDeductConfig.getDepositConfig() != null && brazilDeductConfig.getDepositConfig() != 0))) {
-
-                Integer count = brazilPlayerInfoMapper.getPlayerSubordinatesNum(playerReferralInfo.getTopParentPlayerId());
-
-                return getCount(Long.valueOf(count), brazilDeductConfig);
+                if (playerReferralInfo != null) {
+                    return getCount(brazilPlayerInfoMapper.getPlayerSubordinatesNum2(playerReferralInfo.getTopParentPlayerId()), brazilDeductConfig);
+                }
+                return true;
             }
             return false;
         } catch (Exception e) {
@@ -355,31 +327,6 @@ public class ChannelServiceImpl implements ChannelService {
         } catch (Exception e) {
             return false;
         }
-    }
-
-    /**
-     * 比较
-     *
-     * @param brazilDeductConfig 配置
-     * @param agentId            代理
-     * @param playerId           玩家
-     * @return 是否成功
-     */
-    private boolean getDeductConfig(BrazilDeductConfig brazilDeductConfig, Long agentId, Long playerId) {
-        Long count = 0L;
-        if (brazilDeductConfig.getModelType() == 1) {//渠道模式
-            //获取渠道总注册人数-不包含测试玩家
-            count = brazilPlayerInfoMapper.selectCount(
-                    new LambdaQueryWrapper<BrazilPlayerInfo>()
-                            .eq(BrazilPlayerInfo::getAgentId, agentId)
-                            .ne(BrazilPlayerInfo::getPlayerRole, BaseConstants.PLAYER_ROLE_TEST));
-        } else if (brazilDeductConfig.getModelType() == 2) {//个人模式
-            //获取该玩家的下级数量
-            count = brazilPlayerReferralInfoMapper.selectCount(
-                    new LambdaQueryWrapper<BrazilPlayerReferralInfo>()
-                            .eq(BrazilPlayerReferralInfo::getParentPlayerId, playerId));
-        }
-        return getCount(count, brazilDeductConfig);
     }
 
     /**
