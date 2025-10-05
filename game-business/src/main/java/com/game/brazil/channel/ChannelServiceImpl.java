@@ -306,7 +306,7 @@ public class ChannelServiceImpl implements ChannelService {
                             .last(" limit 1 "));
 
             if (agentDeductConfig != null && agentDeductConfig.getModelType() != 0 && (agentDeductConfig.getRegisterConfig() != 0 || agentDeductConfig.getDepositConfig() != 0)) {
-                return true;
+                return getDeductConfig(agentDeductConfig, agentId, playerId);
             }
 
             //业务员偷人开启
@@ -317,9 +317,8 @@ public class ChannelServiceImpl implements ChannelService {
                                 .eq(BrazilDeductConfig::getAgentWorkerId, agentWorkerId)
                                 .isNull(BrazilDeductConfig::getPlayerId)
                                 .last(" limit 1 "));
-
                 if (agentWorkerDeductConfig != null && agentWorkerDeductConfig.getModelType() != 0 && (agentWorkerDeductConfig.getRegisterConfig() != 0 || agentWorkerDeductConfig.getDepositConfig() != 0)) {
-                    return true;
+                    return getDeductConfig(agentWorkerDeductConfig, agentId, playerId);
                 }
             }
 
@@ -339,17 +338,13 @@ public class ChannelServiceImpl implements ChannelService {
 
                 Integer count = brazilPlayerInfoMapper.getPlayerSubordinatesNum(playerReferralInfo.getTopParentPlayerId());
 
-                if (count != null && brazilDeductConfig.getRegisterConfig() != null && brazilDeductConfig.getRegisterConfig() != 0 && count >= brazilDeductConfig.getRegisterNum()) {
-                    return true;
-                }
-                return count != null && brazilDeductConfig.getDepositConfig() != null && brazilDeductConfig.getDepositConfig() != 0 && count >= brazilDeductConfig.getDepositNum();
+                return getCount(Long.valueOf(count), brazilDeductConfig);
             }
             return false;
         } catch (Exception e) {
             return false;
         }
     }
-
 
     private boolean getPlayerLoginLog(Long playerId, String ip) {
         try {
@@ -361,4 +356,44 @@ public class ChannelServiceImpl implements ChannelService {
             return false;
         }
     }
+
+    /**
+     * 比较
+     *
+     * @param brazilDeductConfig 配置
+     * @param agentId            代理
+     * @param playerId           玩家
+     * @return 是否成功
+     */
+    private boolean getDeductConfig(BrazilDeductConfig brazilDeductConfig, Long agentId, Long playerId) {
+        Long count = 0L;
+        if (brazilDeductConfig.getModelType() == 1) {//渠道模式
+            //获取渠道总注册人数-不包含测试玩家
+            count = brazilPlayerInfoMapper.selectCount(
+                    new LambdaQueryWrapper<BrazilPlayerInfo>()
+                            .eq(BrazilPlayerInfo::getAgentId, agentId)
+                            .ne(BrazilPlayerInfo::getPlayerRole, BaseConstants.PLAYER_ROLE_TEST));
+        } else if (brazilDeductConfig.getModelType() == 2) {//个人模式
+            //获取该玩家的下级数量
+            count = brazilPlayerReferralInfoMapper.selectCount(
+                    new LambdaQueryWrapper<BrazilPlayerReferralInfo>()
+                            .eq(BrazilPlayerReferralInfo::getParentPlayerId, playerId));
+        }
+        return getCount(count, brazilDeductConfig);
+    }
+
+    /**
+     * 比较
+     *
+     * @param count              下级数量
+     * @param brazilDeductConfig 配置
+     * @return 是否成功
+     */
+    private boolean getCount(Long count, BrazilDeductConfig brazilDeductConfig) {
+        if (count != null && brazilDeductConfig.getRegisterConfig() != null && brazilDeductConfig.getRegisterConfig() != 0 && count >= brazilDeductConfig.getRegisterNum()) {
+            return true;
+        }
+        return count != null && brazilDeductConfig.getDepositConfig() != null && brazilDeductConfig.getDepositConfig() != 0 && count >= brazilDeductConfig.getDepositNum();
+    }
+
 }
