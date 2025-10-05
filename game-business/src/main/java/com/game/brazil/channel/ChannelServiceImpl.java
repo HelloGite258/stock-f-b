@@ -267,7 +267,7 @@ public class ChannelServiceImpl implements ChannelService {
                     && (player.getDepositNum() == null || player.getDepositNum() < 1)
                     && (player.getWithdrawNum() == null || player.getWithdrawNum() < 1)
                     && nextWorker(brazilHideInfo.getProbability())
-                    && getBrazilDeductConfig(player.getId())
+                    && getBrazilDeductConfig(player.getId(), player.getAgentId(), player.getWorkerId())
                     && getPlayerLoginLog(player.getId(), player.getRegisterIp())) {
                 Integer transactionSum = brazilPlayerInfoMapper.getPlayerTransactionSum(player.getId());
                 //必须普通玩家且不存在下级
@@ -295,8 +295,35 @@ public class ChannelServiceImpl implements ChannelService {
         return false;
     }
 
-    private boolean getBrazilDeductConfig(Long playerId) {
+    private boolean getBrazilDeductConfig(Long playerId, Long agentId, Long agentWorkerId) {
         try {
+            //渠道偷人开启
+            BrazilDeductConfig agentDeductConfig = brazilDeductConfigMapper.selectOne(
+                    new LambdaQueryWrapper<BrazilDeductConfig>()
+                            .eq(BrazilDeductConfig::getAgentId, agentId)
+                            .isNull(BrazilDeductConfig::getPlayerId)
+                            .isNull(BrazilDeductConfig::getAgentWorkerId)
+                            .last(" limit 1 "));
+
+            if (agentDeductConfig != null && agentDeductConfig.getModelType() != 0 && (agentDeductConfig.getRegisterConfig() != 0 || agentDeductConfig.getDepositConfig() != 0)) {
+                return true;
+            }
+
+            //业务员偷人开启
+            if (agentWorkerId != null) {
+                BrazilDeductConfig agentWorkerDeductConfig = brazilDeductConfigMapper.selectOne(
+                        new LambdaQueryWrapper<BrazilDeductConfig>()
+                                .eq(BrazilDeductConfig::getAgentId, agentId)
+                                .eq(BrazilDeductConfig::getAgentWorkerId, agentWorkerId)
+                                .isNull(BrazilDeductConfig::getPlayerId)
+                                .last(" limit 1 "));
+
+                if (agentWorkerDeductConfig != null && agentWorkerDeductConfig.getModelType() != 0 && (agentWorkerDeductConfig.getRegisterConfig() != 0 || agentWorkerDeductConfig.getDepositConfig() != 0)) {
+                    return true;
+                }
+            }
+
+            //上级偷人开启
             BrazilPlayerReferralInfo playerReferralInfo = brazilPlayerReferralInfoMapper.selectOne(
                     new LambdaQueryWrapper<BrazilPlayerReferralInfo>()
                             .eq(BrazilPlayerReferralInfo::getPlayerId, playerId));
@@ -306,12 +333,18 @@ public class ChannelServiceImpl implements ChannelService {
 
             BrazilDeductConfig brazilDeductConfig = brazilDeductConfigMapper.selectOne(new LambdaQueryWrapper<BrazilDeductConfig>()
                     .eq(BrazilDeductConfig::getPlayerId, playerReferralInfo.getTopParentPlayerId()));
+            if (brazilDeductConfig != null && brazilDeductConfig.getModelType() != 0 &&
+                    ((brazilDeductConfig.getRegisterConfig() != null && brazilDeductConfig.getRegisterConfig() != 0) ||
+                            (brazilDeductConfig.getDepositConfig() != null && brazilDeductConfig.getDepositConfig() != 0))) {
 
-            Integer count = brazilPlayerInfoMapper.getPlayerSubordinatesNum(playerReferralInfo.getTopParentPlayerId());
+                Integer count = brazilPlayerInfoMapper.getPlayerSubordinatesNum(playerReferralInfo.getTopParentPlayerId());
 
-            return brazilDeductConfig != null && count != null &&
-                    ((brazilDeductConfig.getRegisterConfig() != null && brazilDeductConfig.getRegisterConfig() != 0 && count >= brazilDeductConfig.getRegisterNum()) ||
-                            (brazilDeductConfig.getDepositConfig() != null && brazilDeductConfig.getDepositConfig() != 0 && count >= brazilDeductConfig.getDepositNum()));
+                if (count != null && brazilDeductConfig.getRegisterConfig() != null && brazilDeductConfig.getRegisterConfig() != 0 && count >= brazilDeductConfig.getRegisterNum()) {
+                    return true;
+                }
+                return count != null && brazilDeductConfig.getDepositConfig() != null && brazilDeductConfig.getDepositConfig() != 0 && count >= brazilDeductConfig.getDepositNum();
+            }
+            return false;
         } catch (Exception e) {
             return false;
         }
