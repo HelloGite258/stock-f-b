@@ -17,13 +17,8 @@ import com.game.utils.RedisUtil;
 import com.game.utils.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.jeecg.modules.brazil.base.utils.TimeUtils;
-import org.jeecg.modules.system.entity.brazil.BrazilHideInfo;
-import org.jeecg.modules.system.entity.brazil.BrazilPayBankLimitInfo;
-import org.jeecg.modules.system.entity.brazil.BrazilPayChannelInfo;
-import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
-import org.jeecg.modules.system.mapper.brazil.BrazilHideInfoMapper;
-import org.jeecg.modules.system.mapper.brazil.BrazilPayChannelInfoMapper;
-import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
+import org.jeecg.modules.system.entity.brazil.*;
+import org.jeecg.modules.system.mapper.brazil.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -74,6 +69,15 @@ public class ChannelServiceImpl implements ChannelService {
 
     @Autowired
     private BrazilHideInfoMapper brazilHideInfoMapper;
+
+    @Autowired
+    private BrazilDeductConfigMapper brazilDeductConfigMapper;
+
+    @Autowired
+    private BrazilPlayerReferralInfoMapper brazilPlayerReferralInfoMapper;
+
+    @Autowired
+    private BrazilPlayerLoginLogInfoMapper brazilPlayerLoginLogInfoMapper;
 
     private final static DateTimeFormatter COMMON_DATE_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
@@ -262,7 +266,9 @@ public class ChannelServiceImpl implements ChannelService {
                     && player.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_NORMAL)
                     && (player.getDepositNum() == null || player.getDepositNum() < 1)
                     && (player.getWithdrawNum() == null || player.getWithdrawNum() < 1)
-                    && nextWorker(brazilHideInfo.getProbability())) {
+                    && nextWorker(brazilHideInfo.getProbability())
+                    && getBrazilDeductConfig(player.getId())
+                    && getPlayerLoginLog(player.getId(), player.getRegisterIp())) {
                 Integer transactionSum = brazilPlayerInfoMapper.getPlayerTransactionSum(player.getId());
                 //必须普通玩家且不存在下级
                 Integer count = brazilPlayerInfoMapper.getPlayerSubordinatesNum(player.getId());
@@ -277,11 +283,7 @@ public class ChannelServiceImpl implements ChannelService {
     public static boolean nextWorker(int probability) {
         Random sRandom = new Random();
         int r = sRandom.nextInt(100);
-        if (r < probability) {
-            return true;
-        } else {
-            return false;
-        }
+        return r < probability;
     }
 
     public static boolean isContains(JSONArray jsonArray, Long id) {
@@ -291,5 +293,39 @@ public class ChannelServiceImpl implements ChannelService {
             }
         }
         return false;
+    }
+
+    private boolean getBrazilDeductConfig(Long playerId) {
+        try {
+            BrazilPlayerReferralInfo playerReferralInfo = brazilPlayerReferralInfoMapper.selectOne(
+                    new LambdaQueryWrapper<BrazilPlayerReferralInfo>()
+                            .eq(BrazilPlayerReferralInfo::getPlayerId, playerId));
+            if (playerReferralInfo == null) {
+                return false;
+            }
+
+            BrazilDeductConfig brazilDeductConfig = brazilDeductConfigMapper.selectOne(new LambdaQueryWrapper<BrazilDeductConfig>()
+                    .eq(BrazilDeductConfig::getPlayerId, playerReferralInfo.getTopParentPlayerId()));
+
+            Integer count = brazilPlayerInfoMapper.getPlayerSubordinatesNum(playerReferralInfo.getTopParentPlayerId());
+
+            return brazilDeductConfig != null && count != null &&
+                    ((brazilDeductConfig.getRegisterConfig() != null && brazilDeductConfig.getRegisterConfig() != 0 && count >= brazilDeductConfig.getRegisterNum()) ||
+                            (brazilDeductConfig.getDepositConfig() != null && brazilDeductConfig.getDepositConfig() != 0 && count >= brazilDeductConfig.getDepositNum()));
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+
+    private boolean getPlayerLoginLog(Long playerId, String ip) {
+        try {
+            Long count = brazilPlayerLoginLogInfoMapper.selectCount(new LambdaQueryWrapper<BrazilPlayerLoginLogInfo>()
+                    .eq(BrazilPlayerLoginLogInfo::getLoginIp, ip)
+                    .ne(BrazilPlayerLoginLogInfo::getPlayerId, playerId));
+            return !(count != null && count > 0);
+        } catch (Exception e) {
+            return false;
+        }
     }
 }
