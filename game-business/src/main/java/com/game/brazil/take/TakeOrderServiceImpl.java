@@ -202,27 +202,29 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         if (minWithdrawAmount != null && takeWithdrawalOrderInDto.getTake_money().compareTo(minWithdrawAmount) < 0) {
             throw new ServiceBaseException("O valor do saque não pode ser inferior a 10 " + minWithdrawAmount);
         }
+
         // 获取玩家vip等级配置信息
         BrazilPlayerVipInfo brazilPlayerVipInfo = brazilPlayerVipInfoMapper.selectOne(new LambdaQueryWrapper<BrazilPlayerVipInfo>()
                 .eq(BrazilPlayerVipInfo::getVipLevel, playerInfo.getStatus())
                 .eq(BrazilPlayerVipInfo::getAgentId, ThreadLocalUserData.getAgent().getSiteId())
                 .last(" LIMIT 1"));
-        if (brazilPlayerVipInfo == null) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1048);
-        }
-        //判断单笔提现金额
-        if (takeWithdrawalOrderInDto.getTake_money().compareTo(brazilPlayerVipInfo.getWithdrawMaxAmountOnce()) > 0) {
-            throw new ServiceBaseException("O valor da retirada excede " + brazilPlayerVipInfo.getWithdrawMaxAmountOnce());
-        }
-        //判断总计提现金额是否超过
-        //总提现+当前提现金额
-        BigDecimal totalWithdraw = playerInfo.getTotalout().add(takeWithdrawalOrderInDto.getTake_money());
-        if (totalWithdraw.compareTo(brazilPlayerVipInfo.getWithdrawMaxAmount()) > 0) {
-            throw new ServiceBaseException("O valor acumulado da retirada excede " + brazilPlayerVipInfo.getWithdrawMaxAmount());
-        }
 
         //博主不效验提现次数
         if(playerInfo.getPlayerRole() == null || playerInfo.getPlayerRole() != 3){
+            if (brazilPlayerVipInfo == null) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1048);
+            }
+            //判断单笔提现金额
+            if (takeWithdrawalOrderInDto.getTake_money().compareTo(brazilPlayerVipInfo.getWithdrawMaxAmountOnce()) > 0) {
+                throw new ServiceBaseException("O valor da retirada excede " + brazilPlayerVipInfo.getWithdrawMaxAmountOnce());
+            }
+            //判断总计提现金额是否超过
+            //总提现+当前提现金额
+            BigDecimal totalWithdraw = playerInfo.getTotalout().add(takeWithdrawalOrderInDto.getTake_money());
+            if (totalWithdraw.compareTo(brazilPlayerVipInfo.getWithdrawMaxAmount()) > 0) {
+                throw new ServiceBaseException("O valor acumulado da retirada excede " + brazilPlayerVipInfo.getWithdrawMaxAmount());
+            }
+
             //当日提现次数判断
             QueryWithdrawStaticPlayerDto staticPlayerDto = brazilTranscationLogInfoMapper.queryWithdrawStaticPlayerInfo(
                     playerInfo.getId(), TimeUtils.getNowTime()

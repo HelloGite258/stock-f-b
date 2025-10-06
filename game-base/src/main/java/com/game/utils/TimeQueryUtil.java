@@ -93,15 +93,15 @@ public class TimeQueryUtil {
         String startTime;
         String endTime;
         if (0==searchDay) {
+            //获取当天时间
+            startTime = today.format(formatter);
+            endTime = today.format(formatter);
+            return new TimeQuery(startTime, endTime);
+        }else if (1==searchDay) {
             // 昨天
             LocalDate yesterday = today.minusDays(1);
             startTime = yesterday.format(formatter);
             endTime = yesterday.format(formatter);
-            return new TimeQuery(startTime, endTime);
-        }else if (1==searchDay) {
-            //获取当天时间
-            startTime = today.format(formatter);
-            endTime = today.format(formatter);
             return new TimeQuery(startTime, endTime);
         } else if (2==searchDay) {
             //本星期
