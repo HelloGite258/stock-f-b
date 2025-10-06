@@ -89,12 +89,12 @@ public class UserSonServiceImpl implements UserSonService {
             userSonOutDto.setCommission2(BigDecimal.ZERO);
         }
         BigDecimal reward = brazilWelfareDeliveryLogsMapper.queryTotalAgentRewardAmount(ThreadLocalUserData.getUser().getAgentId(), ThreadLocalUserData.getUser().getPlayerId());
-        reward=reward==null?BigDecimal.ZERO:reward;
+        reward = reward == null ? BigDecimal.ZERO : reward;
         //获取宝箱的待领取奖励
-        UserInviteConfigDto inviteConfigDto=userGameService.getInvite();
+        UserInviteConfigDto inviteConfigDto = userGameService.getInvite();
         for (UserInviteParamConfigDto datum : inviteConfigDto.getData()) {
-            if(datum.getOpen()==1){
-                reward=reward.add(datum.getPrize());
+            if (datum.getOpen() == 1) {
+                reward = reward.add(datum.getPrize());
             }
         }
 
@@ -138,6 +138,9 @@ public class UserSonServiceImpl implements UserSonService {
 
     @Override
     public UserSonTotal getUserTypeSon(Long id, UserSonInDto userSonInDto) {
+        if (id != null && id == 1) {
+            id = null;
+        }
         UserSonTotal userSonTotal = new UserSonTotal();
         Date startTime = new Date(userSonInDto.getBegin() * 1000L);
         Date entTime = new Date(userSonInDto.getEnd() * 1000L);
@@ -240,10 +243,10 @@ public class UserSonServiceImpl implements UserSonService {
 
             }
             //获取宝箱的待领取奖励
-            UserInviteConfigDto inviteConfigDto=userGameService.getInvite();
+            UserInviteConfigDto inviteConfigDto = userGameService.getInvite();
             for (UserInviteParamConfigDto datum : inviteConfigDto.getData()) {
-                if(datum.getOpen()==1){
-                    userGameService.getInvite(datum.getId(),request);
+                if (datum.getOpen() == 1) {
+                    userGameService.getInvite(datum.getId(), request);
                 }
             }
 

@@ -195,12 +195,16 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         if (takeWithdrawalOrderInDto.getTake_money().compareTo(BigDecimal.ZERO) < 1) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1049);
         }
-        // 限额判断
-        //获取系统配置-最低提现
-        JSONObject baseConfig = systemConfigService.getSystemConfig(ThreadLocalUserData.getAgent().getSiteId(), "baseConfig");
-        BigDecimal minWithdrawAmount = baseConfig.getBigDecimal("min_withdraw_amount");
-        if (minWithdrawAmount != null && takeWithdrawalOrderInDto.getTake_money().compareTo(minWithdrawAmount) < 0) {
-            throw new ServiceBaseException("O valor do saque não pode ser inferior a 10 " + minWithdrawAmount);
+
+        //测试玩家不限制提现金额
+        if (playerInfo.getPlayerRole() == null || !playerInfo.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST)) {
+            // 限额判断
+            //获取系统配置-最低提现
+            JSONObject baseConfig = systemConfigService.getSystemConfig(ThreadLocalUserData.getAgent().getSiteId(), "baseConfig");
+            BigDecimal minWithdrawAmount = baseConfig.getBigDecimal("min_withdraw_amount");
+            if (minWithdrawAmount != null && takeWithdrawalOrderInDto.getTake_money().compareTo(minWithdrawAmount) < 0) {
+                throw new ServiceBaseException("O valor do saque não pode ser inferior a 10 " + minWithdrawAmount);
+            }
         }
 
         // 获取玩家vip等级配置信息
@@ -210,7 +214,7 @@ public class TakeOrderServiceImpl implements TakeOrderService {
                 .last(" LIMIT 1"));
 
         //博主不效验提现次数
-        if(playerInfo.getPlayerRole() == null || playerInfo.getPlayerRole() != 3){
+        if (playerInfo.getPlayerRole() == null || playerInfo.getPlayerRole() != 3) {
             if (brazilPlayerVipInfo == null) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1048);
             }
