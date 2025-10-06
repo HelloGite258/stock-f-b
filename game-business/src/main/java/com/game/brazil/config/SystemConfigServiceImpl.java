@@ -39,30 +39,23 @@ public class SystemConfigServiceImpl implements SystemConfigService{
 
     @Override
     public GameRtpBlackLevelDto queryRtpBlackLevel(BrazilPlayerInfo data) {
-        Long workerId=data.getWorkerId();
-        Long agentId=data.getAgentId();
-        GameRtpBlackLevelDto dto=new GameRtpBlackLevelDto();
-        if(workerId!=null){
-            BrazilUserBindPlayerInfo workerInfo=brazilUserBindPlayerInfoMapper.selectById(workerId);
-            if(workerInfo!=null){
-                dto=new GameRtpBlackLevelDto();
-                if(workerInfo.getRtpLevel()!=null){
-                    dto.setRtpLevel(workerInfo.getRtpLevel());
-                }
-                if(workerInfo.getBlackLevel()!=null){
-                    dto.setBlackLevel(workerInfo.getBlackLevel());
-                }
+        GameRtpBlackLevelDto dto = new GameRtpBlackLevelDto();
+
+        if (data.getWorkerId() != null) {
+            BrazilUserBindPlayerInfo workerInfo = brazilUserBindPlayerInfoMapper.selectById(data.getWorkerId());
+            if (workerInfo != null) {
+                dto.setRtpLevel(workerInfo.getRtpLevel());
+                dto.setBlackLevel(workerInfo.getBlackLevel());
             }
-        }else if (agentId!=null){
-            AgentInfo agentInfo=brazilAgentInfoMapper.selectById(agentId);
-            if(agentInfo!=null){
-                dto=new GameRtpBlackLevelDto();
-                if(agentInfo.getRtpLevel()!=null){
-                    dto.setRtpLevel(agentInfo.getRtpLevel());
-                }
-                if(agentInfo.getBlackLevel()!=null){
-                    dto.setBlackLevel(agentInfo.getBlackLevel());
-                }
+        }
+
+        AgentInfo agentInfo = brazilAgentInfoMapper.selectById(data.getAgentId());
+        if (agentInfo != null) {
+            if (agentInfo.getRtpLevel() != null && (dto.getRtpLevel() == null || dto.getRtpLevel() == -1)) {
+                dto.setRtpLevel(agentInfo.getRtpLevel());
+            }
+            if (agentInfo.getBlackLevel() != null && (dto.getBlackLevel() == null || dto.getBlackLevel() == 0)) {
+                dto.setBlackLevel(agentInfo.getBlackLevel());
             }
         }
 
