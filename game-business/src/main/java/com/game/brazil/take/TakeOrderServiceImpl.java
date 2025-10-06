@@ -204,7 +204,7 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         }
         // 获取玩家vip等级配置信息
         BrazilPlayerVipInfo brazilPlayerVipInfo = brazilPlayerVipInfoMapper.selectOne(new LambdaQueryWrapper<BrazilPlayerVipInfo>()
-                .le(BrazilPlayerVipInfo::getVipLevel, playerInfo.getStatus())
+                .eq(BrazilPlayerVipInfo::getVipLevel, playerInfo.getStatus())
                 .eq(BrazilPlayerVipInfo::getAgentId, ThreadLocalUserData.getAgent().getSiteId())
                 .last(" LIMIT 1"));
         if (brazilPlayerVipInfo == null) {

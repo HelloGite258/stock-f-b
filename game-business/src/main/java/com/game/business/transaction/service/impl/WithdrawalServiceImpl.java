@@ -254,6 +254,12 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         return bankWithdrawalOrder;
     }
 
+    public static void main(String[] args) {
+        String url = "account=br0ca13d6d" + "&password=111111"  + "&salt" +"uStMgZkX";
+        String securityPassword = MD5Util.MD5Encode(url, "utf8");
+        log.info(securityPassword);
+    }
+
     @Override
     public QueryDwDetailInfoOutDto queryProcessingOrder() {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
