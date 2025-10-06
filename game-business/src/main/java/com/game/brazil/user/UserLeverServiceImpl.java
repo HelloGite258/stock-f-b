@@ -135,7 +135,7 @@ public class UserLeverServiceImpl implements UserLeverService {
         userInfo.setUserType(playerInfo.getPlayerRole());
         //测试玩家-余额不足时自动加钱
         if (playerInfo.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST)) {
-            JSONObject baseConfig = systemConfigService.getSystemConfig(playerInfo.getAgentId(), "baseConfig");
+            JSONObject baseConfig = systemConfigService.getSystemConfig(playerInfo.getSiteId(), "baseConfig");
             BigDecimal testUserInitCoins = baseConfig.getBigDecimal("test_user_init_coins");
             //小于测试玩家初始余额一半时 加钱
             if (testUserInitCoins != null && playerInfo.getMoney().compareTo(testUserInitCoins.divide(new BigDecimal("2"), 2, BigDecimal.ROUND_UP)) < 0) {
