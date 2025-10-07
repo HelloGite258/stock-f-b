@@ -458,6 +458,10 @@ public enum ServiceErrorCode {
      */
     ERROR1113("1113", "Please try to log in again after 15 minutes!"),
     /**
+     * 手机号已存在
+     */
+    ERROR1114("1114", "Mobile number already exists!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),

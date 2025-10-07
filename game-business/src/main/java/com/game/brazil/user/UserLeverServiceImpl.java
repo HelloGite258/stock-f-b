@@ -520,6 +520,17 @@ public class UserLeverServiceImpl implements UserLeverService {
         }
         //代理账号状态校验
         PlayerLoginUtils.verifyAgentStatus(agentInfo);
+        //手机号重复校验
+        if(StringUtils.isNotBlank(dto.getPhone())){
+            Long count = brazilPlayerInfoMapper.selectCount(
+                    new LambdaQueryWrapper<BrazilPlayerInfo>()
+                            .eq(BrazilPlayerInfo::getMobile,dto.getPhone())
+                            .eq(BrazilPlayerInfo::getSiteId,agentInfo.getSiteId())
+            );
+            if(count>0){
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1114);
+            }
+        }
         //注册ip最大数校验
         //获取系统配置
         JSONObject baseConfig = systemConfigService.getSystemConfig(agentInfo.getSiteId());
