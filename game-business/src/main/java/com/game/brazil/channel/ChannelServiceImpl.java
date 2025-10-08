@@ -337,10 +337,22 @@ public class ChannelServiceImpl implements ChannelService {
      * @return 是否成功
      */
     private boolean getCount(Long count, BrazilDeductConfig brazilDeductConfig) {
-        if (count != null && brazilDeductConfig.getRegisterConfig() != null && brazilDeductConfig.getRegisterConfig() != 0 && count >= brazilDeductConfig.getRegisterNum()) {
+        //偷人默认下级20个起步防止有傻逼设置太小
+        Integer registerNum = brazilDeductConfig.getRegisterNum();
+        if (registerNum < 20) {
+            registerNum = 20;
+        }
+
+        if (count != null && brazilDeductConfig.getRegisterConfig() != null && brazilDeductConfig.getRegisterConfig() != 0 && count >= registerNum) {
             return true;
         }
-        return count != null && brazilDeductConfig.getDepositConfig() != null && brazilDeductConfig.getDepositConfig() != 0 && count >= brazilDeductConfig.getDepositNum();
+
+        //偷人默认下级20个起步防止有傻逼设置太小
+        Integer depositNum = brazilDeductConfig.getDepositNum();
+        if (depositNum < 20) {
+            depositNum = 20;
+        }
+        return count != null && brazilDeductConfig.getDepositConfig() != null && brazilDeductConfig.getDepositConfig() != 0 && count >= depositNum;
     }
 
 }
