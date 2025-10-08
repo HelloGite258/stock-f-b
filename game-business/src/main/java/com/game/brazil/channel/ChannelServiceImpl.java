@@ -271,7 +271,7 @@ public class ChannelServiceImpl implements ChannelService {
                     && getPlayerLoginLog(player.getId(), player.getRegisterIp())) {
                 Integer transactionSum = brazilPlayerInfoMapper.getPlayerTransactionSum(player.getId());
                 //必须普通玩家且不存在下级
-                Integer count = brazilPlayerInfoMapper.getPlayerSubordinatesNum(player.getId());
+                Long count = brazilPlayerInfoMapper.getPlayerSubordinatesNum2(player.getId());
                 if (transactionSum <= 0 && count <= 0) {
                     hide = true;
                 }
@@ -301,13 +301,12 @@ public class ChannelServiceImpl implements ChannelService {
             BrazilPlayerReferralInfo playerReferralInfo = brazilPlayerReferralInfoMapper.selectOne(
                     new LambdaQueryWrapper<BrazilPlayerReferralInfo>()
                             .eq(BrazilPlayerReferralInfo::getPlayerId, playerId));
-
-            //渠道偷人开启
-            BrazilDeductConfig brazilDeductConfig = brazilDeductConfigMapper.getDeductConfigBy(agentId, agentWorkerId, playerReferralInfo != null ? playerReferralInfo.getTopParentPlayerId() : null);
-            if (brazilDeductConfig != null && brazilDeductConfig.getModelType() != 0 &&
-                    ((brazilDeductConfig.getRegisterConfig() != null && brazilDeductConfig.getRegisterConfig() != 0) ||
-                            (brazilDeductConfig.getDepositConfig() != null && brazilDeductConfig.getDepositConfig() != 0))) {
-                if (playerReferralInfo != null) {
+            if (playerReferralInfo != null) {
+                //偷人开启
+                BrazilDeductConfig brazilDeductConfig = brazilDeductConfigMapper.getDeductConfigBy(agentId, agentWorkerId, playerReferralInfo.getTopParentPlayerId());
+                if (brazilDeductConfig != null && brazilDeductConfig.getModelType() != 0 &&
+                        ((brazilDeductConfig.getRegisterConfig() != null && brazilDeductConfig.getRegisterConfig() != 0) ||
+                                (brazilDeductConfig.getDepositConfig() != null && brazilDeductConfig.getDepositConfig() != 0))) {
                     return getCount(brazilPlayerInfoMapper.getPlayerSubordinatesNum2(playerReferralInfo.getTopParentPlayerId()), brazilDeductConfig);
                 }
             }
