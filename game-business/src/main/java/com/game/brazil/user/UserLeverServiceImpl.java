@@ -25,6 +25,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
 import org.jeecg.modules.brazil.base.utils.TimeUtils;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
+import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
 import org.jeecg.modules.system.entity.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentGameDomainName;
@@ -170,16 +171,25 @@ public class UserLeverServiceImpl implements UserLeverService {
         String playerAccount = null;
         BrazilPlayerInfo playerInfo = null;
         //判断输入的账号是否纯数字-纯数字使用id尝试登录
+//        if (org.apache.commons.lang3.StringUtils.isNumeric(dto.getUser_name())) {
+//            playerInfo = brazilPlayerInfoMapper.queryBytId(Long.valueOf(dto.getUser_name()));
+//            if (playerInfo != null) {
+//                //判断agentid是否属于该站点
+//                Long sId = brazilAgentGameDomainNameBaseMapper.querySiteId(playerInfo.getAgentId());
+//                if (sId == null || !sId.equals(siteId)) {
+//                    playerInfo = null;
+//                } else {
+//                    playerAccount = playerInfo.getCustId().toLowerCase(Locale.ROOT);
+//                }
+//            }
+//        }
+
+        //判断输入的账号是否纯数字-纯数字使用 手机号 尝试登录-如果出现重复直接返回失败
         if (org.apache.commons.lang3.StringUtils.isNumeric(dto.getUser_name())) {
-            playerInfo = brazilPlayerInfoMapper.queryBytId(Long.valueOf(dto.getUser_name()));
-            if (playerInfo != null) {
-                //判断agentid是否属于该站点
-                Long sId = brazilAgentGameDomainNameBaseMapper.querySiteId(playerInfo.getAgentId());
-                if (sId == null || !sId.equals(siteId)) {
-                    playerInfo = null;
-                } else {
-                    playerAccount = playerInfo.getCustId().toLowerCase(Locale.ROOT);
-                }
+
+             List<QueryPlayerPageListOutDto> list= brazilPlayerInfoMapper.queryByPhone(siteId,dto.getUser_name());
+            if (list != null && list.size() == 1) {
+                playerInfo=list.get(0);
             }
         }
         //使用账号拼接登录
