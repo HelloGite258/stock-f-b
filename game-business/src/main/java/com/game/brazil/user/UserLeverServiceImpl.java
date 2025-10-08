@@ -672,9 +672,9 @@ public class UserLeverServiceImpl implements UserLeverService {
             //设置rtp、及拉黑等级
             GameRtpBlackLevelDto dto1 = systemConfigService.queryRtpBlackLevel(playerInfoData);
             playerInfoData.setRtpLevel(dto1.getBlackLevel() == null ? 0 : dto1.getBlackLevel());
-            playerInfoData.setRtp(dto1.getRtpLevel() == null ? -1 : dto1.getRtpLevel());
+            playerInfoData.setRtp(dto1.getRtpLevel() == null ? new BigDecimal(-1) : dto1.getRtpLevel());
             //上级不为空rtp同步上级rtp
-            if (parentPlayer != null && parentPlayer.getTeamRtp() != null && parentPlayer.getTeamRtp() > -1) {
+            if (parentPlayer != null && parentPlayer.getTeamRtp() != null && parentPlayer.getTeamRtp().compareTo(new BigDecimal(-1))==1) {
                 playerInfoData.setTeamRtp(parentPlayer.getTeamRtp());
                 playerInfoData.setRtp(parentPlayer.getTeamRtp());
             }

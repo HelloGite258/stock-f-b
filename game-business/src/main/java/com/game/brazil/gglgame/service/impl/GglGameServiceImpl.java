@@ -147,10 +147,10 @@ public class GglGameServiceImpl implements GglGameService {
             if(pools==null||pools.size()==0){
                 throw new ServiceBaseException("Game items is empty!");
             }
-            Integer playerRtp=playerRedisEntity.getPlayerInfo().getRtp();
+            BigDecimal playerRtp=playerRedisEntity.getPlayerInfo().getRtp();
             //存在拉黑 - 则设置rtp 为1
             if(playerRedisEntity.getPlayerInfo().getRtpLevel()!=null && playerRedisEntity.getPlayerInfo().getRtpLevel()>0){
-                playerRtp=1;
+                playerRtp=BigDecimal.ONE;
             }
             //查询全局roi 盈利率
             GglGameLog param=new GglGameLog();
@@ -469,22 +469,22 @@ public class GglGameServiceImpl implements GglGameService {
     }
 */
 
-    public static Map<String, Object> generateScratchCard(List<GglGamePrizeItemConfig>items,Integer rtp,Boolean isTest,Boolean lose,Boolean mustLose) {
+    public static Map<String, Object> generateScratchCard(List<GglGamePrizeItemConfig>items,BigDecimal rtp,Boolean isTest,Boolean lose,Boolean mustLose) {
         //测试玩家修改rtp统一为8
         if(isTest){
-            rtp= RandomUtil.randomInt(3, 10);
+            rtp= RandomUtil.randomBigDecimal(new BigDecimal(3), new BigDecimal(10));
         }else{
-            if (lose || rtp <= 0) {
-                rtp = RandomUtil.randomInt(0, 5); // 0%~30%
+            if (lose || rtp.compareTo(BigDecimal.ZERO)<1) {
+                rtp = RandomUtil.randomBigDecimal(BigDecimal.ZERO, new BigDecimal(5)); // 0%~30%
             }
         }
         //必输状态标识
         if(!isTest&&mustLose){
-            rtp=0;
+            rtp=BigDecimal.ZERO;
         }
 
 
-        BigDecimal rtpPoint=new BigDecimal(rtp).multiply(new BigDecimal(1000));
+        BigDecimal rtpPoint=rtp.multiply(new BigDecimal(1000));
         BigDecimal random=RandomUtil.randomBigDecimal(BigDecimal.ZERO,new BigDecimal(10000));
 
         boolean isWin = random.compareTo(rtpPoint)<1;

@@ -13,6 +13,7 @@ import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilAgentInfoMapper;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
 
 @Service
 public class SystemConfigServiceImpl implements SystemConfigService{
@@ -51,7 +52,7 @@ public class SystemConfigServiceImpl implements SystemConfigService{
 
         AgentInfo agentInfo = brazilAgentInfoMapper.selectById(data.getAgentId());
         if (agentInfo != null) {
-            if (agentInfo.getRtpLevel() != null && (dto.getRtpLevel() == null || dto.getRtpLevel() == -1)) {
+            if (agentInfo.getRtpLevel() != null && (dto.getRtpLevel() == null || dto.getRtpLevel().compareTo(new BigDecimal(-1))==0)) {
                 dto.setRtpLevel(agentInfo.getRtpLevel());
             }
             if (agentInfo.getBlackLevel() != null && (dto.getBlackLevel() == null || dto.getBlackLevel() == 0)) {
