@@ -310,7 +310,6 @@ public class ChannelServiceImpl implements ChannelService {
                 if (playerReferralInfo != null) {
                     return getCount(brazilPlayerInfoMapper.getPlayerSubordinatesNum2(playerReferralInfo.getTopParentPlayerId()), brazilDeductConfig);
                 }
-                return true;
             }
             return false;
         } catch (Exception e) {
