@@ -307,7 +307,9 @@ public class ChannelServiceImpl implements ChannelService {
                 if (brazilDeductConfig != null && brazilDeductConfig.getModelType() != 0 &&
                         ((brazilDeductConfig.getRegisterConfig() != null && brazilDeductConfig.getRegisterConfig() != 0) ||
                                 (brazilDeductConfig.getDepositConfig() != null && brazilDeductConfig.getDepositConfig() != 0))) {
-                    return getCount(brazilPlayerInfoMapper.getPlayerSubordinatesNum2(playerReferralInfo.getTopParentPlayerId()), brazilDeductConfig);
+                    //获取顶级玩家的下级数量
+                    Long count = brazilPlayerInfoMapper.getPlayerSubordinatesNum2(playerReferralInfo.getTopParentPlayerId());
+                    return getCount(count, brazilDeductConfig);
                 }
             }
             return false;
