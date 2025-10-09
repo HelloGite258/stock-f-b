@@ -680,7 +680,7 @@
     <select id="getSonAddCount" resultType="java.lang.Integer">
         select count(gopi.id)
         from game_oc_player_info gopi
-        where gopi.is_hide=false and gopi.id in
+        where gopi.is_hide=false and gopi.totalin>0 and gopi.id in
         <foreach collection="son" separator="," open="(" close=")" item="id">
             #{id}
         </foreach>
