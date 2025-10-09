@@ -118,13 +118,8 @@ public class UserSonServiceImpl implements UserSonService {
         //首充人数
         dto.setFirst_add(playerSubordinateSummaryOutDto.getTotalRechargeSum());
         //直接下级
-        Long level1Count = brazilPlayerReferralInfoMapper.selectCount(
-                new LambdaQueryWrapper<BrazilPlayerReferralInfo>()
-                        .eq(BrazilPlayerReferralInfo::getParentPlayerId, playerId.getPlayerId())
-                        .eq(BrazilPlayerReferralInfo::getDeductStatus, false)
-                        .between(BrazilPlayerReferralInfo::getSumDate, timeQuery.getStartTime(), timeQuery.getEndTime())
-        );
-        dto.setSon_1(level1Count.intValue());
+        Integer level1Count = brazilPlayerReferralInfoMapper.queryChildCount(playerId.getPlayerId(),timeQuery.getStartTime(),timeQuery.getEndTime());
+        dto.setSon_1(level1Count);
         //所有下级充值
         dto.setSon_add_money_all(playerSubordinateSummaryOutDto.getTotalRechargeAmount() != null ? playerSubordinateSummaryOutDto.getTotalRechargeAmount() : BigDecimal.ZERO);
         //一级下级充值
