@@ -68,6 +68,7 @@ public class UserSonServiceImpl implements UserSonService {
         UserSonDto sonAdd2 = null;
         if (son != null && !son.isEmpty()) {
             userSonOutDto.setSon(son.size());
+            userSonOutDto.setSonDeposit(referralBenefitMapper.getSonAddCount(son,timeQuery.getEndTime()));
             sonAdd = referralBenefitMapper.getSonAdd(son, timeQuery.getEndTime());
             if (sonAdd != null) {
                 userSonOutDto.setSon_add(sonAdd.getOperateAmount() != null ? sonAdd.getOperateAmount() : BigDecimal.ZERO);

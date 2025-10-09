@@ -89,6 +89,7 @@ public interface ReferralBenefitMapper {
     List<Long> queryChangePlayerInfoCounts(@Param("playerId") Long playerId, @Param("parentMatchId") String parentMatchId, @Param("path") Integer path);
 
     UserSonDto getSonAdd(@Param("son") List<Long> son, @Param("endTime") String endTime);
+    Integer getSonAddCount(@Param("son") List<Long> son, @Param("endTime") String endTime);
 
     BigDecimal getCommission(@Param("transactionList") List<String> transactionList, @Param("playerId") Long playerId, String startDate, String endDate);
 

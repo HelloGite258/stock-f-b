@@ -677,6 +677,21 @@
             and gotl.repeat_recharge_hidden = false
         </where>
     </select>
+    <select id="getSonAddCount" resultType="java.lang.Integer">
+        select count(gopi.id)
+        from game_oc_player_info gopi
+        left join game_oc_player_affiliate_info as gopai on gopai.player_id = gopi.id
+        where is_hide=false and id in
+        <foreach collection="son" separator="," open="(" close=")" item="id">
+            #{id}
+        </foreach>
+        AND (
+            -- 只有当 child_deposit_hidden = true 时才要求 first_deposit = true
+            IFNULL(gopai.child_deposit_hidden, 0) = 0
+            OR (IFNULL(gopai.child_deposit_hidden, 0) = 1 AND gotl.is_first_charge = 1)
+            )
+        and gotl.repeat_recharge_hidden = false
+    </select>
     <select id="getCommission" resultType="java.math.BigDecimal">
         select sum(operate_amount) from game_oc_welfare_distribution_log
         where status =1 and order_status=true
@@ -815,5 +830,6 @@
         where gopai.child_deposit_hidden=true and gotl.is_first_charge!=true and gotl.repeat_recharge_hidden = false
         and gopi.is_hide!=true and json_contains( gopri.path -> '$[*]',cast( concat('[',#{parentId}, ']') as json))
     </select>
+
 
 </mapper>

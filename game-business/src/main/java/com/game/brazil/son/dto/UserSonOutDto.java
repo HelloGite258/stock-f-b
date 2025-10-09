@@ -20,6 +20,8 @@ public class UserSonOutDto {
 
     //直接下属
     private Integer son = 0;
+    //直接下属充值人数
+    private Integer sonDeposit = 0;
 
     //二级下属
     private Integer son2 = 0;
