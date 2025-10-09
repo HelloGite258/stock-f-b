@@ -1,7 +1,7 @@
 spring:
   datasource:
-    username: root
-    password: JPeSmfDhXaxrZFKaGxrGXfeHtHwJ5rVu
+    username: fk_hacker
+    password: 0hVccjpGGmCZfdZ4Rp5tnbs91jEMngaL
     url: jdbc:mysql://172.31.4.217:3366/brazil_office?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=America/Sao_Paulo
     driver-class-name: com.mysql.cj.jdbc.Driver
   redis:
