@@ -406,6 +406,16 @@ public class UserGameServiceImpl implements UserGameService {
             );
 
         }
+        if(brazilInviteChestInfo == null){
+            //查询代理的
+            LambdaQueryWrapper<BrazilInviteChestInfo> queryWrapper2 = new LambdaQueryWrapper<>();
+            queryWrapper2.eq(BrazilInviteChestInfo::getAgentId, ThreadLocalUserData.getAgent().getDefaultAgentId());
+            queryWrapper2.isNull(BrazilInviteChestInfo::getWorkerId);
+            queryWrapper2.last("limit 1");
+            brazilInviteChestInfo = brailInviteChestInfoMapper.selectOne(
+                    queryWrapper2
+            );
+        }
         return brazilInviteChestInfo;
     }
 
