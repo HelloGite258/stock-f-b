@@ -214,7 +214,7 @@ public class TakeOrderServiceImpl implements TakeOrderService {
                 .last(" LIMIT 1"));
 
         //博主不效验提现次数
-        if (playerInfo.getPlayerRole() == null || playerInfo.getPlayerRole() != 3) {
+        if (playerInfo.getPlayerRole() == null || (playerInfo.getPlayerRole() != 3 && !playerInfo.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST))) {
             if (brazilPlayerVipInfo == null) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1048);
             }
