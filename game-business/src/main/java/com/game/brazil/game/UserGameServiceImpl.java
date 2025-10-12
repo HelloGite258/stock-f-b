@@ -383,6 +383,7 @@ public class UserGameServiceImpl implements UserGameService {
         }
         LambdaQueryWrapper<BrazilInviteChestInfo> queryWrapper = new LambdaQueryWrapper<BrazilInviteChestInfo>();
         queryWrapper.eq(BrazilInviteChestInfo::getAgentId, agentId);
+        queryWrapper.isNotNull(BrazilInviteChestInfo::getParams);
         Boolean queryWorker = false;
         if (workerId != null) {
             queryWrapper.eq(BrazilInviteChestInfo::getWorkerId, workerId);
@@ -400,6 +401,7 @@ public class UserGameServiceImpl implements UserGameService {
             LambdaQueryWrapper<BrazilInviteChestInfo> queryWrapper2 = new LambdaQueryWrapper<>();
             queryWrapper2.eq(BrazilInviteChestInfo::getAgentId, agentId);
             queryWrapper2.isNull(BrazilInviteChestInfo::getWorkerId);
+            queryWrapper2.isNotNull(BrazilInviteChestInfo::getParams);
             queryWrapper2.last("limit 1");
             brazilInviteChestInfo = brailInviteChestInfoMapper.selectOne(
                     queryWrapper2
@@ -411,6 +413,7 @@ public class UserGameServiceImpl implements UserGameService {
             LambdaQueryWrapper<BrazilInviteChestInfo> queryWrapper2 = new LambdaQueryWrapper<>();
             queryWrapper2.eq(BrazilInviteChestInfo::getAgentId, ThreadLocalUserData.getAgent().getDefaultAgentId());
             queryWrapper2.isNull(BrazilInviteChestInfo::getWorkerId);
+            queryWrapper2.isNotNull(BrazilInviteChestInfo::getParams);
             queryWrapper2.last("limit 1");
             brazilInviteChestInfo = brailInviteChestInfoMapper.selectOne(
                     queryWrapper2

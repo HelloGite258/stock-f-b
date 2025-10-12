@@ -29,8 +29,17 @@ public interface UserGameService {
 
     String gameUrl(GameInfoDto gameInfoDto) throws UnknownHostException;
 
+    /**
+     * 获取宝箱奖励 详情
+     * @return
+     */
     UserInviteConfigDto getInvite();
 
+    /**
+     * 领取单个宝箱奖励
+     * @param inviteNum
+     * @param request
+     */
     void getInvite(Integer inviteNum, HttpServletRequest request);
 
     /**
