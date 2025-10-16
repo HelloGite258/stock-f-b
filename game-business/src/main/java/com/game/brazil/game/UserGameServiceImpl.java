@@ -249,8 +249,9 @@ public class UserGameServiceImpl implements UserGameService {
                 try {
                     //获取玩家
                     PlayerRedisEntity playerRedisEntity = ThreadLocalUserData.getUser();
+                    Boolean firstDeposit=brazilInviteChestInfo.getNeedFirstDeposit();
                     //查询达标玩家数量
-                    fCount = brazilPlayerReferralInfoMapper.queryBaoxiangFinishChildCount(needDeposit, needBet, playerRedisEntity.getPlayerId());
+                    fCount = brazilPlayerReferralInfoMapper.queryBaoxiangFinishChildCount(needDeposit, needBet,firstDeposit, playerRedisEntity.getPlayerId());
 
                     //查询已领取的数量
                     invites = welfareDeliveryLogsMapper.queryInviteBaoxiangList(
