@@ -15,6 +15,7 @@ import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
 import com.game.utils.RedisUtil;
 import com.game.utils.StringUtils;
+import com.game.utils.TimeQueryUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.jeecg.modules.brazil.base.utils.TimeUtils;
 import org.jeecg.modules.system.dto.br.InHideDto;
@@ -326,7 +327,8 @@ public class ChannelServiceImpl implements ChannelService {
 
     private boolean getPlayerLoginLog(Long playerId) {
         try {
-            Integer count = brazilPlayerLoginLogInfoMapper.getLoginIpCount(playerId);
+            TimeQueryUtil.TimeQuery timeQuery = TimeQueryUtil.timeQuery(4);
+            Integer count = brazilPlayerLoginLogInfoMapper.getLoginIpCount(playerId, timeQuery.getStartTime(), timeQuery.getEndTime());
             return !(count != null && count > 0);
         } catch (Exception e) {
             return false;
