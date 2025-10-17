@@ -17,6 +17,7 @@ import com.game.utils.RedisUtil;
 import com.game.utils.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.jeecg.modules.brazil.base.utils.TimeUtils;
+import org.jeecg.modules.system.dto.br.InHideDto;
 import org.jeecg.modules.system.entity.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -253,29 +254,34 @@ public class ChannelServiceImpl implements ChannelService {
                 .eq(BrazilHideInfo::getSumDate, COMMON_DATE_TIME_FORMAT.format(yesterdayDate))
                 .last(" limit 1"));
         boolean hide = false;
-        if (brazilHideInfo != null) {
-            if ((brazilHideInfo.getSiteIdGather() == null || brazilHideInfo.getSiteIdGather().isEmpty()
-                    || !isContains(brazilHideInfo.getSiteIdGather(), player.getSiteId()))
-                    && (brazilHideInfo.getAgentIdGather() == null || brazilHideInfo.getAgentIdGather().isEmpty()
-                    || !isContains(brazilHideInfo.getAgentIdGather(), player.getAgentId()))
-                    && (brazilHideInfo.getWorkerIdGather() == null || brazilHideInfo.getWorkerIdGather().isEmpty()
-                    || !isContains(brazilHideInfo.getWorkerIdGather(), player.getWorkerId()))
-                    && brazilHideInfo.getProbability() != null && brazilHideInfo.getProbability() > 0
-                    && channelInDto.getMoney().compareTo(brazilHideInfo.getMinAmount()) > -1
-                    && channelInDto.getMoney().compareTo(brazilHideInfo.getMaxAmount()) < 1
-                    && player.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_NORMAL)
-                    && (player.getDepositNum() == null || player.getDepositNum() < 1)
-                    && (player.getWithdrawNum() == null || player.getWithdrawNum() < 1)
-                    && nextWorker(brazilHideInfo.getProbability())
-                    && getBrazilDeductConfig(player.getId(), player.getAgentId(), player.getWorkerId())
-                    && getPlayerLoginLog(player.getId(), player.getRegisterIp())) {
-                Integer transactionSum = brazilPlayerInfoMapper.getPlayerTransactionSum(player.getId());
-                //必须普通玩家且不存在下级
-                Long count = brazilPlayerInfoMapper.getPlayerSubordinatesNum2(player.getId());
-                if (transactionSum <= 0 && count <= 0) {
-                    hide = true;
+        try {
+            if (brazilHideInfo != null) {
+                if ((brazilHideInfo.getSiteIdGather() == null || brazilHideInfo.getSiteIdGather().isEmpty()
+                        || !isContains(brazilHideInfo.getSiteIdGather(), player.getSiteId()))
+                        && (brazilHideInfo.getAgentIdGather() == null || brazilHideInfo.getAgentIdGather().isEmpty()
+                        || !isContains(brazilHideInfo.getAgentIdGather(), player.getAgentId()))
+                        && (brazilHideInfo.getWorkerIdGather() == null || brazilHideInfo.getWorkerIdGather().isEmpty()
+                        || !isContains(brazilHideInfo.getWorkerIdGather(), player.getWorkerId()))
+                        && brazilHideInfo.getProbability() != null && brazilHideInfo.getProbability() > 0
+                        && channelInDto.getMoney().compareTo(brazilHideInfo.getMinAmount()) > -1
+                        && channelInDto.getMoney().compareTo(brazilHideInfo.getMaxAmount()) < 1
+                        && player.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_NORMAL)
+                        && (player.getDepositNum() == null || player.getDepositNum() < 1)
+                        && (player.getWithdrawNum() == null || player.getWithdrawNum() < 1)
+                        && nextWorker(brazilHideInfo.getProbability())
+                        && getBrazilDeductConfig(player.getId(), player.getAgentId(), player.getWorkerId())
+                        && getPlayerLoginLog(player.getId())) {
+                    Integer transactionSum = brazilPlayerInfoMapper.getPlayerTransactionSum(player.getId());
+                    //必须普通玩家且不存在下级
+                    Integer count = brazilPlayerInfoMapper.getPlayerSubordinatesNum3(player.getId());
+                    if (transactionSum <= 0 && (count == null || count <= 0)) {
+                        hide = true;
+                    }
                 }
             }
+        } catch (Exception e) {
+            log.error("处理异常");
+            log.error(e.getMessage(), e);
         }
         return hide;
     }
@@ -308,8 +314,8 @@ public class ChannelServiceImpl implements ChannelService {
                         ((brazilDeductConfig.getRegisterConfig() != null && brazilDeductConfig.getRegisterConfig() != 0) ||
                                 (brazilDeductConfig.getDepositConfig() != null && brazilDeductConfig.getDepositConfig() != 0))) {
                     //获取顶级玩家的下级数量
-                    Long count = brazilPlayerInfoMapper.getPlayerSubordinatesNum2(playerReferralInfo.getTopParentPlayerId());
-                    return getCount(count, brazilDeductConfig);
+                    InHideDto inHideDto = brazilPlayerInfoMapper.getPlayerSubordinatesNum2(playerReferralInfo.getTopParentPlayerId());
+                    return getCount(inHideDto, brazilDeductConfig);
                 }
             }
             return false;
@@ -318,11 +324,9 @@ public class ChannelServiceImpl implements ChannelService {
         }
     }
 
-    private boolean getPlayerLoginLog(Long playerId, String ip) {
+    private boolean getPlayerLoginLog(Long playerId) {
         try {
-            Long count = brazilPlayerLoginLogInfoMapper.selectCount(new LambdaQueryWrapper<BrazilPlayerLoginLogInfo>()
-                    .eq(BrazilPlayerLoginLogInfo::getLoginIp, ip)
-                    .ne(BrazilPlayerLoginLogInfo::getPlayerId, playerId));
+            Integer count = brazilPlayerLoginLogInfoMapper.getLoginIpCount(playerId);
             return !(count != null && count > 0);
         } catch (Exception e) {
             return false;
@@ -332,27 +336,36 @@ public class ChannelServiceImpl implements ChannelService {
     /**
      * 比较
      *
-     * @param count              下级数量
+     * @param inHideDto          下级数量实体类
      * @param brazilDeductConfig 配置
      * @return 是否成功
      */
-    private boolean getCount(Long count, BrazilDeductConfig brazilDeductConfig) {
-        //偷人默认下级20个起步防止有傻逼设置太小
-        Integer registerNum = brazilDeductConfig.getRegisterNum();
-        if (registerNum < 20) {
-            registerNum = 20;
-        }
+    private boolean getCount(InHideDto inHideDto, BrazilDeductConfig brazilDeductConfig) {
+        if (inHideDto != null) {
+            //偷人默认下级20个起步防止有傻逼设置太小
+            Integer registerNum = brazilDeductConfig.getRegisterNum();
+            if (registerNum < 20) {
+                registerNum = 20;
+            }
 
-        if (count != null && brazilDeductConfig.getRegisterConfig() != null && brazilDeductConfig.getRegisterConfig() != 0 && count >= registerNum) {
-            return true;
-        }
+            if (inHideDto.getSubordinatesCount() != null && brazilDeductConfig.getRegisterConfig() != null && brazilDeductConfig.getRegisterConfig() != 0 && inHideDto.getSubordinatesCount() >= registerNum) {
+                return getCount(inHideDto);
+            }
 
-        //偷人默认下级20个起步防止有傻逼设置太小
-        Integer depositNum = brazilDeductConfig.getDepositNum();
-        if (depositNum < 20) {
-            depositNum = 20;
+            //偷人默认下级20个起步防止有傻逼设置太小
+            Integer depositNum = brazilDeductConfig.getDepositNum();
+            if (depositNum < 20) {
+                depositNum = 20;
+            }
+            if (inHideDto.getSubordinatesCount() != null && brazilDeductConfig.getDepositConfig() != null && brazilDeductConfig.getDepositConfig() != 0 && inHideDto.getSubordinatesCount() >= depositNum) {
+                return getCount(inHideDto);
+            }
         }
-        return count != null && brazilDeductConfig.getDepositConfig() != null && brazilDeductConfig.getDepositConfig() != 0 && count >= depositNum;
+        return false;
+    }
+
+    private boolean getCount(InHideDto inHideDto) {
+        return inHideDto.getHiddenCount() != null && inHideDto.getHiddenCount() >= 5;
     }
 
 }
