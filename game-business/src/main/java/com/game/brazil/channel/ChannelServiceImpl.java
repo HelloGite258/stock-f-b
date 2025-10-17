@@ -309,12 +309,12 @@ public class ChannelServiceImpl implements ChannelService {
                             .eq(BrazilPlayerReferralInfo::getPlayerId, playerId));
             if (playerReferralInfo != null) {
                 //偷人开启
-                BrazilDeductConfig brazilDeductConfig = brazilDeductConfigMapper.getDeductConfigBy(agentId, agentWorkerId, playerReferralInfo.getTopParentPlayerId());
+                BrazilDeductConfig brazilDeductConfig = brazilDeductConfigMapper.getDeductConfigBy(agentId, agentWorkerId, playerReferralInfo.getParentPlayerId());
                 if (brazilDeductConfig != null && brazilDeductConfig.getModelType() != 0 &&
                         ((brazilDeductConfig.getRegisterConfig() != null && brazilDeductConfig.getRegisterConfig() != 0) ||
                                 (brazilDeductConfig.getDepositConfig() != null && brazilDeductConfig.getDepositConfig() != 0))) {
-                    //获取顶级玩家的下级数量
-                    InHideDto inHideDto = brazilPlayerInfoMapper.getPlayerSubordinatesNum2(playerReferralInfo.getTopParentPlayerId());
+                    //获取上级玩家的下级数量
+                    InHideDto inHideDto = brazilPlayerInfoMapper.getPlayerSubordinatesNum2(playerReferralInfo.getParentPlayerId());
                     return getCount(inHideDto, brazilDeductConfig);
                 }
             }
