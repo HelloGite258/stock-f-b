@@ -272,14 +272,14 @@ public class UserLeverServiceImpl implements UserLeverService {
         if (object == null) {
             throw new ServiceBaseException("token is invaild!");
         }
-
+        log.info("快捷登录玩家id：{}",object);
         BrazilPlayerInfo playerInfo = brazilPlayerInfoMapper.selectById(object.toString());
         if (playerInfo == null) {
             throw new ServiceBaseException("Player is not exist!");
         }
         //判断域名是否属于
-        if (playerInfo.getSiteId() != ThreadLocalUserData.getAgent().getSiteId()) {
-            throw new ServiceBaseException("Player is not exist!");
+        if (!playerInfo.getSiteId().equals(ThreadLocalUserData.getAgent().getSiteId()) ) {
+            throw new ServiceBaseException("Player is not match!");
         }
         //玩家账号状态校验
         UserLoginUtils.verifyPlayerStatus(playerInfo);
