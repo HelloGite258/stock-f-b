@@ -76,8 +76,7 @@ public class DeductConfigServiceImpl implements DeductConfigService {
                         new LambdaQueryWrapper<BrazilPlayerInfo>()
                                 .eq(BrazilPlayerInfo::getAgentId, agentId)
                                 .ne(BrazilPlayerInfo::getPlayerRole, BaseConstants.PLAYER_ROLE_TEST)
-                                .ne(BrazilPlayerInfo::getIsHide, true)
-                );
+                                .ne(BrazilPlayerInfo::getIsHide, true));
             } else if (modelType == 2) {//个人模式
                 //获取该玩家的下级数量
                 count = brazilPlayerInfoMapper.getPlayerSubordinatesNum4(playerId);
