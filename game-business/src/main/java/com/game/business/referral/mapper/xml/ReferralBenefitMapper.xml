@@ -686,9 +686,10 @@
         </foreach>
     </select>
     <select id="getCommission" resultType="java.math.BigDecimal">
-        select sum(operate_amount) from game_oc_welfare_distribution_log
+        select sum(operate_amount) from game_oc_welfare_distribution_log as gowdl
         where status =1 and order_status=true
         and player_id =#{playerId} and welfare_type in (1,14)
+          and not exists( select * from game_oc_player_referral_info where gowdl.reward_level=player_id and deduct_status=true)
         <if test="(startDate!=null and startDate!='') and (endDate!=null and endDate!='') ">
             and statistical_date between #{startDate} and #{endDate}
         </if>
