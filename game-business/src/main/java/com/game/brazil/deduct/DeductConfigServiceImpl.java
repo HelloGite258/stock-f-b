@@ -5,10 +5,8 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.jeecg.modules.system.entity.brazil.BrazilDeductConfig;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerInfo;
-import org.jeecg.modules.system.entity.brazil.BrazilPlayerReferralInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilDeductConfigMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
-import org.jeecg.modules.system.mapper.brazil.BrazilPlayerReferralInfoMapper;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
@@ -22,8 +20,6 @@ public class DeductConfigServiceImpl implements DeductConfigService {
     BrazilDeductConfigMapper brazilDeductConfigMapper;
     @Resource
     BrazilPlayerInfoMapper brazilPlayerInfoMapper;
-    @Resource
-    BrazilPlayerReferralInfoMapper brazilPlayerReferralInfoMapper;
 
     @Override
     public Boolean processDeductConfigByRegister(Long agentId, Long agentWorkerId, Long playerId) {
@@ -80,13 +76,10 @@ public class DeductConfigServiceImpl implements DeductConfigService {
                         new LambdaQueryWrapper<BrazilPlayerInfo>()
                                 .eq(BrazilPlayerInfo::getAgentId, agentId)
                                 .ne(BrazilPlayerInfo::getPlayerRole, BaseConstants.PLAYER_ROLE_TEST)
-                );
+                                .ne(BrazilPlayerInfo::getIsHide, true));
             } else if (modelType == 2) {//个人模式
                 //获取该玩家的下级数量
-                count = brazilPlayerReferralInfoMapper.selectCount(
-                        new LambdaQueryWrapper<BrazilPlayerReferralInfo>()
-                                .eq(BrazilPlayerReferralInfo::getParentPlayerId, playerId)
-                );
+                count = brazilPlayerInfoMapper.getPlayerSubordinatesNum4(playerId);
             }
             //注册人数达标时 进行判断处理
             if (count >= registerNum) {
