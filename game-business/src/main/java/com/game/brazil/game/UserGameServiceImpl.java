@@ -262,15 +262,19 @@ public class UserGameServiceImpl implements UserGameService {
                     log.error(e.getMessage(), e);
                 }
                 for (JSONObject jsonObject : list) {
+                    Integer inviteNum= jsonObject.getInteger("inviteNum");
+                    if(inviteNum<1){
+                        continue;
+                    }
                     UserInviteParamConfigDto userInviteParamConfigDto = new UserInviteParamConfigDto();
-                    userInviteParamConfigDto.setId(jsonObject.getInteger("inviteNum"));
+                    userInviteParamConfigDto.setId(inviteNum);
                     //0 未开 1 可以开 2 已经开了
                     Integer status = 0;
-                    if (fCount >= jsonObject.getInteger("inviteNum")) {
+                    if (fCount >= inviteNum) {
                         status = 1;
                         //判断是否领取过
                         for (BrazilWelfareDeliveryLogsEntity invite : invites) {
-                            if (invite.getRewardLevel() == jsonObject.getInteger("inviteNum")) {
+                            if (invite.getRewardLevel().equals(inviteNum) ) {
                                 status = 2;
                                 break;
                             }
@@ -278,7 +282,7 @@ public class UserGameServiceImpl implements UserGameService {
                     }
                     userInviteParamConfigDto.setOpen(status);
                     userInviteParamConfigDto.setPrize(jsonObject.getBigDecimal("rewardMoney"));
-                    userInviteParamConfigDto.setNum(jsonObject.getInteger("inviteNum"));
+                    userInviteParamConfigDto.setNum(inviteNum);
                     userInviteParamConfigDto.setDm(jsonObject.getBigDecimal("betAmountLimit"));
                     userInviteConfigDto.getData().add(userInviteParamConfigDto);
                 }
