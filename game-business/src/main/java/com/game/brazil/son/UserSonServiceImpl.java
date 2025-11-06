@@ -16,8 +16,10 @@ import com.game.utils.RedisUtil;
 import com.game.utils.TimeQueryUtil;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerFake;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerReferralInfo;
 import org.jeecg.modules.system.entity.brazil.BrazilWelfareDeliveryLogsEntity;
+import org.jeecg.modules.system.mapper.brazil.BrazilPlayerFakeMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerReferralInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilWelfareDeliveryLogsMapper;
 import org.springframework.stereotype.Service;
@@ -50,6 +52,9 @@ public class UserSonServiceImpl implements UserSonService {
     @Resource
     UserGameService userGameService;
 
+    @Resource
+    private BrazilPlayerFakeMapper brazilPlayerFakeMapper;
+
     @Override
     public UserSonOutDto getUserSon() {
         UserSonOutDto userSonOutDto = new UserSonOutDto().setUser_id(ThreadLocalUserData.getUser().getPlayerId());
@@ -68,7 +73,7 @@ public class UserSonServiceImpl implements UserSonService {
         UserSonDto sonAdd2 = null;
         if (son != null && !son.isEmpty()) {
             userSonOutDto.setSon(son.size());
-            userSonOutDto.setSonDeposit(referralBenefitMapper.getSonAddCount(son,timeQuery.getEndTime()));
+            userSonOutDto.setSonDeposit(referralBenefitMapper.getSonAddCount(son, timeQuery.getEndTime()));
             sonAdd = referralBenefitMapper.getSonAdd(son, timeQuery.getEndTime());
             if (sonAdd != null) {
                 userSonOutDto.setSon_add(sonAdd.getOperateAmount() != null ? sonAdd.getOperateAmount() : BigDecimal.ZERO);
@@ -113,13 +118,12 @@ public class UserSonServiceImpl implements UserSonService {
         playerInDto.setStartTime(timeQuery.getStartTime());
         playerInDto.setEndTime(timeQuery.getEndTime());
         PlayerSubordinateSummaryOutDto playerSubordinateSummaryOutDto = referralBenefitMapper.getPlayerSubordinateSummary(playerInDto, playerId.getPlayerId(), "+" + playerId.getPlayerId());
-
         //充值人数
         dto.setAdd_people(playerSubordinateSummaryOutDto.getTotalSum());
         //首充人数
         dto.setFirst_add(playerSubordinateSummaryOutDto.getTotalRechargeSum());
         //直接下级
-        Integer level1Count = brazilPlayerReferralInfoMapper.queryChildCount(playerId.getPlayerId(),timeQuery.getStartTime(),timeQuery.getEndTime());
+        Integer level1Count = brazilPlayerReferralInfoMapper.queryChildCount(playerId.getPlayerId(), timeQuery.getStartTime(), timeQuery.getEndTime());
         dto.setSon_1(level1Count);
         //所有下级充值
         dto.setSon_add_money_all(playerSubordinateSummaryOutDto.getTotalRechargeAmount() != null ? playerSubordinateSummaryOutDto.getTotalRechargeAmount() : BigDecimal.ZERO);
@@ -129,6 +133,31 @@ public class UserSonServiceImpl implements UserSonService {
         BigDecimal commission = referralBenefitMapper.getCommission(transactionList, ThreadLocalUserData.getUser().getPlayerId(), timeQuery.getStartTime(), timeQuery.getEndTime());
         //其他下级佣金
         dto.setCommission(commission != null ? commission : BigDecimal.ZERO);
+
+        BigDecimal runningWaterMultiples;
+        BigDecimal withdrawalAmount;
+        BrazilPlayerFake brazilPlayerFake = brazilPlayerFakeMapper.selectById(ThreadLocalUserData.getUser().getPlayerId());
+
+        //假流水倍数
+        if (brazilPlayerFake != null && brazilPlayerFake.getWaterFakeData()) {
+            runningWaterMultiples = brazilPlayerFake.getRunningWaterMultiples();
+        } else {
+            runningWaterMultiples = BigDecimal.ONE;
+        }
+
+        //假提现倍数
+        if (brazilPlayerFake != null && brazilPlayerFake.getWithdrawFakeData()) {
+            withdrawalAmount = brazilPlayerFake.getRunningWaterMultiples();
+        } else {
+            withdrawalAmount = BigDecimal.ONE;
+        }
+
+        PlayerSubordinateSummaryOutDto2 playerSubordinateSummaryOutDto2 = referralBenefitMapper.getPlayerSubordinateSummary2(playerInDto, playerId.getPlayerId(), "+" + playerId.getPlayerId());
+        if (playerSubordinateSummaryOutDto2 != null) {
+            dto.setBetting(playerSubordinateSummaryOutDto2.getBetSumValue().multiply(runningWaterMultiples));
+            dto.setSon_out_money(playerSubordinateSummaryOutDto2.getWithdrawalAmount().multiply(withdrawalAmount));
+            dto.setSon_out_money_num(playerSubordinateSummaryOutDto2.getTotalSum());
+        }
         return dto;
     }
 

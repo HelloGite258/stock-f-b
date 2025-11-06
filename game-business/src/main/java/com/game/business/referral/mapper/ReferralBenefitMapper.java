@@ -65,6 +65,8 @@ public interface ReferralBenefitMapper {
 
     PlayerSubordinateSummaryOutDto getPlayerSubordinateSummary(@Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId, @Param("parentMatchId") String parentMatchId);
 
+    PlayerSubordinateSummaryOutDto2 getPlayerSubordinateSummary2(@Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId, @Param("parentMatchId") String parentMatchId);
+
     ContributingUsersOutDtoSummary getPlayersSubordinateSummary(@Param("playerInDto") PlayerInDto playerInDto, @Param("playerId") Long playerId);
 
     IPage<SubordinateDataDetailsOutDto> getContributingUsersDetails(Page<SubordinateDataDetailsOutDto> page, @Param("startTime") String startTime,
@@ -98,4 +100,6 @@ public interface ReferralBenefitMapper {
     List<UserSonBonusListOutDto> queryRewardBonus(Integer type, Long playerId, List<String> transactionList);
 
     List<String> queryTransactionId(@Param("parentId") Long parentId);
+
+
 }

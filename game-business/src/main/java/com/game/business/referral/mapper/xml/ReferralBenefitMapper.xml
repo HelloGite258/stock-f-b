@@ -270,6 +270,40 @@
         )tablea
     </select>
 
+    <select id="getPlayerSubordinateSummary2"
+            resultType="com.game.business.referral.dto.PlayerSubordinateSummaryOutDto2">
+        select
+        ifnull(sum(gotl.operate_amount),0) as withdrawalAmount,
+        count(distinct gotl.player_id) as totalSum,
+        ifnull(gopi.bet_sum_value,0) as betSumValue
+        from game_oc_transcation_log gotl
+        left join game_oc_player_info gopi on gopi.id = gotl.player_id
+        left join game_oc_player_referral_info gopri on gopri.player_id = gotl.player_id
+        left join game_oc_player_affiliate_info as gopai on gopai.player_id = gotl.player_id
+        <where>
+            and gopi.is_hide!=true
+            and gopri.deduct_status = false
+            and gotl.repeat_recharge_hidden = false
+            and gotl.operate_status = 1
+            and gotl.order_type = 2
+            and gopri.player_id != #{playerId}
+            and MATCH(path_str) AGAINST(#{parentMatchId} IN BOOLEAN MODE)
+            <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
+                and gopi.cust_id = #{playerInDto.playerId}
+            </if>
+            <if test="playerInDto.startTime!=null and playerInDto.startTime!='' and playerInDto.endTime!=null and playerInDto.endTime!=''">
+                and gotl.operate_time between concat(#{playerInDto.startTime},' 00:00:00') and
+                concat(#{playerInDto.endTime},' 23:59:59')
+            </if>
+            AND (
+            -- 只有当 child_deposit_hidden = true 时才要求 first_deposit = true
+            IFNULL(gopai.child_deposit_hidden, 0) = 0
+            OR (IFNULL(gopai.child_deposit_hidden, 0) = 1 AND gotl.is_first_charge = 1)
+            )
+            group by gopi.bet_sum_value
+        </where>
+    </select>
+
     <select id="getRechargeStatistics" resultType="com.game.business.referral.dto.RechargeStatisticsOutDto">
         select gopi.register_time as statisticalTime,
         gopi.deposit_num as totalOutNumber,
@@ -824,6 +858,7 @@
         where gopai.child_deposit_hidden=true and gotl.is_first_charge!=true and gotl.repeat_recharge_hidden = false
         and gopi.is_hide!=true and json_contains( gopri.path -> '$[*]',cast( concat('[',#{parentId}, ']') as json))
     </select>
+
 
 
 </mapper>
