@@ -275,7 +275,7 @@
         select
         ifnull(sum(gopi.bet_sum_value),0) as betSumValue,
         ifnull(sum(gotl.operate_amount),0) as withdrawalAmount,
-        count(distinct gotl.player_id) as totalSum
+        count(gotl.player_id) as totalSum
         from game_oc_transcation_log gotl
         left join game_oc_player_info gopi on gopi.id = gotl.player_id
         left join game_oc_player_referral_info gopri on gopri.player_id = gotl.player_id
@@ -295,9 +295,7 @@
                 and gotl.operate_time between concat(#{playerInDto.startTime},' 00:00:00') and
                 concat(#{playerInDto.endTime},' 23:59:59')
             </if>
-            and (
-            ifnull(gopai.child_deposit_hidden, 0) = 0 or (ifnull(gopai.child_deposit_hidden, 0) = 1 and gotl.is_first_charge = 1))
-            group by gopi.bet_sum_value
+            and (ifnull(gopai.child_deposit_hidden, 0) = 0 or (ifnull(gopai.child_deposit_hidden, 0) = 1 and gotl.is_first_charge = 1))
         </where>
     </select>
 
