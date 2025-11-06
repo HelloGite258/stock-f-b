@@ -274,28 +274,19 @@
             resultType="com.game.business.referral.dto.PlayerSubordinateSummaryOutDto2">
         select
         ifnull(sum(gopi.bet_sum_value),0) as betSumValue,
-        ifnull(sum(gotl.operate_amount),0) as withdrawalAmount,
-        count(gotl.player_id) as totalSum
-        from game_oc_transcation_log gotl
-        left join game_oc_player_info gopi on gopi.id = gotl.player_id
-        left join game_oc_player_referral_info gopri on gopri.player_id = gotl.player_id
-        left join game_oc_player_affiliate_info as gopai on gopai.player_id = gotl.player_id
+        ifnull(sum(gopi.totalout),0) as withdrawalAmount,
+        ifnull(sum(gopi.withdraw_num),0) as totalSum
+        from game_oc_player_info gopi
+        left join game_oc_player_referral_info gopri on gopri.player_id = gopi.id
+        left join game_oc_player_affiliate_info as gopai on gopai.player_id = gopi.id
         <where>
             and gopi.is_hide!=true
             and gopri.deduct_status = false
-            and gotl.repeat_recharge_hidden = false
-            and gotl.operate_status = 1
-            and gotl.order_type = 2
             and gopri.player_id != #{playerId}
             and MATCH(path_str) AGAINST(#{parentMatchId} IN BOOLEAN MODE)
-            <if test="playerInDto.playerId != null and playerInDto.playerId != ''">
-                and gopi.cust_id = #{playerInDto.playerId}
-            </if>
             <if test="playerInDto.startTime!=null and playerInDto.startTime!='' and playerInDto.endTime!=null and playerInDto.endTime!=''">
-                and gotl.operate_time between concat(#{playerInDto.startTime},' 00:00:00') and
-                concat(#{playerInDto.endTime},' 23:59:59')
+                and gopi.register_time between concat(#{playerInDto.startTime},' 00:00:00') and concat(#{playerInDto.endTime},' 23:59:59')
             </if>
-            and (ifnull(gopai.child_deposit_hidden, 0) = 0 or (ifnull(gopai.child_deposit_hidden, 0) = 1 and gotl.is_first_charge = 1))
         </where>
     </select>
 
