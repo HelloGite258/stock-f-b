@@ -135,7 +135,7 @@ public class UserGameServiceImpl implements UserGameService {
         GameBrandInDto dto = new GameBrandInDto();
         dto.setCategoryId(category);
         dto.setAgentId(agentId);
-        List<GameBrandEntity> brandEntities = gameBrandMapper.getAgentGameBrandList(dto);
+        List<GameBrandEntity> brandEntities = gameBrandMapper.getAgentGameBrandList2(dto);
         List<String> list = new ArrayList<>();
         brandEntities.forEach(item -> {
             if (item.getAvailable()) {
