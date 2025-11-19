@@ -138,7 +138,9 @@ public class UserGameServiceImpl implements UserGameService {
         List<GameBrandEntity> brandEntities = gameBrandMapper.getAgentGameBrandList(dto);
         List<String> list = new ArrayList<>();
         brandEntities.forEach(item -> {
-            list.add(item.getBrandName());
+            if (item.getAvailable()) {
+                list.add(item.getBrandName());
+            }
         });
         return list;
     }
@@ -249,9 +251,9 @@ public class UserGameServiceImpl implements UserGameService {
                 try {
                     //获取玩家
                     PlayerRedisEntity playerRedisEntity = ThreadLocalUserData.getUser();
-                    Boolean firstDeposit=brazilInviteChestInfo.getNeedFirstDeposit();
+                    Boolean firstDeposit = brazilInviteChestInfo.getNeedFirstDeposit();
                     //查询达标玩家数量
-                    fCount = brazilPlayerReferralInfoMapper.queryBaoxiangFinishChildCount(needDeposit, needBet,firstDeposit, playerRedisEntity.getPlayerId());
+                    fCount = brazilPlayerReferralInfoMapper.queryBaoxiangFinishChildCount(needDeposit, needBet, firstDeposit, playerRedisEntity.getPlayerId());
 
                     //查询已领取的数量
                     invites = welfareDeliveryLogsMapper.queryInviteBaoxiangList(
@@ -262,8 +264,8 @@ public class UserGameServiceImpl implements UserGameService {
                     log.error(e.getMessage(), e);
                 }
                 for (JSONObject jsonObject : list) {
-                    Integer inviteNum= jsonObject.getInteger("inviteNum");
-                    if(inviteNum<1){
+                    Integer inviteNum = jsonObject.getInteger("inviteNum");
+                    if (inviteNum < 1) {
                         continue;
                     }
                     UserInviteParamConfigDto userInviteParamConfigDto = new UserInviteParamConfigDto();
@@ -274,7 +276,7 @@ public class UserGameServiceImpl implements UserGameService {
                         status = 1;
                         //判断是否领取过
                         for (BrazilWelfareDeliveryLogsEntity invite : invites) {
-                            if (invite.getRewardLevel().equals(inviteNum) ) {
+                            if (invite.getRewardLevel().equals(inviteNum)) {
                                 status = 2;
                                 break;
                             }
@@ -314,7 +316,7 @@ public class UserGameServiceImpl implements UserGameService {
                         //设置订单id
                         String txid = MD5Util.MD5Encode(playerRedisEntity.getPlayerId() + "getbaoxiangreward" + new Date().getTime(), "utf8");
                         //修改为审核发放
-                        BrazilWelfareDeliveryLogsEntity deliveryLog=new BrazilWelfareDeliveryLogsEntity();
+                        BrazilWelfareDeliveryLogsEntity deliveryLog = new BrazilWelfareDeliveryLogsEntity();
                         deliveryLog.setPlayerId(playerRedisEntity.getPlayerId());
                         deliveryLog.setAgentId(playerRedisEntity.getAgentId());
                         deliveryLog.setWelfareType(BaseConstants.CAROUSE_TYPE_INVITE);
@@ -413,7 +415,7 @@ public class UserGameServiceImpl implements UserGameService {
             );
 
         }
-        if(brazilInviteChestInfo == null){
+        if (brazilInviteChestInfo == null) {
             //查询代理的
             LambdaQueryWrapper<BrazilInviteChestInfo> queryWrapper2 = new LambdaQueryWrapper<>();
             queryWrapper2.eq(BrazilInviteChestInfo::getAgentId, ThreadLocalUserData.getAgent().getDefaultAgentId());
@@ -484,18 +486,18 @@ public class UserGameServiceImpl implements UserGameService {
         if (data != null && org.apache.commons.lang3.StringUtils.isBlank(data.getParams())) {
             return new ArrayList<>();
         }
-        List<TotalDepositParamDto> list=JSONArray.parseArray(data.getParams(),TotalDepositParamDto.class);
+        List<TotalDepositParamDto> list = JSONArray.parseArray(data.getParams(), TotalDepositParamDto.class);
         try {
-            PlayerRedisEntity player=ThreadLocalUserData.getUser();
-            list.forEach(item->{
-                if(player.getPlayerInfo().getTotalin().compareTo(item.getAccumulatedAmount())>-1){
+            PlayerRedisEntity player = ThreadLocalUserData.getUser();
+            list.forEach(item -> {
+                if (player.getPlayerInfo().getTotalin().compareTo(item.getAccumulatedAmount()) > -1) {
                     item.setRewardStatus(1);
                     //查询奖励是否已领取
-                    Integer count=welfareDeliveryLogsMapper.queryClickRewardCount(player.getPlayerId(),BaseConstants.CAROUSE_TYPE_TOTAL_DEPOSIT,item.getAccumulatedAmount());
-                    if(count>=1){
+                    Integer count = welfareDeliveryLogsMapper.queryClickRewardCount(player.getPlayerId(), BaseConstants.CAROUSE_TYPE_TOTAL_DEPOSIT, item.getAccumulatedAmount());
+                    if (count >= 1) {
                         item.setRewardStatus(2);
                     }
-                }else{
+                } else {
                     item.setRewardStatus(0);
                 }
                 item.setId(data.getId());
@@ -526,9 +528,9 @@ public class UserGameServiceImpl implements UserGameService {
             if (!isLock) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1043);
             }
-            List<TotalDepositParamDto> rewards=getGiftParamsType22();
-            TotalDepositParamDto reward=rewards.get(index);
-            if(reward.getRewardStatus()==1){
+            List<TotalDepositParamDto> rewards = getGiftParamsType22();
+            TotalDepositParamDto reward = rewards.get(index);
+            if (reward.getRewardStatus() == 1) {
                 //设置订单id
                 String txid = MD5Util.MD5Encode(playerRedisEntity.getPlayerId() + "clickTotalDepositReward" + new Date().getTime(), "utf8");
                 //发送对应奖励
@@ -538,7 +540,7 @@ public class UserGameServiceImpl implements UserGameService {
                 opPlayerBalanceInDto.setAgentId(playerRedisEntity.getAgentId());
                 opPlayerBalanceInDto.setOpAmount(reward.getRewardMoney());
                 opPlayerBalanceInDto.setOperateType(BaseConstants.CAROUSE_TYPE_TOTAL_DEPOSIT);
-                opPlayerBalanceInDto.setOperateSource(String.format("累充 %s 奖励",reward.getAccumulatedAmount().setScale(0,BigDecimal.ROUND_HALF_UP)));
+                opPlayerBalanceInDto.setOperateSource(String.format("累充 %s 奖励", reward.getAccumulatedAmount().setScale(0, BigDecimal.ROUND_HALF_UP)));
                 opPlayerBalanceInDto.setCarouseId(reward.getId());
                 opPlayerBalanceInDto.setCarouseType(BaseConstants.CAROUSE_TYPE_TOTAL_DEPOSIT);
                 opPlayerBalanceInDto.setRewardLevel(reward.getAccumulatedAmount().intValue());
