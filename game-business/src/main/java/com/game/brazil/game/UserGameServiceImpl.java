@@ -60,6 +60,9 @@ public class UserGameServiceImpl implements UserGameService {
     @Value("${game.brGameBaseUrl2}")
     private String brGameBaseUrl2;
 
+    @Value("${game.brGameBaseUrl3}")
+    private String brGameBaseUrl3;
+
     @Resource
     private GameBrandService gameBrandService;
 
@@ -194,14 +197,22 @@ public class UserGameServiceImpl implements UserGameService {
         }
         GameInfoSwitchingEntity gameInfoSwitchingEntity = gameBrandService.queryGameSwitchingInfo(gameInfoDto.getGame_code(),
                 gameInfoDto.getId(), player.getAgentId());
-        if (gameInfoSwitchingEntity == null) {
+        if (gameInfoSwitchingEntity != null) {
             //游戏未开启或关闭中
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1108);
+//            throw new ServiceBaseException(ServiceErrorCode.ERROR1108);
+            gameInfoDto.setGame_code(gameInfoSwitchingEntity.getGameId());
+            gameInfoDto.setName(gameInfoSwitchingEntity.getBrandName());
+            gameInfoDto.setGame_type(gameInfoSwitchingEntity.getType());
+            return getGameUrl(gameInfoDto);
+        } else {
+            GameInfoEntity gameInfoEntity = gameBrandService.queryGameInfo(gameInfoDto.getGame_code(),
+                    gameInfoDto.getId());
+            if (gameInfoEntity == null) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1108);
+            }
+            String device = "m";
+            return getGameUrl(gameInfoEntity, device);
         }
-        gameInfoDto.setGame_code(gameInfoSwitchingEntity.getGameId());
-        gameInfoDto.setName(gameInfoSwitchingEntity.getBrandName());
-        gameInfoDto.setGame_type(gameInfoSwitchingEntity.getType());
-        return getGameUrl(gameInfoDto);
     }
 
     @Override
@@ -277,7 +288,7 @@ public class UserGameServiceImpl implements UserGameService {
                         //判断是否领取过
                         for (BrazilWelfareDeliveryLogsEntity invite : invites) {
                             if (invite.getRewardLevel().equals(inviteNum)) {
-                                if(invite.getIsPlayerClick()!=null && invite.getIsPlayerClick()){
+                                if (invite.getIsPlayerClick() != null && invite.getIsPlayerClick()) {
                                     status = 2;
                                 }
                                 break;
@@ -316,18 +327,18 @@ public class UserGameServiceImpl implements UserGameService {
                 if (inviteNum == datum.getId()) {
                     if (datum.getOpen() == 1) {//领取奖励
                         //查询订单
-                        BrazilWelfareDeliveryLogsEntity logsEntity=welfareDeliveryLogsMapper.selectOne(
+                        BrazilWelfareDeliveryLogsEntity logsEntity = welfareDeliveryLogsMapper.selectOne(
                                 new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
-                                        .eq(BrazilWelfareDeliveryLogsEntity::getWelfareType,BaseConstants.CAROUSE_TYPE_INVITE)
-                                        .eq(BrazilWelfareDeliveryLogsEntity::getAgentId,playerRedisEntity.getAgentId())
-                                        .eq(BrazilWelfareDeliveryLogsEntity::getPlayerId,playerRedisEntity.getPlayerId())
-                                        .eq(BrazilWelfareDeliveryLogsEntity::getStatus,0)
-                                        .eq(BrazilWelfareDeliveryLogsEntity::getRewardLevel,datum.getNum())
+                                        .eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, BaseConstants.CAROUSE_TYPE_INVITE)
+                                        .eq(BrazilWelfareDeliveryLogsEntity::getAgentId, playerRedisEntity.getAgentId())
+                                        .eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, playerRedisEntity.getPlayerId())
+                                        .eq(BrazilWelfareDeliveryLogsEntity::getStatus, 0)
+                                        .eq(BrazilWelfareDeliveryLogsEntity::getRewardLevel, datum.getNum())
                         );
-                        if(logsEntity!=null){
+                        if (logsEntity != null) {
                             logsEntity.setIsPlayerClick(true);
                             welfareDeliveryLogsMapper.updateById(logsEntity);
-                        }else{
+                        } else {
                             //设置订单id
                             String txid = MD5Util.MD5Encode(playerRedisEntity.getPlayerId() + "getbaoxiangreward" + new Date().getTime(), "utf8");
                             //修改为审核发放
@@ -614,6 +625,29 @@ public class UserGameServiceImpl implements UserGameService {
         } else {
             reqDto.put("ip", InetAddress.getLocalHost().getHostAddress());
         }
+        HttpHeaders httpHeaders = new HttpHeaders();
+        httpHeaders.add(StaticConstant.X_ACCESS_TOKEN, player.getToken());
+        //添加
+        HttpEntity entity = new HttpEntity(InternalApiUtil.getParam(reqDto), httpHeaders);
+        ResponseEntity<JSONObject> response = restTemplate.postForEntity(url, entity, JSONObject.class);
+        JSONObject result = response.getBody();
+        if (!result.getBoolean("success")) {
+            throw new ServiceException(result.getString("message"));
+        }
+        if (StringUtils.isEmpty(result.getString("result"))) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1108);
+        }
+        return result.getString("result");
+    }
+
+    private String getGameUrl(GameInfoEntity gameInfoEntity, String device) throws UnknownHostException {
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        JSONObject reqDto = new JSONObject();
+        reqDto.put("portfolio", gameInfoEntity.getProductType());
+        reqDto.put("gameId", gameInfoEntity.getGameId());
+        reqDto.put("lang", player.getCurrency());
+        reqDto.put("device", device);
+        String url = brGameBaseUrl3 + "/win_api/getGameUrl";
         HttpHeaders httpHeaders = new HttpHeaders();
         httpHeaders.add(StaticConstant.X_ACCESS_TOKEN, player.getToken());
         //添加

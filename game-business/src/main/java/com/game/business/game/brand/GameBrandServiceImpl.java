@@ -1,10 +1,13 @@
 package com.game.business.game.brand;
 
 import com.YLZ.game.constants.CacheConstant;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.brazil.game.dto.GameInfoDto;
 import com.game.business.game.dto.GameBrandOutDto;
 import com.game.business.game.mapper.GameAgentGameMapper;
+import org.jeecg.modules.system.entity.brazil.GameInfoEntity;
 import org.jeecg.modules.system.entity.brazil.GameInfoSwitchingEntity;
+import org.jeecg.modules.system.mapper.brazil.GameInfoMapper;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
@@ -15,7 +18,10 @@ import java.util.List;
 public class GameBrandServiceImpl implements GameBrandService {
 
     @Resource
-    GameAgentGameMapper gameAgentGameMapper;
+    private GameAgentGameMapper gameAgentGameMapper;
+
+    @Resource
+    private GameInfoMapper gameInfoMapper;
 
     @Override
     @Cacheable(value = CacheConstant.API_GAME_BRAND_LIST_CACHE, key = "#agentId", unless = "#result == null or #result.size()==0 ")
@@ -48,6 +54,14 @@ public class GameBrandServiceImpl implements GameBrandService {
             return gameInfoSwitchingEntity;
         }
         return gameAgentGameMapper.queryGameSwitchingInfo(gameId, gameBrand);
+    }
+
+    @Override
+    public GameInfoEntity queryGameInfo(String gameId, Integer gameBrand) {
+        return gameInfoMapper.selectOne(new LambdaQueryWrapper<GameInfoEntity>()
+                .eq(GameInfoEntity::getGameId, gameId)
+                .eq(GameInfoEntity::getGameBrand, gameBrand)
+                .last(" limit 1 "));
     }
 
 }

@@ -46,6 +46,7 @@ game:
   wcasinoGameBaseUrl: http://wcasino-service/wcasino
   brGameBaseUrl: http://br-service/api
   brGameBaseUrl2: http://yllwin-service/api
+  brGameBaseUrl3: http://win-service/api
   generalPayUrl: http://general-pay-service/pay
   generalPayUrl2: http://payment-service/pay
 prod-game:
