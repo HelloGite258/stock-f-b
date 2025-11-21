@@ -315,26 +315,41 @@ public class UserGameServiceImpl implements UserGameService {
             for (UserInviteParamConfigDto datum : dto.getData()) {
                 if (inviteNum == datum.getId()) {
                     if (datum.getOpen() == 1) {//领取奖励
-                        //设置订单id
-                        String txid = MD5Util.MD5Encode(playerRedisEntity.getPlayerId() + "getbaoxiangreward" + new Date().getTime(), "utf8");
-                        //修改为审核发放
-                        BrazilWelfareDeliveryLogsEntity deliveryLog = new BrazilWelfareDeliveryLogsEntity();
-                        deliveryLog.setPlayerId(playerRedisEntity.getPlayerId());
-                        deliveryLog.setAgentId(playerRedisEntity.getAgentId());
-                        deliveryLog.setWelfareType(BaseConstants.CAROUSE_TYPE_INVITE);
-                        deliveryLog.setOperateAmount(datum.getPrize());
-                        deliveryLog.setStatisticalDate(LocalDate.now());
-                        deliveryLog.setStatisticalTime(LocalDateTime.now());
-                        deliveryLog.setClickTime(LocalDateTime.now());
-                        deliveryLog.setStatus(0);
-                        deliveryLog.setTxid(txid);
-                        deliveryLog.setRewardLevel(datum.getNum());
-                        deliveryLog.setClickIp(ThreadLocalUserData.getUserIp());
-                        deliveryLog.setDeviceId(null);
-                        deliveryLog.setTotalDepositAmount(playerRedisEntity.getPlayerInfo().getTotalin());
-                        deliveryLog.setOrderStatus(false);
-                        deliveryLog.setIsPlayerClick(true);
-                        welfareDeliveryLogsMapper.insert(deliveryLog);
+                        //查询订单
+                        BrazilWelfareDeliveryLogsEntity logsEntity=welfareDeliveryLogsMapper.selectOne(
+                                new LambdaQueryWrapper<BrazilWelfareDeliveryLogsEntity>()
+                                        .eq(BrazilWelfareDeliveryLogsEntity::getWelfareType,BaseConstants.CAROUSE_TYPE_INVITE)
+                                        .eq(BrazilWelfareDeliveryLogsEntity::getAgentId,playerRedisEntity.getAgentId())
+                                        .eq(BrazilWelfareDeliveryLogsEntity::getPlayerId,playerRedisEntity.getPlayerId())
+                                        .eq(BrazilWelfareDeliveryLogsEntity::getStatus,0)
+                                        .eq(BrazilWelfareDeliveryLogsEntity::getRewardLevel,datum.getNum())
+                        );
+                        if(logsEntity!=null){
+                            logsEntity.setIsPlayerClick(true);
+                            welfareDeliveryLogsMapper.updateById(logsEntity);
+                        }else{
+                            //设置订单id
+                            String txid = MD5Util.MD5Encode(playerRedisEntity.getPlayerId() + "getbaoxiangreward" + new Date().getTime(), "utf8");
+                            //修改为审核发放
+                            BrazilWelfareDeliveryLogsEntity deliveryLog = new BrazilWelfareDeliveryLogsEntity();
+                            deliveryLog.setPlayerId(playerRedisEntity.getPlayerId());
+                            deliveryLog.setAgentId(playerRedisEntity.getAgentId());
+                            deliveryLog.setWelfareType(BaseConstants.CAROUSE_TYPE_INVITE);
+                            deliveryLog.setOperateAmount(datum.getPrize());
+                            deliveryLog.setStatisticalDate(LocalDate.now());
+                            deliveryLog.setStatisticalTime(LocalDateTime.now());
+                            deliveryLog.setClickTime(LocalDateTime.now());
+                            deliveryLog.setStatus(0);
+                            deliveryLog.setTxid(txid);
+                            deliveryLog.setRewardLevel(datum.getNum());
+                            deliveryLog.setClickIp(ThreadLocalUserData.getUserIp());
+                            deliveryLog.setDeviceId(null);
+                            deliveryLog.setTotalDepositAmount(playerRedisEntity.getPlayerInfo().getTotalin());
+                            deliveryLog.setOrderStatus(false);
+                            deliveryLog.setIsPlayerClick(true);
+                            welfareDeliveryLogsMapper.insert(deliveryLog);
+                        }
+
                         /*
                         //发送对应奖励
                         OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
