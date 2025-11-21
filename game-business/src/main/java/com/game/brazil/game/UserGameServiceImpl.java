@@ -277,7 +277,9 @@ public class UserGameServiceImpl implements UserGameService {
                         //判断是否领取过
                         for (BrazilWelfareDeliveryLogsEntity invite : invites) {
                             if (invite.getRewardLevel().equals(inviteNum)) {
-                                status = 2;
+                                if(invite.getIsPlayerClick()!=null && invite.getIsPlayerClick()){
+                                    status = 2;
+                                }
                                 break;
                             }
                         }
@@ -331,6 +333,7 @@ public class UserGameServiceImpl implements UserGameService {
                         deliveryLog.setDeviceId(null);
                         deliveryLog.setTotalDepositAmount(playerRedisEntity.getPlayerInfo().getTotalin());
                         deliveryLog.setOrderStatus(false);
+                        deliveryLog.setIsPlayerClick(true);
                         welfareDeliveryLogsMapper.insert(deliveryLog);
                         /*
                         //发送对应奖励
