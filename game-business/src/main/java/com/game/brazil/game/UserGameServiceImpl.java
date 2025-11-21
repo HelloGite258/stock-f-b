@@ -205,13 +205,17 @@ public class UserGameServiceImpl implements UserGameService {
             gameInfoDto.setGame_type(gameInfoSwitchingEntity.getType());
             return getGameUrl(gameInfoDto);
         } else {
-            GameInfoEntity gameInfoEntity = gameBrandService.queryGameInfo(gameInfoDto.getGame_code(),
-                    gameInfoDto.getId());
-            if (gameInfoEntity == null) {
+            try {
+                GameInfoEntity gameInfoEntity = gameBrandService.queryGameInfo(gameInfoDto.getGame_code(),
+                        gameInfoDto.getId());
+                if (gameInfoEntity == null) {
+                    throw new ServiceBaseException(ServiceErrorCode.ERROR1108);
+                }
+                String device = "m";
+                return getGameUrl(gameInfoEntity, device);
+            } catch (Exception e) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1108);
             }
-            String device = "m";
-            return getGameUrl(gameInfoEntity, device);
         }
     }
 
@@ -640,7 +644,7 @@ public class UserGameServiceImpl implements UserGameService {
         return result.getString("result");
     }
 
-    private String getGameUrl(GameInfoEntity gameInfoEntity, String device) throws UnknownHostException {
+    private String getGameUrl(GameInfoEntity gameInfoEntity, String device) {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         JSONObject reqDto = new JSONObject();
         reqDto.put("portfolio", gameInfoEntity.getProductType());
