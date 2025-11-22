@@ -295,6 +295,9 @@ public class UserGameServiceImpl implements UserGameService {
                                 if (invite.getIsPlayerClick() != null && invite.getIsPlayerClick()) {
                                     status = 2;
                                 }
+                                if(invite.getStatus()!=0){
+                                    status = 2;
+                                }
                                 break;
                             }
                         }
