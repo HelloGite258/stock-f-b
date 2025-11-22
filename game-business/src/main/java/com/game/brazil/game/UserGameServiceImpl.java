@@ -328,7 +328,7 @@ public class UserGameServiceImpl implements UserGameService {
             }
             UserInviteConfigDto dto = getInvite();
             for (UserInviteParamConfigDto datum : dto.getData()) {
-                if (inviteNum == datum.getId()) {
+                if (inviteNum.equals(datum.getId())) {
                     if (datum.getOpen() == 1) {//领取奖励
                         //查询订单
                         BrazilWelfareDeliveryLogsEntity logsEntity = welfareDeliveryLogsMapper.selectOne(
@@ -336,8 +336,7 @@ public class UserGameServiceImpl implements UserGameService {
                                         .eq(BrazilWelfareDeliveryLogsEntity::getWelfareType, BaseConstants.CAROUSE_TYPE_INVITE)
                                         .eq(BrazilWelfareDeliveryLogsEntity::getAgentId, playerRedisEntity.getAgentId())
                                         .eq(BrazilWelfareDeliveryLogsEntity::getPlayerId, playerRedisEntity.getPlayerId())
-                                        .eq(BrazilWelfareDeliveryLogsEntity::getStatus, 0)
-                                        .eq(BrazilWelfareDeliveryLogsEntity::getRewardLevel, datum.getNum())
+                                        .eq(BrazilWelfareDeliveryLogsEntity::getRewardLevel, datum.getId())
                         );
                         if (logsEntity != null) {
                             logsEntity.setIsPlayerClick(true);
