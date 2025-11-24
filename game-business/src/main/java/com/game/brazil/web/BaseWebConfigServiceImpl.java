@@ -63,19 +63,19 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
     }
 
     @Override
-    public Map<String,CustomerServiceConfiguration> queryCsList() {
+    public Map<String, CustomerServiceConfiguration> queryCsList() {
         //先查主站的-主站存在 用主站的
-        Long defaultAgentId=ThreadLocalUserData.getAgent().getDefaultAgentId();
+        Long defaultAgentId = ThreadLocalUserData.getAgent().getDefaultAgentId();
         Long siteId = ThreadLocalUserData.getAgent().getSiteId();
-        Map<String,CustomerServiceConfiguration> defaultMap=new HashMap<>();
-        List<CustomerServiceConfiguration> defalutList=brazilCustomerServiceConfigurationMapper.selectList(
+        Map<String, CustomerServiceConfiguration> defaultMap = new HashMap<>();
+        List<CustomerServiceConfiguration> defalutList = brazilCustomerServiceConfigurationMapper.selectList(
                 new LambdaQueryWrapper<CustomerServiceConfiguration>()
                         .eq(CustomerServiceConfiguration::getAgentId, defaultAgentId)
-                        .eq(CustomerServiceConfiguration::getSiteId,siteId)
+                        .eq(CustomerServiceConfiguration::getSiteId, siteId)
                         .isNull(CustomerServiceConfiguration::getWorkerId)
         );
         for (CustomerServiceConfiguration customerServiceConfiguration : defalutList) {
-            defaultMap.put(customerServiceConfiguration.getCustomerType(),customerServiceConfiguration);
+            defaultMap.put(customerServiceConfiguration.getCustomerType(), customerServiceConfiguration);
         }
 
         Long workerId = ThreadLocalUserData.getHWorkerId();
@@ -100,15 +100,15 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         List<CustomerServiceConfiguration> configurationList = brazilCustomerServiceConfigurationMapper.selectList(
                 lambdaQueryWrapper
         );
-        Map<String,CustomerServiceConfiguration> dataMap=new HashMap<>();
+        Map<String, CustomerServiceConfiguration> dataMap = new HashMap<>();
         for (CustomerServiceConfiguration customerServiceConfiguration : configurationList) {
-            dataMap.put(customerServiceConfiguration.getCustomerType(),customerServiceConfiguration);
+            dataMap.put(customerServiceConfiguration.getCustomerType(), customerServiceConfiguration);
         }
-        Map<String,CustomerServiceConfiguration> returnMap=new HashMap<>();
-        List<String> keys = new ArrayList<>(Arrays.asList("Telegram", "Instagram", "WhatsApp","Facebook","LiveChat"));
+        Map<String, CustomerServiceConfiguration> returnMap = new HashMap<>();
+        List<String> keys = new ArrayList<>(Arrays.asList("Telegram", "Instagram", "WhatsApp", "Facebook", "LiveChat"));
         for (String key : keys) {
-            CustomerServiceConfiguration data=defaultMap.containsKey(key) ? defaultMap.get(key) : dataMap.get(key);
-            returnMap.put(key,data);
+            CustomerServiceConfiguration data = defaultMap.containsKey(key) ? defaultMap.get(key) : dataMap.get(key);
+            returnMap.put(key, data);
         }
 
         return returnMap;
@@ -227,17 +227,17 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
 
         //gameBaseSetOutDto.getBase().setScroll_text(map.containsKey("WEB_NOTICE")?map.get("WEB_NOTICE").getValue().toString():"");
         //客服链接获取
-        Map<String,CustomerServiceConfiguration> configurationList = this.queryCsList();
+        Map<String, CustomerServiceConfiguration> configurationList = this.queryCsList();
         for (String key : configurationList.keySet()) {
-            if (key.equals("Telegram")&&configurationList.get(key)!=null) {
+            if (key.equals("Telegram") && configurationList.get(key) != null) {
                 gameBaseSetOutDto.getBase().setTelegram_server(configurationList.get(key).getAttrValue());
-            } else if (key.equals("Instagram")&&configurationList.get(key)!=null) {
+            } else if (key.equals("Instagram") && configurationList.get(key) != null) {
                 gameBaseSetOutDto.getBase().setIns_server(configurationList.get(key).getAttrValue());
-            } else if (key.equals("WhatsApp")&&configurationList.get(key)!=null) {
+            } else if (key.equals("WhatsApp") && configurationList.get(key) != null) {
                 gameBaseSetOutDto.getBase().setWhatsapp_server(configurationList.get(key).getAttrValue());
-            } else if (key.equals("Facebook")&&configurationList.get(key)!=null) {
+            } else if (key.equals("Facebook") && configurationList.get(key) != null) {
                 gameBaseSetOutDto.getBase().setFb_server(configurationList.get(key).getAttrValue());
-            } else if (key.equals("LiveChat")&&configurationList.get(key)!=null) {
+            } else if (key.equals("LiveChat") && configurationList.get(key) != null) {
                 gameBaseSetOutDto.getBase().setLivechat_server(configurationList.get(key).getAttrValue());
             }
         }
@@ -266,16 +266,88 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
     @Override
     public HomeGameViewBaseDto gameView(Long siteId) {
         HomeGameViewBaseDto data = new HomeGameViewBaseDto();
-        siteId=siteId==null?ThreadLocalUserData.getAgent().getSiteId():siteId;
+        siteId = siteId == null ? ThreadLocalUserData.getAgent().getSiteId() : siteId;
         //webconfig 获取网站配置
         Map<String, WebConfigOutDto> map = webConfigService.webConfigList(siteId);
         //游戏布局排版
         Integer view = map.containsKey("WEB_HOME_LAYOUT") ? Integer.valueOf(map.get("WEB_HOME_LAYOUT").getValue()) : 0;
         data.setType(view);
-        if (view == 1||view == 5) {
+        if (view == 1 || view == 5) {
             data.setGameList(getHomeGameView1());
-        }else if(view == 2||view == 3||view == 4){
-            getHomeGameView234(data,siteId);
+        } else if (view == 2 || view == 3 || view == 4) {
+            getHomeGameView234(data, siteId);
+        }
+        return data;
+    }
+
+    @Override
+    public HomeGameViewBaseDto2 gameView2() {
+        HomeGameViewBaseDto2 data = new HomeGameViewBaseDto2();
+        Long siteId = ThreadLocalUserData.getAgent().getSiteId();
+        List<GameCategoryEntity> dataList = gameCategoryMapper.getAgentGameCategory2(siteId);
+        List<GameBrandEntity> gameBrandEntities2 = gameBrandMapper.getCategoryBrand(siteId, null);
+        if (gameBrandEntities2 != null && !gameBrandEntities2.isEmpty()) {
+            //热门品牌
+            List<HomeGameViewBrandDto> list3 = new ArrayList<>();
+            gameBrandEntities2.forEach(gameBrandEntity -> {
+                HomeGameViewBrandDto homeGameViewBrandDto = new HomeGameViewBrandDto();
+                homeGameViewBrandDto.setBrandId(gameBrandEntity.getBrandType());
+                homeGameViewBrandDto.setBrandName(gameBrandEntity.getBrandName());
+                homeGameViewBrandDto.setBrandImg(gameBrandEntity.getBrandImg());
+                homeGameViewBrandDto.setBrandIcon(gameBrandEntity.getBrandIcon());
+                homeGameViewBrandDto.setIsMaintain(gameBrandEntity.getIsMaintain());
+                if (gameBrandEntity.getIsHot() != null && gameBrandEntity.getIsHot()) {
+                    list3.add(homeGameViewBrandDto);
+                }
+            });
+            data.setList3(list3);
+        }
+        if (dataList != null && !dataList.isEmpty()) {
+            //首页热门
+            List<HomeGameViewCategoryBaseDto2> list = new ArrayList<>();
+            //全部游戏
+            List<HomeGameViewCategoryBaseDto2> list2 = new ArrayList<>();
+            dataList.forEach(gameCategory -> {
+                //首页热门分类
+                HomeGameViewCategoryBaseDto2 homeGameViewCategoryBaseDto = new HomeGameViewCategoryBaseDto2()
+                        .setCategoryId(gameCategory.getId())
+                        .setName(gameCategory.getCategoryName())
+                        .setIcon(gameCategory.getCategoryImg());
+                //全部分类
+                HomeGameViewCategoryBaseDto2 homeGameViewCategoryBaseDto2 = new HomeGameViewCategoryBaseDto2()
+                        .setCategoryId(gameCategory.getId())
+                        .setName(gameCategory.getCategoryName())
+                        .setIcon(gameCategory.getCategoryImg());
+
+                List<GameBrandEntity> gameBrandEntities = gameBrandMapper.getCategoryBrand(siteId, gameCategory.getId());
+                if (gameBrandEntities != null && !gameBrandEntities.isEmpty()) {
+                    //首页热门品牌
+                    List<HomeGameViewBrandDto> brandList = new ArrayList<>();
+                    //全部品牌
+                    List<HomeGameViewBrandDto> brandList2 = new ArrayList<>();
+                    gameBrandEntities.forEach(gameBrandEntity -> {
+                        HomeGameViewBrandDto homeGameViewBrandDto = new HomeGameViewBrandDto();
+                        homeGameViewBrandDto.setBrandId(gameBrandEntity.getBrandType());
+                        homeGameViewBrandDto.setBrandName(gameBrandEntity.getBrandName());
+                        homeGameViewBrandDto.setBrandImg(gameBrandEntity.getBrandImg());
+                        homeGameViewBrandDto.setBrandIcon(gameBrandEntity.getBrandIcon());
+                        homeGameViewBrandDto.setIsMaintain(gameBrandEntity.getIsMaintain());
+                        homeGameViewBrandDto.setCategoryId(gameCategory.getId());
+                        brandList2.add(homeGameViewBrandDto);
+                        if (gameBrandEntity.getIsHot() != null && gameBrandEntity.getIsHot()) {
+                            brandList.add(homeGameViewBrandDto);
+                        }
+                    });
+                    if (!brandList.isEmpty()) {
+                        homeGameViewCategoryBaseDto.setBrandList(brandList);
+                    }
+                    homeGameViewCategoryBaseDto2.setBrandList(brandList2);
+                }
+                list.add(homeGameViewCategoryBaseDto);
+                list2.add(homeGameViewCategoryBaseDto2);
+            });
+            data.setList(list);
+            data.setList2(list2);
         }
         return data;
     }
@@ -322,24 +394,23 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         return list;
     }
 
-    public void getHomeGameView234(HomeGameViewBaseDto data,Long siteId){
-        List<HomeGameView3Dto> list=new ArrayList<>();
+    public void getHomeGameView234(HomeGameViewBaseDto data, Long siteId) {
+        List<HomeGameView3Dto> list = new ArrayList<>();
         List<HomeGameViewCategoryDto> categorys = new ArrayList<>();
 
-        List<GameCategoryEntity> dataList=gameCategoryMapper.getAgentGameCategorys(siteId);
+        List<GameCategoryEntity> dataList = gameCategoryMapper.getAgentGameCategorys(siteId);
         List<Integer> categoryList = new ArrayList<>(Arrays.asList(2, 3, 4, 5, 6));
-        dataList.forEach(item->{
-            if(categoryList.contains(item.getId())){
-                HomeGameView3Dto dto=new HomeGameView3Dto(item);
+        dataList.forEach(item -> {
+            if (categoryList.contains(item.getId())) {
+                HomeGameView3Dto dto = new HomeGameView3Dto(item);
                 list.add(dto);
             }
 
 
-
-            HomeGameViewCategoryDto categoryDto=new HomeGameViewCategoryDto(item);
-            if(categorys.size()>0){
-                categoryDto.setId("category-"+(categorys.size()-1));
-            }else{
+            HomeGameViewCategoryDto categoryDto = new HomeGameViewCategoryDto(item);
+            if (categorys.size() > 0) {
+                categoryDto.setId("category-" + (categorys.size() - 1));
+            } else {
                 categoryDto.setId("popular");
             }
             categorys.add(categoryDto);

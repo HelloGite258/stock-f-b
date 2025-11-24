@@ -29,23 +29,56 @@ public class GameBrandServiceImpl implements GameBrandService {
         return gameAgentGameMapper.getBrandList(agentId);
     }
 
+    /**
+     * 根据站点 分类Id 查询热门游戏列表
+     *
+     * @param agentId  站点Id
+     * @param category 分类Id
+     * @return 游戏列表
+     */
     @Override
-    public List<GameInfoDto> getBrBrandList(Long agentId, Integer category) {
-        List<GameInfoDto> list = gameAgentGameMapper.getBrBrandList2(agentId, category);
+    public List<GameInfoDto> getBrBrandList(Long agentId, Integer brandId, Integer category) {
+        List<GameInfoDto> list = gameAgentGameMapper.getBrBrandList2(agentId, brandId, category);
         if (list == null || list.isEmpty()) {
-            list = gameAgentGameMapper.getBrBrandList(category);
+            list = gameAgentGameMapper.getBrBrandList(brandId, category);
         }
         return list;
     }
 
+    /**
+     * 根据品牌名称 分类Id 查询游戏列表
+     *
+     * @param playType 品牌名称
+     * @param category 分类Id
+     * @param category 站点Id
+     * @return 游戏列表
+     */
     @Override
     public List<GameInfoDto> getBrBrandList(String playType, Integer category, Long agentId) {
         Integer count = gameAgentGameMapper.getBrBrandCount(agentId, category);
         if (count != null && count > 0) {
-            return gameAgentGameMapper.getBrBrandTypeList2(playType, agentId);
+            return gameAgentGameMapper.getBrBrandTypeList2(playType, category, agentId);
         }
         return gameAgentGameMapper.getBrBrandTypeList(playType, category);
     }
+
+    /**
+     * 根据品牌Id 分类Id 站点Id 查询游戏列表
+     *
+     * @param brandId    品牌Id
+     * @param categoryId 分类Id
+     * @param agentId    站点Id
+     * @return 游戏列表
+     */
+    @Override
+    public List<GameInfoDto> getBrBrandList(Integer brandId, Integer categoryId, Long agentId) {
+        Integer count = gameAgentGameMapper.getBrBrandCount(agentId, categoryId);
+        if (count != null && count > 0) {
+            return gameAgentGameMapper.getBrBrandTypeList3(brandId, categoryId, agentId);
+        }
+        return gameAgentGameMapper.getBrBrandTypeList4(brandId, categoryId);
+    }
+
 
     @Override
     public GameInfoSwitchingEntity queryGameSwitchingInfo(String gameId, Integer gameBrand, Long agentId) {
@@ -63,5 +96,6 @@ public class GameBrandServiceImpl implements GameBrandService {
                 .eq(GameInfoEntity::getGameBrand, gameBrand)
                 .last(" limit 1 "));
     }
+
 
 }

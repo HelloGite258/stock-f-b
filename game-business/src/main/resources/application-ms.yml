@@ -42,7 +42,7 @@ game:
   megaH5GameBaseUrl: http://megah5-service/megaH5
   brGameBaseUrl: http://172.31.15.169:11004/br
   brGameBaseUrl2: http://172.31.15.169:11004/yllwin
-  brGameBaseUrl3: http://win-service/api
+  brGameBaseUrl3: http://win-service/win_api
   generalPayUrl: http://172.31.15.169:11004/general
   generalPayUrl2: http://172.31.15.169:11004/payment
 prod-game:
