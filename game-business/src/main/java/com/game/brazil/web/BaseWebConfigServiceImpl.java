@@ -10,6 +10,7 @@ import com.game.business.webConfig.WebConfigService;
 import com.game.business.webConfig.dto.out.WebConfigOutDto;
 import com.game.config.ThreadLocalUserData;
 import com.game.utils.login.dto.PlayerRedisEntity;
+import lombok.extern.slf4j.Slf4j;
 import org.jeecg.modules.system.entity.brazil.BrazilCoinConfig;
 import org.jeecg.modules.system.entity.brazil.BrazilPayBankLimitInfo;
 import org.jeecg.modules.system.entity.brazil.GameBrandEntity;
@@ -30,6 +31,7 @@ import java.math.BigDecimal;
 import java.util.*;
 
 @Service
+@Slf4j
 public class BaseWebConfigServiceImpl implements BaseWebConfigService {
 
     @Resource
@@ -245,6 +247,7 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         JSONObject baseConfig = config.getJSONObject("baseConfig");
         //首页tg群组链接
         gameBaseSetOutDto.getBase().setSupport_link(baseConfig.getString("telegram_group_link"));
+        log.info(ThreadLocalUserData.getHAgentId().toString());
         gameBaseSetOutDto.getBase().setCurrency(ThreadLocalUserData.getAgent().getCurrencyCode());
         //底部导航栏按钮
 //        List<WebNavigationButtonInfoOutDto> button_home=webConfigService.queryWebNavigationButtonInfo();
