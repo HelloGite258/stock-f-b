@@ -108,17 +108,6 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         if (method.isAnnotationPresent(PassOrigin.class)) {
             return true;
         }
-
-        if (origin != null && !origin.isEmpty()) {
-            AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(origin);
-            if (agentInfo == null) {
-                throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
-            }
-            ThreadLocalUserData.setOrigin(origin);
-            ThreadLocalUserData.setAgent(agentInfo);
-        } else {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
-        }
         String workerCode=request.getHeader("x-ic");
         if(org.apache.commons.lang3.StringUtils.isNotBlank(workerCode)){
             BrazilUserBindPlayerInfo worker=brazilUserBindPlayerInfoMapper.selectById(workerCode);
@@ -140,6 +129,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         String agentInviteCode=request.getHeader("x-ia");
         if(org.apache.commons.lang3.StringUtils.isNotBlank(agentInviteCode)){
             Long agentId=getAgentId(agentInviteCode);
+            log.info("1:"+agentId);
             if(agentId!=null){
                 ThreadLocalUserData.setHAgentId(agentId.toString());
             }
@@ -148,12 +138,25 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
             if(redisUtil.hasKey(keyAgent)){
                 agentInviteCode=redisUtil.get(keyAgent).toString();
                 Long agentId=getAgentId(agentInviteCode);
+                log.info("1:"+agentId);
                 if(agentId!=null){
                     ThreadLocalUserData.setHAgentId(agentId.toString());
                 }
             }
         }
 
+
+        if (origin != null && !origin.isEmpty()) {
+            log.info("2:"+ThreadLocalUserData.getHAgentId());
+            AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(origin,ThreadLocalUserData.getHAgentId());
+            if (agentInfo == null) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
+            }
+            ThreadLocalUserData.setOrigin(origin);
+            ThreadLocalUserData.setAgent(agentInfo);
+        } else {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
+        }
 
         String token = request.getHeader("Authorization");
         //检查是否有passToken注释，有则跳过认证

@@ -76,6 +76,10 @@ public class UserGameServiceImpl implements UserGameService {
     @Qualifier("restTemplate")
     private RestTemplate restTemplate;
 
+    @Autowired(required = false) // 这个可以解决idea报错
+    @Qualifier("restTemplateOfServe") // 表示根据名称来找bean
+    private RestTemplate restTemplateOfServe;
+
     @Resource
     private WelfareDeliveryLogsMapper welfareDeliveryLogsMapper;
 
@@ -99,12 +103,39 @@ public class UserGameServiceImpl implements UserGameService {
     BrazilTranscationLogInfoMapper brazilTranscationLogInfoMapper;
 
 
+    /**
+     * 根据分类名称 查询热门游戏列表
+     *
+     * @param category 分类名称
+     * @return 游戏列表
+     */
     @Override
     public List<GameInfoDto> getGameSlotList(String category) {
         //获取列表
-        return gameBrandService.getBrBrandList(ThreadLocalUserData.getAgent().getSiteId(), getGameCategory(category));
+        return gameBrandService.getBrBrandList(ThreadLocalUserData.getAgent().getSiteId(), null, getGameCategory(category));
     }
 
+
+    /**
+     * 根据品牌 分类 查询热门游戏列表
+     *
+     * @param brandId    品牌Id
+     * @param categoryId 分类Id
+     * @return 游戏列表
+     */
+    @Override
+    public List<GameInfoDto> getGameSlotList(Integer brandId, Integer categoryId) {
+        //获取列表
+        return gameBrandService.getBrBrandList(ThreadLocalUserData.getAgent().getId(), brandId, categoryId);
+    }
+
+    /**
+     * 根据品牌名称 分类Id 查询热门游戏列表
+     *
+     * @param playType 品牌名称
+     * @param category 分类Id
+     * @return 游戏列表
+     */
     @Override
     public List<GameInfoDto> getGameTypeList(String playType, String category) {
         if (
@@ -121,15 +152,9 @@ public class UserGameServiceImpl implements UserGameService {
         }
     }
 
-    private Long getAgentId() {
-        Long agentId = ThreadLocalUserData.getHAgentId() != null ? ThreadLocalUserData.getHAgentId() : ThreadLocalUserData.getAgent().getId();
-        try {
-            PlayerRedisEntity playerRedisEntity = ThreadLocalUserData.getUser();
-            agentId = playerRedisEntity.getAgentId();
-        } catch (Exception e) {
-
-        }
-        return agentId;
+    @Override
+    public List<GameInfoDto> getGameTypeList(Integer brandId, Integer categoryId) {
+        return gameBrandService.getBrBrandList(brandId, categoryId, ThreadLocalUserData.getAgent().getSiteId());
     }
 
     @Override
@@ -611,6 +636,7 @@ public class UserGameServiceImpl implements UserGameService {
         }
     }
 
+
     private String getGameUrl(GameInfoDto dto) throws UnknownHostException {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         JSONObject reqDto = new JSONObject();
@@ -650,6 +676,7 @@ public class UserGameServiceImpl implements UserGameService {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         JSONObject reqDto = new JSONObject();
         reqDto.put("portfolio", gameInfoEntity.getProductType());
+        reqDto.put("brandId", gameInfoEntity.getGameBrand());
         reqDto.put("gameId", gameInfoEntity.getGameId());
         reqDto.put("lang", player.getCurrency());
         reqDto.put("device", device);
@@ -658,7 +685,7 @@ public class UserGameServiceImpl implements UserGameService {
         httpHeaders.add(StaticConstant.X_ACCESS_TOKEN, player.getToken());
         //添加
         HttpEntity entity = new HttpEntity(InternalApiUtil.getParam(reqDto), httpHeaders);
-        ResponseEntity<JSONObject> response = restTemplate.postForEntity(url, entity, JSONObject.class);
+        ResponseEntity<JSONObject> response = restTemplateOfServe.postForEntity(url, entity, JSONObject.class);
         JSONObject result = response.getBody();
         if (!result.getBoolean("success")) {
             throw new ServiceException(result.getString("message"));
@@ -666,6 +693,7 @@ public class UserGameServiceImpl implements UserGameService {
         if (StringUtils.isEmpty(result.getString("result"))) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1108);
         }
+        log.info("游戏链接--------{}", result.getString("result"));
         return result.getString("result");
     }
 
