@@ -65,37 +65,69 @@
 
     <select id="getBrBrandList" resultMap="cameInfoResultMap">
         select gogb.brand_type as id,
-               gogi.game_id,
-               gogi.game_code,
-               gogi.game_category,
-               gogi.game_img   as image,
-               gogi.game_order as weigh,
-               gogi.game_name,
-               gogi.is_maintain
+        gogi.game_id,
+        gogi.game_code,
+        gogi.game_category,
+        gogi.game_img as image,
+        gogi.game_order as weigh,
+        gogi.game_name,
+        gogi.is_maintain
         from game_oc_game_info gogi
-                 left join game_oc_game_brand gogb on gogb.brand_type = gogi.game_brand
+        left join game_oc_game_brand gogb on gogb.brand_type = gogi.game_brand
         where gogi.is_close = false
-          and gogi.is_hot = true
-          and gogb.available = true
+        and gogi.is_hot = true
+        and gogb.available = true
+        <if test="brandId!=null">
+            and gogi.game_brand=#{brandId}
+        </if>
+        <if test="category!=null">
             and gogi.game_category=#{category}
+        </if>
         order by gogi.game_order is null,gogi.game_order asc
     </select>
     <select id="getBrBrandTypeList" resultMap="cameInfoResultMap">
-        select gogb.brand_type         as id,
-               gogi.game_id,
-               gogi.game_code,
-               gogi.game_category,
-               gogi.game_img   as image,
-               gogi.game_order as weigh,
-               gogi.game_name,
-               gogi.is_maintain
+        select gogb.brand_type as id,
+        gogi.game_id,
+        gogi.game_code,
+        gogi.game_category,
+        gogi.game_img as image,
+        gogi.game_order as weigh,
+        gogi.game_name,
+        gogi.is_maintain
         from game_oc_game_info gogi
-                 left join game_oc_game_brand gogb on gogb.brand_type = gogi.game_brand
+        left join game_oc_game_brand gogb on gogb.brand_type = gogi.game_brand
         where gogi.is_close = false
-          and gogb.available = true
-          and gogb.brand_name = #{playType}
-          and gogi.game_category = #{categoryType}
+        and gogb.available = true
+        and gogb.brand_name = #{playType}
+        <if test="categoryType!=null">
+            and gogi.game_category = #{categoryType}
+        </if>
         order by gogi.game_order asc
+    </select>
+    <select id="getBrBrandTypeList2" resultMap="cameInfoResultMap">
+        select gogb.brand_type as id,
+        gogi.game_id,
+        gogi.game_code,
+        gogi.game_category,
+        gogi.game_img as image,
+        gogi.game_order as weigh,
+        gogi.game_name,
+        gogi.is_maintain
+        from game_oc_game_info gogi
+        left join game_oc_game_brand gogb on gogb.brand_type = gogi.game_brand
+        left join game_oc_agent_game_brand goagb on goagb.brand_id = gogb.brand_type
+        left join game_oc_agent_game goag on goag.game_real_id = gogi.id and goagb.agent_id = goag.agent_id
+        where gogi.is_close = false
+        and gogi.is_maintain = false
+        and gogb.available = true
+        and goagb.available = true
+        and goag.game_status = true
+        and gogb.brand_name = #{playType}
+        and goagb.agent_id = #{agentId}
+        <if test="categoryType!=null">
+            and gogi.game_category = #{categoryType}
+        </if>
+        order by goag.game_order is null, goag.game_order asc
     </select>
     <select id="queryGameSwitchingInfo"
             resultType="org.jeecg.modules.system.entity.brazil.GameInfoSwitchingEntity">
@@ -129,51 +161,77 @@
         order by gogbs.type asc limit 1
     </select>
     <select id="getBrBrandCount" resultType="java.lang.Integer">
-        select count(1) from game_oc_agent_game_brand where agent_id=#{agentId}
+        select count(1)
+        from game_oc_agent_game_brand
+        where agent_id = #{agentId}
     </select>
     <select id="getBrBrandList2" resultMap="cameInfoResultMap">
         select gogb.brand_type as id,
-               gogi.game_id,
-               gogi.game_code,
-               gogi.game_category,
-               gogi.game_img   as image,
-               gogi.game_order as weigh,
-               gogi.game_name,
-               gogi.is_maintain
+        gogi.game_id,
+        gogi.game_code,
+        gogi.game_category,
+        gogi.game_img as image,
+        gogi.game_order as weigh,
+        gogi.game_name,
+        gogi.is_maintain
         from game_oc_game_info gogi
-                 left join game_oc_game_brand gogb on gogb.brand_type = gogi.game_brand
-                 left join game_oc_agent_game_brand goagb on goagb.brand_id = gogb.brand_type
-                 left join game_oc_agent_game goag on goag.game_real_id = gogi.id and goagb.agent_id = goag.agent_id
+        left join game_oc_game_brand gogb on gogb.brand_type = gogi.game_brand
+        left join game_oc_agent_game_brand goagb on goagb.brand_id = gogb.brand_type
+        left join game_oc_agent_game goag on goag.game_real_id = gogi.id and goagb.agent_id = goag.agent_id
         where gogi.is_close = false
-          and gogi.is_maintain = false
-          and gogb.available = true
-          and goagb.available = true
-          and goag.game_status = true
-          and goag.is_hot = true
-          and goagb.agent_id = #{agentId}
+        and gogi.is_maintain = false
+        and gogb.available = true
+        and goagb.available = true
+        and goag.game_status = true
+        and goag.is_hot = true
+        and goagb.agent_id = #{agentId}
+        <if test="brandId!=null">
+            and gogi.game_brand = #{brandId}
+        </if>
+        <if test="category!=null">
             and gogi.game_category = #{category}
+        </if>
         order by goag.hot_order is null,goag.hot_order asc limit 999
     </select>
-    <select id="getBrBrandTypeList2" resultMap="cameInfoResultMap">
-        select gogb.brand_type as id,
-               gogi.game_id,
-               gogi.game_code,
-               gogi.game_category,
-               gogi.game_img   as image,
-               gogi.game_order as weigh,
-               gogi.game_name,
-               gogi.is_maintain
+
+    <select id="getBrBrandTypeList3" resultMap="cameInfoResultMap">
+        select
+        gogi.game_brand as id,
+        gogi.game_id,
+        gogi.game_code,
+        gogi.game_category,
+        gogi.game_img as image,
+        gogi.game_order as weigh,
+        gogi.game_name,
+        gogi.is_maintain
         from game_oc_game_info gogi
-                 left join game_oc_game_brand gogb on gogb.brand_type = gogi.game_brand
-                 left join game_oc_agent_game_brand goagb on goagb.brand_id = gogb.brand_type
-                 left join game_oc_agent_game goag on goag.game_real_id = gogi.id and goagb.agent_id = goag.agent_id
+        left join game_oc_agent_game goag on goag.game_real_id = gogi.id
         where gogi.is_close = false
-          and gogi.is_maintain = false
-          and gogb.available = true
-          and goagb.available = true
-          and goag.game_status = true
-          and gogb.brand_name = #{playType}
-          and goagb.agent_id = #{agentId}
+        and gogi.is_maintain = false
+        and goag.game_status = true
+        and gogi.game_brand = #{brandId}
+        and goag.agent_id = #{agentId}
+        <if test="categoryId!=null">
+            and gogi.game_category = #{categoryId}
+        </if>
         order by goag.game_order is null, goag.game_order asc
+    </select>
+    <select id="getBrBrandTypeList4" resultMap="cameInfoResultMap">
+        select
+        gogi.game_brand as id,
+        gogi.game_id,
+        gogi.game_code,
+        gogi.game_category,
+        gogi.game_img as image,
+        gogi.game_order as weigh,
+        gogi.game_name,
+        gogi.is_maintain
+        from game_oc_game_info gogi
+        where gogi.is_close = false
+        and gogi.game_brand = #{brandId}
+        <if test="categoryId!=null">
+            and gogi.game_category = #{categoryId}
+        </if>
+        order by gogi.game_order asc
     </select>
 </mapper>

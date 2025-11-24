@@ -35,6 +35,14 @@ public class BaseWebConfigController {
     public ProResult<?> gameView() {
         return ProResult.success(webConfigService.gameView(null));
     }
+
+    @PassToken
+    @PostMapping("/gameView2")
+    @ApiOperation(value = "首页游戏布局", notes = "首页游戏布局")
+    public ProResult<?> gameView2() {
+        return ProResult.success(webConfigService.gameView2());
+    }
+
     @PassToken
     @GetMapping("/gameViewOffice")
     @ApiOperation(value = "首页游戏布局-后台", notes = "首页游戏布局-后台")
