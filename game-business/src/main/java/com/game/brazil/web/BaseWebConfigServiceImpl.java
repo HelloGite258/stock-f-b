@@ -245,6 +245,7 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         JSONObject baseConfig = config.getJSONObject("baseConfig");
         //首页tg群组链接
         gameBaseSetOutDto.getBase().setSupport_link(baseConfig.getString("telegram_group_link"));
+        gameBaseSetOutDto.getBase().setCurrency(ThreadLocalUserData.getAgent().getCurrencyCode());
         //底部导航栏按钮
 //        List<WebNavigationButtonInfoOutDto> button_home=webConfigService.queryWebNavigationButtonInfo();
 //        if(firstDepositRate.compareTo(BigDecimal.ZERO)==1){
