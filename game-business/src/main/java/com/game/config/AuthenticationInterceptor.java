@@ -108,17 +108,6 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         if (method.isAnnotationPresent(PassOrigin.class)) {
             return true;
         }
-
-        if (origin != null && !origin.isEmpty()) {
-            AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(origin);
-            if (agentInfo == null) {
-                throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
-            }
-            ThreadLocalUserData.setOrigin(origin);
-            ThreadLocalUserData.setAgent(agentInfo);
-        } else {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
-        }
         String workerCode=request.getHeader("x-ic");
         if(org.apache.commons.lang3.StringUtils.isNotBlank(workerCode)){
             BrazilUserBindPlayerInfo worker=brazilUserBindPlayerInfoMapper.selectById(workerCode);
@@ -154,6 +143,17 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
             }
         }
 
+
+        if (origin != null && !origin.isEmpty()) {
+            AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(origin,ThreadLocalUserData.getHAgentId());
+            if (agentInfo == null) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
+            }
+            ThreadLocalUserData.setOrigin(origin);
+            ThreadLocalUserData.setAgent(agentInfo);
+        } else {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
+        }
 
         String token = request.getHeader("Authorization");
         //检查是否有passToken注释，有则跳过认证
