@@ -182,6 +182,7 @@ public class UserSonServiceImpl implements UserSonService {
                         .setCreate_time(rechargeStatisticsOutDto.getStatisticalTime())
                         .setWho_add_id(rechargeStatisticsOutDto.getId())
                         .setCommission(rechargeStatisticsOutDto.getTotalRecharge())
+                                .setBetAmount(rechargeStatisticsOutDto.getBetAmount())
                         .setWho_add_lever(rechargeStatisticsOutDto.getLevel())
                         .setChild_count(rechargeStatisticsOutDto.getChildCount())
                         .setLogin_time(rechargeStatisticsOutDto.getLoginTime())
