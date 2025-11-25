@@ -222,9 +222,28 @@ public class UserGameServiceImpl implements UserGameService {
         }
         GameInfoSwitchingEntity gameInfoSwitchingEntity = gameBrandService.queryGameSwitchingInfo(gameInfoDto.getGame_code(),
                 gameInfoDto.getId(), player.getAgentId());
+        if (gameInfoSwitchingEntity == null) {
+            //游戏未开启或关闭中
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1108);
+        }
+        gameInfoDto.setGame_code(gameInfoSwitchingEntity.getGameId());
+        gameInfoDto.setName(gameInfoSwitchingEntity.getBrandName());
+        gameInfoDto.setGame_type(gameInfoSwitchingEntity.getType());
+        return getGameUrl(gameInfoDto);
+    }
+
+    @Override
+    public String gameUrl2(GameInfoDto gameInfoDto) throws UnknownHostException {
+        //禁止游戏判断
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        if (player.getPlayerInfo().getGameStatus()) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1106);
+        }
+        GameInfoSwitchingEntity gameInfoSwitchingEntity = gameBrandService.queryGameSwitchingInfo(gameInfoDto.getGame_code(),
+                gameInfoDto.getId(), player.getAgentId());
+
         if (gameInfoSwitchingEntity != null) {
             //游戏未开启或关闭中
-//            throw new ServiceBaseException(ServiceErrorCode.ERROR1108);
             gameInfoDto.setGame_code(gameInfoSwitchingEntity.getGameId());
             gameInfoDto.setName(gameInfoSwitchingEntity.getBrandName());
             gameInfoDto.setGame_type(gameInfoSwitchingEntity.getType());
@@ -237,7 +256,7 @@ public class UserGameServiceImpl implements UserGameService {
                     throw new ServiceBaseException(ServiceErrorCode.ERROR1108);
                 }
                 String device = "m";
-                return getGameUrl(gameInfoEntity, device);
+                return getGameUrl(gameInfoEntity, device, gameInfoDto.getLang());
             } catch (Exception e) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1108);
             }
@@ -320,7 +339,7 @@ public class UserGameServiceImpl implements UserGameService {
                                 if (invite.getIsPlayerClick() != null && invite.getIsPlayerClick()) {
                                     status = 2;
                                 }
-                                if(invite.getStatus()!=0){
+                                if (invite.getStatus() != 0) {
                                     status = 2;
                                 }
                                 break;
@@ -672,13 +691,13 @@ public class UserGameServiceImpl implements UserGameService {
         return result.getString("result");
     }
 
-    private String getGameUrl(GameInfoEntity gameInfoEntity, String device) {
+    private String getGameUrl(GameInfoEntity gameInfoEntity, String device,String lang) {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         JSONObject reqDto = new JSONObject();
         reqDto.put("portfolio", gameInfoEntity.getProductType());
         reqDto.put("brandId", gameInfoEntity.getGameBrand());
         reqDto.put("gameId", gameInfoEntity.getGameId());
-        reqDto.put("lang", player.getCurrency());
+        reqDto.put("lang", lang);
         reqDto.put("device", device);
         String url = brGameBaseUrl3 + "/win_api/getGameUrl";
         HttpHeaders httpHeaders = new HttpHeaders();

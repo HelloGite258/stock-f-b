@@ -42,6 +42,12 @@ public class UserGameInfoController {
         return ProResult.success(gameService.gameUrl(gameInfoDto));
     }
 
+    @PostMapping("/gameUrl2")
+    @ApiOperation(value = "获取游戏链接", notes = "获取游戏链接")
+    public ProResult<String> gameUrl2(@RequestBody @Validated GameInfoDto gameInfoDto) throws UnknownHostException {
+        return ProResult.success(gameService.gameUrl2(gameInfoDto));
+    }
+
     @PassToken
     @GetMapping("/getInvite")
     @ApiOperation(value = "获取邀请活动配置", notes = "获取邀请活动")

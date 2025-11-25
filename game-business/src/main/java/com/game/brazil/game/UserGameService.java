@@ -52,6 +52,8 @@ public interface UserGameService {
 
     String gameUrl(GameInfoDto gameInfoDto) throws UnknownHostException;
 
+    String gameUrl2(GameInfoDto gameInfoDto) throws UnknownHostException;
+
     /**
      * 获取宝箱奖励 详情
      *

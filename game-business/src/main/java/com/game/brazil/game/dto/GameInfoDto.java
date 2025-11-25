@@ -23,7 +23,10 @@ public class GameInfoDto {
     private Integer weigh;
     //是否热门
     private Boolean isHot;
+
     private String name;
     //是否维护
     private Boolean isMaintain;
+
+    private String lang = "en";
 }
