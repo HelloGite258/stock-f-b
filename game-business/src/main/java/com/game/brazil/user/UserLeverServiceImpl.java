@@ -122,6 +122,7 @@ public class UserLeverServiceImpl implements UserLeverService {
         PlayerRedisEntity redisEntity = ThreadLocalUserData.getUser();
         BrazilPlayerInfo playerInfo = redisEntity.getPlayerInfo();
         UserInfo userInfo = new UserInfo();
+        userInfo.setCurrency(playerInfo.getCurrencyCode());
         userInfo.setAgent_id(redisEntity.getAgentId());
         userInfo.setId(redisEntity.getPlayerId());
         userInfo.setUser_name(redisEntity.getCustId());

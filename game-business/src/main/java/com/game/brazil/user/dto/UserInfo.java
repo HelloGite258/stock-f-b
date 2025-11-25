@@ -25,5 +25,6 @@ public class UserInfo {
 
     private BigDecimal take_game;
 
+    String currency;//货币
 
 }

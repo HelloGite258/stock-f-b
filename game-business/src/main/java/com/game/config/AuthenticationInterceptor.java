@@ -128,7 +128,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         }
         String agentInviteCode=request.getHeader("x-ia");
         if(org.apache.commons.lang3.StringUtils.isNotBlank(agentInviteCode)){
-            Long agentId=getAgentId(agentInviteCode);
+            Long agentId=getAgentId(agentInviteCode,origin);
             log.info("1:"+agentId);
             if(agentId!=null){
                 ThreadLocalUserData.setHAgentId(agentId.toString());
@@ -137,7 +137,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
             String keyAgent = "FB:REGIS_AGENT:" + ip;
             if(redisUtil.hasKey(keyAgent)){
                 agentInviteCode=redisUtil.get(keyAgent).toString();
-                Long agentId=getAgentId(agentInviteCode);
+                Long agentId=getAgentId(agentInviteCode,origin);
                 log.info("1:"+agentId);
                 if(agentId!=null){
                     ThreadLocalUserData.setHAgentId(agentId.toString());
@@ -179,13 +179,12 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         this.userOperate(token);
         return true;
     }
-    private Long getAgentId(String inviteCode) {
+    private Long getAgentId(String inviteCode,String origin) {
         if (StringUtils.isNotBlank(inviteCode)) {
             AgentInfo agentInfo1 = brazilAgentInfoMapper.selectOne(new LambdaQueryWrapper<AgentInfo>()
                     .eq(AgentInfo::getInviteCode, inviteCode));
             if (agentInfo1 != null) {
-                String userOrigin = ThreadLocalUserData.getUserOrigin();
-                if (brazilAgentGameDomainNameBaseMapper.queryCountByDomainAgent(userOrigin, agentInfo1.getId()) > 0) {
+                if (brazilAgentGameDomainNameBaseMapper.queryCountByDomainAgent(origin, agentInfo1.getId()) > 0) {
                     return agentInfo1.getId();
                 }
             }
