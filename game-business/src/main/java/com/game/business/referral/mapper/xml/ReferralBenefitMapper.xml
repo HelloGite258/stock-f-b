@@ -726,6 +726,7 @@
         gopi.id,
         gopi.register_time as statisticalTime,
         gopi.last_login_time as loginTime,
+        gopi.bet_sum_value as betAmount,
         (
             select count(1) from game_oc_transcation_log as gotl
             left join game_oc_player_affiliate_info as gopai on gopai.player_id = gopi.id

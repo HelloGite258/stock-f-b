@@ -129,7 +129,6 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         String agentInviteCode=request.getHeader("x-ia");
         if(org.apache.commons.lang3.StringUtils.isNotBlank(agentInviteCode)){
             Long agentId=getAgentId(agentInviteCode,origin);
-            log.info("1:"+agentId);
             if(agentId!=null){
                 ThreadLocalUserData.setHAgentId(agentId.toString());
             }
@@ -138,7 +137,6 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
             if(redisUtil.hasKey(keyAgent)){
                 agentInviteCode=redisUtil.get(keyAgent).toString();
                 Long agentId=getAgentId(agentInviteCode,origin);
-                log.info("1:"+agentId);
                 if(agentId!=null){
                     ThreadLocalUserData.setHAgentId(agentId.toString());
                 }
@@ -147,7 +145,6 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
 
 
         if (origin != null && !origin.isEmpty()) {
-            log.info("2:"+ThreadLocalUserData.getHAgentId());
             AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(origin,ThreadLocalUserData.getHAgentId());
             if (agentInfo == null) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1005);

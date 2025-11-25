@@ -46,4 +46,7 @@ public class RechargeStatisticsOutDto {
 
     @ApiModelProperty(value = "直接下级数量")
     private Integer childCount;
+
+    @ApiModelProperty(value = "投注金额")
+    private BigDecimal betAmount;
 }

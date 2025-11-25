@@ -49,5 +49,7 @@ public class UserSonTotal {
         private Integer first_add;
         //下级数量
         private Integer child_count;
+        //有效投注
+        private BigDecimal betAmount;
     }
 }
