@@ -31,4 +31,6 @@ public class UserRegisDto {
     private String user_name;
     //代理邀请码
     private String inviteCode;
+    //货币符号
+    private String currencyCode;
 }

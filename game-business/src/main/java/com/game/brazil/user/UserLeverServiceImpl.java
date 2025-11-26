@@ -31,6 +31,8 @@ import org.jeecg.modules.system.mapper.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentGameDomainName;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilAgentInfoMapper;
+import org.jeecg.modules.system.mapper.brazil.currency.entity.CurrencyInfo;
+import org.jeecg.modules.system.mapper.brazil.currency.mapper.BrazilCurrencyInfoMapper;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -102,6 +104,8 @@ public class UserLeverServiceImpl implements UserLeverService {
 
     @Resource
     private GameCarouseInfoService gameCarouseInfoService;
+    @Resource
+    BrazilCurrencyInfoMapper brazilCurrencyInfoMapper;
 
     @Autowired(required = false) // 这个可以解决idea报错
     @Qualifier("restTemplate") // 表示根据名称来找bean
@@ -595,8 +599,23 @@ public class UserLeverServiceImpl implements UserLeverService {
         playerInfoData.setSalt(salt);
         String url = "password=" + dto.getPassword() + "&salt" + salt;
         playerInfoData.setPassword(MD5Util.MD5Encode(url, "utf8"));
-        playerInfoData.setCurrencyId(agentInfo.getCurrency());
-        playerInfoData.setCurrencyCode(agentInfo.getCurrencyCode());
+        //设置玩家货币
+        if(org.apache.commons.lang3.StringUtils.isNotBlank(dto.getCurrencyCode())){
+            //获取货币信息
+            CurrencyInfo currencyInfo=brazilCurrencyInfoMapper.selectOne(
+                    new LambdaQueryWrapper<CurrencyInfo>()
+                            .eq(CurrencyInfo::getCurrencyCode,dto.getCurrencyCode())
+                            .last(" limit 1 ")
+            );
+            if(currencyInfo==null){
+                throw new ServiceBaseException(ServiceErrorCode.ERROR999);
+            }
+            playerInfoData.setCurrencyId(currencyInfo.getId());
+            playerInfoData.setCurrencyCode(currencyInfo.getCurrencyCode());
+        }else{
+            playerInfoData.setCurrencyId(agentInfo.getCurrency());
+            playerInfoData.setCurrencyCode(agentInfo.getCurrencyCode());
+        }
         playerInfoData.setAreaId(agentInfo.getAreaId());
         playerInfoData.setAreaCode(agentInfo.getAreaCode());
         playerInfoData.setSiteId(agentInfo.getSiteId());
