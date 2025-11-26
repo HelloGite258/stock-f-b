@@ -29,6 +29,7 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -287,34 +288,36 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         HomeGameViewBaseDto2 data = new HomeGameViewBaseDto2();
         Long siteId = ThreadLocalUserData.getAgent().getSiteId();
         List<GameCategoryEntity> dataList = gameCategoryMapper.getAgentGameCategory2(siteId);
-        List<GameBrandEntity> gameBrandEntities2 = gameBrandMapper.getCategoryBrand(siteId, null);
-        if (gameBrandEntities2 != null && !gameBrandEntities2.isEmpty()) {
-            //热门品牌
-            List<HomeGameViewBrandDto> list3 = new ArrayList<>();
-            gameBrandEntities2.forEach(gameBrandEntity -> {
-                HomeGameViewBrandDto homeGameViewBrandDto = new HomeGameViewBrandDto();
-                homeGameViewBrandDto.setBrandId(gameBrandEntity.getBrandType());
-                homeGameViewBrandDto.setBrandName(gameBrandEntity.getBrandName());
-                homeGameViewBrandDto.setBrandImg(gameBrandEntity.getBrandImg());
-                homeGameViewBrandDto.setBrandIcon(gameBrandEntity.getBrandIcon());
-                homeGameViewBrandDto.setIsMaintain(gameBrandEntity.getIsMaintain());
-                if (gameBrandEntity.getIsHot() != null && gameBrandEntity.getIsHot()) {
-                    list3.add(homeGameViewBrandDto);
-                }
-            });
-            data.setList3(list3);
-        }
         if (dataList != null && !dataList.isEmpty()) {
             //首页热门
             List<HomeGameViewCategoryBaseDto2> list = new ArrayList<>();
             //全部游戏
             List<HomeGameViewCategoryBaseDto2> list2 = new ArrayList<>();
+            //热门品牌
+            List<HomeGameViewBrandDto> list3 = new ArrayList<>();
             dataList.forEach(gameCategory -> {
                 //首页热门分类
                 HomeGameViewCategoryBaseDto2 homeGameViewCategoryBaseDto = new HomeGameViewCategoryBaseDto2()
                         .setCategoryId(gameCategory.getId())
                         .setName(gameCategory.getCategoryName())
                         .setIcon(gameCategory.getCategoryImg());
+
+                List<GameBrandEntity> gameBrandEntities3 = gameBrandMapper.getCategoryBrand2(siteId, gameCategory.getId());
+                if (gameBrandEntities3 != null && !gameBrandEntities3.isEmpty()) {
+                    List<HomeGameViewBrandDto> brandList2 = new ArrayList<>();
+                    gameBrandEntities3.forEach(gameBrandEntity -> {
+                        HomeGameViewBrandDto homeGameViewBrandDto = new HomeGameViewBrandDto()
+                                .setBrandId(gameBrandEntity.getBrandType())
+                                .setBrandName(gameBrandEntity.getBrandName())
+                                .setBrandImg(gameBrandEntity.getBrandImg())
+                                .setIsMaintain(gameBrandEntity.getIsMaintain())
+                                .setCategoryId(gameCategory.getId());
+                        brandList2.add(homeGameViewBrandDto);
+                    });
+                    homeGameViewCategoryBaseDto.setBrandList(brandList2);
+                }
+                list.add(homeGameViewCategoryBaseDto);
+
                 //全部分类
                 HomeGameViewCategoryBaseDto2 homeGameViewCategoryBaseDto2 = new HomeGameViewCategoryBaseDto2()
                         .setCategoryId(gameCategory.getId())
@@ -323,33 +326,30 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
 
                 List<GameBrandEntity> gameBrandEntities = gameBrandMapper.getCategoryBrand(siteId, gameCategory.getId());
                 if (gameBrandEntities != null && !gameBrandEntities.isEmpty()) {
-                    //首页热门品牌
-                    List<HomeGameViewBrandDto> brandList = new ArrayList<>();
                     //全部品牌
                     List<HomeGameViewBrandDto> brandList2 = new ArrayList<>();
                     gameBrandEntities.forEach(gameBrandEntity -> {
-                        HomeGameViewBrandDto homeGameViewBrandDto = new HomeGameViewBrandDto();
-                        homeGameViewBrandDto.setBrandId(gameBrandEntity.getBrandType());
-                        homeGameViewBrandDto.setBrandName(gameBrandEntity.getBrandName());
-                        homeGameViewBrandDto.setBrandImg(gameBrandEntity.getBrandImg());
-                        homeGameViewBrandDto.setBrandIcon(gameBrandEntity.getBrandIcon());
-                        homeGameViewBrandDto.setIsMaintain(gameBrandEntity.getIsMaintain());
-                        homeGameViewBrandDto.setCategoryId(gameCategory.getId());
+                        HomeGameViewBrandDto homeGameViewBrandDto = new HomeGameViewBrandDto()
+                                .setBrandId(gameBrandEntity.getBrandType())
+                                .setBrandName(gameBrandEntity.getBrandName())
+                                .setBrandIcon(gameBrandEntity.getBrandIcon())
+                                .setIsMaintain(gameBrandEntity.getIsMaintain())
+                                .setCategoryId(gameCategory.getId());
                         brandList2.add(homeGameViewBrandDto);
                         if (gameBrandEntity.getIsHot() != null && gameBrandEntity.getIsHot()) {
-                            brandList.add(homeGameViewBrandDto);
+                            list3.add(homeGameViewBrandDto);
                         }
                     });
-                    if (!brandList.isEmpty()) {
-                        homeGameViewCategoryBaseDto.setBrandList(brandList);
-                    }
                     homeGameViewCategoryBaseDto2.setBrandList(brandList2);
                 }
-                list.add(homeGameViewCategoryBaseDto);
                 list2.add(homeGameViewCategoryBaseDto2);
             });
             data.setList(list);
             data.setList2(list2);
+            if(!list3.isEmpty()){
+                Set<HomeGameViewBrandDto> set = new HashSet<>(list3);
+                data.setList3(new ArrayList<>(set));
+            }
         }
         return data;
     }
