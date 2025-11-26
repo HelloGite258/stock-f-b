@@ -626,7 +626,11 @@ public class UserLeverServiceImpl implements UserLeverService {
         String playerAccount = dto.getUser_name();
         playerInfoData.setCustId(playerAccount);
         playerInfoData.setReferralId(playerAccount);
-        playerInfoData.setMobile(dto.getPhone());
+        if(org.apache.commons.lang3.StringUtils.isNotBlank(dto.getMobileCode())){
+            playerInfoData.setMobile(dto.getMobileCode()+dto.getPhone());
+        }else{
+            playerInfoData.setMobile(dto.getPhone());
+        }
         playerInfoData.setLockFlag(0);
         //VIP默认等级-从系统配置获取
         Integer status = baseConfig.getJSONObject("baseConfig").containsKey("default_vip_level") ? baseConfig.getJSONObject("baseConfig").getInteger("default_vip_level") : 0;

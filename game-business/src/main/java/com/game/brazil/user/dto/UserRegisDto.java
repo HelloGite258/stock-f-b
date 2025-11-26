@@ -33,4 +33,6 @@ public class UserRegisDto {
     private String inviteCode;
     //货币符号
     private String currencyCode;
+    //手机区号
+    private String mobileCode;
 }
