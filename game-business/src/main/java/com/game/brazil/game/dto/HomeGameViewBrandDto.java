@@ -1,8 +1,10 @@
 package com.game.brazil.game.dto;
 
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 @Data
+@Accessors(chain=true)
 public class HomeGameViewBrandDto {
     private Integer brandId;
 
