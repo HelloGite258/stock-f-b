@@ -11,4 +11,5 @@ public class TakeCardDto {
     private String phone;
     private String type;
     private Long user_id;
+    private Boolean isDefault;
 }

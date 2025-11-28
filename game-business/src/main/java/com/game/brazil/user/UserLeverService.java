@@ -28,11 +28,22 @@ public interface UserLeverService {
 
     Object getTakeCard(Integer type);
 
+    /**
+     *
+     * @param type 1 默认  2全部
+     * @return
+     */
+    Object getTakeUsdtCard(Integer type);
+
     Boolean putTakeCard(Integer type, String takePassword);
 
     void postTakeCard(TakeCardAddInDto takeCardAddInDto);
 
+    void postTakeUsdtCard(TakeUsdtCardAddInDto dto);
+
     List<TakeCardDto> deleteTakeCard(Long id);
+
+    List<TakeUsdtCardDto> updateTakeUsdtCard(Long id);
 
     UserPersonOutDto getUserPersonData();
 

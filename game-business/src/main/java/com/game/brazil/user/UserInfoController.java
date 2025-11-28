@@ -95,4 +95,10 @@ public class UserInfoController {
         playerLeverService.postTakeCard(takeCardAddInDto);
         return ProResult.success();
     }
+    @PostMapping("/takeUsdtCard")
+    @ApiOperation(value = "添加虚拟货币钱包", notes = "添加虚拟货币钱包")
+    public ProResult<?> takeUsdtCard(@Validated @RequestBody TakeUsdtCardAddInDto dto) {
+        playerLeverService.postTakeUsdtCard(dto);
+        return ProResult.success();
+    }
 }

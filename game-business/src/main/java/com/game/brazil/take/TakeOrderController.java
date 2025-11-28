@@ -31,7 +31,13 @@ public class TakeOrderController {
     @PostMapping("/OrderHistory")
     @ApiOperation(value = "充值提现记录", notes = "充值提现记录")
     public ProResult<OrderOutDto> orderHistory(@Validated @RequestBody TakeOrderInDto takeOrderInDto) {
-        return ProResult.success(takeOrderService.orderHistory(takeOrderInDto));
+        OrderOutDto outDto;
+        if(takeOrderInDto.getAccountType()!=null&&takeOrderInDto.getAccountType()==1){
+            outDto=takeOrderService.orderUsdtHistory(takeOrderInDto);
+        }else{
+            outDto=takeOrderService.orderHistory(takeOrderInDto);
+        }
+        return ProResult.success(outDto);
     }
 
     @PostMapping("/takeOrder")

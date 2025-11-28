@@ -34,6 +34,7 @@ import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilAgentInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.currency.entity.CurrencyInfo;
 import org.jeecg.modules.system.mapper.brazil.currency.mapper.BrazilCurrencyInfoMapper;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
@@ -106,6 +107,9 @@ public class UserLeverServiceImpl implements UserLeverService {
     private GameCarouseInfoService gameCarouseInfoService;
     @Resource
     BrazilCurrencyInfoMapper brazilCurrencyInfoMapper;
+
+    @Resource
+    private BrazilPlayerAttachVirtualInfoMapper brazilPlayerAttachVirtualInfoMapper;
 
     @Autowired(required = false) // 这个可以解决idea报错
     @Qualifier("restTemplate") // 表示根据名称来找bean
@@ -345,6 +349,19 @@ public class UserLeverServiceImpl implements UserLeverService {
     }
 
     @Override
+    public Object getTakeUsdtCard(Integer type) {
+        if (type.equals(1)) {
+            BrazilPlayerAttachVirtualInfo brazilPlayerAttachBankInfo = brazilPlayerAttachVirtualInfoMapper.selectOne(new LambdaQueryWrapper<BrazilPlayerAttachVirtualInfo>()
+                    .eq(BrazilPlayerAttachVirtualInfo::getPlayerId, ThreadLocalUserData.getUser().getPlayerId())
+                    .eq(BrazilPlayerAttachVirtualInfo::getDefaultWithdrawal, true));
+            return getTakeUsdtCard(brazilPlayerAttachBankInfo);
+        } else if (type.equals(2)) {
+            return getTakeUsdtCardDto();
+        }
+        return null;
+    }
+
+    @Override
     public Boolean putTakeCard(Integer type, String takePassword) {
         if (StringUtils.isNotBlank(takePassword)) {
             PlayerRedisEntity player = ThreadLocalUserData.getUser();
@@ -363,7 +380,7 @@ public class UserLeverServiceImpl implements UserLeverService {
                 .eq(BrazilPlayerAttachBankInfo::getPlayerId, ThreadLocalUserData.getUser().getPlayerId()));
 
         if (count > 0) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1017);
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1115);
         }
         String card = takeCardAddInDto.getCard().replaceAll(" ", "");
         Long bankCount = brazilPlayerAttachBankInfoMapper.getBankIdByBankNoCount(card, ThreadLocalUserData.getUser().getAgentId());
@@ -384,6 +401,35 @@ public class UserLeverServiceImpl implements UserLeverService {
     }
 
     @Override
+    public void postTakeUsdtCard(TakeUsdtCardAddInDto dto) {
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        BrazilPlayerInfo playerInfo = player.getPlayerInfo();
+        if (playerInfo == null) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
+        }
+        Long count = brazilPlayerAttachVirtualInfoMapper.selectCount(new LambdaQueryWrapper<BrazilPlayerAttachVirtualInfo>()
+                .eq(BrazilPlayerAttachVirtualInfo::getPlayerId, ThreadLocalUserData.getUser().getPlayerId()));
+
+        if (count > 0) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1115);
+        }
+        BrazilPlayerAttachVirtualInfo virtualInfo = new BrazilPlayerAttachVirtualInfo();
+        virtualInfo.setVirtualProtocolType(dto.getType());
+        virtualInfo.setVirtualAccountName(dto.getRemark());
+        virtualInfo.setAddress(dto.getWallet().replaceAll(" ", ""));
+        virtualInfo.setAgentId(playerInfo.getAgentId());
+        virtualInfo.setPlayerId(playerInfo.getId());
+        virtualInfo.setDefaultWithdrawal(true);
+        //根据代理查询是否存在相同地址
+        if (brazilPlayerAttachVirtualInfoMapper.selectCount(new LambdaQueryWrapper<BrazilPlayerAttachVirtualInfo>()
+                .eq(BrazilPlayerAttachVirtualInfo::getAgentId, virtualInfo.getAgentId())
+                .eq(BrazilPlayerAttachVirtualInfo::getAddress, virtualInfo.getAddress())) > 0) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1018);
+        }
+        brazilPlayerAttachVirtualInfoMapper.insert(virtualInfo);
+    }
+
+    @Override
     public List<TakeCardDto> deleteTakeCard(Long id) {
         brazilPlayerAttachBankInfoMapper.update(null, new LambdaUpdateWrapper<BrazilPlayerAttachBankInfo>().eq(BrazilPlayerAttachBankInfo::getId, id)
                 .eq(BrazilPlayerAttachBankInfo::getPlayerId, ThreadLocalUserData.getUser().getPlayerId())
@@ -393,6 +439,18 @@ public class UserLeverServiceImpl implements UserLeverService {
                 .eq(BrazilPlayerAttachBankInfo::getPlayerId, ThreadLocalUserData.getUser().getPlayerId())
                 .set(BrazilPlayerAttachBankInfo::getDefaultWithdrawal, false));
         return getTakeCardDto();
+    }
+
+    @Override
+    public List<TakeUsdtCardDto> updateTakeUsdtCard(Long id) {
+        brazilPlayerAttachVirtualInfoMapper.update(null, new LambdaUpdateWrapper<BrazilPlayerAttachVirtualInfo>().eq(BrazilPlayerAttachVirtualInfo::getId, id)
+                .eq(BrazilPlayerAttachVirtualInfo::getPlayerId, ThreadLocalUserData.getUser().getPlayerId())
+                .set(BrazilPlayerAttachVirtualInfo::getDefaultWithdrawal, true));
+
+        brazilPlayerAttachVirtualInfoMapper.update(null, new LambdaUpdateWrapper<BrazilPlayerAttachVirtualInfo>().ne(BrazilPlayerAttachVirtualInfo::getId, id)
+                .eq(BrazilPlayerAttachVirtualInfo::getPlayerId, ThreadLocalUserData.getUser().getPlayerId())
+                .set(BrazilPlayerAttachVirtualInfo::getDefaultWithdrawal, false));
+        return getTakeUsdtCardDto();
     }
 
     @Override
@@ -912,6 +970,17 @@ public class UserLeverServiceImpl implements UserLeverService {
         });
         return takeCardDtoList;
     }
+    private List<TakeUsdtCardDto> getTakeUsdtCardDto() {
+        List<BrazilPlayerAttachVirtualInfo> brazilPlayerAttachBankInfos = brazilPlayerAttachVirtualInfoMapper.selectList(new LambdaQueryWrapper<BrazilPlayerAttachVirtualInfo>()
+                .eq(BrazilPlayerAttachVirtualInfo::getPlayerId, ThreadLocalUserData.getUser().getPlayerId())
+                .orderByDesc(BrazilPlayerAttachVirtualInfo::getDefaultWithdrawal));
+        List<TakeUsdtCardDto> takeCardDtoList = new ArrayList<>();
+        brazilPlayerAttachBankInfos.forEach(brazilPlayerAttachBankInfo -> {
+            TakeUsdtCardDto takeCardDto = getTakeUsdtCard(brazilPlayerAttachBankInfo);
+            takeCardDtoList.add(takeCardDto);
+        });
+        return takeCardDtoList;
+    }
 
     private TakeCardDto getTakeCard(BrazilPlayerAttachBankInfo bankInfo) {
         if (bankInfo != null) {
@@ -922,6 +991,27 @@ public class UserLeverServiceImpl implements UserLeverService {
             takeCardDto.setPhone(bankInfo.getPix().substring(0, 4) + "****");
             takeCardDto.setType(bankInfo.getBankName());
             takeCardDto.setUser_id(bankInfo.getPlayerId());
+            takeCardDto.setIsDefault(bankInfo.getDefaultWithdrawal());
+            return takeCardDto;
+        } else {
+            return null;
+        }
+    }
+
+    private TakeUsdtCardDto getTakeUsdtCard(BrazilPlayerAttachVirtualInfo bankInfo) {
+        if (bankInfo != null) {
+            TakeUsdtCardDto takeCardDto = new TakeUsdtCardDto();
+            takeCardDto.setId(bankInfo.getId());
+            takeCardDto.setRemark(bankInfo.getVirtualAccountName());
+            String address = bankInfo.getAddress();
+            if (address != null && address.length() > 12) {
+                takeCardDto.setWallet(address.substring(0, 6) + "****" + address.substring(address.length() - 6));
+            } else {
+                takeCardDto.setWallet(address); // 长度不够则原样返回，避免异常
+            }
+            takeCardDto.setType(bankInfo.getVirtualProtocolType());
+            takeCardDto.setUser_id(bankInfo.getPlayerId());
+            takeCardDto.setIsDefault(bankInfo.getDefaultWithdrawal());
             return takeCardDto;
         } else {
             return null;

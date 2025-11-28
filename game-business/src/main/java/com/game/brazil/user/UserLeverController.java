@@ -33,6 +33,12 @@ public class UserLeverController {
         return ProResult.success(playerLeverService.getTakeCard(type));
     }
 
+    @GetMapping("/takeUsdtCard/{type}")
+    @ApiOperation(value = "获取虚拟钱包列表", notes = "获取虚拟钱包列表")
+    public ProResult<Object> takeUsdtCard(@PathVariable("type") Integer type) {
+        return ProResult.success(playerLeverService.getTakeUsdtCard(type));
+    }
+
 
     @PutMapping("/takeCard/{type}")
     @ApiOperation(value = "验证支付密码", notes = "验证支付密码")
@@ -44,6 +50,11 @@ public class UserLeverController {
     @ApiOperation(value = "默认取款银行卡", notes = "默认取款银行卡")
     public ProResult<List<TakeCardDto>> deleteTakeCard(@PathVariable("id") Long id) {
         return ProResult.success(playerLeverService.deleteTakeCard(id));
+    }
+    @GetMapping("/updateUsdtCard/{id}")
+    @ApiOperation(value = "默认取款虚拟账户", notes = "默认取款虚拟账户")
+    public ProResult<List<TakeUsdtCardDto>> updateUsdtCard(@PathVariable("id") Long id) {
+        return ProResult.success(playerLeverService.updateTakeUsdtCard(id));
     }
 
     @GetMapping("/userPersonData")

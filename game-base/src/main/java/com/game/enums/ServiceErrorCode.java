@@ -462,6 +462,14 @@ public enum ServiceErrorCode {
      */
     ERROR1114("1114", "Mobile number already exists!"),
     /**
+     * 超出账户数量
+     */
+    ERROR1115("1115", "Exceeding the number of accounts!"),
+    /**
+     * 存在待处理的提现订单，请稍后再试！
+     */
+    ERROR1116("1116", "There are pending withdrawal orders. Please try again later!"),
+    /**
      * 系统错误
      */
     ERROR500("500", "System error!"),

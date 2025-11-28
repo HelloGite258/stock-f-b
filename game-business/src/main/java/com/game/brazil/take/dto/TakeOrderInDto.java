@@ -12,4 +12,6 @@ public class TakeOrderInDto {
 
     @NotNull
     private Integer time;
+
+    Integer accountType;
 }
