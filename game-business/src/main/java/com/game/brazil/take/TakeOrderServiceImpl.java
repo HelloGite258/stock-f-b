@@ -2,9 +2,7 @@ package com.game.brazil.take;
 
 
 import com.YLZ.game.constants.BaseConstants;
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.game.brazil.config.SystemConfigService;
 import com.game.brazil.take.dto.*;
 import com.game.brazil.channel.dto.QueryDwDetailInfoOutDto;
 import com.game.brazil.wallet.BrazilPlayerWalletInfoService;
@@ -41,9 +39,6 @@ public class TakeOrderServiceImpl implements TakeOrderService {
 
     @Resource
     private BrazilPlayerAttachBankInfoMapper brazilPlayerAttachBankInfoMapper;
-
-    @Resource
-    private SystemConfigService systemConfigService;
 
     @Resource
     private BrazilVirtualExchangeLogInfoMapper brazilVirtualExchangeLogInfoMapper;
@@ -158,17 +153,6 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         // 提现金额校验
         if (takeWithdrawalOrderInDto.getTake_money().compareTo(BigDecimal.ZERO) < 1) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1049);
-        }
-
-        //测试玩家不限制提现金额
-        if (playerInfo.getPlayerRole() == null || !playerInfo.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST)) {
-            // 限额判断
-            //获取系统配置-最低提现
-            JSONObject baseConfig = systemConfigService.getSystemConfig(ThreadLocalUserData.getAgent().getSiteId(), "baseConfig");
-            BigDecimal minWithdrawAmount = baseConfig.getBigDecimal("min_withdraw_amount");
-            if (minWithdrawAmount != null && takeWithdrawalOrderInDto.getTake_money().compareTo(minWithdrawAmount) < 0) {
-                throw new ServiceBaseException("O valor do saque não pode ser inferior a 10 " + minWithdrawAmount);
-            }
         }
 
         // 设置订单id

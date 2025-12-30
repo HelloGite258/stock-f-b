@@ -2,7 +2,7 @@ spring:
   datasource:
     username: root
     password: 123456
-    url: jdbc:mysql://127.0.0.1:3306/brazil_office2?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=Asia/Jakarta
+    url: jdbc:mysql://127.0.0.1:3306/chargring-office?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=Asia/Shanghai
     driver-class-name: com.mysql.cj.jdbc.Driver
   redis:
     database: 1
@@ -16,7 +16,7 @@ spring:
     password:
 
 server:
-  timezone: Asia/Jakarta
+  timezone: Asia/Shanghai
   port: 801
   servlet:
     context-path: /api

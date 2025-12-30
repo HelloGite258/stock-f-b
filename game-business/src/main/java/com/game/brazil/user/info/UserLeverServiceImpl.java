@@ -2,10 +2,8 @@ package com.game.brazil.user.info;
 
 import com.YLZ.game.constants.BaseConstants;
 import com.alibaba.fastjson.JSONArray;
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.game.brazil.config.SystemConfigService;
 import com.game.brazil.opPLayerLog.BrazilOperatePlayerLogInfoService;
 import com.game.brazil.user.dto.*;
 import com.game.config.ThreadLocalUserData;
@@ -15,7 +13,6 @@ import com.game.utils.*;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
-import org.jeecg.modules.brazil.base.utils.TimeUtils;
 import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
 import org.jeecg.modules.system.entity.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.*;
@@ -64,13 +61,12 @@ public class UserLeverServiceImpl implements UserLeverService {
     private BrazilPlayerReferralInfoMapper brazilPlayerReferralInfoMapper;
 
     @Resource
-    private SystemConfigService systemConfigService;
-    @Resource
     private BrazilOperatePlayerLogInfoService brazilOperatePlayerLogInfoService;
 
 
     @Resource
     private BrazilAgentGameDomainNameBaseMapper brazilAgentGameDomainNameBaseMapper;
+
     @Resource
     private BrazilAgentInfoMapper brazilAgentInfoMapper;
 
@@ -106,9 +102,6 @@ public class UserLeverServiceImpl implements UserLeverService {
     public UserLoginOutDto login(UserLoginDto dto) {
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         Long siteId = ThreadLocalUserData.getAgent().getSiteId();
-        //获取系统配置
-        JSONObject baseConfig = systemConfigService.getSystemConfig(siteId, "baseConfig");
-        Integer wrongLoginConfig = baseConfig.getInteger("wrong_password_limit");
         // 代理账号状态校验
         UserLoginUtils.verifyAgentStatus(agentInfo);
         String playerAccount = null;
@@ -152,21 +145,19 @@ public class UserLeverServiceImpl implements UserLeverService {
         if (!password.equals(playerInfo.getPassword())) {
             loginErrorNum++;
             //密码输入错误-设置缓存 错误次数达到-封禁或限制登录15分钟
-            if (loginErrorNum >= 5 && wrongLoginConfig != null) {
-                if (wrongLoginConfig == 0) {
-                    //账号锁定
-                    brazilPlayerInfoMapper.lockPlayer(true, playerInfo.getId());
-                    //增加操作日志
-                    //添加玩家操作日志
-                    String opNotes = String.format("密码连续错误输入5次，自动封禁");
-                    brazilOperatePlayerLogInfoService.createOperatePlayerLog(
-                            playerInfo.getId(),
-                            "系统",
-                            opNotes,
-                            BaseConstants.OP_PLAYER_LOG_CHANGE_STATE);
-                } else if (wrongLoginConfig == 1) {//冷静15分钟
-                    redisUtil.set(loginErrorLockKey, 1, 900);
-                }
+            if (loginErrorNum >= 5) {
+                //账号锁定
+                brazilPlayerInfoMapper.lockPlayer(true, playerInfo.getId());
+                //增加操作日志
+                //添加玩家操作日志
+                String opNotes = String.format("密码连续错误输入5次，自动封禁");
+                brazilOperatePlayerLogInfoService.createOperatePlayerLog(
+                        playerInfo.getId(),
+                        "系统",
+                        opNotes,
+                        BaseConstants.OP_PLAYER_LOG_CHANGE_STATE);
+                //冷静15分钟
+                redisUtil.set(loginErrorLockKey, 1, 900);
             }
             //设置登录失败次数
             redisUtil.set(PLAYER_LOGIN_ERROR_NUM_CACHE, loginErrorNum, 600);
@@ -519,22 +510,17 @@ public class UserLeverServiceImpl implements UserLeverService {
             }
         }
         //注册ip最大数校验
-        //获取系统配置
-        JSONObject baseConfig = systemConfigService.getSystemConfig(agentInfo.getSiteId());
-        Integer ipRegisterLimit = baseConfig.getJSONObject("baseConfig").getInteger("ip_register_limit");
-        if (ipRegisterLimit != null && ipRegisterLimit > 0) {
-            //记录下当前输入的账号已被限制、预防换ip继续注册
-            String registerSameIpLimit = PLAYER_REGISTER_SameIp_Account_CACHE + dto.getUser_name();
-            if (redisUtil.hasKey(registerSameIpLimit)) {
-                throw new ServiceBaseException("Your IP has registered multiple accounts!");
-            }
-            //查询已注册的ip玩家数量
-            Integer ipregisterCount = brazilPlayerInfoMapper.queryRegisterIpCount(agentInfo.getDefaultAgentId(), ThreadLocalUserData.getUserIp());
-            if (ipregisterCount >= ipRegisterLimit) {
-                redisUtil.set(registerSameIpLimit, 1, 3600);
-                throw new ServiceBaseException("Your IP has registered multiple accounts!");
-            }
-        }
+        //记录下当前输入的账号已被限制、预防换ip继续注册
+//        String registerSameIpLimit = PLAYER_REGISTER_SameIp_Account_CACHE + dto.getUser_name();
+//        if (redisUtil.hasKey(registerSameIpLimit)) {
+//            throw new ServiceBaseException("Your IP has registered multiple accounts!");
+//        }
+//        //查询已注册的ip玩家数量
+//        Integer ipregisterCount = brazilPlayerInfoMapper.queryRegisterIpCount(agentInfo.getDefaultAgentId(), ThreadLocalUserData.getUserIp());
+//        if (ipregisterCount >= 1) {
+//            redisUtil.set(registerSameIpLimit, 1, 3600);
+//            throw new ServiceBaseException("Your IP has registered multiple accounts!");
+//        }
         //判断上级账号是否存在
         BrazilPlayerInfo parentPlayer = null;
         //如果邀请码为空-则获取redis缓存 判断是否存在第一次进入时的邀请码
@@ -604,18 +590,6 @@ public class UserLeverServiceImpl implements UserLeverService {
             playerInfoData.setMobile(dto.getPhone());
         }
         playerInfoData.setLockFlag(0);
-        //VIP默认等级-从系统配置获取
-        Integer status = baseConfig.getJSONObject("baseConfig").containsKey("default_vip_level") ? baseConfig.getJSONObject("baseConfig").getInteger("default_vip_level") : 0;
-/*        if (agentInfo.getSiteId() != null) {
-            BrazilPlayerVipInfo brazilPlayerVipInfo = brazilPlayerVipInfoMapper.selectOne(new LambdaQueryWrapper<BrazilPlayerVipInfo>()
-                    .eq(BrazilPlayerVipInfo::getAgentId, agentInfo.getSiteId())
-                    .orderByAsc(BrazilPlayerVipInfo::getVipLevel)
-                    .last(" limit 1"));
-            if (brazilPlayerVipInfo != null) {
-                status = brazilPlayerVipInfo.getVipLevel();
-            }
-        }*/
-        playerInfoData.setStatus(status);
         playerInfoData.setDelFlag(0);
         if (StringUtils.isNotBlank(dto.getTrue_name())) {
             playerInfoData.setRealName(dto.getTrue_name());
@@ -629,39 +603,6 @@ public class UserLeverServiceImpl implements UserLeverService {
             playerInfoData.setAgentId(agentId);
         } else {
             playerInfoData.setAgentId(agentInfo.getDefaultAgentId() == null ? agentInfo.getId() : agentInfo.getDefaultAgentId());
-        }
-        //代理掉链接 判断
-        JSONObject agentConfig = baseConfig.getJSONObject("agentConfig");
-        //掉链接 概率
-        Integer drop_link_rate = agentConfig.getInteger("drop_link_rate");
-        //每日掉链接 人数  大于该值 不掉链接
-        Integer daily_agent_drop_link_count = agentConfig.getInteger("daily_agent_drop_link_count");
-        if (daily_agent_drop_link_count != null && daily_agent_drop_link_count > 0) {
-            //获取该上级玩家今日掉链接数量
-            String dropLinkNumKey = PLAYER_REFERRAL_DROP_LINK_NUM_CACHE + TimeUtils.dateToStr2(new Date()) + ":" + playerInfoData.getAgentId();
-            Object dropLinkObj = redisUtil.get(dropLinkNumKey);
-            Integer dropLinkNum = 0;
-            if (dropLinkObj != null) {
-                dropLinkNum = (Integer) dropLinkObj;
-            }
-            if (dropLinkNum < daily_agent_drop_link_count) {
-                //获取随机数  判断是否掉链接
-                Random random = new Random();
-                int number = random.nextInt(101);
-                if (number < drop_link_rate) {
-                    parentPlayer = null;
-                    playerInfoData.setAgentId(brazilAgentGameDomainNameBaseMapper.queryDefaultAgentIdLong(agentInfo.getSiteId()));
-                    dropLinkNum++;
-                    redisUtil.set(dropLinkNumKey, dropLinkNum, (3600 * 24l));
-                    //添加玩家操作日志
-                    String opNotes = String.format("渠道掉链接，渠道id->%s", playerInfoData.getAgentId());
-                    brazilOperatePlayerLogInfoService.createOperatePlayerLog(
-                            playerInfoData.getId(),
-                            "系统",
-                            opNotes,
-                            BaseConstants.OP_PLAYER_LOG_AUTO_DROP_LINK);
-                }
-            }
         }
         brazilPlayerInfoMapper.insert(playerInfoData);
         // 生成玩家钱包数据
@@ -694,27 +635,6 @@ public class UserLeverServiceImpl implements UserLeverService {
             referralInfo.setAvailFlag(false);
             referralInfo.setCreateTime(new Date());
             referralInfo.setDeductStatus(isDeduct);
-            //判断同ip数量-如果大于系统设置数量-默认为暗扣状态
-            Integer inviteSameIpLimit = agentConfig.getInteger("invite_ip_limit");
-            if (!isDeduct && inviteSameIpLimit != null && inviteSameIpLimit > 0) {
-                //查询同ip注册下级数量
-                Integer sameIpCount = brazilPlayerInfoMapper.queryReferralPlayerRegisterSameIp(parentPlayer.getId(), ThreadLocalUserData.getUserIp());
-                if (ThreadLocalUserData.getUserIp().equals(parentPlayer.getRegisterIp())) {
-                    sameIpCount++;
-                }
-                //查询同ip登录设备数量
-                Integer sameIpLoginCount = brazilPlayerInfoMapper.queryReferralPlayerLoginSameIp(parentPlayer.getId(), ThreadLocalUserData.getUserIp());
-                if (sameIpCount >= inviteSameIpLimit || sameIpLoginCount >= inviteSameIpLimit) {
-                    referralInfo.setDeductStatus(true);
-                    //添加玩家操作日志
-                    String opNotes = String.format("同注册IP、登录IP邀请下级，自动设定为掉绑状态。");
-                    brazilOperatePlayerLogInfoService.createOperatePlayerLog(
-                            playerInfoData.getId(),
-                            "系统",
-                            opNotes,
-                            BaseConstants.OP_PLAYER_LOG_AUTO_DEDUCT);
-                }
-            }
             brazilPlayerReferralInfoMapper.insert(referralInfo);
         }
         //记录玩家登录信息

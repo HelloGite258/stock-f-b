@@ -12,487 +12,411 @@ public enum ServiceErrorCode {
     /**
      * 无效请求
      */
-    ERROR1001("1001", "Invaild request!"),
+    ERROR1001("1001", "无效请求!"),
     /**
      * 余额不足
      */
-    ERROR1002("1002", "Insufficient balance!"),
+    ERROR1002("1002", "余额不足!"),
     /**
      * 非奖励电子邮件
      */
-    ERROR1003("1003", "Non reward emails cannot be claimed!"),
+    ERROR1003("1003", "非奖励电子邮件!"),
     /**
      * 奖励已领取
      */
-    ERROR1004("1004", "Reward has been claimed!"),
+    ERROR1004("1004", "奖励已领取!"),
     /**
      * 代理信息错误
      */
-    ERROR1005("1005", "Agent Info error!"),
+    ERROR1005("1005", "代理信息错误!"),
     /**
-     * 玩家帐户为空
+     * 用户帐户为空
      */
-    ERROR1006("1006", "Player account is empty!"),
+    ERROR1006("1006", "用户帐户为空!"),
     /**
      * 手机验证失败
      */
-    ERROR1007("1007", "Verify phone fail!"),
+    ERROR1007("1007", "手机验证失败!"),
     /**
      * 暂不支持邮箱验证
      */
-    ERROR1008("1008", "Email verification is not supported yet!"),
+    ERROR1008("1008", "暂不支持邮箱验证!"),
     /**
      * 银行账户已存在
      */
-    ERROR1009("1009", "Bank account already exists!"),
+    ERROR1009("1009", "银行账户已存在!"),
     /**
      * 推荐码无效
      */
-    ERROR1010("1010", "The referral code is invalid!"),
+    ERROR1010("1010", "推荐码无效!"),
     /**
      * 验证码已过期
      */
-    ERROR1011("1011", "code expired!"),
+    ERROR1011("1011", "验证码已过期!"),
     /**
      * 验证码错误
      */
-    ERROR1012("1012", "code wrong!"),
+    ERROR1012("1012", "验证码错误!"),
     /**
      * 用户名或密码不正确
      */
-    ERROR1013("1013", "Username Or Password Is Incorrect!"),
+    ERROR1013("1013", "用户名或密码不正确!"),
     /**
      * 此帐户已存在
      */
-    ERROR1014("1014", "This account already exists!"),
+    ERROR1014("1014", "此帐户已存在!"),
     /**
      * 帐户仅支持大写或小写英文、数字和下划线(6-15位，必须包含字母)
      */
-    ERROR1015("1015", "The account only supports uppercase or lowercase English, numbers, and underscores (6-15 digits, must contain letters)!"),
+    ERROR1015("1015", "帐户仅支持大写或小写英文、数字和下划线(6-15位，必须包含字母)!"),
     /**
      * 类型错误
      */
-    ERROR1016("1016", "Type error!"),
+    ERROR1016("1016", "类型错误!"),
     /**
      * 银行信息已存在
      */
-    ERROR1017("1017", "Bank Info already exist!"),
+    ERROR1017("1017", "银行信息已存在!"),
     /**
      * 虚拟地址已存在
      */
-    ERROR1018("1018", "Virtual address already exist!"),
+    ERROR1018("1018", "虚拟地址已存在!"),
     /**
      * 用户不存在
      */
-    ERROR1019("1019", "Player is not exist!"),
+    ERROR1019("1019", "用户不存在!"),
     /**
      * 手机号不正确
      */
-    ERROR1020("1020", "Phone number is incorrect!"),
+    ERROR1020("1020", "手机号不正确!"),
     /**
      * 邮件地址不正确
      */
-    ERROR1021("1021", "Mail address is incorrect!"),
+    ERROR1021("1021", "邮件地址不正确!"),
     /**
      * 手机验证错误
      */
-    ERROR1022("1022", "Mobile phone number verification failed!"),
+    ERROR1022("1022", "手机验证错误!"),
     /**
      * 未知类型
      */
-    ERROR1023("1023", "Unknow type!"),
+    ERROR1023("1023", "未知类型!"),
     /**
      * 订单不存在
      */
-    ERROR1024("1024", "Order is not exist!"),
+    ERROR1024("1024", "订单不存在!"),
     /**
      * 参数传输类型错误
      */
-    ERROR1025("1025", "Wrong parameter transfer type!"),
-    /**
-     * 未知游戏
-     */
-    ERROR1026("1026", "Unknow game!"),
+    ERROR1025("1025", "参数传输类型错误!"),
     /**
      * 提现时间错误
      */
-    ERROR1027("1027", "The withdraw time is wrong!"),
+    ERROR1027("1027", "提现时间错误!"),
     /**
      * 提现金额错误
      */
-    ERROR1028("1028", "The withdraw amount is wrong!"),
+    ERROR1028("1028", "提现金额错误!"),
     /**
      * 提现的打码需求未完成
      */
-    ERROR1029("1029", "The number of bets for withdrawal has not been completed!"),
+    ERROR1029("1029", "提现的打码需求未完成!"),
     /**
      * 奖励不存在
      */
-    ERROR1030("1030", "The reward does not exist!"),
+    ERROR1030("1030", "奖励不存在!"),
     /**
      * 奖励已被领取
      */
-    ERROR1031("1031", "The reward has been claimed!"),
+    ERROR1031("1031", "奖励已被领取!"),
     /**
      * 奖励过期
      */
-    ERROR1032("1032", "The reward has expired!"),
+    ERROR1032("1032", "奖励过期!"),
     /**
      * 旧密码不正确
      */
-    ERROR1033("1033", "The old password is incorrect!"),
+    ERROR1033("1033", "旧密码不正确!"),
     /**
      * 安全密码已绑定
      */
-    ERROR1034("1034", "Security password has been bound!"),
-    /**
-     * WEB配置
-     */
-    ERROR1035("1035", "Website not configured!"),
+    ERROR1034("1034", "安全密码已绑定!"),
     /**
      * 银行额度不可用
      */
-    ERROR1036("1036", "Bank limit is unavailable!"),
+    ERROR1036("1036", "银行额度不可用!"),
     /**
      * 银行不可用
      */
-    ERROR1037("1037", "Bank is unavailable!"),
+    ERROR1037("1037", "银行不可用!"),
     /**
      * 礼包码为空
      */
-    ERROR1038("1038", "Code is empty!"),
+    ERROR1038("1038", "礼包码为空!"),
     /**
      * 礼包码无效
      */
-    ERROR1039("1039", "Code is invalid!"),
+    ERROR1039("1039", "礼包码无效!"),
     /**
      * 礼包码已使用
      */
-    ERROR1040("1040", "Code is used!"),
+    ERROR1040("1040", "礼包码已使用!"),
     /**
      * 银行卡信息错误
      */
-    ERROR1041("1041", "Your bank card information is wrong!"),
+    ERROR1041("1041", "银行卡信息错误!"),
     /**
      * 暂无可用银行卡
      */
-    ERROR1042("1042", "No bank cards available yet!"),
+    ERROR1042("1042", "暂无可用银行卡!"),
     /**
      * 正在处理，请稍候
      */
-    ERROR1043("1043", "Processing, please wait!"),
+    ERROR1043("1043", "正在处理，请稍候!"),
     /**
      * 充值金额无效
      */
-    ERROR1044("1044", "Invalid recharge amount!"),
+    ERROR1044("1044", "充值金额无效!"),
     /**
      * 您的虚拟地址信息错误
      */
-    ERROR1045("1045", "Your Virtual Address information is wrong!"),
+    ERROR1045("1045", "您的虚拟地址信息错误!"),
     /**
      * 虚拟支付配置取消设置
      */
-    ERROR1046("1046", "Virtual Pay Config Unset!"),
+    ERROR1046("1046", "虚拟支付配置取消设置!"),
     /**
      * 暂无可用虚拟货币地址
      */
-    ERROR1047("1047", "No Address available yet!"),
-    /**
-     * VIP级别错误
-     */
-    ERROR1048("1048", "VIP level Error!"),
+    ERROR1047("1047", "暂无可用虚拟货币地址!"),
     /**
      * 提款金额需要大于0
      */
-    ERROR1049("1049", "the withdrawal amount needs to be greater than 0!"),
+    ERROR1049("1049", "提款金额需要大于0!"),
     /**
      * 未知货币
      */
-    ERROR1050("1050", "UNKNOWN Currency!"),
-    /**
-     * 无效游戏
-     */
-    ERROR1051("1051", "Invaild game!"),
+    ERROR1050("1050", "未知货币!"),
     /**
      * 手机是空的
      */
-    ERROR1052("1052", "Mobile is empty!"),
+    ERROR1052("1052", "手机是空的!"),
     /**
      * 手机验证码为空
      */
-    ERROR1053("1053", "Mobile verify code is empty!"),
+    ERROR1053("1053", "手机验证码为空!"),
     /**
      * 邮件为空
      */
-    ERROR1054("1054", "Mail is empty!"),
+    ERROR1054("1054", "邮件为空!"),
     /**
      * 邮件验证码为空
      */
-    ERROR1055("1055", "Mail verify code is empty!"),
+    ERROR1055("1055", "邮件验证码为空!"),
     /**
      * 银行为空
      */
-    ERROR1056("1056", "Bank is empty!"),
+    ERROR1056("1056", "银行为空!"),
     /**
      * 推荐代码为空
      */
-    ERROR1057("1057", "Referral code is empty!"),
+    ERROR1057("1057", "推荐代码为空!"),
     /**
      * 获取ip错误
      */
-    ERROR1058("1058", "Get ip error!"),
+    ERROR1058("1058", "获取ip错误!"),
     /**
-     * 此IP地址上已存在玩家帐户
+     * 此IP地址上已存在用户帐户
      */
-    ERROR1059("1059", "Player account already exists at this IP address!"),
+    ERROR1059("1059", "此IP地址上已存在用户帐户!"),
     /**
      * 正在发送，请稍候
      */
-    ERROR1060("1060", "Sending, please wait!"),
+    ERROR1060("1060", "正在发送，请稍候!"),
     /**
      * 发送频率过高，请稍后再试
      */
-    ERROR1061("1061", "Sent too frequently, please try again later!"),
+    ERROR1061("1061", "发送频率过高，请稍后再试!"),
     /**
      * 发送代码错误
      */
-    ERROR1062("1062", "send code error!"),
+    ERROR1062("1062", "发送代码错误!"),
     /**
      * 发送短信代码错误
      */
-    ERROR1063("1063", "Send sms code error!"),
+    ERROR1063("1063", "发送短信代码错误!"),
     /**
-     * 玩家id为空
+     * 用户id为空
      */
-    ERROR1064("1064", "Player id is empty!"),
+    ERROR1064("1064", "用户id为空!"),
     /**
-     * 玩家钱包已空
+     * 用户钱包已空
      */
-    ERROR1065("1065", "Player wallet is empty!"),
+    ERROR1065("1065", "用户钱包已空!"),
     /**
      * 该游戏不支持转账
      */
-    ERROR1066("1066", "This game does not support transfers!"),
+    ERROR1066("1066", "该游戏不支持转账!"),
     /**
      * 转账失败
      */
-    ERROR1067("1067", "Transfer error!"),
+    ERROR1067("1067", "转账失败!"),
     /**
      * 转账金额必须大于等于 1
      */
-    ERROR1068("1068", "Transfer amount must be greater than or equal to 1!"),
+    ERROR1068("1068", "转账金额必须大于等于 1!"),
     /**
      * 正在处理，请稍等
      */
-    ERROR1069("1069", "Processing, please wait!"),
+    ERROR1069("1069", "正在处理，请稍等!"),
     /**
      * 未设置安全密码
      */
-    ERROR1070("1070", "no security password set!"),
+    ERROR1070("1070", "未设置安全密码!"),
     /**
      * 安全密码错误
      */
-    ERROR1071("1071", "security password wrong!"),
+    ERROR1071("1071", "安全密码错误!"),
     /**
      * 条件未达成，奖励不可领取
      */
-    ERROR1072("1072", "If the conditions are not met, the reward cannot be collected!"),
+    ERROR1072("1072", "条件未达成，奖励不可领取!"),
     /**
      * 登录游戏失败
      */
-    ERROR1073("1073", "Login game error!"),
+    ERROR1073("1073", "登录游戏失败!"),
     /**
      * 充值金额不达标
      */
-    ERROR1074("1074", "The recharge amount has not been reached!"),
+    ERROR1074("1074", "充值金额不达标!"),
     /**
      * 彩票信息获取失败
      */
-    ERROR1075("1075", "Lottery information acquisition failed!"),
+    ERROR1075("1075", "彩票信息获取失败!"),
     /**
      * 活动不存在
      */
-    ERROR1076("1076", "The activity does not exist!"),
+    ERROR1076("1076", "活动不存在!"),
     /**
      * 充值次数未达标
      */
-    ERROR1077("1077", "Recharge times not meeting the standard!"),
+    ERROR1077("1077", "充值次数未达标!"),
     /**
      * 奖励同ip领取异常
      */
-    ERROR1078("1078", "The IP has already claimed the reward!"),
-    /**
-     * PIX 信息已存在
-     */
-    ERROR1079("1079", "PIX info already exist!"),
-    /**
-     * PIX 信息与已绑定信息不符
-     */
-    ERROR1080("1080", "PIX wrong Or Real Name Wrong!"),
-    /**
-     * 不在活动时效内
-     */
-    ERROR1081("1081", "Not within the time limit of the activity!"),
+    ERROR1078("1078", "奖励同ip领取异常!"),
     /**
      * 真实姓名为空
      */
-    ERROR1082("1082", "Real name is empty!"),
+    ERROR1082("1082", "真实姓名为空!"),
     /**
      * 充值请求失败
      */
-    ERROR1083("1083", "Recharge request failed!"),
+    ERROR1083("1083", "充值请求失败!"),
     /**
      * 提现请求失败
      */
-    ERROR1084("1084", "Withdraw request failed!"),
-    /**
-     * PIX 提现请求 - 第三方拒绝 回滚玩家余额失败-此时会标记为退还失败
-     */
-    ERROR1085("1085", "PIX withdraw - Player balance refund failed!"),
+    ERROR1084("1084", "提现请求失败"),
     /**
      * 账号长度为6到15且自可为数字字母下划线且必须包含字母
      */
-    ERROR1086("1086", "The account length is 6 to 15 and can be numbers, letters, underscores, and must contain letters!"),
+    ERROR1086("1086", "账号长度为6到15且自可为数字字母下划线且必须包含字母!"),
     /**
      * 注册密码长度不足或超出
      */
-    ERROR1087("1087", "The registration password length is insufficient or exceeds!"),
+    ERROR1087("1087", "注册密码长度不足或超出!"),
     /**
-     * 测试玩家，不允许该操作
+     * 测试用户，不允许该操作
      */
-    ERROR1088("1088","Test player, this operation is not allowed"),
+    ERROR1088("1088", "测试用户，不允许该操作"),
     /**
      * 充值金额必须大于
      */
-    ERROR1089("1089","The recharge amount must be greater than "),
+    ERROR1089("1089", "充值金额必须大于"),
     /**
      * 充值金额必须小于
      */
-    ERROR1090("1090","The recharge amount must be less than "),
+    ERROR1090("1090", "充值金额必须小于"),
     /**
      * 邮箱格式不正确
      */
-    ERROR1091("1091","E-mail format is incorrect!"),
-    /**
-     * CPF格式不正确
-     */
-    ERROR1092("1092","CPF format is incorrect!"),
-    /**
-     * 已经签到了
-     */
-    ERROR1093("1093","Already checked in!"),
+    ERROR1091("1091", "邮箱格式不正确!"),
     /**
      * 绑定信息错误
      */
-    ERROR1094("1094","Binding information error!"),
-    /**
-     * 还未签到
-     */
-    ERROR1095("1095","You haven't signed in yet!"),
+    ERROR1094("1094", "绑定信息错误!"),
     /**
      * 提交数量已达限制
      */
-    ERROR1096("1096","The submission quantity has reached the limit!"),
-    /**
-     * 活动奖励参数未配置
-     */
-    ERROR1097("1097","Activity reward parameters are not configured!"),
-    /**
-     * 摇奖次数不足
-     */
-    ERROR1098("1098","Insufficient number of lottery draws!"),
-    /**
-     * 提现要求已达标无需在摇奖
-     */
-    ERROR1099("1099","Withdrawal requirements have been met and there is no need to participate in the lottery!"),
-    /**
-     * 无效签名
-     */
-    ERROR1101("1101","Invalid signature!"),
-    /**
-     * 无效签名
-     */
-    ERROR1102("1102","Please bind your email and mobile phone number!"),
+    ERROR1096("1096", "提交数量已达限制!"),
     /**
      * 请绑定个人信息
      */
-    ERROR1103("1103","Please bind personal information!"),
+    ERROR1103("1103", "请绑定个人信息!"),
     /**
      * 此渠道暂不支持修改银行卡，请联系客服修改
      */
-    ERROR1104("1104","This channel does not currently support bank card modification. Please contact customer service to modify it!"),
+    ERROR1104("1104", "此渠道暂不支持修改银行卡，请联系客服修改!"),
     /**
      * 未到开放时间，敬请期待
      */
-    ERROR1105("1105","Opening time has not yet arrived, please stay tuned!"),
+    ERROR1105("1105", "未到开放时间，敬请期待!"),
     /**
-     * 您已被禁止游戏！
+     * 您已被禁止登录！
      */
-    ERROR1106("1106","You have been banned from the game!!"),
+    ERROR1106("1106", "您已被禁止登录!"),
     /**
      * 密码不一致
      */
-    ERROR1107("1107","Passwords do not match!"),
-    /**
-     * 游戏维护中
-     */
-    ERROR1108("1108", "The game is under maintenance!"),
+    ERROR1107("1107", "密码不一致!"),
     /**
      * 通道异常
      */
-    ERROR1109("1109", "Channel abnormality!"),
+    ERROR1109("1109", "通道异常!"),
     /**
      * 无效站点
      */
-    ERROR1110("1110", "Site invalid!"),
+    ERROR1110("1110", "无效站点!"),
     /**
      * 无效邀请码
      */
-    ERROR1111("1111", "Invite code is null!"),
-    /**
-     * VIP等级不存在
-     */
-    ERROR1112("1112", "VIP not exist!"),
+    ERROR1111("1111", "无效邀请码!"),
     /**
      * 15分钟后在尝试登录
      */
-    ERROR1113("1113", "Please try to log in again after 15 minutes!"),
+    ERROR1113("1113", "15分钟后在尝试登录!"),
     /**
      * 手机号已存在
      */
-    ERROR1114("1114", "Mobile number already exists!"),
+    ERROR1114("1114", "手机号已存在!"),
     /**
      * 超出账户数量
      */
-    ERROR1115("1115", "Exceeding the number of accounts!"),
+    ERROR1115("1115", "超出账户数量!"),
     /**
      * 存在待处理的提现订单，请稍后再试！
      */
-    ERROR1116("1116", "There are pending withdrawal orders. Please try again later!"),
+    ERROR1116("1116", "存在待处理的提现订单，请稍后再试!"),
     /**
      * 系统错误
      */
-    ERROR500("500", "System error!"),
-//    /**
-//     * 系统维护中，请稍后
-//     */
-//    ERROR999("999", "The system is under maintenance, please wait!"),
+    ERROR500("500", "系统错误!"),
     /**
      * 未登录
      */
-    ERROR4011("4011", "Not Login!"),
+    ERROR4011("4011", "未登录!"),
     /**
      * 登录过期
      */
-    ERROR4012("4012", "Login expires!"),
+    ERROR4012("4012", "登录过期!"),
     /**
      * 用户登录信息错误
      */
-    ERROR4013("4013", "User Login Info Error!"),
+    ERROR4013("4013", "用户登录信息错误!"),
     /**
      * 支付渠道信息未配置
      */
-    ERROR4014("4014", "Pay channel info no config!"),
+    ERROR4014("4014", "支付渠道信息未配置!"),
     ;
 
     public final String errorCode;
