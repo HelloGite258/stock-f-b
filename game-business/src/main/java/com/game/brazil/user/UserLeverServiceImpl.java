@@ -11,11 +11,7 @@ import com.game.brazil.deduct.DeductConfigService;
 import com.game.brazil.deduct.DepositCommissionConfigService;
 import com.game.brazil.opPLayerLog.BrazilOperatePlayerLogInfoService;
 import com.game.brazil.user.dto.*;
-import com.game.business.carouse.GameCarouseInfoService;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
-import com.game.business.webConfig.WebConfigService;
-import com.game.business.webConfig.dto.out.WebConfigOutDto;
-import com.game.common.constant.StaticConstant;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
@@ -34,19 +30,14 @@ import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilAgentInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.currency.entity.CurrencyInfo;
 import org.jeecg.modules.system.mapper.brazil.currency.mapper.BrazilCurrencyInfoMapper;
 import org.jetbrains.annotations.NotNull;
-import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static com.game.common.constant.StaticConstant.*;
@@ -66,9 +57,6 @@ public class UserLeverServiceImpl implements UserLeverService {
     private BrazilPlayerInfoMapper brazilPlayerInfoMapper;
 
     @Resource
-    private WebConfigService webConfigService;
-
-    @Resource
     private RedisUtil redisUtil;
 
     @Resource
@@ -86,44 +74,22 @@ public class UserLeverServiceImpl implements UserLeverService {
     @Resource
     private SystemConfigService systemConfigService;
     @Resource
-    BrazilOperatePlayerLogInfoService brazilOperatePlayerLogInfoService;
-    @Resource
-    private BrazilUserBindPlayerInfoMapper brazilUserBindPlayerInfoMapper;
-    @Resource
-    DeductConfigService deductConfigService;
-    @Resource
-    BrazilAgentGameDomainNameBaseMapper brazilAgentGameDomainNameBaseMapper;
+    private BrazilOperatePlayerLogInfoService brazilOperatePlayerLogInfoService;
 
     @Resource
-    BrazilAgentInfoMapper brazilAgentInfoMapper;
+    private DeductConfigService deductConfigService;
     @Resource
-    BrazilPlayerVipInfoMapper brazilPlayerVipInfoMapper;
+    private BrazilAgentGameDomainNameBaseMapper brazilAgentGameDomainNameBaseMapper;
     @Resource
-    DepositCommissionConfigService depositCommissionConfigService;
+    private BrazilAgentInfoMapper brazilAgentInfoMapper;
     @Resource
-    BrazilPlayerAffiliateInfoMapper brazilPlayerAffiliateInfoMapper;
-
+    private DepositCommissionConfigService depositCommissionConfigService;
     @Resource
-    private GameCarouseInfoService gameCarouseInfoService;
-    @Resource
-    BrazilCurrencyInfoMapper brazilCurrencyInfoMapper;
+    private BrazilCurrencyInfoMapper brazilCurrencyInfoMapper;
 
     @Resource
     private BrazilPlayerAttachVirtualInfoMapper brazilPlayerAttachVirtualInfoMapper;
 
-    @Autowired(required = false) // 这个可以解决idea报错
-    @Qualifier("restTemplate") // 表示根据名称来找bean
-    private RestTemplate restTemplate;
-
-    public static void main(String[] args) {
-        String text = "103040";
-        if (org.apache.commons.lang3.StringUtils.isNumeric(text)) {
-            log.info("是");
-        } else {
-            log.info("否");
-
-        }
-    }
 
     @Override
     public UserInfo getGameUser() {
@@ -143,28 +109,6 @@ public class UserLeverServiceImpl implements UserLeverService {
         userInfo.setDeposit_num(playerInfo.getDepositNum());
         userInfo.setTake_game(redisEntity.getPlayerInfo().getWithdrawLimitAmount());
         userInfo.setUserType(playerInfo.getPlayerRole());
-        //测试玩家-余额不足时自动加钱
-        if (playerInfo.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_TEST)) {
-            JSONObject baseConfig = systemConfigService.getSystemConfig(playerInfo.getSiteId(), "baseConfig");
-            BigDecimal testUserInitCoins = baseConfig.getBigDecimal("test_user_init_coins");
-            //小于测试玩家初始余额一半时 加钱
-            if (testUserInitCoins != null && playerInfo.getMoney().compareTo(testUserInitCoins.divide(new BigDecimal("2"), 2, BigDecimal.ROUND_UP)) < 0) {
-                // 设置订单id
-                String txId = playerInfo.getAccountId() + "-" + UUID.randomUUID();
-                // 更新钱包数据-上分 1000
-                OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
-                opPlayerBalanceInDto.setTransactionId(txId);
-                opPlayerBalanceInDto.setPlayerId(playerInfo.getId());
-                opPlayerBalanceInDto.setAgentId(playerInfo.getAgentId());
-                opPlayerBalanceInDto.setOpAmount(testUserInitCoins);
-                opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_TEST_UP_1000);
-                opPlayerBalanceInDto.setOperateSource("TEST player automatic up " + testUserInitCoins.toString());
-                brazilPlayerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
-                //playerInfo.setDepositNum(playerInfo.getDepositNum() + 1);
-                //brazilPlayerInfoMapper.updateById(player);
-                userInfo.setMoney(playerInfo.getMoney().add(testUserInitCoins));
-            }
-        }
         return userInfo;
     }
 
@@ -179,26 +123,12 @@ public class UserLeverServiceImpl implements UserLeverService {
         UserLoginUtils.verifyAgentStatus(agentInfo);
         String playerAccount = null;
         BrazilPlayerInfo playerInfo = null;
-        //判断输入的账号是否纯数字-纯数字使用id尝试登录
-//        if (org.apache.commons.lang3.StringUtils.isNumeric(dto.getUser_name())) {
-//            playerInfo = brazilPlayerInfoMapper.queryBytId(Long.valueOf(dto.getUser_name()));
-//            if (playerInfo != null) {
-//                //判断agentid是否属于该站点
-//                Long sId = brazilAgentGameDomainNameBaseMapper.querySiteId(playerInfo.getAgentId());
-//                if (sId == null || !sId.equals(siteId)) {
-//                    playerInfo = null;
-//                } else {
-//                    playerAccount = playerInfo.getCustId().toLowerCase(Locale.ROOT);
-//                }
-//            }
-//        }
-
         //判断输入的账号是否纯数字-纯数字使用 手机号 尝试登录-如果出现重复直接返回失败
         if (org.apache.commons.lang3.StringUtils.isNumeric(dto.getUser_name())) {
 
-             List<QueryPlayerPageListOutDto> list= brazilPlayerInfoMapper.queryByPhone(siteId,dto.getUser_name());
+            List<QueryPlayerPageListOutDto> list = brazilPlayerInfoMapper.queryByPhone(siteId, dto.getUser_name());
             if (list != null && list.size() == 1) {
-                playerInfo=list.get(0);
+                playerInfo = list.get(0);
             }
         }
         //使用账号拼接登录
@@ -281,13 +211,13 @@ public class UserLeverServiceImpl implements UserLeverService {
         if (object == null) {
             throw new ServiceBaseException("token is invaild!");
         }
-        log.info("快捷登录玩家id：{}",object);
+        log.info("快捷登录玩家id：{}", object);
         BrazilPlayerInfo playerInfo = brazilPlayerInfoMapper.selectById(object.toString());
         if (playerInfo == null) {
             throw new ServiceBaseException("Player is not exist!");
         }
         //判断域名是否属于
-        if (!playerInfo.getSiteId().equals(ThreadLocalUserData.getAgent().getSiteId()) ) {
+        if (!playerInfo.getSiteId().equals(ThreadLocalUserData.getAgent().getSiteId())) {
             throw new ServiceBaseException("Player is not match!");
         }
         //玩家账号状态校验
@@ -311,12 +241,6 @@ public class UserLeverServiceImpl implements UserLeverService {
         //更新玩家最后登录信息
         brazilPlayerInfoMapper.updatePlayerLastLoginInfo(playerInfo.getId(), new Date(), ThreadLocalUserData.getUserIp(), loginLog.getDeviceId(), ThreadLocalUserData.getUserOrigin());
         return outDto;
-    }
-
-
-    @Override
-    public String pointsLuck() {
-        return null;
     }
 
 
@@ -583,8 +507,8 @@ public class UserLeverServiceImpl implements UserLeverService {
         }
 
         //设置代理邀请码
-        if((dto.getFather1() == null || dto.getFather1() == 0)
-                && ObjectUtils.isEmpty(dto.getWorkerId())){
+        if ((dto.getFather1() == null || dto.getFather1() == 0)
+                && ObjectUtils.isEmpty(dto.getWorkerId())) {
             if (org.apache.commons.lang3.StringUtils.isNotBlank(dto.getInviteCode())) {
                 agentId = getAgentId(dto.getInviteCode());
             } else if (cacheAgentId != null) {
@@ -594,13 +518,13 @@ public class UserLeverServiceImpl implements UserLeverService {
         //代理账号状态校验
         PlayerLoginUtils.verifyAgentStatus(agentInfo);
         //手机号重复校验
-        if(StringUtils.isNotBlank(dto.getPhone())){
+        if (StringUtils.isNotBlank(dto.getPhone())) {
             Long count = brazilPlayerInfoMapper.selectCount(
                     new LambdaQueryWrapper<BrazilPlayerInfo>()
-                            .eq(BrazilPlayerInfo::getMobile,dto.getPhone())
-                            .eq(BrazilPlayerInfo::getSiteId,agentInfo.getSiteId())
+                            .eq(BrazilPlayerInfo::getMobile, dto.getPhone())
+                            .eq(BrazilPlayerInfo::getSiteId, agentInfo.getSiteId())
             );
-            if(count>0){
+            if (count > 0) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1114);
             }
         }
@@ -658,19 +582,19 @@ public class UserLeverServiceImpl implements UserLeverService {
         String url = "password=" + dto.getPassword() + "&salt" + salt;
         playerInfoData.setPassword(MD5Util.MD5Encode(url, "utf8"));
         //设置玩家货币
-        if(org.apache.commons.lang3.StringUtils.isNotBlank(dto.getCurrencyCode())){
+        if (org.apache.commons.lang3.StringUtils.isNotBlank(dto.getCurrencyCode())) {
             //获取货币信息
-            CurrencyInfo currencyInfo=brazilCurrencyInfoMapper.selectOne(
+            CurrencyInfo currencyInfo = brazilCurrencyInfoMapper.selectOne(
                     new LambdaQueryWrapper<CurrencyInfo>()
-                            .eq(CurrencyInfo::getCurrencyCode,dto.getCurrencyCode())
+                            .eq(CurrencyInfo::getCurrencyCode, dto.getCurrencyCode())
                             .last(" limit 1 ")
             );
-            if(currencyInfo==null){
+            if (currencyInfo == null) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR999);
             }
             playerInfoData.setCurrencyId(currencyInfo.getId());
             playerInfoData.setCurrencyCode(currencyInfo.getCurrencyCode());
-        }else{
+        } else {
             playerInfoData.setCurrencyId(agentInfo.getCurrency());
             playerInfoData.setCurrencyCode(agentInfo.getCurrencyCode());
         }
@@ -684,9 +608,9 @@ public class UserLeverServiceImpl implements UserLeverService {
         String playerAccount = dto.getUser_name();
         playerInfoData.setCustId(playerAccount);
         playerInfoData.setReferralId(playerAccount);
-        if(org.apache.commons.lang3.StringUtils.isNotBlank(dto.getMobileCode())){
-            playerInfoData.setMobile(dto.getMobileCode()+dto.getPhone());
-        }else{
+        if (org.apache.commons.lang3.StringUtils.isNotBlank(dto.getMobileCode())) {
+            playerInfoData.setMobile(dto.getMobileCode() + dto.getPhone());
+        } else {
             playerInfoData.setMobile(dto.getPhone());
         }
         playerInfoData.setLockFlag(0);
@@ -711,17 +635,6 @@ public class UserLeverServiceImpl implements UserLeverService {
             //获取上级是否有绑定业务员id
             playerInfoData.setAgentId(parentPlayer.getAgentId());
             playerInfoData.setWorkerId(parentPlayer.getWorkerId());
-        } else if (dto.getWorkerId() != null) {
-            BrazilUserBindPlayerInfo worker = brazilUserBindPlayerInfoMapper.selectById(dto.getWorkerId());
-            if (worker != null) {
-                //判断业务员的站点id是否对应
-                Long workerSiteId = brazilAgentGameDomainNameBaseMapper.querySiteId(worker.getAgentId());
-                if (!workerSiteId.equals(siteId)) {
-                    throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
-                }
-                playerInfoData.setWorkerId(worker.getId());
-                playerInfoData.setAgentId(worker.getAgentId());
-            }
         } else if (agentId != null) {
             playerInfoData.setAgentId(agentId);
         } else {
@@ -766,7 +679,7 @@ public class UserLeverServiceImpl implements UserLeverService {
             playerInfoData.setRtpLevel(dto1.getBlackLevel() == null ? 0 : dto1.getBlackLevel());
             playerInfoData.setRtp(dto1.getRtpLevel() == null ? new BigDecimal(-1) : dto1.getRtpLevel());
             //上级不为空rtp同步上级rtp
-            if (parentPlayer != null && parentPlayer.getTeamRtp() != null && parentPlayer.getTeamRtp().compareTo(new BigDecimal(-1))==1) {
+            if (parentPlayer != null && parentPlayer.getTeamRtp() != null && parentPlayer.getTeamRtp().compareTo(new BigDecimal(-1)) == 1) {
                 playerInfoData.setTeamRtp(parentPlayer.getTeamRtp());
                 playerInfoData.setRtp(parentPlayer.getTeamRtp());
             }
@@ -775,8 +688,6 @@ public class UserLeverServiceImpl implements UserLeverService {
         }
 
         brazilPlayerInfoMapper.insert(playerInfoData);
-
-
         // 生成玩家钱包数据
         BrazilPlayerWalletInfo data = new BrazilPlayerWalletInfo();
         data.setPlayerId(playerInfoData.getId());
@@ -785,41 +696,8 @@ public class UserLeverServiceImpl implements UserLeverService {
         brazilPlayerWalletInfoMapper.insert(data);
         // 生成转介信息
         if (parentPlayer != null) {
-            try {
-                //复充隐藏数据生成
-                this.buildRechargeConfig(parentPlayer.getId(), playerInfoData.getId());
-            } catch (Exception e) {
-                log.error("复充隐藏数据生成失败");
-                log.error(e.getMessage(), e);
-            }
-            //同步暗扣配置
-            try {
-                deductConfigService.addDeductConfigByRegister(parentPlayer, playerInfoData.getId());
-            } catch (Exception e) {
-                log.error("同步上级玩家暗扣配置失败");
-                log.error(e.getMessage(), e);
-            }
-            //生成充值分成配置
-            depositCommissionConfigService.depositCommissionConfig(parentPlayer.getId(), playerInfoData.getId());
-            //判断该上级是否掉绑-最多查询3级
-            Boolean isDropLinkParent = queryParentIsDropLink(parentPlayer.getId(), 3);
             //掉榜标识
             Boolean isDeduct = false;
-            if (!isDropLinkParent) {
-                //偷人模式配置判断--包含代理、玩家的偷人配置
-                isDeduct = deductConfigService.processDeductConfigByRegister(playerInfoData.getAgentId(), playerInfoData.getWorkerId(), parentPlayer.getId());
-                //插入日志
-                if (isDeduct) {
-                    //添加玩家操作日志
-                    String opNotes = String.format("代理注册掉绑配置生效，已掉绑！");
-                    brazilOperatePlayerLogInfoService.createOperatePlayerLog(
-                            playerInfoData.getId(),
-                            "系统",
-                            opNotes,
-                            BaseConstants.OP_PLAYER_LOG_AUTO_DEDUCT);
-                }
-
-            }
             //获取推介人的邀请信息
             BrazilPlayerReferralInfo parentReferralInfo = brazilPlayerReferralInfoMapper.selectOne(
                     new LambdaQueryWrapper<BrazilPlayerReferralInfo>()
@@ -872,12 +750,6 @@ public class UserLeverServiceImpl implements UserLeverService {
         loginLog.setAgentId(playerInfoData.getAgentId());
         loginLog.setLoginDomain(ThreadLocalUserData.getUserOrigin());
         brazilPlayerLoginLogInfoMapper.insert(loginLog);
-        //注册奖金
-        try {
-            gameCarouseInfoService.registerReward(agentInfo.getSiteId(), playerInfoData.getAgentId(), data, ip);
-        } catch (Exception e) {
-            log.error(e.getMessage(), e);
-        }
         //生成玩家token
         return new UserLoginOutDto().setToken(UserLoginUtils.attachPlayerInfo(brazilPlayerInfoMapper.queryByVcustId(playerInfoData.getSiteId() + "_" + playerAccount.toLowerCase()), redisUtil, brazilPlayerInfoMapper));
     }
@@ -912,51 +784,6 @@ public class UserLeverServiceImpl implements UserLeverService {
         }
     }
 
-    @Override
-    public Boolean queryParentIsDropLink(Long playerId, Integer num) {
-        for (int i = 0; i < num; i++) {
-            BrazilPlayerInfo playerInfo = brazilPlayerInfoMapper.selectById(playerId);
-            if (playerInfo == null) {
-                return false;
-            }
-            //查到上级不掉绑返回true
-            if (playerInfo.getSublineDeductStatus()) {
-                return true;
-            } else {
-                BrazilPlayerReferralInfo referralInfo = brazilPlayerReferralInfoMapper.getParentPlayer(playerInfo.getId());
-                if (referralInfo == null) {
-                    return false;
-                }
-                playerId = referralInfo.getParentPlayerId();
-            }
-
-        }
-        return false;
-    }
-
-    @Override
-    public void buildRechargeConfig(Long parentId, Long playerId) {
-        BrazilPlayerAffiliateInfo parentInfo = brazilPlayerAffiliateInfoMapper.selectOne(
-                new LambdaQueryWrapper<BrazilPlayerAffiliateInfo>()
-                        .eq(BrazilPlayerAffiliateInfo::getPlayerId, parentId)
-                        .last(" limit 1 ")
-        );
-        if (parentInfo == null) {
-            return;
-        }
-        if (parentInfo.getChildDepositHidden() != null && parentInfo.getChildDepositHidden()) {
-            //1为个人隐藏
-            if (parentInfo.getChildDepositLevel() != null && parentInfo.getChildDepositLevel() > 1) {
-                BrazilPlayerAffiliateInfo data = new BrazilPlayerAffiliateInfo();
-                data.setPlayerId(playerId);
-                data.setWithdrawDisabledStatus(false);
-                data.setChildDepositHidden(parentInfo.getChildDepositHidden());
-                data.setChildDepositHiddenForever(parentInfo.getChildDepositHiddenForever());
-                data.setChildDepositLevel(parentInfo.getChildDepositLevel());
-                brazilPlayerAffiliateInfoMapper.insert(data);
-            }
-        }
-    }
 
     @NotNull
     private List<TakeCardDto> getTakeCardDto() {
@@ -970,6 +797,7 @@ public class UserLeverServiceImpl implements UserLeverService {
         });
         return takeCardDtoList;
     }
+
     private List<TakeUsdtCardDto> getTakeUsdtCardDto() {
         List<BrazilPlayerAttachVirtualInfo> brazilPlayerAttachBankInfos = brazilPlayerAttachVirtualInfoMapper.selectList(new LambdaQueryWrapper<BrazilPlayerAttachVirtualInfo>()
                 .eq(BrazilPlayerAttachVirtualInfo::getPlayerId, ThreadLocalUserData.getUser().getPlayerId())
@@ -1049,28 +877,6 @@ public class UserLeverServiceImpl implements UserLeverService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1014);
         }
     }
-
-//    public static void main(String[] args) {
-//        String playerAccount="júnr";
-//        // 允许 Unicode 字母、数字、下划线和连字符，长度限制 6-15
-//        Pattern pattern = Pattern.compile("^[\\p{L}\\p{N}_-]{6,15}$", Pattern.UNICODE_CHARACTER_CLASS);
-//
-//        // 至少包含一个字母（Unicode 范围）
-//        Pattern patternLetter = Pattern.compile(".*\\p{L}.*", Pattern.UNICODE_CHARACTER_CLASS);
-//
-//        // 是否是纯数字
-//        Pattern patternNum = Pattern.compile("^\\d+$");
-//
-//        boolean usernameValid = pattern.matcher(playerAccount).matches();
-//        boolean containsLetter = patternLetter.matcher(playerAccount).matches();
-//        boolean isOnlyNumber = patternNum.matcher(playerAccount).matches();
-//        // 条件：必须整体匹配 + 至少包含字母 或是纯数字
-//        if (!usernameValid || (!containsLetter && !isOnlyNumber)) {
-//            log.info("不匹配");
-//        }
-//
-//        log.info("匹配");
-//    }
 
     private Long getAgentId(String inviteCode) {
         if (StringUtils.isNotBlank(inviteCode)) {

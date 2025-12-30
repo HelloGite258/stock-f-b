@@ -6,9 +6,6 @@ import java.util.List;
 
 public interface TakeOrderService {
 
-    List<TakeOrderOutDto> takeGameAddHistory();
-
-    TakeOrderDto takeGameAddHistory2();
 
     OrderOutDto orderHistory(TakeOrderInDto takeOrderInDto);
 
@@ -16,7 +13,4 @@ public interface TakeOrderService {
 
     void takeOrder(TakeWithdrawalOrderInDto takeWithdrawalOrderInDto);
 
-    OrderOutDto bettingHistory(TakeOrderInDto takeOrderInDto);
-
-    OrderOutDto bettingHistoryGgl(TakeOrderInDto takeOrderInDto);
 }

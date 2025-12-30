@@ -21,12 +21,6 @@ public class UserLeverController {
     private UserLeverService playerLeverService;
 
 
-    @PostMapping("/pointsLuck")
-    @ApiOperation(value = "玩家可领取奖励", notes = "玩家可领取奖励")
-    public ProResult<?> pointsLuck() {
-        return ProResult.success(playerLeverService.pointsLuck());
-    }
-
     @GetMapping("/takeCard/{type}")
     @ApiOperation(value = "获取银行卡列表", notes = "获取银行卡列表")
     public ProResult<Object> getTakeCard(@PathVariable("type") Integer type) {
@@ -51,6 +45,7 @@ public class UserLeverController {
     public ProResult<List<TakeCardDto>> deleteTakeCard(@PathVariable("id") Long id) {
         return ProResult.success(playerLeverService.deleteTakeCard(id));
     }
+
     @GetMapping("/updateUsdtCard/{id}")
     @ApiOperation(value = "默认取款虚拟账户", notes = "默认取款虚拟账户")
     public ProResult<List<TakeUsdtCardDto>> updateUsdtCard(@PathVariable("id") Long id) {

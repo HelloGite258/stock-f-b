@@ -47,22 +47,11 @@ import java.util.List;
 public class TakeOrderServiceImpl implements TakeOrderService {
 
     @Resource
-    private BrazilVerificationOfWithdrawalLogMapper brazilVerificationOfWithdrawalLogMapper;
-
-    @Resource
-    private BrazilVerificationOfWithdrawalLogMapper verificationOfWithdrawalLogMapper;
-
-    @Resource
     private BrazilTranscationLogInfoMapper brazilTranscationLogInfoMapper;
 
-    @Resource
-    private BrazilPlayerVipInfoMapper brazilPlayerVipInfoMapper;
 
     @Resource
     private BrazilPlayerWalletInfoService playerWalletInfoService;
-
-    @Resource
-    private CommonService commonService;
 
     @Resource
     private BrazilPlayerAttachBankInfoMapper brazilPlayerAttachBankInfoMapper;
@@ -71,59 +60,10 @@ public class TakeOrderServiceImpl implements TakeOrderService {
     private SystemConfigService systemConfigService;
 
     @Resource
-    private BrazilPlayerGameLogMapper brazilPlayerGameLogMapper;
-
-    @Resource
-    private BrazilPlayerFakeMapper brazilPlayerFakeMapper;
-
-    @Resource
     private BrazilVirtualExchangeLogInfoMapper brazilVirtualExchangeLogInfoMapper;
 
     @Resource
     private BrazilPlayerAttachVirtualInfoMapper brazilPlayerAttachVirtualInfoMapper;
-
-    @Resource
-    GglGameLogMapper gglGameLogMapper;
-
-    @Override
-    public List<TakeOrderOutDto> takeGameAddHistory() {
-        List<TakeOrderOutDto> list = new ArrayList<>();
-        List<BrazilVerificationOfWithdrawalLog> brazilVerificationOfWithdrawalLogs = brazilVerificationOfWithdrawalLogMapper.selectList(new LambdaQueryWrapper<BrazilVerificationOfWithdrawalLog>()
-                .eq(BrazilVerificationOfWithdrawalLog::getPlayerId, ThreadLocalUserData.getUser().getPlayerId())
-                .eq(BrazilVerificationOfWithdrawalLog::getIsWithdrawDisabledStatus, false));
-        VerificationOfWithdrawalValueMapOutDto verificationOfWithdrawalValue = verificationOfWithdrawalLogMapper.getVerificationOfWithdrawalValue(ThreadLocalUserData.getUser().getPlayerId(), null);
-        brazilVerificationOfWithdrawalLogs.forEach(brazilVerificationOfWithdrawalLog -> {
-            TakeOrderOutDto takeOrderOutDto = new TakeOrderOutDto();
-            takeOrderOutDto.setTask_name("add_money");
-            takeOrderOutDto.setBefore_take_game(brazilVerificationOfWithdrawalLog.getVerificationValue());
-            takeOrderOutDto.setNew_take_game(verificationOfWithdrawalValue.getTotal());
-            list.add(takeOrderOutDto);
-        });
-        return list;
-    }
-
-    @Override
-    public TakeOrderDto takeGameAddHistory2() {
-        TakeOrderDto takeOrderDto = new TakeOrderDto();
-        List<BrazilVerificationOfWithdrawalLog> brazilVerificationOfWithdrawalLogs = brazilVerificationOfWithdrawalLogMapper.selectList(new LambdaQueryWrapper<BrazilVerificationOfWithdrawalLog>()
-                .eq(BrazilVerificationOfWithdrawalLog::getPlayerId, ThreadLocalUserData.getUser().getPlayerId())
-                .eq(BrazilVerificationOfWithdrawalLog::getIsWithdrawDisabledStatus, false));
-        VerificationOfWithdrawalValueMapOutDto verificationOfWithdrawalValue = verificationOfWithdrawalLogMapper.getVerificationOfWithdrawalValue(ThreadLocalUserData.getUser().getPlayerId(), null);
-        if (verificationOfWithdrawalValue != null && verificationOfWithdrawalValue.getTotal() != null) {
-            takeOrderDto.setRemaining_coding_tasks(verificationOfWithdrawalValue.getTotal());
-        }
-        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-        brazilVerificationOfWithdrawalLogs.forEach(brazilVerificationOfWithdrawalLog -> {
-            TakeOrderOutDto takeOrderOutDto = new TakeOrderOutDto();
-            takeOrderOutDto.setTask_name(String.valueOf(brazilVerificationOfWithdrawalLog.getCarouseType()));
-            takeOrderOutDto.setCreate_time(dateFormat.format(brazilVerificationOfWithdrawalLog.getOperateTime()));
-            takeOrderOutDto.setBefore_take_game(brazilVerificationOfWithdrawalLog.getOperateAmount());
-            takeOrderOutDto.setGiveaway_Amount(brazilVerificationOfWithdrawalLog.getRewardMoney());
-            takeOrderOutDto.setNew_take_game(brazilVerificationOfWithdrawalLog.getVerificationValue());
-            takeOrderDto.getTakeOrderOutDtos().add(takeOrderOutDto);
-        });
-        return takeOrderDto;
-    }
 
     @Override
     public OrderOutDto orderHistory(TakeOrderInDto takeOrderInDto) {

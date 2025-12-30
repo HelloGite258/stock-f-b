@@ -4,7 +4,6 @@ package com.game.business.exchange;
 import com.YLZ.game.constants.BaseConstants;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.business.exchange.dto.in.ExchangeInDto;
-import com.game.business.verificationOfWithdrawalLog.service.VerificationOfWithdrawalLogService;
 import com.game.business.wallet.BrazilPlayerWalletInfoService;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import com.game.config.ThreadLocalUserData;
@@ -14,7 +13,6 @@ import com.game.utils.MD5Util;
 import com.game.utils.StringUtils;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.system.mapper.brazil.area.constants.BrazilConstants;
-import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jeecg.modules.system.mapper.brazil.area.entity.GiftPackUsageRecord;
 import org.jeecg.modules.system.mapper.brazil.area.entity.GiftPackageCode;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilGiftPackUsageRecordMapper;
@@ -39,10 +37,6 @@ public class ExchangeServiceImpl implements ExchangeService {
 
     @Resource
     private BrazilPlayerWalletInfoService brazilPlayerWalletInfoService;
-
-
-    @Resource
-    private VerificationOfWithdrawalLogService verificationOfWithdrawalLogService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -109,17 +103,6 @@ public class ExchangeServiceImpl implements ExchangeService {
         getUsageRecord(player, giftPackageCode, null);
         //修改礼包码状态
         giftPackageCodeMapper.giftPackageCodeUpdateById(giftPackageCode.getId());
-        if (giftPackageCode.getRate() != null && giftPackageCode.getRate().compareTo(new BigDecimal(0)) > 0) {
-            //增加打码量
-            verificationOfWithdrawalLogService.upVerificationOfWithdrawal(
-                    player.getAgentId(),
-                    player.getPlayerId(),
-                    opAmount,
-                    BigDecimal.ZERO,
-                    giftPackageCode.getRate(),
-                    BaseConstants.CAROUSE_TYPE_EXCHANGE_CODE,
-                    false);
-        }
     }
 
     /**

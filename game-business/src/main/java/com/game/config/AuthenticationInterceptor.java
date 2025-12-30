@@ -1,22 +1,19 @@
 package com.game.config;
 
-
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.game.business.webConfig.dto.out.MaintainConfigOutDto;
 import com.game.common.annotation.token.PassOrigin;
 import com.game.common.annotation.token.PassToken;
 import com.game.common.constant.StaticConstant;
+import com.game.config.dto.MaintainConfigOutDto;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.NoLoginException;
 import com.game.err.ServiceBaseException;
 import com.game.utils.*;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
-import org.jeecg.modules.system.entity.brazil.BrazilUserBindPlayerInfo;
 import org.jeecg.modules.system.mapper.brazil.BrazilAgentGameDomainNameBaseMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerInfoMapper;
-import org.jeecg.modules.system.mapper.brazil.BrazilUserBindPlayerInfoMapper;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilAgentInfoMapper;
 import org.jetbrains.annotations.NotNull;
@@ -52,9 +49,6 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
     BrazilAgentInfoMapper brazilAgentInfoMapper;
     @Resource
     private BrazilPlayerInfoMapper brazilPlayerInfoMapper;
-    @Resource
-    BrazilUserBindPlayerInfoMapper brazilUserBindPlayerInfoMapper;
-
 
     @Resource
     RedisUtil redisUtil;
@@ -108,36 +102,19 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         if (method.isAnnotationPresent(PassOrigin.class)) {
             return true;
         }
-        String workerCode=request.getHeader("x-ic");
-        if(org.apache.commons.lang3.StringUtils.isNotBlank(workerCode)){
-            BrazilUserBindPlayerInfo worker=brazilUserBindPlayerInfoMapper.selectById(workerCode);
-            if(worker!=null&&brazilAgentGameDomainNameBaseMapper.queryCountByDomainAgent(origin, worker.getAgentId()) > 0) {
-                ThreadLocalUserData.setHWorkerId(worker.getId().toString());
-                ThreadLocalUserData.setHAgentId(worker.getAgentId().toString());
-            }
-        }else{
-            String keyWorker = "FB:REGIS_WORKER:" + ip;
-            if(redisUtil.hasKey(keyWorker)){
-                workerCode=redisUtil.get(keyWorker).toString();
-                BrazilUserBindPlayerInfo worker=brazilUserBindPlayerInfoMapper.selectById(workerCode);
-                if(worker!=null&&brazilAgentGameDomainNameBaseMapper.queryCountByDomainAgent(origin, worker.getAgentId()) > 0) {
-                    ThreadLocalUserData.setHWorkerId(worker.getId().toString());
-                    ThreadLocalUserData.setHAgentId(worker.getAgentId().toString());
-                }
-            }
-        }
-        String agentInviteCode=request.getHeader("x-ia");
-        if(org.apache.commons.lang3.StringUtils.isNotBlank(agentInviteCode)){
-            Long agentId=getAgentId(agentInviteCode,origin);
-            if(agentId!=null){
+
+        String agentInviteCode = request.getHeader("x-ia");
+        if (org.apache.commons.lang3.StringUtils.isNotBlank(agentInviteCode)) {
+            Long agentId = getAgentId(agentInviteCode, origin);
+            if (agentId != null) {
                 ThreadLocalUserData.setHAgentId(agentId.toString());
             }
-        }else{
+        } else {
             String keyAgent = "FB:REGIS_AGENT:" + ip;
-            if(redisUtil.hasKey(keyAgent)){
-                agentInviteCode=redisUtil.get(keyAgent).toString();
-                Long agentId=getAgentId(agentInviteCode,origin);
-                if(agentId!=null){
+            if (redisUtil.hasKey(keyAgent)) {
+                agentInviteCode = redisUtil.get(keyAgent).toString();
+                Long agentId = getAgentId(agentInviteCode, origin);
+                if (agentId != null) {
                     ThreadLocalUserData.setHAgentId(agentId.toString());
                 }
             }
@@ -145,7 +122,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
 
 
         if (origin != null && !origin.isEmpty()) {
-            AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(origin,ThreadLocalUserData.getHAgentId());
+            AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(origin, ThreadLocalUserData.getHAgentId());
             if (agentInfo == null) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
             }
@@ -176,7 +153,8 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         this.userOperate(token);
         return true;
     }
-    private Long getAgentId(String inviteCode,String origin) {
+
+    private Long getAgentId(String inviteCode, String origin) {
         if (StringUtils.isNotBlank(inviteCode)) {
             AgentInfo agentInfo1 = brazilAgentInfoMapper.selectOne(new LambdaQueryWrapper<AgentInfo>()
                     .eq(AgentInfo::getInviteCode, inviteCode));
@@ -188,6 +166,7 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         }
         return null;
     }
+
     /**
      * 校验token时，登录用户相关的操作
      */
@@ -214,12 +193,6 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         }
         PlayerLoginUtils.verifyPlayerStatus(playerInfo);
         playerRedisEntity.setPlayerInfo(playerInfo);
-//        // 校验登录ip与操作ip是否一致
-//        if (!Objects.equals(playerRedisEntity.getIp(), ip)) {
-//            // 将token失效 从redis删除
-//            PlayerLoginUtils.deleteUserCache(playerRedisEntity.getVCustId(), playerRedisEntity.getAgentId(), redisUtil);
-//            throw new NoLoginException("Login expires!");
-//        }
         // 刷新token
         UserLoginUtils.flushedLapseTime(token, playerRedisEntity, redisUtil);
         ThreadLocalUserData.setUser(playerRedisEntity);

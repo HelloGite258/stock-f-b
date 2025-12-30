@@ -17,12 +17,12 @@ public interface UserLeverService {
 
     /**
      * 后台token快捷登录
+     *
      * @param token
      * @return
      */
     UserLoginOutDto loginByToken(String token);
 
-    String pointsLuck();
 
     void bindSecurityPwd(UserSecurityPwdInDto userSecurityPwdInDto);
 
@@ -55,22 +55,13 @@ public interface UserLeverService {
 
     /**
      * 设置初始进入网站的邀请码-关联ip
+     *
      * @param code
      */
     void setRegisIp(String code, HttpServletRequest request);
-    void setRegisIpAgentInviteCode(String code, HttpServletRequest request);
-    void setRegisIpWorkerInviteCode(String code, HttpServletRequest request);
-    /**
-     * 查询上级玩家是否掉链接-往上查3级
-     * @param playerId
-     * @return
-     */
-    Boolean queryParentIsDropLink(Long playerId,Integer num);
 
-    /**
-     * 复充隐藏数据
-     * @param parentId
-     * @param playerId
-     */
-    void buildRechargeConfig(Long parentId,Long playerId);
+    void setRegisIpAgentInviteCode(String code, HttpServletRequest request);
+
+    void setRegisIpWorkerInviteCode(String code, HttpServletRequest request);
+
 }
