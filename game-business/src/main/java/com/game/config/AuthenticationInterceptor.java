@@ -120,7 +120,6 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
             }
         }
 
-
         if (origin != null && !origin.isEmpty()) {
             AgentInfo agentInfo = brazilAgentGameDomainNameBaseMapper.queryAgentInfoByDomain(origin, ThreadLocalUserData.getHAgentId());
             if (agentInfo == null) {

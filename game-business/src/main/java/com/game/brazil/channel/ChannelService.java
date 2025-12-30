@@ -6,9 +6,9 @@ import com.game.brazil.channel.dto.ChannelOutDto;
 import java.util.List;
 
 public interface ChannelService {
+
     List<ChannelOutDto> addOrder();
 
     String topUp(Integer id, ChannelUpInDto channelInDto);
-
 
 }

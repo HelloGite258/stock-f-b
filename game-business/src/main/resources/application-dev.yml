@@ -20,3 +20,6 @@ server:
   port: 801
   servlet:
     context-path: /api
+game:
+  generalPayUrl: http://general-pay-service/pay
+  generalPayUrl2: http://payment-service/pay

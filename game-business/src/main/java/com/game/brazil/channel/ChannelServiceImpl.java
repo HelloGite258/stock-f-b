@@ -109,7 +109,6 @@ public class ChannelServiceImpl implements ChannelService {
             if (limitInfo.getDepositMax().compareTo(channelInDto.getMoney()) < 0) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1090, limitInfo.getDepositMax().toString());
             }
-            Boolean isPush = true;
             QueryDwDetailInfoOutDto outDto;
             BrazilPayChannelInfo brazilPayChannelInfo = brazilPayChannelInfoMapper.selectById(channelInDto.getPay_type());
             log.info("brazilPayChannelInfo---{}", brazilPayChannelInfo.getChannelType());
