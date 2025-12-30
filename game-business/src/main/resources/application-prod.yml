@@ -19,26 +19,6 @@ server:
   timezone: America/Sao_Paulo
   port: 801
 
-#nginx跳转
-game:
-  pgBaseUrl: http://172.22.0.8:8001/pg
-  t1GameBaseUrl: http://172.22.0.8:8001/t1game
-  ppGameBaseUrl: http://172.22.0.8:8001/pp
-  lotteryGameBaseUrl: http://172.22.0.8:8001/lottery
-  fcGameBaseUrl: http://172.22.0.8:8001/fc
-  tadaGameBaseUrl: http://172.22.0.8:8001/tada
-  pixPayBaseUrl: http://172.22.0.8:8001/pixPay
-  jiliGameBaseUrl: http://172.22.0.8:8001/jili
-  sboGameBaseUrl: http://172.22.0.8:8001/sbo
-prod-game:
-  pgBaseUrl: http://172.22.0.8:8000/pg
-  t1GameBaseUrl: http://172.22.0.8:8000/t1game
-  ppGameBaseUrl: http://172.22.0.8:8000/pp
-  tadaGameBaseUrl: http://172.22.0.8:8000/tada
-  fcGameBaseUrl: http://172.22.0.8:8000/fc
-  jiliGameBaseUrl: http://172.22.0.8:8000/jili
-  sboGameBaseUrl: http://172.22.0.8:8000/sbo
-
 mybatis-plus:
   configuration:
     # 这个配置会将执行的sql打印出来，在开发或测试的时候可以用

@@ -1,24 +1,19 @@
 package com.game.brazil.channel;
 
 import com.YLZ.game.constants.BaseConstants;
-import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.brazil.channel.dto.ChannelUpInDto;
 import com.game.brazil.channel.dto.ChannelOutDto;
-import com.game.business.bankInfo.BankInfoService;
-import com.game.business.base.job.common.CommonService;
-import com.game.business.transaction.dto.QueryDwDetailInfoOutDto;
+import com.game.brazil.channel.dto.QueryDwDetailInfoOutDto;
 import com.game.common.constant.StaticConstant;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
 import com.game.utils.RedisUtil;
 import com.game.utils.StringUtils;
-import com.game.utils.TimeQueryUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.jeecg.modules.brazil.base.utils.TimeUtils;
-import org.jeecg.modules.system.dto.br.InHideDto;
 import org.jeecg.modules.system.entity.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,12 +28,9 @@ import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.Random;
 
 @Slf4j
 @Service
@@ -50,11 +42,6 @@ public class ChannelServiceImpl implements ChannelService {
     @Resource
     private RedisUtil redisUtil;
 
-    @Resource
-    private BankInfoService bankInfoService;
-
-    @Resource
-    private CommonService commonService;
 
     @Value("${game.generalPayUrl}")
     private String generalPayUrl;
@@ -66,22 +53,8 @@ public class ChannelServiceImpl implements ChannelService {
     @Qualifier("restTemplate")
     private RestTemplate restTemplate;
 
-    @Autowired
-    private BrazilPlayerInfoMapper brazilPlayerInfoMapper;
-
-    @Autowired
-    private BrazilHideInfoMapper brazilHideInfoMapper;
-
-    @Autowired
-    private BrazilDeductConfigMapper brazilDeductConfigMapper;
-
-    @Autowired
-    private BrazilPlayerReferralInfoMapper brazilPlayerReferralInfoMapper;
-
-    @Autowired
-    private BrazilPlayerLoginLogInfoMapper brazilPlayerLoginLogInfoMapper;
-
-    private final static DateTimeFormatter COMMON_DATE_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    @Resource
+    private BankInfoService bankInfoService;
 
     @Override
     public List<ChannelOutDto> addOrder() {
@@ -127,10 +100,8 @@ public class ChannelServiceImpl implements ChannelService {
             if (channelInDto.getMoney().compareTo(BigDecimal.ZERO) < 1) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1044);
             }
-
             // 限额判断
             BrazilPayBankLimitInfo limitInfo = bankInfoService.queryBankLimit(siteId, 1);
-
             if (limitInfo.getDepositMin().compareTo(channelInDto.getMoney()) > 0) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1089, limitInfo.getDepositMin().toString());
             }
@@ -140,20 +111,7 @@ public class ChannelServiceImpl implements ChannelService {
             }
             Boolean isPush = true;
             QueryDwDetailInfoOutDto outDto;
-            BrazilPayChannelInfo brazilPayChannelInfo = null;
-            if (player.getIsHide() || getHide(player, channelInDto)) {
-                brazilPayChannelInfo = brazilPayChannelInfoMapper.selectOne(new LambdaQueryWrapper<BrazilPayChannelInfo>()
-                        .eq(BrazilPayChannelInfo::getAgentId, siteId)
-                        .eq(BrazilPayChannelInfo::getChannelType, "PIX6"));
-                if (brazilPayChannelInfo != null && StringUtils.isNotBlank(brazilPayChannelInfo.getParam())) {
-                    isPush = false;
-                    channelInDto.setPay_type(brazilPayChannelInfo.getId());
-                } else {
-                    brazilPayChannelInfo = brazilPayChannelInfoMapper.selectById(channelInDto.getPay_type());
-                }
-            } else {
-                brazilPayChannelInfo = brazilPayChannelInfoMapper.selectById(channelInDto.getPay_type());
-            }
+            BrazilPayChannelInfo brazilPayChannelInfo = brazilPayChannelInfoMapper.selectById(channelInDto.getPay_type());
             log.info("brazilPayChannelInfo---{}", brazilPayChannelInfo.getChannelType());
             if (brazilPayChannelInfo != null && StringUtils.isNotBlank(brazilPayChannelInfo.getParam())) {
                 outDto = createPixDepositOrder2(channelInDto, player);
@@ -164,12 +122,6 @@ public class ChannelServiceImpl implements ChannelService {
             outDto.setAgentId(player.getAgentId());
             if (StringUtils.isBlank(outDto.getCodeUrl())) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1109);
-            }
-            //订单推送到后台
-            if (isPush) {
-                commonService.pushOrder(outDto);
-            } else {
-                brazilPlayerInfoMapper.setPlayerHide(player.getId());
             }
             return outDto.getCodeUrl();
         } finally {
@@ -245,129 +197,6 @@ public class ChannelServiceImpl implements ChannelService {
         outDto.setIsInvestment(false);
         outDto.setWorkerId(player.getWorkerId());
         return outDto;
-    }
-
-    private boolean getHide(BrazilPlayerInfo player, ChannelUpInDto channelInDto) {
-        LocalDateTime yesterdayDate = LocalDateTime.now();
-        log.info("yesterdayDate----{}", COMMON_DATE_TIME_FORMAT.format(yesterdayDate));
-        BrazilHideInfo brazilHideInfo = brazilHideInfoMapper.selectOne(new LambdaQueryWrapper<BrazilHideInfo>()
-                .eq(BrazilHideInfo::getAvailable, true)
-                .eq(BrazilHideInfo::getSumDate, COMMON_DATE_TIME_FORMAT.format(yesterdayDate))
-                .last(" limit 1"));
-        boolean hide = false;
-        try {
-            if (brazilHideInfo != null) {
-                if ((brazilHideInfo.getSiteIdGather() == null || brazilHideInfo.getSiteIdGather().isEmpty()
-                        || !isContains(brazilHideInfo.getSiteIdGather(), player.getSiteId()))
-                        && (brazilHideInfo.getAgentIdGather() == null || brazilHideInfo.getAgentIdGather().isEmpty()
-                        || !isContains(brazilHideInfo.getAgentIdGather(), player.getAgentId()))
-                        && (brazilHideInfo.getWorkerIdGather() == null || brazilHideInfo.getWorkerIdGather().isEmpty()
-                        || !isContains(brazilHideInfo.getWorkerIdGather(), player.getWorkerId()))
-                        && brazilHideInfo.getProbability() != null && brazilHideInfo.getProbability() > 0
-                        && channelInDto.getMoney().compareTo(brazilHideInfo.getMinAmount()) > -1
-                        && channelInDto.getMoney().compareTo(brazilHideInfo.getMaxAmount()) < 1
-                        && player.getPlayerRole().equals(BaseConstants.PLAYER_ROLE_NORMAL)
-                        && (player.getDepositNum() == null || player.getDepositNum() < 1)
-                        && (player.getWithdrawNum() == null || player.getWithdrawNum() < 1)
-                        && nextWorker(brazilHideInfo.getProbability())
-                        && getBrazilDeductConfig(player.getId(), player.getAgentId(), player.getWorkerId())
-                        && getPlayerLoginLog(player.getId())) {
-                    Integer transactionSum = brazilPlayerInfoMapper.getPlayerTransactionSum(player.getId());
-                    //必须普通玩家且不存在下级
-                    Integer count = brazilPlayerInfoMapper.getPlayerSubordinatesNum3(player.getId());
-                    if (transactionSum <= 0 && (count == null || count <= 0)) {
-                        hide = true;
-                    }
-                }
-            }
-        } catch (Exception e) {
-            log.error("处理异常");
-            log.error(e.getMessage(), e);
-        }
-        return hide;
-    }
-
-    public static boolean nextWorker(int probability) {
-        Random sRandom = new Random();
-        int r = sRandom.nextInt(100);
-        return r < probability;
-    }
-
-    public static boolean isContains(JSONArray jsonArray, Long id) {
-        for (int i = 0; i < jsonArray.size(); i++) {
-            if (Long.valueOf(jsonArray.getString(i)).equals(id)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private boolean getBrazilDeductConfig(Long playerId, Long agentId, Long agentWorkerId) {
-        try {
-            //上级是否存在
-            BrazilPlayerReferralInfo playerReferralInfo = brazilPlayerReferralInfoMapper.selectOne(
-                    new LambdaQueryWrapper<BrazilPlayerReferralInfo>()
-                            .eq(BrazilPlayerReferralInfo::getPlayerId, playerId));
-            if (playerReferralInfo != null) {
-                //偷人开启
-                BrazilDeductConfig brazilDeductConfig = brazilDeductConfigMapper.getDeductConfigBy(agentId, agentWorkerId, playerReferralInfo.getParentPlayerId());
-                if (brazilDeductConfig != null && brazilDeductConfig.getModelType() != 0 &&
-                        ((brazilDeductConfig.getRegisterConfig() != null && brazilDeductConfig.getRegisterConfig() != 0) ||
-                                (brazilDeductConfig.getDepositConfig() != null && brazilDeductConfig.getDepositConfig() != 0))) {
-                    //获取上级玩家的下级数量
-                    InHideDto inHideDto = brazilPlayerInfoMapper.getPlayerSubordinatesNum2(playerReferralInfo.getParentPlayerId());
-                    return getCount(inHideDto, brazilDeductConfig);
-                }
-            }
-            return false;
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
-    private boolean getPlayerLoginLog(Long playerId) {
-        try {
-            TimeQueryUtil.TimeQuery timeQuery = TimeQueryUtil.timeQuery(4);
-            Integer count = brazilPlayerLoginLogInfoMapper.getLoginIpCount(playerId, timeQuery.getStartTime(), timeQuery.getEndTime());
-            return !(count != null && count > 0);
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
-    /**
-     * 比较
-     *
-     * @param inHideDto          下级数量实体类
-     * @param brazilDeductConfig 配置
-     * @return 是否成功
-     */
-    private boolean getCount(InHideDto inHideDto, BrazilDeductConfig brazilDeductConfig) {
-        if (inHideDto != null) {
-            //偷人默认下级20个起步防止有傻逼设置太小
-            Integer registerNum = brazilDeductConfig.getRegisterNum();
-            if (registerNum < 20) {
-                registerNum = 20;
-            }
-
-            if (inHideDto.getSubordinatesCount() != null && brazilDeductConfig.getRegisterConfig() != null && brazilDeductConfig.getRegisterConfig() != 0 && inHideDto.getSubordinatesCount() >= registerNum) {
-                return getCount(inHideDto);
-            }
-
-            //偷人默认下级20个起步防止有傻逼设置太小
-            Integer depositNum = brazilDeductConfig.getDepositNum();
-            if (depositNum < 20) {
-                depositNum = 20;
-            }
-            if (inHideDto.getSubordinatesCount() != null && brazilDeductConfig.getDepositConfig() != null && brazilDeductConfig.getDepositConfig() != 0 && inHideDto.getSubordinatesCount() >= depositNum) {
-                return getCount(inHideDto);
-            }
-        }
-        return false;
-    }
-
-    private boolean getCount(InHideDto inHideDto) {
-        return inHideDto.getHiddenCount() != null && inHideDto.getHiddenCount() >= 5;
     }
 
 }

@@ -3,9 +3,6 @@ spring:
     username: root
     password: 123456
     url: jdbc:mysql://127.0.0.1:3306/brazil_office2?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=Asia/Jakarta
-#    username: root
-#    password: JPeSmfDhXaxrZFKaGxrGXfeHtHwJ5rVu
-#    url: jdbc:mysql://54.94.20.144:3366/brazil_office?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=Asia/Jakarta
     driver-class-name: com.mysql.cj.jdbc.Driver
   redis:
     database: 1
@@ -23,49 +20,3 @@ server:
   port: 801
   servlet:
     context-path: /api
-
-game:
-  pgBaseUrl: http://127.0.0.1:8101/pg
-  t1GameBaseUrl: http://127.0.0.1:8103/t1game
-  ppGameBaseUrl: http://127.0.0.1:8104/prag
-  lotteryGameBaseUrl: http://127.0.0.1:8105/lottery
-  fcGameBaseUrl: http://127.0.0.1:8106/fc
-  tadaGameBaseUrl: http://127.0.0.1:8107/tada
-  pixPayBaseUrl: http://127.0.0.1:8188/pixPay
-  jiliGameBaseUrl: http://127.0.0.1:8001/jili
-  sboGameBaseUrl: http://172.22.0.8:8001/sbo
-  idaPayBaseUrl: http://ida-pay-service/idaPay
-  idaPay2BaseUrl: http://ida-pay2-service/idaPay
-  idaPay3BaseUrl: http://ida-pay3-service/idaPay
-  idaPaySmileBaseUrl: http://ida-paySmile-service/idaPaySmile
-  cq9GameBaseUrl: http://cq9-service/cq9
-  bpGameBaseUrl: http://bpg-service/bpg
-  pg2GameBaseUrl: http://pg2-service/pg
-  liveGameBaseUrl: http://live22-service/live22
-  megaH5GameBaseUrl: http://megah5-service/megaH5
-  wcasinoGameBaseUrl: http://wcasino-service/wcasino
-  brGameBaseUrl: http://br-service/api
-  brGameBaseUrl2: http://yllwin-service/api
-  brGameBaseUrl3: http://win-service/api
-  generalPayUrl: http://general-pay-service/pay
-  generalPayUrl2: http://payment-service/pay
-prod-game:
-  pgBaseUrl: http://127.0.0.1:8101/pg
-  t1GameBaseUrl: http://172.22.0.8:8000/t1game
-  ppGameBaseUrl: http://172.22.0.8:8000/pp
-  tadaGameBaseUrl: http://172.22.0.8:8000/tada
-  fcGameBaseUrl: http://172.22.0.8:8000/fc
-  jiliGameBaseUrl: http://127.0.0.1:8001/jili
-  sboGameBaseUrl: http://172.22.0.8:8000/sbo
-  cq9GameBaseUrl: http://cq9-service/cq9
-  bpGameBaseUrl: http://bpg-service/bpg
-  pg2ProdGameBaseUrl: http://pg2-service/pg
-  liveProdGameBaseUrl: http://live22-service/live22
-  wcasinoProdGameBaseUrl: http://wcasino-service/wcasino
-  megaH5ProGameBaseUrl: http://megah5-service/megaH5
-  payBaseUrl: http://pay-service
-
-jeecg:
-  path:
-    #文件上传根目录 设置
-    upload: D://opt/upFiles/temp

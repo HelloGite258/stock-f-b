@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.game.brazil.exchange.mapper.ExchangeMapper">
+
+    <select id="queryExchangeList" resultType="com.game.brazil.exchange.dto.out.QueryExchangeGiftListOutDto">
+        select
+            use_time as useTime,
+            gift_amount as giftAmount
+        from game_oc_gift_package_code
+        <where>
+            agent_id=${data.agentId} and player_id=${data.playerId}
+            <if test="(data.startDate!=null and data.startDate!='') and (data.endDate!=null and data.endDate!='')">
+                and use_time between concat(#{data.startDate},' 00:00:00') and concat(#{data.endDate},' 23:59:59')
+            </if>
+        </where>
+    </select>
+</mapper>
