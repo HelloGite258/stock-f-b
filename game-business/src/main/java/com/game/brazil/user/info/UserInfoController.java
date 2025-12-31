@@ -46,7 +46,7 @@ public class UserInfoController {
     @ApiOperation(value = "设置初始进入网站的邀请码", notes = "设置初始进入网站的邀请码")
     @PassToken
     public ProResult<?> setRegisIp(@PathVariable String code, HttpServletRequest request) {
-        playerLeverService.setRegisIp(code,request);
+        playerLeverService.setRegisIp(code, request);
         return ProResult.success();
     }
 
@@ -55,16 +55,7 @@ public class UserInfoController {
     @ApiOperation(value = "设置初始进入网站的邀请码-代理", notes = "设置初始进入网站的邀请码-代理")
     @PassToken
     public ProResult<?> setRegisIpAgent(@PathVariable String code, HttpServletRequest request) {
-        playerLeverService.setRegisIpAgentInviteCode(code,request);
-        return ProResult.success();
-    }
-
-
-    @PostMapping("/login/setRegisIpWorker/{code}")
-    @ApiOperation(value = "设置初始进入网站的邀请码-业务员", notes = "设置初始进入网站的邀请码-业务员")
-    @PassToken
-    public ProResult<?> setRegisIpWorker(@PathVariable String code, HttpServletRequest request) {
-        playerLeverService.setRegisIpWorkerInviteCode(code,request);
+        playerLeverService.setRegisIpAgentInviteCode(code, request);
         return ProResult.success();
     }
 
@@ -95,6 +86,7 @@ public class UserInfoController {
         playerLeverService.postTakeCard(takeCardAddInDto);
         return ProResult.success();
     }
+
     @PostMapping("/takeUsdtCard")
     @ApiOperation(value = "添加虚拟货币钱包", notes = "添加虚拟货币钱包")
     public ProResult<?> takeUsdtCard(@Validated @RequestBody TakeUsdtCardAddInDto dto) {

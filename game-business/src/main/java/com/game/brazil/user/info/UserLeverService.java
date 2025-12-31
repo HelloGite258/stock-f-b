@@ -62,6 +62,4 @@ public interface UserLeverService {
 
     void setRegisIpAgentInviteCode(String code, HttpServletRequest request);
 
-    void setRegisIpWorkerInviteCode(String code, HttpServletRequest request);
-
 }

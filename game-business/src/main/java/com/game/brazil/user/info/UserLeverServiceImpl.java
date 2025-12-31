@@ -417,10 +417,6 @@ public class UserLeverServiceImpl implements UserLeverService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public UserLoginOutDto regis(UserRegisDto dto) {
-        if (dto != null && StringUtils.isNotBlank(dto.getPhone())) {
-            dto.setPhone(dto.getPhone().replace(" ", ""));
-        }
-
         if (!dto.getPassword().equals(dto.getPassword2())) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1107);
         }
@@ -446,51 +442,33 @@ public class UserLeverServiceImpl implements UserLeverService {
         //从缓存拿到 设置的怕邀请码
         String key = "FB:REGIS:" + ip;
         String keyAgent = "FB:REGIS_AGENT:" + ip;
-        String keyWorker = "FB:REGIS_WORKER:" + ip;
 
         String key2 = "FB:REGIS:" + siteId + ":" + ip;
         String keyAgent2 = "FB:REGIS_AGENT:" + siteId + ":" + ip;
-        String keyWorker2 = "FB:REGIS_WORKER:" + siteId + ":" + ip;
 
         Long cacheParentId = getCacheId(key2, key);
         Long cacheAgentId = getCacheId(keyAgent2, keyAgent);
-        Long cacheWorkerId = getCacheId(keyWorker2, keyWorker);
         //头部参数拿-会比ip取保险
         if (ThreadLocalUserData.getHAgentId() != null) cacheAgentId = ThreadLocalUserData.getHAgentId();
-        if (ThreadLocalUserData.getHWorkerId() != null) cacheWorkerId = ThreadLocalUserData.getHWorkerId();
-
 
         //必填邀请码开启
         if (agentGameDomainName.getMustInviteStatus() != null && agentGameDomainName.getMustInviteStatus()) {
             //如果都为空  进行判断
-            if ((dto.getFather1() == null || dto.getFather1() == 0) && dto.getWorkerId() == null
-                    && org.apache.commons.lang3.StringUtils.isBlank(dto.getInviteCode())) {
-                //3个邀请码同时判断缓存中 是否存在
-                if (cacheParentId == null && cacheAgentId == null && cacheWorkerId == null) {
-                    throw new ServiceBaseException(ServiceErrorCode.ERROR1111);
-                }
+            if ((dto.getFather1() == null || dto.getFather1() == 0)
+                    && StringUtils.isBlank(dto.getInviteCode()) && cacheParentId == null && cacheAgentId == null) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1111);
             }
-
         }
 
         //设置玩家邀请码
-        if (org.apache.commons.lang3.StringUtils.isBlank(dto.getInviteCode()) && ObjectUtils.isEmpty(dto.getWorkerId())
-                && cacheParentId != null
+        if (StringUtils.isBlank(dto.getInviteCode()) && cacheParentId != null
                 && (dto.getFather1() == null || dto.getFather1() == 0)) {
             dto.setFather1(cacheParentId);
         }
 
-        //设置业务员邀请码
-        if (org.apache.commons.lang3.StringUtils.isBlank(dto.getInviteCode())
-                && (dto.getFather1() == null || dto.getFather1() == 0)
-                && cacheWorkerId != null && dto.getWorkerId() == null) {
-            dto.setWorkerId(cacheWorkerId);
-        }
-
         //设置代理邀请码
-        if ((dto.getFather1() == null || dto.getFather1() == 0)
-                && ObjectUtils.isEmpty(dto.getWorkerId())) {
-            if (org.apache.commons.lang3.StringUtils.isNotBlank(dto.getInviteCode())) {
+        if ((dto.getFather1() == null || dto.getFather1() == 0)) {
+            if (StringUtils.isNotBlank(dto.getInviteCode())) {
                 agentId = getAgentId(dto.getInviteCode());
             } else if (cacheAgentId != null) {
                 agentId = getAgentId(cacheAgentId.toString());
@@ -498,29 +476,6 @@ public class UserLeverServiceImpl implements UserLeverService {
         }
         //代理账号状态校验
         PlayerLoginUtils.verifyAgentStatus(agentInfo);
-        //手机号重复校验
-        if (StringUtils.isNotBlank(dto.getPhone())) {
-            Long count = brazilPlayerInfoMapper.selectCount(
-                    new LambdaQueryWrapper<BrazilPlayerInfo>()
-                            .eq(BrazilPlayerInfo::getMobile, dto.getPhone())
-                            .eq(BrazilPlayerInfo::getSiteId, agentInfo.getSiteId())
-            );
-            if (count > 0) {
-                throw new ServiceBaseException(ServiceErrorCode.ERROR1114);
-            }
-        }
-        //注册ip最大数校验
-        //记录下当前输入的账号已被限制、预防换ip继续注册
-//        String registerSameIpLimit = PLAYER_REGISTER_SameIp_Account_CACHE + dto.getUser_name();
-//        if (redisUtil.hasKey(registerSameIpLimit)) {
-//            throw new ServiceBaseException("Your IP has registered multiple accounts!");
-//        }
-//        //查询已注册的ip玩家数量
-//        Integer ipregisterCount = brazilPlayerInfoMapper.queryRegisterIpCount(agentInfo.getDefaultAgentId(), ThreadLocalUserData.getUserIp());
-//        if (ipregisterCount >= 1) {
-//            redisUtil.set(registerSameIpLimit, 1, 3600);
-//            throw new ServiceBaseException("Your IP has registered multiple accounts!");
-//        }
         //判断上级账号是否存在
         BrazilPlayerInfo parentPlayer = null;
         //如果邀请码为空-则获取redis缓存 判断是否存在第一次进入时的邀请码
@@ -538,8 +493,6 @@ public class UserLeverServiceImpl implements UserLeverService {
             if (!parentPlayer.getSiteId().equals(siteId)) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1010);
             }
-
-
         }
 
         if (StringUtils.isNotBlank(dto.getInviteCode()) && agentId == null) {
@@ -558,22 +511,8 @@ public class UserLeverServiceImpl implements UserLeverService {
         String url = "password=" + dto.getPassword() + "&salt" + salt;
         playerInfoData.setPassword(MD5Util.MD5Encode(url, "utf8"));
         //设置玩家货币
-        if (org.apache.commons.lang3.StringUtils.isNotBlank(dto.getCurrencyCode())) {
-            //获取货币信息
-            CurrencyInfo currencyInfo = brazilCurrencyInfoMapper.selectOne(
-                    new LambdaQueryWrapper<CurrencyInfo>()
-                            .eq(CurrencyInfo::getCurrencyCode, dto.getCurrencyCode())
-                            .last(" limit 1 ")
-            );
-            if (currencyInfo == null) {
-                throw new ServiceBaseException(ServiceErrorCode.ERROR999);
-            }
-            playerInfoData.setCurrencyId(currencyInfo.getId());
-            playerInfoData.setCurrencyCode(currencyInfo.getCurrencyCode());
-        } else {
-            playerInfoData.setCurrencyId(agentInfo.getCurrency());
-            playerInfoData.setCurrencyCode(agentInfo.getCurrencyCode());
-        }
+        playerInfoData.setCurrencyId(agentInfo.getCurrency());
+        playerInfoData.setCurrencyCode(agentInfo.getCurrencyCode());
         playerInfoData.setAreaId(agentInfo.getAreaId());
         playerInfoData.setAreaCode(agentInfo.getAreaCode());
         playerInfoData.setSiteId(agentInfo.getSiteId());
@@ -584,21 +523,11 @@ public class UserLeverServiceImpl implements UserLeverService {
         String playerAccount = dto.getUser_name();
         playerInfoData.setCustId(playerAccount);
         playerInfoData.setReferralId(playerAccount);
-        if (org.apache.commons.lang3.StringUtils.isNotBlank(dto.getMobileCode())) {
-            playerInfoData.setMobile(dto.getMobileCode() + dto.getPhone());
-        } else {
-            playerInfoData.setMobile(dto.getPhone());
-        }
         playerInfoData.setLockFlag(0);
         playerInfoData.setDelFlag(0);
-        if (StringUtils.isNotBlank(dto.getTrue_name())) {
-            playerInfoData.setRealName(dto.getTrue_name());
-        }
-        //获取业务员
+        //获取上级
         if (parentPlayer != null) {
-            //获取上级是否有绑定业务员id
             playerInfoData.setAgentId(parentPlayer.getAgentId());
-            playerInfoData.setWorkerId(parentPlayer.getWorkerId());
         } else if (agentId != null) {
             playerInfoData.setAgentId(agentId);
         } else {
@@ -667,16 +596,6 @@ public class UserLeverServiceImpl implements UserLeverService {
             code = code.replace(" ", "");
             String ip = ThreadLocalUserData.getUserIp();
             redisUtil.set("FB:REGIS_AGENT:" + siteId + ":" + ip, code, 1800);
-        }
-    }
-
-    @Override
-    public void setRegisIpWorkerInviteCode(String code, HttpServletRequest request) {
-        if (StringUtils.isNotBlank(code)) {
-            Long siteId = ThreadLocalUserData.getAgent().getSiteId();
-            code = code.replace(" ", "");
-            String ip = ThreadLocalUserData.getUserIp();
-            redisUtil.set("FB:REGIS_WORKER:" + siteId + ":" + ip, code, 1800);
         }
     }
 
