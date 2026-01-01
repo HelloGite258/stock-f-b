@@ -24,14 +24,14 @@ public class UserLeverController {
 
     @GetMapping("/takeCard/{type}")
     @ApiOperation(value = "获取银行卡列表", notes = "获取银行卡列表")
-    public ProResult<Object> getTakeCard(@PathVariable("type") Integer type) {
+    public ProResult<Object> getTakeCard(@PathVariable Integer type) {
         return ProResult.success(playerLeverService.getTakeCard(type));
     }
 
-    @GetMapping("/takeUsdtCard/{type}")
+    @GetMapping("/takeUSDTCard/{type}")
     @ApiOperation(value = "获取虚拟钱包列表", notes = "获取虚拟钱包列表")
-    public ProResult<Object> takeUsdtCard(@PathVariable("type") Integer type) {
-        return ProResult.success(playerLeverService.getTakeUsdtCard(type));
+    public ProResult<Object> takeUSDTCard(@PathVariable Integer type) {
+        return ProResult.success(playerLeverService.getTakeUSDTCard(type));
     }
 
     @GetMapping("/gameUser")
@@ -39,7 +39,6 @@ public class UserLeverController {
     public ProResult<UserInfo> getGameUser() {
         return ProResult.success(playerLeverService.getGameUser());
     }
-
 
     @GetMapping("/lockWithdrawAmount")
     @ApiOperation(value = "玩家冻结中余额", notes = "玩家冻结中余额")
@@ -53,16 +52,22 @@ public class UserLeverController {
         return ProResult.success(playerLeverService.putTakeCard(takeCardInDto.getTake_password()));
     }
 
-    @DeleteMapping("/takeCard/{id}")
+    @GetMapping("/takeCard/{id}")
     @ApiOperation(value = "默认取款银行卡", notes = "默认取款银行卡")
-    public ProResult<List<TakeCardDto>> deleteTakeCard(@PathVariable("id") Long id) {
+    public ProResult<List<TakeCardDto>> deleteTakeCard(@PathVariable Long id) {
         return ProResult.success(playerLeverService.deleteTakeCard(id));
     }
 
     @GetMapping("/updateUsdtCard/{id}")
     @ApiOperation(value = "默认取款虚拟账户", notes = "默认取款虚拟账户")
-    public ProResult<List<TakeUsdtCardDto>> updateUsdtCard(@PathVariable("id") Long id) {
+    public ProResult<List<TakeUSDTCardDto>> updateUsdtCard(@PathVariable Long id) {
         return ProResult.success(playerLeverService.updateTakeUsdtCard(id));
+    }
+
+    @GetMapping("/cardProtocolType")
+    @ApiOperation(value = "获取虚拟支付协议类型", notes = "获取虚拟支付协议类型")
+    public ProResult<?> cardProtocolType() {
+        return ProResult.success(playerLeverService.cardProtocolType());
     }
 
 }

@@ -60,16 +60,17 @@ public class UserLeverServiceImpl implements UserLeverService {
     @Resource
     private BrazilOperatePlayerLogInfoService brazilOperatePlayerLogInfoService;
 
-
     @Resource
     private BrazilAgentGameDomainNameBaseMapper brazilAgentGameDomainNameBaseMapper;
 
     @Resource
     private BrazilAgentInfoMapper brazilAgentInfoMapper;
 
-
     @Resource
     private BrazilPlayerAttachVirtualInfoMapper brazilPlayerAttachVirtualInfoMapper;
+
+    @Resource
+    private BrazilVirtualPayInfoMapper brazilVirtualPayInfoMapper;
 
 
     @Override
@@ -254,7 +255,7 @@ public class UserLeverServiceImpl implements UserLeverService {
     }
 
     @Override
-    public Object getTakeUsdtCard(Integer type) {
+    public Object getTakeUSDTCard(Integer type) {
         if (type.equals(1)) {
             BrazilPlayerAttachVirtualInfo brazilPlayerAttachBankInfo = brazilPlayerAttachVirtualInfoMapper.selectOne(new LambdaQueryWrapper<BrazilPlayerAttachVirtualInfo>()
                     .eq(BrazilPlayerAttachVirtualInfo::getPlayerId, ThreadLocalUserData.getUser().getPlayerId())
@@ -306,7 +307,7 @@ public class UserLeverServiceImpl implements UserLeverService {
     }
 
     @Override
-    public void postTakeUsdtCard(TakeUsdtCardAddInDto dto) {
+    public void postTakeUSDTCard(TakeUsdtCardAddInDto dto) {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         BrazilPlayerInfo playerInfo = player.getPlayerInfo();
         if (playerInfo == null) {
@@ -320,8 +321,7 @@ public class UserLeverServiceImpl implements UserLeverService {
         }
         BrazilPlayerAttachVirtualInfo virtualInfo = new BrazilPlayerAttachVirtualInfo();
         virtualInfo.setVirtualProtocolType(dto.getType());
-        virtualInfo.setVirtualAccountName(dto.getRemark());
-        virtualInfo.setAddress(dto.getWallet().replaceAll(" ", ""));
+        virtualInfo.setAddress(dto.getAccountNo().replaceAll(" ", ""));
         virtualInfo.setAgentId(playerInfo.getAgentId());
         virtualInfo.setPlayerId(playerInfo.getId());
         virtualInfo.setDefaultWithdrawal(true);
@@ -347,7 +347,7 @@ public class UserLeverServiceImpl implements UserLeverService {
     }
 
     @Override
-    public List<TakeUsdtCardDto> updateTakeUsdtCard(Long id) {
+    public List<TakeUSDTCardDto> updateTakeUsdtCard(Long id) {
         brazilPlayerAttachVirtualInfoMapper.update(null, new LambdaUpdateWrapper<BrazilPlayerAttachVirtualInfo>().eq(BrazilPlayerAttachVirtualInfo::getId, id)
                 .eq(BrazilPlayerAttachVirtualInfo::getPlayerId, ThreadLocalUserData.getUser().getPlayerId())
                 .set(BrazilPlayerAttachVirtualInfo::getDefaultWithdrawal, true));
@@ -597,6 +597,22 @@ public class UserLeverServiceImpl implements UserLeverService {
         return brazilPlayerInfoMapper.lockWithdrawAmount(ThreadLocalUserData.getUser().getPlayerId());
     }
 
+    @Override
+    public List<VirtualPayOutDto> cardProtocolType() {
+        List<BrazilVirtualPayInfo> list = brazilVirtualPayInfoMapper.selectList(new LambdaQueryWrapper<BrazilVirtualPayInfo>()
+                .select(BrazilVirtualPayInfo::getVirtualProtocolType)
+                .eq(BrazilVirtualPayInfo::getAgentId, ThreadLocalUserData.getAgent().getSiteId()));
+        List<VirtualPayOutDto> virtualPayOutDtoS = new ArrayList<>();
+        if (list != null && !list.isEmpty()) {
+            list.forEach(virtualPayInfo -> {
+                VirtualPayOutDto virtualPayOutDto = new VirtualPayOutDto();
+                virtualPayOutDto.setType(virtualPayInfo.getVirtualProtocolType());
+                virtualPayOutDtoS.add(virtualPayOutDto);
+            });
+        }
+        return virtualPayOutDtoS;
+    }
+
 
     @NotNull
     private List<TakeCardDto> getTakeCardDto() {
@@ -611,13 +627,13 @@ public class UserLeverServiceImpl implements UserLeverService {
         return takeCardDtoList;
     }
 
-    private List<TakeUsdtCardDto> getTakeUsdtCardDto() {
+    private List<TakeUSDTCardDto> getTakeUsdtCardDto() {
         List<BrazilPlayerAttachVirtualInfo> brazilPlayerAttachBankInfos = brazilPlayerAttachVirtualInfoMapper.selectList(new LambdaQueryWrapper<BrazilPlayerAttachVirtualInfo>()
                 .eq(BrazilPlayerAttachVirtualInfo::getPlayerId, ThreadLocalUserData.getUser().getPlayerId())
                 .orderByDesc(BrazilPlayerAttachVirtualInfo::getDefaultWithdrawal));
-        List<TakeUsdtCardDto> takeCardDtoList = new ArrayList<>();
+        List<TakeUSDTCardDto> takeCardDtoList = new ArrayList<>();
         brazilPlayerAttachBankInfos.forEach(brazilPlayerAttachBankInfo -> {
-            TakeUsdtCardDto takeCardDto = getTakeUsdtCard(brazilPlayerAttachBankInfo);
+            TakeUSDTCardDto takeCardDto = getTakeUsdtCard(brazilPlayerAttachBankInfo);
             takeCardDtoList.add(takeCardDto);
         });
         return takeCardDtoList;
@@ -639,9 +655,9 @@ public class UserLeverServiceImpl implements UserLeverService {
         }
     }
 
-    private TakeUsdtCardDto getTakeUsdtCard(BrazilPlayerAttachVirtualInfo bankInfo) {
+    private TakeUSDTCardDto getTakeUsdtCard(BrazilPlayerAttachVirtualInfo bankInfo) {
         if (bankInfo != null) {
-            TakeUsdtCardDto takeCardDto = new TakeUsdtCardDto();
+            TakeUSDTCardDto takeCardDto = new TakeUSDTCardDto();
             takeCardDto.setId(bankInfo.getId());
             takeCardDto.setRemark(bankInfo.getVirtualAccountName());
             String address = bankInfo.getAddress();

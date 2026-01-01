@@ -3,7 +3,7 @@ package com.game.brazil.user.dto;
 import lombok.Data;
 
 @Data
-public class TakeUsdtCardDto {
+public class TakeUSDTCardDto {
     private Long id;
     private String wallet;
     private String remark;

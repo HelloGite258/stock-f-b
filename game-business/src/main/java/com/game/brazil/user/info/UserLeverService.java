@@ -34,17 +34,17 @@ public interface UserLeverService {
      * @param type 1 默认  2全部
      * @return
      */
-    Object getTakeUsdtCard(Integer type);
+    Object getTakeUSDTCard(Integer type);
 
     Boolean putTakeCard(String takePassword);
 
     void postTakeCard(TakeCardAddInDto takeCardAddInDto);
 
-    void postTakeUsdtCard(TakeUsdtCardAddInDto dto);
+    void postTakeUSDTCard(TakeUsdtCardAddInDto dto);
 
     List<TakeCardDto> deleteTakeCard(Long id);
 
-    List<TakeUsdtCardDto> updateTakeUsdtCard(Long id);
+    List<TakeUSDTCardDto> updateTakeUsdtCard(Long id);
 
     void getUserPersonData(UserPersonInDto userPersonInDto);
 
@@ -62,4 +62,6 @@ public interface UserLeverService {
     void setRegisIpAgentInviteCode(String code, HttpServletRequest request);
 
     BigDecimal lockWithdrawAmount();
+
+    List<VirtualPayOutDto> cardProtocolType();
 }
