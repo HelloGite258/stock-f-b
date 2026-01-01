@@ -294,10 +294,11 @@ public class TakeOrderServiceImpl implements TakeOrderService {
 
         brazilVirtualExchangeLogInfo.setCurrencyOut("USDT");
         brazilVirtualExchangeLogInfo.setCurrencyIn(player.getCurrencyCode());
-        // 判断配置的是实际汇率（用户自定义）2 还是 实时汇率 1
 
+        // 判断配置的是实际汇率（用户自定义）2 还是 实时汇率 1
         BigDecimal exchangeRate = new BigDecimal(4.15);
         brazilVirtualExchangeLogInfo.setExchangeRate(exchangeRate);
+        brazilVirtualExchangeLogInfo.setWithdrawFee(BigDecimal.ZERO);
         // 设置玩家到账地址
         brazilVirtualExchangeLogInfo.setTargetSourceAddress(brazilPlayerAttachVirtualInfo.getAddress());
         brazilVirtualExchangeLogInfo.setExchangeFeeRate(BigDecimal.ZERO);
@@ -307,9 +308,9 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         // 真实给玩家的 = 真实金额 - (提现手续费 - 提现抵扣手续费) - 兑换手续费
         brazilVirtualExchangeLogInfo.setOperateAmount(
                 dto.getTake_money()
-                        .subtract(brazilVirtualExchangeLogInfo.getWithdrawFee().subtract(brazilVirtualExchangeLogInfo.getWithdrawDeductionFee())
+                        .subtract(brazilVirtualExchangeLogInfo.getWithdrawFee()
+                                .subtract(brazilVirtualExchangeLogInfo.getWithdrawDeductionFee())
                                 .subtract(brazilVirtualExchangeLogInfo.getExchangeFee())));
-
         brazilVirtualExchangeLogInfo.setOperateBeforeBalance(outDto.getBeforeBalance());
         brazilVirtualExchangeLogInfo.setOperateAfterBalance(outDto.getAfterBalance());
         // 真实给玩家的 * 汇率计算虚拟货币

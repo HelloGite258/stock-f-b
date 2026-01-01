@@ -12,19 +12,15 @@ import java.math.BigDecimal;
 public class UserInfo {
     private Long id;
     private Long agent_id;
-    private BigDecimal money;
-    private BigDecimal now_game;
-    private BigDecimal now_deposit;
-
-    private Integer vip_lever;
     private String user_name;
-    private Integer points;
-    private Integer take_password;
+    private Boolean take_password;
+    private BigDecimal money;
+    private BigDecimal now_deposit;
     private Integer deposit_num;
     private Integer userType;
-
-    private BigDecimal take_game;
-
-    String currency;//货币
+    private String registerDate;
+    private BigDecimal points;
+    private String phone;
+    private String email;
 
 }

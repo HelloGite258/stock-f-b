@@ -19,14 +19,12 @@ public class UserInfoController {
     @Resource
     private UserLeverService playerLeverService;
 
-
     @PassToken
     @PostMapping("/login/login")
     @ApiOperation(value = "玩家登录", notes = "玩家登录")
     public ProResult<UserLoginOutDto> login(@Validated @RequestBody UserLoginDto dto) {
         return ProResult.success(playerLeverService.login(dto));
     }
-
 
     @PassToken
     @GetMapping("/login/loginByToken")
@@ -50,7 +48,6 @@ public class UserInfoController {
         return ProResult.success();
     }
 
-
     @PostMapping("/login/setRegisIpAgent/{code}")
     @ApiOperation(value = "设置初始进入网站的邀请码-代理", notes = "设置初始进入网站的邀请码-代理")
     @PassToken
@@ -59,22 +56,15 @@ public class UserInfoController {
         return ProResult.success();
     }
 
-    @GetMapping("/gameUser")
-    @ApiOperation(value = "玩家信息获取", notes = "玩家信息获取")
-    public ProResult<UserInfo> getGameUser() {
-        return ProResult.success(playerLeverService.getGameUser());
-    }
-
-
-    @PutMapping("/userPersonData/{type}")
-    @ApiOperation(value = "修改登录支付密码", notes = "修改登录支付密码")
-    public ProResult<?> getUserPersonData(@PathVariable Integer type, @RequestBody UserPersonPutInDto userPersonInDto) {
-        playerLeverService.getUserPersonData(type, userPersonInDto);
+    @PutMapping("/userPersonData")
+    @ApiOperation(value = "修改登录密码", notes = "修改登录密码")
+    public ProResult<?> getUserPersonData(@RequestBody @Validated UserPersonPutInDto userPersonInDto) {
+        playerLeverService.getUserPersonData(userPersonInDto);
         return ProResult.success();
     }
 
     @PostMapping("/userSet")
-    @ApiOperation(value = "绑定支付密码", notes = "绑定支付密码")
+    @ApiOperation(value = "绑定或修改支付密码", notes = "绑定或修改支付密码")
     public ProResult<?> bindSecurityPwd(@Validated @RequestBody UserSecurityPwdInDto userSecurityPwdInDto) {
         playerLeverService.bindSecurityPwd(userSecurityPwdInDto);
         return ProResult.success();
@@ -91,6 +81,13 @@ public class UserInfoController {
     @ApiOperation(value = "添加虚拟货币钱包", notes = "添加虚拟货币钱包")
     public ProResult<?> takeUsdtCard(@Validated @RequestBody TakeUsdtCardAddInDto dto) {
         playerLeverService.postTakeUsdtCard(dto);
+        return ProResult.success();
+    }
+
+    @PostMapping("/userPersonData")
+    @ApiOperation(value = "绑定个人信息", notes = "绑定个人信息")
+    public ProResult<?> getUserPersonData(@Validated @RequestBody UserPersonInDto userPersonInDto) {
+        playerLeverService.getUserPersonData(userPersonInDto);
         return ProResult.success();
     }
 }

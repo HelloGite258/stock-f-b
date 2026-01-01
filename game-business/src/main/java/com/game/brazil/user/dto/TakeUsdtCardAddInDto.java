@@ -9,7 +9,8 @@ public class TakeUsdtCardAddInDto {
     @NotBlank
     private String wallet;
 
-    private String remark;
     @NotBlank
     private String type;
+
+    private String remark;
 }

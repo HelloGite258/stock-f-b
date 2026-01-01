@@ -7,6 +7,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -33,11 +34,23 @@ public class UserLeverController {
         return ProResult.success(playerLeverService.getTakeUsdtCard(type));
     }
 
+    @GetMapping("/gameUser")
+    @ApiOperation(value = "玩家信息获取", notes = "玩家信息获取")
+    public ProResult<UserInfo> getGameUser() {
+        return ProResult.success(playerLeverService.getGameUser());
+    }
+
+
+    @GetMapping("/lockWithdrawAmount")
+    @ApiOperation(value = "玩家冻结中余额", notes = "玩家冻结中余额")
+    public ProResult<BigDecimal> lockWithdrawAmount() {
+        return ProResult.success(playerLeverService.lockWithdrawAmount());
+    }
 
     @PutMapping("/takeCard/{type}")
     @ApiOperation(value = "验证支付密码", notes = "验证支付密码")
-    public ProResult<Object> putTakeCard(@PathVariable("type") Integer type, @Validated @RequestBody TakeCardInDto takeCardInDto) {
-        return ProResult.success(playerLeverService.putTakeCard(type, takeCardInDto.getTake_password()));
+    public ProResult<Object> putTakeCard(@Validated @RequestBody TakeCardInDto takeCardInDto) {
+        return ProResult.success(playerLeverService.putTakeCard(takeCardInDto.getTake_password()));
     }
 
     @DeleteMapping("/takeCard/{id}")
@@ -50,20 +63,6 @@ public class UserLeverController {
     @ApiOperation(value = "默认取款虚拟账户", notes = "默认取款虚拟账户")
     public ProResult<List<TakeUsdtCardDto>> updateUsdtCard(@PathVariable("id") Long id) {
         return ProResult.success(playerLeverService.updateTakeUsdtCard(id));
-    }
-
-    @GetMapping("/userPersonData")
-    @ApiOperation(value = "绑定信息", notes = "绑定信息")
-    public ProResult<UserPersonOutDto> getUserPersonData() {
-        return ProResult.success(playerLeverService.getUserPersonData());
-    }
-
-
-    @PostMapping("/userPersonData")
-    @ApiOperation(value = "绑定邮箱", notes = "绑定邮箱")
-    public ProResult<?> getUserPersonData(@Validated @RequestBody UserPersonInDto userPersonInDto) {
-        playerLeverService.getUserPersonData(userPersonInDto);
-        return ProResult.success();
     }
 
 }

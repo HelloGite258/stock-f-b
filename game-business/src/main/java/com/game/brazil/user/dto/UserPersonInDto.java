@@ -8,5 +8,8 @@ import javax.validation.constraints.NotBlank;
 public class UserPersonInDto {
 
     @NotBlank
+    private String phone;
+
+    @NotBlank
     private String email;
 }

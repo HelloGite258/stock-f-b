@@ -12,15 +12,12 @@ import com.game.err.ServiceBaseException;
 import com.game.utils.*;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.ObjectUtils;
 import org.jeecg.modules.system.dto.QueryPlayerPageListOutDto;
 import org.jeecg.modules.system.entity.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentGameDomainName;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilAgentInfoMapper;
-import org.jeecg.modules.system.mapper.brazil.currency.entity.CurrencyInfo;
-import org.jeecg.modules.system.mapper.brazil.currency.mapper.BrazilCurrencyInfoMapper;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -70,8 +67,6 @@ public class UserLeverServiceImpl implements UserLeverService {
     @Resource
     private BrazilAgentInfoMapper brazilAgentInfoMapper;
 
-    @Resource
-    private BrazilCurrencyInfoMapper brazilCurrencyInfoMapper;
 
     @Resource
     private BrazilPlayerAttachVirtualInfoMapper brazilPlayerAttachVirtualInfoMapper;
@@ -82,19 +77,18 @@ public class UserLeverServiceImpl implements UserLeverService {
         PlayerRedisEntity redisEntity = ThreadLocalUserData.getUser();
         BrazilPlayerInfo playerInfo = redisEntity.getPlayerInfo();
         UserInfo userInfo = new UserInfo();
-        userInfo.setCurrency(playerInfo.getCurrencyCode());
+        userInfo.setRegisterDate(playerInfo.getRegisterTime());
         userInfo.setAgent_id(redisEntity.getAgentId());
         userInfo.setId(redisEntity.getPlayerId());
         userInfo.setUser_name(redisEntity.getCustId());
-        userInfo.setNow_game(playerInfo.getGrowthValue());
         userInfo.setNow_deposit(playerInfo.getTotalin());
         userInfo.setMoney(playerInfo.getMoney());
-        userInfo.setPoints(0);
-        userInfo.setVip_lever(playerInfo.getStatus());
-        userInfo.setTake_password(StringUtils.isNotBlank(playerInfo.getSecurityPassword()) ? 1 : 0);
+        userInfo.setPhone(playerInfo.getMobile());
+        userInfo.setEmail(playerInfo.getMailAddress());
+        userInfo.setTake_password(StringUtils.isNotBlank(playerInfo.getSecurityPassword()));
         userInfo.setDeposit_num(playerInfo.getDepositNum());
-        userInfo.setTake_game(redisEntity.getPlayerInfo().getWithdrawLimitAmount());
         userInfo.setUserType(playerInfo.getPlayerRole());
+        userInfo.setPoints(BigDecimal.ZERO);
         return userInfo;
     }
 
@@ -233,7 +227,13 @@ public class UserLeverServiceImpl implements UserLeverService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1019);
         }
         if (StringUtils.isNotBlank(playerInfo.getSecurityPassword())) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1034);
+            if (StringUtils.isEmpty(userSecurityPwdInDto.getOld_password())) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1034);
+            }
+            String url = "account=" + playerInfo.getAccountId() + "&password=" + userSecurityPwdInDto.getOld_password() + "&salt" + playerInfo.getSalt();
+            if (!playerInfo.getSecurityPassword().equals(MD5Util.MD5Encode(url, "utf8"))) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1034);
+            }
         }
         String url = "account=" + playerInfo.getAccountId() + "&password=" + userSecurityPwdInDto.getTake_password() + "&salt" + playerInfo.getSalt();
         playerInfo.setSecurityPassword(MD5Util.MD5Encode(url, "utf8"));
@@ -267,7 +267,7 @@ public class UserLeverServiceImpl implements UserLeverService {
     }
 
     @Override
-    public Boolean putTakeCard(Integer type, String takePassword) {
+    public Boolean putTakeCard(String takePassword) {
         if (StringUtils.isNotBlank(takePassword)) {
             PlayerRedisEntity player = ThreadLocalUserData.getUser();
             BrazilPlayerInfo playerInfo = player.getPlayerInfo();
@@ -358,40 +358,31 @@ public class UserLeverServiceImpl implements UserLeverService {
         return getTakeUsdtCardDto();
     }
 
-    @Override
-    public UserPersonOutDto getUserPersonData() {
-        BrazilPlayerInfo brazilPlayerInfo = ThreadLocalUserData.getUser().getPlayerInfo();
-        return new UserPersonOutDto().setUser_id(brazilPlayerInfo.getId())
-                .setFb(brazilPlayerInfo.getFacebook())
-                .setTe(brazilPlayerInfo.getTelegram())
-                .setEmail(brazilPlayerInfo.getMailAddress())
-                .setWs(brazilPlayerInfo.getWhatsApp());
-    }
 
     @Override
     public void getUserPersonData(UserPersonInDto userPersonInDto) {
         brazilPlayerInfoMapper.update(null, new LambdaUpdateWrapper<BrazilPlayerInfo>()
                 .eq(BrazilPlayerInfo::getId, ThreadLocalUserData.getUser().getPlayerId())
-                .set(BrazilPlayerInfo::getMailAddress, userPersonInDto.getEmail()));
+                .set(BrazilPlayerInfo::getMailAddress, userPersonInDto.getEmail())
+                .set(BrazilPlayerInfo::getMobile, userPersonInDto.getPhone()));
     }
 
     @Override
-    public void getUserPersonData(Integer type, UserPersonPutInDto userPersonInDto) {
-        if (type.equals(1) && StringUtils.isNotBlank(userPersonInDto.getPassword()) || StringUtils.isNotBlank(userPersonInDto.getTake_password())) {
-            BrazilPlayerInfo playerInfo = brazilPlayerInfoMapper.selectById(ThreadLocalUserData.getUser().getPlayerId());
-
-            if (StringUtils.isNotBlank(userPersonInDto.getPassword())) {
-                String password = "password=" + userPersonInDto.getPassword() + "&salt" + playerInfo.getSalt();
-                playerInfo.setPassword(MD5Util.MD5Encode(password, "utf8"));
-            }
-
-            if (StringUtils.isNotBlank(userPersonInDto.getTake_password())) {
-                String securityPassword = "account=" + playerInfo.getAccountId() + "&password=" + userPersonInDto.getTake_password() + "&salt" + playerInfo.getSalt();
-                playerInfo.setSecurityPassword(MD5Util.MD5Encode(securityPassword, "utf8"));
-            }
-
-            brazilPlayerInfoMapper.updateById(playerInfo);
+    public void getUserPersonData(UserPersonPutInDto userPersonInDto) {
+        BrazilPlayerInfo playerInfo = brazilPlayerInfoMapper.selectById(ThreadLocalUserData.getUser().getPlayerId());
+        String password = "password=" + userPersonInDto.getOld_password() + "&salt" + playerInfo.getSalt();
+        if (!MD5Util.MD5Encode(password, "utf8").equals(playerInfo.getPassword())) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR4015);
         }
+        if (userPersonInDto.getNew_password().length() < 6) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR4016);
+        }
+        if (!userPersonInDto.getNew_password().equals(userPersonInDto.getConfirm_password())) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1107);
+        }
+        String takePassword = "password=" + userPersonInDto.getNew_password() + "&salt" + playerInfo.getSalt();
+        playerInfo.setPassword(MD5Util.MD5Encode(takePassword, "utf8"));
+        brazilPlayerInfoMapper.updateById(playerInfo);
     }
 
     private Long getCacheId(String... keys) {
@@ -420,7 +411,9 @@ public class UserLeverServiceImpl implements UserLeverService {
         if (!dto.getPassword().equals(dto.getPassword2())) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1107);
         }
-
+        if (dto.getPassword().length() < 6) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR4016);
+        }
         //设置代理信息
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
         //判断是否维护
@@ -597,6 +590,11 @@ public class UserLeverServiceImpl implements UserLeverService {
             String ip = ThreadLocalUserData.getUserIp();
             redisUtil.set("FB:REGIS_AGENT:" + siteId + ":" + ip, code, 1800);
         }
+    }
+
+    @Override
+    public BigDecimal lockWithdrawAmount() {
+        return brazilPlayerInfoMapper.lockWithdrawAmount(ThreadLocalUserData.getUser().getPlayerId());
     }
 
 

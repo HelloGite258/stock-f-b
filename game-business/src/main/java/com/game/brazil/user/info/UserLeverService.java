@@ -3,6 +3,7 @@ package com.game.brazil.user.info;
 import com.game.brazil.user.dto.*;
 
 import javax.servlet.http.HttpServletRequest;
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -35,7 +36,7 @@ public interface UserLeverService {
      */
     Object getTakeUsdtCard(Integer type);
 
-    Boolean putTakeCard(Integer type, String takePassword);
+    Boolean putTakeCard(String takePassword);
 
     void postTakeCard(TakeCardAddInDto takeCardAddInDto);
 
@@ -45,11 +46,9 @@ public interface UserLeverService {
 
     List<TakeUsdtCardDto> updateTakeUsdtCard(Long id);
 
-    UserPersonOutDto getUserPersonData();
-
     void getUserPersonData(UserPersonInDto userPersonInDto);
 
-    void getUserPersonData(Integer type, UserPersonPutInDto userPersonInDto);
+    void getUserPersonData(UserPersonPutInDto userPersonInDto);
 
     UserLoginOutDto regis(UserRegisDto dto);
 
@@ -62,4 +61,5 @@ public interface UserLeverService {
 
     void setRegisIpAgentInviteCode(String code, HttpServletRequest request);
 
+    BigDecimal lockWithdrawAmount();
 }
