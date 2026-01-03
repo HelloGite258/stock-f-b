@@ -28,18 +28,14 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         List<CustomerServiceConfiguration> defalutList = brazilCustomerServiceConfigurationMapper.selectList(
                 new LambdaQueryWrapper<CustomerServiceConfiguration>()
                         .eq(CustomerServiceConfiguration::getAgentId, defaultAgentId)
-                        .eq(CustomerServiceConfiguration::getSiteId, siteId)
-                        .isNull(CustomerServiceConfiguration::getWorkerId)
-        );
+                        .eq(CustomerServiceConfiguration::getSiteId, siteId));
         for (CustomerServiceConfiguration customerServiceConfiguration : defalutList) {
             defaultMap.put(customerServiceConfiguration.getCustomerType(), customerServiceConfiguration);
         }
 
-        Long workerId = ThreadLocalUserData.getHWorkerId();
         Long agentId = ThreadLocalUserData.getHAgentId() != null ? ThreadLocalUserData.getHAgentId() : ThreadLocalUserData.getAgent().getDefaultAgentId();
         try {
             PlayerRedisEntity playerRedisEntity = ThreadLocalUserData.getUser();
-            workerId = playerRedisEntity.getPlayerInfo().getWorkerId();
             agentId = playerRedisEntity.getPlayerInfo().getAgentId();
         } catch (Exception e) {
             //未登录获取不到
@@ -47,11 +43,6 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
         LambdaQueryWrapper<CustomerServiceConfiguration> lambdaQueryWrapper = new LambdaQueryWrapper();
         lambdaQueryWrapper.eq(CustomerServiceConfiguration::getAgentId, agentId);
         lambdaQueryWrapper.eq(CustomerServiceConfiguration::getSiteId, siteId);
-        if (workerId != null) {
-            lambdaQueryWrapper.eq(CustomerServiceConfiguration::getWorkerId, workerId);
-        } else {
-            lambdaQueryWrapper.isNull(CustomerServiceConfiguration::getWorkerId);
-        }
         lambdaQueryWrapper.orderByDesc(CustomerServiceConfiguration::getId);
         //客服链接获取
         List<CustomerServiceConfiguration> configurationList = brazilCustomerServiceConfigurationMapper.selectList(

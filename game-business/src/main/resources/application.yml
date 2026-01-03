@@ -1,6 +1,6 @@
 spring:
   application:
-    name: brazil-game-server
+    name: chargring-f-b
   profiles:
     active: @profile.name@
   #  datasource:

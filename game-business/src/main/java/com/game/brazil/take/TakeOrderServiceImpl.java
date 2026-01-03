@@ -5,6 +5,7 @@ import com.YLZ.game.constants.BaseConstants;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.brazil.take.dto.*;
 import com.game.brazil.channel.dto.QueryDwDetailInfoOutDto;
+import com.game.brazil.take.mapper.ElectricityMapper;
 import com.game.brazil.wallet.BrazilPlayerWalletInfoService;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
@@ -33,7 +34,6 @@ public class TakeOrderServiceImpl implements TakeOrderService {
     @Resource
     private BrazilTranscationLogInfoMapper brazilTranscationLogInfoMapper;
 
-
     @Resource
     private BrazilPlayerWalletInfoService playerWalletInfoService;
 
@@ -45,6 +45,9 @@ public class TakeOrderServiceImpl implements TakeOrderService {
 
     @Resource
     private BrazilPlayerAttachVirtualInfoMapper brazilPlayerAttachVirtualInfoMapper;
+
+    @Resource
+    private ElectricityMapper electricityMapper;
 
     @Override
     public OrderOutDto orderHistory(TakeOrderInDto takeOrderInDto) {
@@ -179,7 +182,11 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         }
         //订单推送
         bankWithdrawalOrder.setAgentId(player.getAgentId());
-        bankWithdrawalOrder.setWorkerId(player.getPlayerInfo().getWorkerId());
+    }
+
+    @Override
+    public Object selectElectricityOutDtoList() {
+        return electricityMapper.selectElectricityOutDtoList(ThreadLocalUserData.getAgent().getSiteId(), ThreadLocalUserData.getUser().getAgentId());
     }
 
 

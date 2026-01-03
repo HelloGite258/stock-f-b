@@ -16,7 +16,7 @@ public class TakeOrderController {
     @Resource
     private TakeOrderService takeOrderService;
 
-    @PostMapping("/OrderHistory")
+    @PostMapping("/orderHistory")
     @ApiOperation(value = "充值提现记录", notes = "充值提现记录")
     public ProResult<OrderOutDto> orderHistory(@Validated @RequestBody TakeOrderInDto takeOrderInDto) {
         OrderOutDto outDto;
@@ -33,6 +33,12 @@ public class TakeOrderController {
     public ProResult<?> takeOrder(@Validated @RequestBody TakeWithdrawalOrderInDto takeWithdrawalOrderInDto) {
         takeOrderService.takeOrder(takeWithdrawalOrderInDto);
         return ProResult.success();
+    }
+
+    @GetMapping("/selectElectricityOutDtoList")
+    @ApiOperation(value = "电桩列表", notes = "电桩列表")
+    public ProResult<?> selectElectricityOutDtoList() {
+        return ProResult.success(takeOrderService.selectElectricityOutDtoList());
     }
 
 }

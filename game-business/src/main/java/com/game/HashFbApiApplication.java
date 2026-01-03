@@ -28,7 +28,7 @@ import java.util.TimeZone;
 @EnableScheduling
 @ComponentScan(basePackages = {"com.game.*"})
 @MapperScan(
-        basePackages = {"com.game.business.*.mapper",
+        basePackages = {
                 "com.game.brazil.*.mapper",
                 "org.jeecg.modules.system.mapper.brazil.area.mapper",
                 "org.jeecg.modules.system.mapper.brazil.currency.mapper",

@@ -97,17 +97,9 @@ public class ThreadLocalUserData {
         }
     }
 
-    public static Long getHAgentId(){
+    public static Long getHAgentId() {
         if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(H_AGENT_ID) && MAP_THREAD_LOCAL.get().get(H_AGENT_ID) != null) {
             return Long.valueOf((String) MAP_THREAD_LOCAL.get().get(H_AGENT_ID));
-        }
-        return null;
-    }
-
-
-    public static Long getHWorkerId(){
-        if (MAP_THREAD_LOCAL.get() != null && MAP_THREAD_LOCAL.get().containsKey(H_WORKER_ID) && MAP_THREAD_LOCAL.get().get(H_WORKER_ID) != null) {
-            return Long.valueOf((String) MAP_THREAD_LOCAL.get().get(H_WORKER_ID));
         }
         return null;
     }
@@ -186,8 +178,9 @@ public class ThreadLocalUserData {
             }
         }
     }
+
     public static void setHAgentId(String hAgentId) {
-        if(StringUtils.isNotBlank(hAgentId)){
+        if (StringUtils.isNotBlank(hAgentId)) {
             if (MAP_THREAD_LOCAL.get() == null) {
                 MAP_THREAD_LOCAL.set(new HashMap<String, Object>(1) {{
                     put(H_AGENT_ID, hAgentId);
@@ -197,17 +190,7 @@ public class ThreadLocalUserData {
             }
         }
     }
-    public static void setHWorkerId(String hWorkerId) {
-        if(StringUtils.isNotBlank(hWorkerId)){
-            if (MAP_THREAD_LOCAL.get() == null) {
-                MAP_THREAD_LOCAL.set(new HashMap<String, Object>(1) {{
-                    put(H_WORKER_ID, hWorkerId);
-                }});
-            } else {
-                MAP_THREAD_LOCAL.get().put(H_WORKER_ID, hWorkerId);
-            }
-        }
-    }
+
     /**
      * 移除当前线程存的变量
      */

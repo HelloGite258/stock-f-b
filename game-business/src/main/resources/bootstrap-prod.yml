@@ -2,9 +2,9 @@ spring:
   cloud:
     nacos:
       config:
-        server-addr: 172.22.0.3:8848
+        server-addr: 172.31.19.229:8848
       discovery:
-        server-addr: 172.22.0.3:8848
+        server-addr: 172.31.19.229:8848
 feign:
   sentinel:
     enabled: true

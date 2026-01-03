@@ -13,4 +13,5 @@ public interface TakeOrderService {
 
     void takeOrder(TakeWithdrawalOrderInDto takeWithdrawalOrderInDto);
 
+    Object selectElectricityOutDtoList();
 }

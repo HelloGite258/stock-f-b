@@ -161,7 +161,6 @@ public class ChannelServiceImpl implements ChannelService {
         outDto.setPlayerAccount(player.getCustId());
         //是否参加投资理财
         outDto.setIsInvestment(false);
-        outDto.setWorkerId(player.getWorkerId());
         return outDto;
     }
 
@@ -194,7 +193,6 @@ public class ChannelServiceImpl implements ChannelService {
         outDto.setPlayerAccount(player.getCustId());
         //是否参加投资理财
         outDto.setIsInvestment(false);
-        outDto.setWorkerId(player.getWorkerId());
         return outDto;
     }
 

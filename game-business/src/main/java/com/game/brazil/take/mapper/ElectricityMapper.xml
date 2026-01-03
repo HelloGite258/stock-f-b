@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.game.brazil.take.mapper.ElectricityMapper">
+    <select id="selectElectricityOutDtoList" resultType="com.game.brazil.take.dto.ElectricityOutDto">
+        select epc.id     as id,
+               epc.type   as type,
+               epc.status as status,
+               epc.amount as amount
+        from game_oc_electricity_pile_config epc
+                 left join game_oc_electricity_pile_agent epa
+                           on epc.id = epa.electricity_pile_id
+        where epc.site_id = #{seitId}
+          and epa.agent_id = #{agentId}
+    </select>
+</mapper>
