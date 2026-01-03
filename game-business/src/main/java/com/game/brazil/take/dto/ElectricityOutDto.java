@@ -2,6 +2,8 @@ package com.game.brazil.take.dto;
 
 import lombok.Data;
 
+import java.math.BigDecimal;
+
 @Data
 public class ElectricityOutDto {
     private Long id;
@@ -10,5 +12,5 @@ public class ElectricityOutDto {
 
     private Integer status;
 
-    private Boolean amount;
+    private BigDecimal amount;
 }

@@ -2,11 +2,11 @@ spring:
   datasource:
     username: root
     password: pkN6CMGP1ABw6WRJYhfo
-    url: jdbc:mysql://172.31.19.229:3306/charging_office?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://127.0.0.1:3306/charging_office?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=Asia/Shanghai
     driver-class-name: com.mysql.cj.jdbc.Driver
   redis:
     database: 0
-    host: 172.31.19.229
+    host: 127.0.0.1
     password: 'pkN6CMGP1ABw6WRJYhfo'
     port: 6379
   mail:
