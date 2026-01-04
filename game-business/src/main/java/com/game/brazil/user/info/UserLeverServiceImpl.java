@@ -360,9 +360,23 @@ public class UserLeverServiceImpl implements UserLeverService {
 
     @Override
     public void getUserPersonData(UserPersonInDto userPersonInDto) {
+        // 用户账号去除空格
+        userPersonInDto.setUsername(userPersonInDto.getUsername().replaceAll(" ", ""));
+        // 判断玩家账号是否重复
+        checkPlayerAccountByExist(userPersonInDto.getUsername(), ThreadLocalUserData.getAgent().getSiteId(),ThreadLocalUserData.getUser().getPlayerId());
+        //判断手机号是否重复
+        Long count = brazilPlayerInfoMapper.selectCount(
+                new LambdaQueryWrapper<BrazilPlayerInfo>()
+                        .eq(BrazilPlayerInfo::getMobile, userPersonInDto.getPhone())
+                        .ne(BrazilPlayerInfo::getId, ThreadLocalUserData.getUser().getPlayerId())
+        );
+        if (count > 0) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1114);
+        }
         brazilPlayerInfoMapper.update(null, new LambdaUpdateWrapper<BrazilPlayerInfo>()
                 .eq(BrazilPlayerInfo::getId, ThreadLocalUserData.getUser().getPlayerId())
                 .set(BrazilPlayerInfo::getMailAddress, userPersonInDto.getEmail())
+                .set(BrazilPlayerInfo::getCustId, userPersonInDto.getUsername())
                 .set(BrazilPlayerInfo::getMobile, userPersonInDto.getPhone()));
     }
 
@@ -492,7 +506,6 @@ public class UserLeverServiceImpl implements UserLeverService {
         // 判断玩家账号是否重复
         checkPlayerAccount(dto.getUser_name(), agentInfo.getSiteId());
         //判断手机号是否重复
-        // 判断用户名是否已注册
         Long count = brazilPlayerInfoMapper.selectCount(
                 new LambdaQueryWrapper<BrazilPlayerInfo>()
                         .eq(BrazilPlayerInfo::getMobile, dto.getMobile())
@@ -700,6 +713,38 @@ public class UserLeverServiceImpl implements UserLeverService {
         Long count = brazilPlayerInfoMapper.selectCount(
                 new LambdaQueryWrapper<BrazilPlayerInfo>()
                         .eq(BrazilPlayerInfo::getVCustId, vcustId)
+        );
+        if (count > 0) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1014);
+        }
+    }
+    public void checkPlayerAccountByExist(String playerAccount, Long agentId,Long playerId) {
+        log.info("玩家账号----------{}", playerAccount);
+
+        // 允许 Unicode 字母、数字、下划线和连字符，长度限制 6-15
+        Pattern pattern = Pattern.compile("^[\\p{L}\\p{N}_-]{4,16}$", Pattern.UNICODE_CHARACTER_CLASS);
+
+        // 至少包含一个字母（Unicode 范围）
+        Pattern patternLetter = Pattern.compile(".*\\p{L}.*", Pattern.UNICODE_CHARACTER_CLASS);
+
+        // 是否是纯数字
+        Pattern patternNum = Pattern.compile("^\\d+$");
+
+        boolean usernameValid = pattern.matcher(playerAccount).matches();
+        boolean containsLetter = patternLetter.matcher(playerAccount).matches();
+        boolean isOnlyNumber = patternNum.matcher(playerAccount).matches();
+        // 条件：必须整体匹配 + 至少包含字母 或是纯数字
+        if (!usernameValid || (!containsLetter && !isOnlyNumber)) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1015);
+        }
+
+        String vcustId = agentId + "_" + playerAccount.toLowerCase(Locale.ROOT);
+
+        // 判断用户名是否已注册
+        Long count = brazilPlayerInfoMapper.selectCount(
+                new LambdaQueryWrapper<BrazilPlayerInfo>()
+                        .eq(BrazilPlayerInfo::getVCustId, vcustId)
+                        .ne(BrazilPlayerInfo::getId, playerId)
         );
         if (count > 0) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1014);
