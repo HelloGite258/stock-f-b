@@ -300,7 +300,6 @@ public class UserLeverServiceImpl implements UserLeverService {
         bankInfo.setPlayerId(ThreadLocalUserData.getUser().getPlayerId());
         bankInfo.setBankName(takeCardAddInDto.getType());
         bankInfo.setBankCode(card);
-        bankInfo.setPix(takeCardAddInDto.getPhone());
         bankInfo.setRealName(takeCardAddInDto.getName());
         bankInfo.setDefaultWithdrawal(true);
         brazilPlayerAttachBankInfoMapper.insert(bankInfo);
@@ -416,10 +415,6 @@ public class UserLeverServiceImpl implements UserLeverService {
         }
         //设置代理信息
         AgentInfo agentInfo = ThreadLocalUserData.getAgent();
-        //判断是否维护
-        if (agentInfo.getMaintain() != null && agentInfo.getMaintain()) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1105);
-        }
         if (agentInfo.getSiteId() == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1005);
         }
@@ -541,17 +536,13 @@ public class UserLeverServiceImpl implements UserLeverService {
         BrazilPlayerWalletInfo data = new BrazilPlayerWalletInfo();
         data.setPlayerId(playerInfoData.getId());
         data.setMoney(BigDecimal.ZERO);
-        data.setRewardMoney(BigDecimal.ZERO);
         brazilPlayerWalletInfoMapper.insert(data);
         // 生成转介信息
         if (parentPlayer != null) {
-            //掉榜标识
-            Boolean isDeduct = false;
             //获取推介人的邀请信息
             BrazilPlayerReferralInfo parentReferralInfo = brazilPlayerReferralInfoMapper.selectOne(
                     new LambdaQueryWrapper<BrazilPlayerReferralInfo>()
-                            .eq(BrazilPlayerReferralInfo::getPlayerId, parentPlayer.getId())
-            );
+                            .eq(BrazilPlayerReferralInfo::getPlayerId, parentPlayer.getId()));
             JSONArray path = new JSONArray();
             if (parentReferralInfo == null || parentReferralInfo.getPath() == null) {
                 path.add(parentPlayer.getId());
@@ -566,7 +557,6 @@ public class UserLeverServiceImpl implements UserLeverService {
             referralInfo.setPath(path);
             referralInfo.setAvailFlag(false);
             referralInfo.setCreateTime(new Date());
-            referralInfo.setDeductStatus(isDeduct);
             brazilPlayerReferralInfoMapper.insert(referralInfo);
         }
         //记录玩家登录信息
@@ -655,7 +645,6 @@ public class UserLeverServiceImpl implements UserLeverService {
             takeCardDto.setId(bankInfo.getId());
             takeCardDto.setName(bankInfo.getRealName());
             takeCardDto.setCard(bankInfo.getBankCode().substring(0, 4) + "****");
-            takeCardDto.setPhone(bankInfo.getPix().substring(0, 4) + "****");
             takeCardDto.setType(bankInfo.getBankName());
             takeCardDto.setUser_id(bankInfo.getPlayerId());
             takeCardDto.setIsDefault(bankInfo.getDefaultWithdrawal());

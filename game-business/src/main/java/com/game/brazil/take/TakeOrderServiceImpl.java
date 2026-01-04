@@ -253,7 +253,6 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         log.setTargetSourceBank(playerAttachBankInfo.getBankName());
         log.setTargetSourceBankAccountName(playerAttachBankInfo.getRealName());
         log.setTargetSourceBankAccountNum(playerAttachBankInfo.getBankCode());
-        log.setTargetSourceBankAccountPix(playerAttachBankInfo.getPix());
         log.setTransactionId(txid);
         log.setProcessGroupIdx(player.getPlayerGroup());
 
