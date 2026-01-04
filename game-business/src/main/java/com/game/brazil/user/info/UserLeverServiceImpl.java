@@ -496,6 +496,15 @@ public class UserLeverServiceImpl implements UserLeverService {
         dto.setUser_name(dto.getUser_name().replaceAll(" ", ""));
         // 判断玩家账号是否重复
         checkPlayerAccount(dto.getUser_name(), agentInfo.getSiteId());
+        //判断手机号是否重复
+        // 判断用户名是否已注册
+        Long count = brazilPlayerInfoMapper.selectCount(
+                new LambdaQueryWrapper<BrazilPlayerInfo>()
+                        .eq(BrazilPlayerInfo::getMobile, dto.getMobile())
+        );
+        if (count > 0) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1114);
+        }
         // 生成玩家账号
         BrazilPlayerInfo playerInfoData = new BrazilPlayerInfo();
         playerInfoData.setAccountId((agentInfo.getAreaCode() + UUID.randomUUID().toString().replaceAll("-", "")).substring(0, 10).toLowerCase(Locale.ROOT));
@@ -518,6 +527,7 @@ public class UserLeverServiceImpl implements UserLeverService {
         playerInfoData.setReferralId(playerAccount);
         playerInfoData.setLockFlag(0);
         playerInfoData.setDelFlag(0);
+        playerInfoData.setMobile(dto.getMobile());
         //获取上级
         if (parentPlayer != null) {
             playerInfoData.setAgentId(parentPlayer.getAgentId());

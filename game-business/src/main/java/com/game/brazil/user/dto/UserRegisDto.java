@@ -6,6 +6,9 @@ import javax.validation.constraints.NotBlank;
 
 @Data
 public class UserRegisDto {
+    //手机号
+    @NotBlank
+    private String mobile;
     //用户名
     @NotBlank
     private String user_name;
