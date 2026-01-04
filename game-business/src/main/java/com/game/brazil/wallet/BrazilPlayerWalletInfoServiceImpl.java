@@ -70,9 +70,6 @@ public class BrazilPlayerWalletInfoServiceImpl extends ServiceImpl<BrazilPlayerW
         logEntity.setOperateSource(dto.getOperateSource());
         logEntity.setGameTransactionPkId(dto.getTransactionId());
         logEntity.setOperateInformathion(dto.getRemark());
-        logEntity.setGameType(dto.getGameType());
-        logEntity.setGameId(dto.getGameId());
-        logEntity.setGamePeriode(dto.getGamePeriode());
 
         brazilCoinChangeLogMapper.insert(logEntity);
         //返回类

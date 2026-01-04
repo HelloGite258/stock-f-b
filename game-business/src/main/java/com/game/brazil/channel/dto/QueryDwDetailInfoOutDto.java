@@ -103,7 +103,6 @@ public class QueryDwDetailInfoOutDto {
         this.setPlayerAccount(data.getPlayerAccount());
         this.setThirdOrderNo(data.getThirdTransactionId());
         this.setCodeUrl(data.getThirdTransactionUrl());
-        this.setIsInvestment(data.getIsInvestment());
     }
 
     public QueryDwDetailInfoOutDto(BrazilVirtualExchangeLogInfo data) {
