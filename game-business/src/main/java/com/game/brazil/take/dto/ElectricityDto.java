@@ -5,7 +5,7 @@ import lombok.Data;
 import java.math.BigDecimal;
 
 @Data
-public class ElectricityOutDto {
+public class ElectricityDto {
     private Long id;
 
     private Integer type;

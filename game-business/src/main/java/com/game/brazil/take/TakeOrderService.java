@@ -14,4 +14,8 @@ public interface TakeOrderService {
     void takeOrder(TakeWithdrawalOrderInDto takeWithdrawalOrderInDto);
 
     Object selectElectricityOutDtoList();
+
+    void startCharging(ElectricityInDto electricityInDto);
+
+    Object chargingOrder(ChargingOrderInDto chargingOrderInDto);
 }
