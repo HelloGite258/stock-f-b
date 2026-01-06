@@ -41,4 +41,17 @@ public class TakeOrderController {
         return ProResult.success(takeOrderService.selectElectricityOutDtoList());
     }
 
+    @PostMapping("/startCharging")
+    @ApiOperation(value = "电桩下单", notes = "电桩下单")
+    public ProResult<?> startCharging(@RequestBody @Validated ElectricityInDto electricityInDto) {
+        takeOrderService.startCharging(electricityInDto);
+        return ProResult.success();
+    }
+
+    @PostMapping("/chargingOrder")
+    @ApiOperation(value = "电桩订单详情", notes = "电桩订单详情")
+    public ProResult<?> chargingOrder(@RequestBody @Validated ChargingOrderInDto chargingOrderInDto) {
+        return ProResult.success(takeOrderService.chargingOrder(chargingOrderInDto));
+    }
+
 }

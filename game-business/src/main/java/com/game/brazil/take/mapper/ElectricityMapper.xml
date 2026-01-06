@@ -1,15 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.game.brazil.take.mapper.ElectricityMapper">
-    <select id="selectElectricityOutDtoList" resultType="com.game.brazil.take.dto.ElectricityOutDto">
-        select epc.id     as id,
-               epc.type   as type,
-               epc.status as status,
-               epc.amount as amount
+    <select id="selectElectricityOutDtoList" resultType="com.game.brazil.take.dto.ElectricityDto">
+        select epc.id as id,
+        epc.type as type,
+        epc.usage_status as status,
+        epc.amount as amount
         from game_oc_electricity_pile_config epc
-                 left join game_oc_electricity_pile_agent epa
-                           on epc.id = epa.electricity_pile_id
-        where epc.site_id = #{seitId}
-          and epa.agent_id = #{agentId}
+        left join game_oc_electricity_pile_agent epa
+        on epc.id = epa.electricity_pile_id
+        where epc.status=1
+        and epc.site_id = #{siteId}
+        and epa.agent_id = #{agentId}
     </select>
+
+    <select id="selectById" resultType="com.game.brazil.take.dto.ElectricityDto">
+        select epc.id as id,
+        epc.type as type,
+        epc.usage_status as status,
+        epc.amount as amount
+        from game_oc_electricity_pile_config epc
+        left join game_oc_electricity_pile_agent epa
+        on epc.id = epa.electricity_pile_id
+        where epc.site_id = #{siteId}
+        and epa.agent_id = #{agentId}
+        and epc.id=#{id}
+        and epc.status=1 for update
+    </select>
+
+    <select id="chargingOrder" resultType="com.game.brazil.take.dto.ChargingOrderOutDto">
+        select count(1) as chargingCycles,sum(electricity_per_minute) as power,sum(electricity_per_amount) as
+        orderAmount from game_oc_electricity_pile_player
+        where player_id = #{playerId} and create_time between #{startTime} and #{endTime}
+    </select>
+
+    <update id="updateById">
+        update game_oc_electricity_pile_config set usage_status=3 where id=#{id}
+    </update>
 </mapper>

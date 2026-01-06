@@ -1,6 +1,5 @@
 package com.game.brazil.take;
 
-
 import com.YLZ.game.constants.BaseConstants;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.brazil.take.dto.*;
@@ -14,19 +13,24 @@ import com.game.utils.MD5Util;
 import com.game.utils.StringUtils;
 import com.game.utils.TimeQueryUtil;
 import com.game.utils.login.dto.PlayerRedisEntity;
+import org.apache.commons.lang3.ObjectUtils;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceOutDto;
 import org.jeecg.modules.system.entity.brazil.*;
+import org.jeecg.modules.system.entity.chargring.ElectricityPilePlayer;
 import org.jeecg.modules.system.mapper.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
+import org.jeecg.modules.system.mapper.chargring.ElectricityPilePlayerMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
 @Service
 public class TakeOrderServiceImpl implements TakeOrderService {
@@ -48,6 +52,9 @@ public class TakeOrderServiceImpl implements TakeOrderService {
 
     @Resource
     private ElectricityMapper electricityMapper;
+
+    @Resource
+    private ElectricityPilePlayerMapper electricityPilePlayerMapper;
 
     @Override
     public OrderOutDto orderHistory(TakeOrderInDto takeOrderInDto) {
@@ -189,6 +196,55 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         return electricityMapper.selectElectricityOutDtoList(ThreadLocalUserData.getAgent().getSiteId(), ThreadLocalUserData.getUser().getAgentId());
     }
 
+    @Override
+    public void startCharging(ElectricityInDto electricityInDto) {
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        ElectricityDto electricityDto = electricityMapper.selectById(electricityInDto.getId(), ThreadLocalUserData.getAgent().getSiteId(), ThreadLocalUserData.getUser().getAgentId());
+        if (ObjectUtils.isEmpty(electricityDto)) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR4017);
+        }
+
+        if (electricityDto.getStatus() == null || !electricityDto.getStatus().equals(1)) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR4018);
+        }
+        ElectricityPilePlayer electricityPilePlayer = new ElectricityPilePlayer();
+        electricityPilePlayer.setAgentId(player.getAgentId());
+        electricityPilePlayer.setPlayerId(player.getPlayerId());
+        electricityPilePlayer.setPlayerName(player.getCustId());
+        electricityPilePlayer.setElectricityId(electricityDto.getId());
+        // 设置订单号
+        String txId = MD5Util.MD5Encode(player.getPlayerId() + ":" + new Date().getTime(), "utf8");
+        electricityPilePlayer.setTransactionId(txId);
+        electricityPilePlayer.setElectricityAmount(electricityDto.getAmount());
+        electricityPilePlayer.setAmount(electricityInDto.getAmount());
+        electricityPilePlayer.setCreateTime(new Date());
+        if (electricityInDto.getType().equals(1)) {
+            Date date = new Date();
+            electricityPilePlayer.setOperateStatus(BaseConstants.COMMON_ORDER_STATUS_SUCCESS);
+            electricityPilePlayer.setStartTime(getOffsetTimeRandom(date, 3, 5));
+            electricityPilePlayer.setEndTime(getOffsetTimeRandom(date, 30, 120));
+            electricityPilePlayer.setElectricityType(electricityInDto.getType());
+            electricityPilePlayer.setOperatorAccount("SYSTEM");
+            electricityPilePlayer.setOperatorTime(date);
+        } else if (electricityInDto.getType().equals(2)) {
+            electricityPilePlayer.setOperateStatus(BaseConstants.COMMON_ORDER_STATUS_WAIT);
+            electricityPilePlayer.setElectricityType(electricityInDto.getType());
+        } else {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR4019);
+        }
+        electricityPilePlayerMapper.insert(electricityPilePlayer);
+        //修改电桩状态
+        electricityMapper.updateById(electricityDto.getId());
+    }
+
+    @Override
+    public Object chargingOrder(ChargingOrderInDto chargingOrderInDto) {
+        TimeQueryUtil.TimeQuery timeQuery = TimeQueryUtil.timeQuery2(0);
+        if (chargingOrderInDto.getType().equals(2)) {
+            timeQuery = TimeQueryUtil.timeQuery2(1);
+        }
+        return electricityMapper.chargingOrder(ThreadLocalUserData.getUser().getPlayerId(), timeQuery.getStartTime() + " 00:00:00", timeQuery.getEndTime() + " 23:59:59");
+    }
 
     private QueryDwDetailInfoOutDto queryProcessingOrder() {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
@@ -328,5 +384,13 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         brazilVirtualExchangeLogInfo.setPlayerIp(ThreadLocalUserData.getUserIp());
         brazilVirtualExchangeLogInfoMapper.insert(brazilVirtualExchangeLogInfo);
         return new QueryDwDetailInfoOutDto(brazilVirtualExchangeLogInfo);
+    }
+
+    private static Date getOffsetTimeRandom(Date now, int min, int max) {
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(now);
+        int randomMinutes = ThreadLocalRandom.current().nextInt(min, max + 1);
+        calendar.add(Calendar.MINUTE, randomMinutes);
+        return calendar.getTime();
     }
 }

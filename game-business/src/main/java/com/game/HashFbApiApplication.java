@@ -33,6 +33,7 @@ import java.util.TimeZone;
                 "org.jeecg.modules.system.mapper.brazil.area.mapper",
                 "org.jeecg.modules.system.mapper.brazil.currency.mapper",
                 "org.jeecg.modules.system.brazil.referral.mapper",
+                "org.jeecg.modules.system.mapper.chargring",
                 "org.jeecg.modules.system.mapper.brazil",
                 "org.jeecg.modules.system.mapper.chargring",
         }
