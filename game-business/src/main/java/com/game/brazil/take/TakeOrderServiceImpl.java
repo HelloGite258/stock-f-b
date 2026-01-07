@@ -63,6 +63,7 @@ public class TakeOrderServiceImpl implements TakeOrderService {
     @Resource
     private ElectricityPilePlayerMapper electricityPilePlayerMapper;
 
+
     @Override
     public IPage<OrderHistoryOutDto> orderHistory(TakeOrderInDto takeOrderInDto) {
         IPage<OrderHistoryOutDto> page = new Page<>(takeOrderInDto.getPage(), 10);
@@ -185,6 +186,11 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         if (electricityDto.getStatus() == null || !electricityDto.getStatus().equals(1)) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR4018);
         }
+
+        if (electricityInDto.getPreAmount().compareTo(BigDecimal.ZERO) < 1 || electricityInDto.getAmount().compareTo(BigDecimal.ZERO) < 1) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1001);
+        }
+
         ElectricityPilePlayer electricityPilePlayer = new ElectricityPilePlayer();
         electricityPilePlayer.setAgentId(player.getAgentId());
         electricityPilePlayer.setPlayerId(player.getPlayerId());
@@ -195,6 +201,8 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         electricityPilePlayer.setTransactionId(txId);
         electricityPilePlayer.setElectricityAmount(electricityDto.getAmount());
         electricityPilePlayer.setAmount(electricityInDto.getAmount());
+        electricityPilePlayer.setPreAmount(electricityInDto.getPreAmount());
+        electricityPilePlayer.setRemainingAmount(electricityInDto.getPreAmount());
         electricityPilePlayer.setCreateTime(new Date());
         if (electricityInDto.getType().equals(1)) {
             Date date = new Date();
@@ -210,9 +218,20 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         } else {
             throw new ServiceBaseException(ServiceErrorCode.ERROR4019);
         }
-        electricityPilePlayerMapper.insert(electricityPilePlayer);
+        OpPlayerBalanceInDto opPlayerBalanceInDto = new OpPlayerBalanceInDto();
+        opPlayerBalanceInDto.setPlayerId(player.getPlayerId());
+        opPlayerBalanceInDto.setAgentId(player.getAgentId());
+        opPlayerBalanceInDto.setOpAmount(electricityInDto.getPreAmount().negate());
+        opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_PREPAID_DEDUCTION);
+        opPlayerBalanceInDto.setOperateSource(txId);
+        opPlayerBalanceInDto.setTransactionId(txId);
+        opPlayerBalanceInDto.setOperator(String.valueOf(player.getPlayerId()));
+        //修改余额
+        playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
         //修改电桩状态
         electricityMapper.updateById(electricityDto.getId());
+        //订单添加
+        electricityPilePlayerMapper.insert(electricityPilePlayer);
     }
 
     @Override

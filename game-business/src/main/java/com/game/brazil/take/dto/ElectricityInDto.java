@@ -13,6 +13,11 @@ public class ElectricityInDto {
     @NotNull
     private Integer type;
 
+    //预存金额
     @NotNull
     private BigDecimal amount;
+
+    //预存金额
+    @NotNull
+    private BigDecimal preAmount;
 }
