@@ -1,15 +1,15 @@
 package com.game.brazil.take;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.game.brazil.take.dto.*;
 
 import java.util.List;
 
 public interface TakeOrderService {
 
+    IPage<OrderHistoryOutDto> orderHistory(TakeOrderInDto takeOrderInDto);
 
-    OrderOutDto orderHistory(TakeOrderInDto takeOrderInDto);
-
-    OrderOutDto orderUsdtHistory(TakeOrderInDto takeOrderInDto);
+    OrderOutDto orderUSDTHistory(TakeOrderInDto takeOrderInDto);
 
     void takeOrder(TakeWithdrawalOrderInDto takeWithdrawalOrderInDto);
 
@@ -18,4 +18,6 @@ public interface TakeOrderService {
     void startCharging(ElectricityInDto electricityInDto);
 
     Object chargingOrder(ChargingOrderInDto chargingOrderInDto);
+
+    Object chargingOrderList(ChargingOrderInfo chargingOrderInfo);
 }

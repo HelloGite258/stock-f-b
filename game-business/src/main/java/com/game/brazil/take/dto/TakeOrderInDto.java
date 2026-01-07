@@ -2,16 +2,14 @@ package com.game.brazil.take.dto;
 
 import lombok.Data;
 
-import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 
 @Data
 public class TakeOrderInDto {
-    @NotBlank
-    private String type;
-
+    //页
     @NotNull
-    private Integer time;
+    private Integer page;
+    //提现状态
+    private Integer status;
 
-    Integer accountType;
 }

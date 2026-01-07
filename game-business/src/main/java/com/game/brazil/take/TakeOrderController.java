@@ -17,15 +17,9 @@ public class TakeOrderController {
     private TakeOrderService takeOrderService;
 
     @PostMapping("/orderHistory")
-    @ApiOperation(value = "充值提现记录", notes = "充值提现记录")
-    public ProResult<OrderOutDto> orderHistory(@Validated @RequestBody TakeOrderInDto takeOrderInDto) {
-        OrderOutDto outDto;
-        if (takeOrderInDto.getAccountType() != null && takeOrderInDto.getAccountType() == 1) {
-            outDto = takeOrderService.orderUsdtHistory(takeOrderInDto);
-        } else {
-            outDto = takeOrderService.orderHistory(takeOrderInDto);
-        }
-        return ProResult.success(outDto);
+    @ApiOperation(value = "提现记录", notes = "提现记录")
+    public ProResult<?> orderHistory(@Validated @RequestBody TakeOrderInDto takeOrderInDto) {
+        return ProResult.success(takeOrderService.orderHistory(takeOrderInDto));
     }
 
     @PostMapping("/takeOrder")
@@ -52,6 +46,12 @@ public class TakeOrderController {
     @ApiOperation(value = "电桩订单详情", notes = "电桩订单详情")
     public ProResult<?> chargingOrder(@RequestBody @Validated ChargingOrderInDto chargingOrderInDto) {
         return ProResult.success(takeOrderService.chargingOrder(chargingOrderInDto));
+    }
+
+    @PostMapping("/chargingOrderList")
+    @ApiOperation(value = "电桩订单记录", notes = "电桩订单记录")
+    public ProResult<?> chargingOrderList(@RequestBody @Validated ChargingOrderInfo chargingOrderInfo) {
+        return ProResult.success(takeOrderService.chargingOrderList(chargingOrderInfo));
     }
 
 }

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.game.brazil.take.mapper.TakeOrderMapper">
+    <select id="selectPage" resultType="com.game.brazil.take.dto.OrderHistoryOutDto">
+        select
+        operate_time as create_time,
+        operate_amount as money,
+        transaction_id as add_order,
+        operate_status as status,
+        third_transaction_id as take_order,
+        operate_real_amount as true_money,
+        target_source_bank as bank_name,
+        target_source_bank_account_num as card,
+        target_source_bank_account_name as name,
+        remark as remark
+        from game_oc_transcation_log
+        <where>
+            player_id = #{playerId}
+            and order_type = #{orderType}
+            <if test="operateStatus != null">
+                and operate_status = #{operateStatus}
+            </if>
+        </where>
+        order by operate_time desc
+    </select>
+    <select id="chargingOrderList" resultType="com.game.brazil.take.dto.OrderHistoryOutDto">
+        select from game_oc_electricity_pile_player where
+        <where>
+            player_id = #{playerId}
+            <if test="operateStatus != null">
+                and operate_status = #{orderStatus}
+            </if>
+        </where>
+        order by creat_time desc
+    </select>
+</mapper>

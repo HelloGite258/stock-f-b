@@ -6,19 +6,36 @@ import java.math.BigDecimal;
 
 @Data
 public class OrderHistoryOutDto {
-    private Long id;
+    //提现时间
+    private String createTime;
 
-    private String create_time;
-
+    //提现金额
     private BigDecimal money;
 
-    private String add_order;
+    //提现订单号
+    private String addOrder;
 
+    //提现状态
     private Integer status;
 
-    private String take_order;
+    //三方单号
+    private String takeOrder;
 
-    private BigDecimal true_money;
+    //实际到账金额
+    private BigDecimal trueMoney;
 
+    //银行
+    private String bankName;
+
+    //账户名称
+    private String name;
+
+    //到账地址
     private String card;
+
+    private Boolean isImage;
+
+
+    //备注
+    private String remark;
 }

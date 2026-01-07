@@ -2,9 +2,12 @@ package com.game.brazil.take;
 
 import com.YLZ.game.constants.BaseConstants;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.game.brazil.take.dto.*;
 import com.game.brazil.channel.dto.QueryDwDetailInfoOutDto;
 import com.game.brazil.take.mapper.ElectricityMapper;
+import com.game.brazil.take.mapper.TakeOrderMapper;
 import com.game.brazil.wallet.BrazilPlayerWalletInfoService;
 import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
@@ -37,13 +40,16 @@ import java.util.concurrent.ThreadLocalRandom;
 public class TakeOrderServiceImpl implements TakeOrderService {
 
     @Resource
-    private BrazilTranscationLogInfoMapper brazilTranscationLogInfoMapper;
+    private TakeOrderMapper takeOrderMapper;
 
     @Resource
     private BrazilPlayerWalletInfoService playerWalletInfoService;
 
     @Resource
     private BrazilPlayerAttachBankInfoMapper brazilPlayerAttachBankInfoMapper;
+
+    @Resource
+    private BrazilTranscationLogInfoMapper brazilTranscationLogInfoMapper;
 
     @Resource
     private BrazilVirtualExchangeLogInfoMapper brazilVirtualExchangeLogInfoMapper;
@@ -58,79 +64,50 @@ public class TakeOrderServiceImpl implements TakeOrderService {
     private ElectricityPilePlayerMapper electricityPilePlayerMapper;
 
     @Override
-    public OrderOutDto orderHistory(TakeOrderInDto takeOrderInDto) {
-        OrderOutDto orderOutDto = new OrderOutDto();
-        TimeQueryUtil.TimeQuery timeQuery = TimeQueryUtil.timeQuery(takeOrderInDto.getTime());
-        List<BrazilTranscationLogInfo> list = brazilTranscationLogInfoMapper.selectList(new LambdaQueryWrapper<BrazilTranscationLogInfo>()
-                .eq(BrazilTranscationLogInfo::getPlayerId, ThreadLocalUserData.getUser().getPlayerId())
-                .eq(BrazilTranscationLogInfo::getOrderType, takeOrderInDto.getType())
-                .between(BrazilTranscationLogInfo::getOperateTime, timeQuery.getStartTime() + " 00:00:00", timeQuery.getEndTime() + " 23:59:59")
-                .orderByDesc(BrazilTranscationLogInfo::getId)
-        );
-        if (list != null && !list.isEmpty()) {
-            BigDecimal runningWaterMultiples = BigDecimal.ONE;
-            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-            list.forEach(brazilTranscationLogInfo -> {
-                OrderHistoryOutDto orderHistoryOutDto = new OrderHistoryOutDto();
-                if (brazilTranscationLogInfo.getOperateTime() != null) {
-                    orderHistoryOutDto.setCreate_time(dateFormat.format(brazilTranscationLogInfo.getOperateTime()));
-                }
-                BigDecimal operateAmount = brazilTranscationLogInfo.getOperateAmount().multiply(runningWaterMultiples);
-                orderHistoryOutDto.setAdd_order(brazilTranscationLogInfo.getTransactionId());
-                orderHistoryOutDto.setTake_order(brazilTranscationLogInfo.getThirdTransactionId());
-                orderHistoryOutDto.setMoney(operateAmount);
-                orderHistoryOutDto.setStatus(brazilTranscationLogInfo.getOperateStatus());
-                if (takeOrderInDto.getType().equals("1")) {
-                    if (brazilTranscationLogInfo.getOperateStatus() != null && brazilTranscationLogInfo.getOperateStatus().equals(1)) {
-                        orderOutDto.setTotal_add(orderOutDto.getTotal_add().add(operateAmount));
+    public IPage<OrderHistoryOutDto> orderHistory(TakeOrderInDto takeOrderInDto) {
+        IPage<OrderHistoryOutDto> page = new Page<>(takeOrderInDto.getPage(), 10);
+        IPage<OrderHistoryOutDto> list = takeOrderMapper.selectPage(page, ThreadLocalUserData.getUser().getPlayerId(), BaseConstants.DW_COMMON_WITHDRAW, takeOrderInDto.getStatus());
+        if (list.getRecords() != null && !list.getRecords().isEmpty()) {
+            list.getRecords().forEach(orderHistoryOutDto -> {
+                String targetSourceBankAccountNum = orderHistoryOutDto.getCard();
+                if (StringUtils.isNotEmpty(targetSourceBankAccountNum)) {
+                    String imagePattern = "^https?://.*\\.(?i)(jpg|jpeg|png|gif|bmp|webp)$";
+                    boolean isImage = targetSourceBankAccountNum.matches(imagePattern);
+                    if (isImage) {
+                        orderHistoryOutDto.setIsImage(true);
+                        orderHistoryOutDto.setCard(targetSourceBankAccountNum);
+                    } else {
+                        orderHistoryOutDto.setIsImage(false);
+                        orderHistoryOutDto.setCard(targetSourceBankAccountNum.substring(0, 4) + "****" + targetSourceBankAccountNum.substring(0, 4));
                     }
-                } else if (takeOrderInDto.getType().equals("2")) {
-                    orderHistoryOutDto.setCard(brazilTranscationLogInfo.getTargetSourceBankAccountNum().substring(0, 4) + "****");
-                    if (brazilTranscationLogInfo.getOperateStatus() != null && brazilTranscationLogInfo.getOperateStatus().equals(1)) {
-                        orderOutDto.setTake_total(orderOutDto.getTake_total().add(operateAmount));
-                    }
-                    orderHistoryOutDto.setTrue_money(brazilTranscationLogInfo.getOperateRealAmount().multiply(runningWaterMultiples));
                 }
-                orderOutDto.getList().add(orderHistoryOutDto);
             });
         }
-        return orderOutDto;
+        return page;
     }
 
     @Override
-    public OrderOutDto orderUsdtHistory(TakeOrderInDto takeOrderInDto) {
+    public OrderOutDto orderUSDTHistory(TakeOrderInDto takeOrderInDto) {
         OrderOutDto orderOutDto = new OrderOutDto();
-        TimeQueryUtil.TimeQuery timeQuery = TimeQueryUtil.timeQuery(takeOrderInDto.getTime());
         List<BrazilVirtualExchangeLogInfo> list = brazilVirtualExchangeLogInfoMapper.selectList(new LambdaQueryWrapper<BrazilVirtualExchangeLogInfo>()
                 .eq(BrazilVirtualExchangeLogInfo::getPlayerId, ThreadLocalUserData.getUser().getPlayerId())
-                .eq(BrazilVirtualExchangeLogInfo::getOrderType, takeOrderInDto.getType())
-                .between(BrazilVirtualExchangeLogInfo::getOperateTime, timeQuery.getStartTime() + " 00:00:00", timeQuery.getEndTime() + " 23:59:59")
-                .orderByDesc(BrazilVirtualExchangeLogInfo::getId)
-        );
+                .eq(BrazilVirtualExchangeLogInfo::getOrderType, BaseConstants.DW_COMMON_WITHDRAW)
+                .orderByDesc(BrazilVirtualExchangeLogInfo::getOperateTime));
         if (list != null && !list.isEmpty()) {
             BigDecimal runningWaterMultiples = BigDecimal.ONE;
             SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
             list.forEach(brazilTranscationLogInfo -> {
                 OrderHistoryOutDto orderHistoryOutDto = new OrderHistoryOutDto();
                 if (brazilTranscationLogInfo.getOperateTime() != null) {
-                    orderHistoryOutDto.setCreate_time(dateFormat.format(brazilTranscationLogInfo.getOperateTime()));
+                    orderHistoryOutDto.setCreateTime(dateFormat.format(brazilTranscationLogInfo.getOperateTime()));
                 }
                 BigDecimal operateAmount = brazilTranscationLogInfo.getOperateAmount().multiply(runningWaterMultiples);
-                orderHistoryOutDto.setAdd_order(brazilTranscationLogInfo.getTransactionId());
-                orderHistoryOutDto.setTake_order(brazilTranscationLogInfo.getThirdTransactionId());
+                orderHistoryOutDto.setAddOrder(brazilTranscationLogInfo.getTransactionId());
+                orderHistoryOutDto.setTakeOrder(brazilTranscationLogInfo.getThirdTransactionId());
                 orderHistoryOutDto.setMoney(operateAmount);
+                orderHistoryOutDto.setCard(brazilTranscationLogInfo.getTargetSourceAddress().substring(0, 4) + "****");
                 orderHistoryOutDto.setStatus(brazilTranscationLogInfo.getOperateStatus());
-                if (takeOrderInDto.getType().equals("1")) {
-                    if (brazilTranscationLogInfo.getOperateStatus() != null && brazilTranscationLogInfo.getOperateStatus().equals(1)) {
-                        orderOutDto.setTotal_add(orderOutDto.getTotal_add().add(operateAmount));
-                    }
-                } else if (takeOrderInDto.getType().equals("2")) {
-                    orderHistoryOutDto.setCard(brazilTranscationLogInfo.getTargetSourceAddress().substring(0, 6) + "****" + brazilTranscationLogInfo.getTargetSourceAddress().substring(brazilTranscationLogInfo.getTargetSourceAddress().length() - 6));
-                    if (brazilTranscationLogInfo.getOperateStatus() != null && brazilTranscationLogInfo.getOperateStatus().equals(1)) {
-                        orderOutDto.setTake_total(orderOutDto.getTake_total().add(operateAmount));
-                    }
-                    orderHistoryOutDto.setTrue_money(brazilTranscationLogInfo.getOperateRealAmount().multiply(runningWaterMultiples));
-                }
+                orderHistoryOutDto.setTrueMoney(brazilTranscationLogInfo.getOperateRealAmount().multiply(runningWaterMultiples));
                 orderOutDto.getList().add(orderHistoryOutDto);
             });
         }
@@ -245,6 +222,12 @@ public class TakeOrderServiceImpl implements TakeOrderService {
             timeQuery = TimeQueryUtil.timeQuery2(1);
         }
         return electricityMapper.chargingOrder(ThreadLocalUserData.getUser().getPlayerId(), timeQuery.getStartTime() + " 00:00:00", timeQuery.getEndTime() + " 23:59:59");
+    }
+
+    @Override
+    public Object chargingOrderList(ChargingOrderInfo chargingOrderInfo) {
+        IPage<ChargingOrderInfoOutDto> page = new Page<>(chargingOrderInfo.getPage(), 10);
+        return takeOrderMapper.chargingOrderList(page, chargingOrderInfo.getStatus(), ThreadLocalUserData.getUser().getPlayerId());
     }
 
     private QueryDwDetailInfoOutDto queryProcessingOrder() {

@@ -33,15 +33,14 @@ public class UserGameServiceImpl implements UserGameService {
         if (brazilTranscationLogInfo != null) {
             SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
             if (brazilTranscationLogInfo.getOperateTime() != null) {
-                orderHistoryOutDto.setCreate_time(dateFormat.format(brazilTranscationLogInfo.getOperateTime()));
+                orderHistoryOutDto.setCreateTime(dateFormat.format(brazilTranscationLogInfo.getOperateTime()));
             }
-            orderHistoryOutDto.setId(brazilTranscationLogInfo.getId());
-            orderHistoryOutDto.setAdd_order(brazilTranscationLogInfo.getTransactionId());
-            orderHistoryOutDto.setTake_order(brazilTranscationLogInfo.getThirdTransactionId());
+            orderHistoryOutDto.setAddOrder(brazilTranscationLogInfo.getTransactionId());
+            orderHistoryOutDto.setTakeOrder(brazilTranscationLogInfo.getThirdTransactionId());
             orderHistoryOutDto.setMoney(brazilTranscationLogInfo.getOperateAmount());
             orderHistoryOutDto.setStatus(brazilTranscationLogInfo.getOperateStatus());
             orderHistoryOutDto.setCard(brazilTranscationLogInfo.getTargetSourceBankAccountNum().substring(0, 4) + "****");
-            orderHistoryOutDto.setTrue_money(brazilTranscationLogInfo.getOperateRealAmount());
+            orderHistoryOutDto.setTrueMoney(brazilTranscationLogInfo.getOperateRealAmount());
         }
         return orderHistoryOutDto;
     }
