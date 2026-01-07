@@ -15,6 +15,7 @@ public class UserInfo {
     private String user_name;
     private Boolean take_password;
     private BigDecimal money;
+    private BigDecimal withdrawalMoney;
     private BigDecimal now_deposit;
     private Integer deposit_num;
     private Integer userType;

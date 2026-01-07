@@ -26,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
@@ -178,7 +179,7 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         opPlayerBalanceInDto.setOpAmount(takeWithdrawalOrderInDto.getTake_money().negate());
         opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_WITHDRAW);
         //提现金额取整操作
-        opPlayerBalanceInDto.setOpAmount(opPlayerBalanceInDto.getOpAmount().setScale(2, BigDecimal.ROUND_DOWN));
+        opPlayerBalanceInDto.setOpAmount(opPlayerBalanceInDto.getOpAmount().setScale(2, RoundingMode.DOWN));
         opPlayerBalanceInDto.setOperateSource("玩家提现");
         OpPlayerBalanceOutDto outDto = playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
         QueryDwDetailInfoOutDto bankWithdrawalOrder;
@@ -282,13 +283,16 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         return null;
     }
 
-    private QueryDwDetailInfoOutDto createBankWithdrawalOrder(TakeWithdrawalOrderInDto takeWithdrawalOrderInDto, BrazilPlayerInfo player, OpPlayerBalanceOutDto outDto, String txid) {
+    private QueryDwDetailInfoOutDto createBankWithdrawalOrder(TakeWithdrawalOrderInDto takeWithdrawalOrderInDto,
+                                                              BrazilPlayerInfo player,
+                                                              OpPlayerBalanceOutDto outDto,
+                                                              String txId) {
         Date reqDate = new Date();
         // 获取校验玩家的银行卡信息
         BrazilPlayerAttachBankInfo playerAttachBankInfo = brazilPlayerAttachBankInfoMapper.selectOne(
                 new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
                         .eq(BrazilPlayerAttachBankInfo::getPlayerId, player.getId())
-                        .eq(BrazilPlayerAttachBankInfo::getDefaultWithdrawal, true)
+                        .eq(BrazilPlayerAttachBankInfo::getId, takeWithdrawalOrderInDto.getBankId())
                         .last(" limit 1 "));
         if (playerAttachBankInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1041);
@@ -309,7 +313,7 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         log.setTargetSourceBank(playerAttachBankInfo.getBankName());
         log.setTargetSourceBankAccountName(playerAttachBankInfo.getRealName());
         log.setTargetSourceBankAccountNum(playerAttachBankInfo.getBankCode());
-        log.setTransactionId(txid);
+        log.setTransactionId(txId);
         log.setProcessGroupIdx(player.getPlayerGroup());
 
         BigDecimal totalIn = BigDecimal.ZERO;

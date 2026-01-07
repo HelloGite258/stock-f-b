@@ -22,13 +22,13 @@ public class UserLeverController {
     private UserLeverService playerLeverService;
 
 
-    @GetMapping("/takeCard/{type}")
+    @GetMapping("/takeCard/{type}/{bankType}")
     @ApiOperation(value = "获取银行卡列表", notes = "获取银行卡列表")
-    public ProResult<Object> getTakeCard(@PathVariable Integer type) {
-        return ProResult.success(playerLeverService.getTakeCard(type));
+    public ProResult<Object> getTakeCard(@PathVariable Integer type, @PathVariable String bankType) {
+        return ProResult.success(playerLeverService.getTakeCard(type, bankType));
     }
 
-    @GetMapping("/takeUSDTCard/{type}")
+    @GetMapping("/takeUSDTCard/{type}/{bankType}")
     @ApiOperation(value = "获取虚拟钱包列表", notes = "获取虚拟钱包列表")
     public ProResult<Object> takeUSDTCard(@PathVariable Integer type) {
         return ProResult.success(playerLeverService.getTakeUSDTCard(type));
@@ -39,6 +39,7 @@ public class UserLeverController {
     public ProResult<UserInfo> getGameUser() {
         return ProResult.success(playerLeverService.getGameUser());
     }
+
 
     @GetMapping("/lockWithdrawAmount")
     @ApiOperation(value = "玩家冻结中余额", notes = "玩家冻结中余额")
@@ -52,11 +53,6 @@ public class UserLeverController {
         return ProResult.success(playerLeverService.putTakeCard(takeCardInDto.getTake_password()));
     }
 
-    @GetMapping("/takeCard/{id}")
-    @ApiOperation(value = "默认取款银行卡", notes = "默认取款银行卡")
-    public ProResult<List<TakeCardDto>> deleteTakeCard(@PathVariable Long id) {
-        return ProResult.success(playerLeverService.deleteTakeCard(id));
-    }
 
     @GetMapping("/updateUsdtCard/{id}")
     @ApiOperation(value = "默认取款虚拟账户", notes = "默认取款虚拟账户")
@@ -68,6 +64,13 @@ public class UserLeverController {
     @ApiOperation(value = "获取虚拟支付协议类型", notes = "获取虚拟支付协议类型")
     public ProResult<?> cardProtocolType() {
         return ProResult.success(playerLeverService.cardProtocolType());
+    }
+
+
+    @GetMapping("/getWithdrawalType")
+    @ApiOperation(value = "获取提现类型", notes = "获取提现类型")
+    public ProResult<?> getWithdrawalType() {
+        return ProResult.success(playerLeverService.getWithdrawalType());
     }
 
 }

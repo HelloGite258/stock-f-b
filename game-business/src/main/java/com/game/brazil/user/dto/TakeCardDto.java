@@ -5,11 +5,10 @@ import lombok.Data;
 @Data
 public class TakeCardDto {
     private Long id;
-    private String card;
-    private String email;
-    private String name;
-    private String phone;
     private String type;
+    private String name;
+    private String accountNo;
     private Long user_id;
+    private Boolean isImage;
     private Boolean isDefault;
 }

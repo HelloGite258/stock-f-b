@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.game.brazil.user.info.mapper.WithdrawalTypeMapper">
+    <select id="selectWithdrawalType" resultType="com.game.brazil.user.dto.WithdrawalTypeOutDto">
+        select di.item_value as type,di.item_text as text
+        from sys_dict d left join sys_dict_item di on d.id=di.dict_id
+        where dict_code='channel_type'
+        order by sort_order asc
+    </select>
+</mapper>

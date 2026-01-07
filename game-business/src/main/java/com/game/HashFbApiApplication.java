@@ -34,6 +34,7 @@ import java.util.TimeZone;
                 "org.jeecg.modules.system.mapper.brazil.currency.mapper",
                 "org.jeecg.modules.system.brazil.referral.mapper",
                 "org.jeecg.modules.system.mapper.chargring",
+                "com.game.brazil.user.info.mapper",
                 "org.jeecg.modules.system.mapper.brazil",
                 "org.jeecg.modules.system.mapper.chargring",
         }

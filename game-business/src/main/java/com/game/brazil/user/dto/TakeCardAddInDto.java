@@ -7,16 +7,15 @@ import javax.validation.constraints.NotBlank;
 @Data
 public class TakeCardAddInDto {
     @NotBlank
-    private String card;
+    private String type;
 
-    private String email;
+    @NotBlank
+    private String typeName;
 
     @NotBlank
     private String name;
 
     @NotBlank
-    private String phone;
+    private String accountNo;
 
-    @NotBlank
-    private String type;
 }

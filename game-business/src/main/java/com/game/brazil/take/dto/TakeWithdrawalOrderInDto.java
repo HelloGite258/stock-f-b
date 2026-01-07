@@ -15,5 +15,11 @@ public class TakeWithdrawalOrderInDto {
     @NotBlank
     private String take_password;
 
-    private Integer take_type;//0普通提款 1 虚拟货币提款
+    //银行卡
+    @NotNull
+    private Long bankId;
+
+    //0普通提款 1 虚拟货币提款
+    @NotNull
+    private Integer take_type;
 }

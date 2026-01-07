@@ -20,6 +20,13 @@ server:
   port: 801
   servlet:
     context-path: /api
+  multipart:
+    enabled: true
+    max-file-size: 1MB      # 单个文件最大限制
+    max-request-size: 1MB  # 单次请求总大小限制（如果是多图上传）
 game:
   generalPayUrl: http://general-pay-service/pay
   generalPayUrl2: http://payment-service/pay
+upload:
+  path: D:/data/upload/images/
+  webapp: http://localhost:8888/images/

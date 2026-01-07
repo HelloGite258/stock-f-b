@@ -441,6 +441,18 @@ public enum ServiceErrorCode {
      * 模式不存在
      */
     ERROR4019("4019", "模式不存在!"),
+    /**
+     * 文件不可不可超过1m
+     */
+    ERROR4020("4020", "文件不可不可超过1m!"),
+    /**
+     * 请上传图片
+     */
+    ERROR4021("4021", "请上传图片!"),
+    /**
+     * 上传失败
+     */
+    ERROR4022("4022", "上传失败!"),
     ;
 
     public final String errorCode;

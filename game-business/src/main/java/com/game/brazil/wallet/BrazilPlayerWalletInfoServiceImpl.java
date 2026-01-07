@@ -21,7 +21,6 @@ import java.util.Date;
 public class BrazilPlayerWalletInfoServiceImpl extends ServiceImpl<BrazilPlayerWalletInfoMapper, BrazilPlayerWalletInfo> implements BrazilPlayerWalletInfoService {
 
 
-
     @Resource
     private BrazilCoinChangeLogMapper brazilCoinChangeLogMapper;
 
@@ -45,22 +44,22 @@ public class BrazilPlayerWalletInfoServiceImpl extends ServiceImpl<BrazilPlayerW
         if (playerWalletInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1065);
         }
-        BigDecimal beforeBalance = playerWalletInfo.getMoney();
+        BigDecimal beforeBalance = playerWalletInfo.getWithdrawalMoney();
         BigDecimal operateAmount = dto.getOpAmount();
-        BigDecimal afterBalance= beforeBalance.add(operateAmount);
+        BigDecimal afterBalance = beforeBalance.add(operateAmount);
         //如果操作后余额小于0 则余额不足
-        if(afterBalance.compareTo(BigDecimal.ZERO) < 0){
+        if (afterBalance.compareTo(BigDecimal.ZERO) < 0) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1002);
         }
         //更新玩家钱包余额
-        playerWalletInfo.setMoney(afterBalance);
+        playerWalletInfo.setWithdrawalMoney(afterBalance);
         this.updateById(playerWalletInfo);
         //创建金币日志
         BrazilCoinChangeLog logEntity = new BrazilCoinChangeLog();
         logEntity.setPlayerId(dto.getPlayerId());
         logEntity.setAgentId(dto.getAgentId());
         logEntity.setBalanceBefore(beforeBalance);
-        operateAmount=operateAmount.compareTo(BigDecimal.ZERO)==-1?operateAmount.negate():operateAmount;
+        operateAmount = operateAmount.compareTo(BigDecimal.ZERO) == -1 ? operateAmount.negate() : operateAmount;
         logEntity.setOperateAmount(operateAmount);
         logEntity.setBalanceAfter(afterBalance);
         logEntity.setOperateType(dto.getOperateType());
@@ -70,10 +69,10 @@ public class BrazilPlayerWalletInfoServiceImpl extends ServiceImpl<BrazilPlayerW
         logEntity.setOperateSource(dto.getOperateSource());
         logEntity.setGameTransactionPkId(dto.getTransactionId());
         logEntity.setOperateInformathion(dto.getRemark());
-
         brazilCoinChangeLogMapper.insert(logEntity);
+
         //返回类
-        OpPlayerBalanceOutDto outDto=new OpPlayerBalanceOutDto();
+        OpPlayerBalanceOutDto outDto = new OpPlayerBalanceOutDto();
         outDto.setPlayerId(playerWalletInfo.getPlayerId());
         outDto.setOpAmount(operateAmount);
         outDto.setBeforeBalance(beforeBalance);
