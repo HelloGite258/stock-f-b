@@ -225,6 +225,11 @@ public class TakeOrderServiceImpl implements TakeOrderService {
     }
 
     @Override
+    public Object chargingOrderTotal() {
+        return takeOrderMapper.chargingOrderTotal(ThreadLocalUserData.getUser().getPlayerId());
+    }
+
+    @Override
     public Object chargingOrderList(ChargingOrderInfo chargingOrderInfo) {
         IPage<ChargingOrderInfoOutDto> page = new Page<>(chargingOrderInfo.getPage(), 10);
         return takeOrderMapper.chargingOrderList(page, chargingOrderInfo.getStatus(), ThreadLocalUserData.getUser().getPlayerId());

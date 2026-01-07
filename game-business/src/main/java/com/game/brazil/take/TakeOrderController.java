@@ -49,9 +49,15 @@ public class TakeOrderController {
     }
 
     @PostMapping("/chargingOrderList")
-    @ApiOperation(value = "电桩订单记录", notes = "电桩订单记录")
+    @ApiOperation(value = "充电记录", notes = "充电记录")
     public ProResult<?> chargingOrderList(@RequestBody @Validated ChargingOrderInfo chargingOrderInfo) {
         return ProResult.success(takeOrderService.chargingOrderList(chargingOrderInfo));
+    }
+
+    @GetMapping("/chargingOrderTotal")
+    @ApiOperation(value = "总充电用量", notes = "总充电用量")
+    public ProResult<?> chargingOrderList() {
+        return ProResult.success(takeOrderService.chargingOrderTotal());
     }
 
 }

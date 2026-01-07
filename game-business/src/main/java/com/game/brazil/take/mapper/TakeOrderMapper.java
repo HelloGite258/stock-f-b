@@ -2,6 +2,7 @@ package com.game.brazil.take.mapper;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.game.brazil.take.dto.ChargingOrderInfoOutDto;
+import com.game.brazil.take.dto.ChargingOrderTotal;
 import com.game.brazil.take.dto.OrderHistoryOutDto;
 import org.apache.ibatis.annotations.Mapper;
 
@@ -11,7 +12,9 @@ public interface TakeOrderMapper {
                                          Integer orderType,
                                          Integer operateStatus);
 
-    IPage<OrderHistoryOutDto> chargingOrderList(IPage<ChargingOrderInfoOutDto> page,
+    IPage<ChargingOrderInfoOutDto> chargingOrderList(IPage<ChargingOrderInfoOutDto> page,
                                                 Integer orderStatus,
                                                 Long playerId);
+
+    ChargingOrderTotal chargingOrderTotal(Long playerId);
 }
