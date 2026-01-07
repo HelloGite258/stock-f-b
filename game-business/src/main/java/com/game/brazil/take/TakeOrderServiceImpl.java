@@ -176,6 +176,7 @@ public class TakeOrderServiceImpl implements TakeOrderService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void startCharging(ElectricityInDto electricityInDto) {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         ElectricityDto electricityDto = electricityMapper.selectById(electricityInDto.getId(), ThreadLocalUserData.getAgent().getSiteId(), ThreadLocalUserData.getUser().getAgentId());
