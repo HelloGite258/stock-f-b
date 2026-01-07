@@ -244,7 +244,7 @@ public class UserInfoServiceImpl implements UserInfoService {
     }
 
     @Override
-    public void postTakeUSDTCard(TakeUsdtCardAddInDto dto) {
+    public void postTakeUSDTCard(TakeUSDTCardAddInDto dto) {
         PlayerRedisEntity player = ThreadLocalUserData.getUser();
         BrazilPlayerInfo playerInfo = player.getPlayerInfo();
         if (playerInfo == null) {

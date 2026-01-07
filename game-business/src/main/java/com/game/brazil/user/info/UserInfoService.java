@@ -21,7 +21,7 @@ public interface UserInfoService {
 
     void postTakeCard(TakeCardAddInDto takeCardAddInDto);
 
-    void postTakeUSDTCard(TakeUsdtCardAddInDto dto);
+    void postTakeUSDTCard(TakeUSDTCardAddInDto dto);
 
     void getUserPersonData(UserPersonInDto userPersonInDto);
 
