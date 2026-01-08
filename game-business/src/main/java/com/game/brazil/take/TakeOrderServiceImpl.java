@@ -17,6 +17,7 @@ import com.game.utils.RedisUtil;
 import com.game.utils.StringUtils;
 import com.game.utils.TimeQueryUtil;
 import com.game.utils.login.dto.PlayerRedisEntity;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceOutDto;
@@ -35,8 +36,10 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
 
+@Slf4j
 @Service
 public class TakeOrderServiceImpl implements TakeOrderService {
 
@@ -239,7 +242,9 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         electricityPilePlayerMapper.insert(electricityPilePlayer);
         if (electricityInDto.getType().equals(2)) {
             redisUtil.set("ELECTRICITY_PILE_PLAYER:" + electricityPilePlayer.getAgentId() + ":" + electricityPilePlayer.getId(), electricityPilePlayer);
-            redisUtil.set("ELECTRICITY_PILE_PLAYER:" + ThreadLocalUserData.getAgent().getRootAgentId() + ":" + electricityPilePlayer.getId(), electricityPilePlayer);
+            if (ThreadLocalUserData.getAgent().getRootAgentId() != null && !Objects.equals(electricityPilePlayer.getAgentId(), ThreadLocalUserData.getAgent().getRootAgentId())) {
+                redisUtil.set("ELECTRICITY_PILE_PLAYER:" + ThreadLocalUserData.getAgent().getRootAgentId() + ":" + electricityPilePlayer.getId(), electricityPilePlayer);
+            }
         }
     }
 
