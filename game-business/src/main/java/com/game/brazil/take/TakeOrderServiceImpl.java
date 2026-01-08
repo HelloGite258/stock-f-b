@@ -13,6 +13,7 @@ import com.game.config.ThreadLocalUserData;
 import com.game.enums.ServiceErrorCode;
 import com.game.err.ServiceBaseException;
 import com.game.utils.MD5Util;
+import com.game.utils.RedisUtil;
 import com.game.utils.StringUtils;
 import com.game.utils.TimeQueryUtil;
 import com.game.utils.login.dto.PlayerRedisEntity;
@@ -62,6 +63,9 @@ public class TakeOrderServiceImpl implements TakeOrderService {
 
     @Resource
     private ElectricityPilePlayerMapper electricityPilePlayerMapper;
+
+    @Resource
+    private RedisUtil redisUtil;
 
 
     @Override
@@ -233,6 +237,10 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         electricityMapper.updateById(electricityDto.getId());
         //订单添加
         electricityPilePlayerMapper.insert(electricityPilePlayer);
+        if (electricityInDto.getType().equals(2)) {
+            redisUtil.set("ELECTRICITY_PILE_PLAYER:" + electricityPilePlayer.getAgentId() + ":" + electricityPilePlayer.getId(), electricityPilePlayer);
+            redisUtil.set("ELECTRICITY_PILE_PLAYER:" + ThreadLocalUserData.getAgent().getRootAgentId() + ":" + electricityPilePlayer.getId(), electricityPilePlayer);
+        }
     }
 
     @Override
