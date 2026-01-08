@@ -32,4 +32,4 @@ mybatis-plus:
     log-impl: org.apache.ibatis.logging.log4j2.Log4j2Impl
 upload:
   path: /upload/images/
-  webapp: /upload/images/webapp/
+  webapp: https://tekuaicharge.com/images/
