@@ -39,12 +39,12 @@ public class BrazilPlayerWalletInfoServiceImpl extends ServiceImpl<BrazilPlayerW
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public OpPlayerBalanceOutDto opPlayerWithdrawalMoney(OpPlayerBalanceInDto dto) {
+    public OpPlayerBalanceOutDto opPlayerBalance(OpPlayerBalanceInDto dto) {
         BrazilPlayerWalletInfo playerWalletInfo = this.getPlayerWalletInfoForUpdate(dto.getPlayerId());
         if (playerWalletInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1065);
         }
-        BigDecimal beforeBalance = playerWalletInfo.getWithdrawalMoney();
+        BigDecimal beforeBalance = playerWalletInfo.getMoney();
         BigDecimal operateAmount = dto.getOpAmount();
         BigDecimal afterBalance = beforeBalance.add(operateAmount);
         //如果操作后余额小于0 则余额不足
@@ -52,7 +52,7 @@ public class BrazilPlayerWalletInfoServiceImpl extends ServiceImpl<BrazilPlayerW
             throw new ServiceBaseException(ServiceErrorCode.ERROR1002);
         }
         //更新玩家钱包余额
-        playerWalletInfo.setWithdrawalMoney(afterBalance);
+        playerWalletInfo.setMoney(afterBalance);
         this.updateById(playerWalletInfo);
         //创建金币日志
         BrazilCoinChangeLog logEntity = new BrazilCoinChangeLog();
@@ -83,12 +83,12 @@ public class BrazilPlayerWalletInfoServiceImpl extends ServiceImpl<BrazilPlayerW
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public OpPlayerBalanceOutDto opPlayerBalance(OpPlayerBalanceInDto dto) {
+    public OpPlayerBalanceOutDto opPlayerWithdrawalMoney(OpPlayerBalanceInDto dto) {
         BrazilPlayerWalletInfo playerWalletInfo = this.getPlayerWalletInfoForUpdate(dto.getPlayerId());
         if (playerWalletInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1065);
         }
-        BigDecimal beforeBalance = playerWalletInfo.getMoney();
+        BigDecimal beforeBalance = playerWalletInfo.getWithdrawalMoney();
         BigDecimal operateAmount = dto.getOpAmount();
         BigDecimal afterBalance = beforeBalance.add(operateAmount);
         //如果操作后余额小于0 则余额不足

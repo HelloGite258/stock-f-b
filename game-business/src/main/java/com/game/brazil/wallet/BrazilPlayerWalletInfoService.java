@@ -7,13 +7,12 @@ import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceOutDto;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerWalletInfo;
 
 
-
 public interface BrazilPlayerWalletInfoService extends IService<BrazilPlayerWalletInfo> {
 
     BrazilPlayerWalletInfo getPlayerWalletInfoForUpdate(Long playerId);
 
-    OpPlayerBalanceOutDto opPlayerWithdrawalMoney(OpPlayerBalanceInDto dto);
-
     OpPlayerBalanceOutDto opPlayerBalance(OpPlayerBalanceInDto dto);
+
+    OpPlayerBalanceOutDto opPlayerWithdrawalMoney(OpPlayerBalanceInDto dto);
 
 }
