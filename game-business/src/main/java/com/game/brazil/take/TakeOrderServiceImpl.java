@@ -159,7 +159,7 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         //提现金额取整操作
         opPlayerBalanceInDto.setOpAmount(opPlayerBalanceInDto.getOpAmount().setScale(2, RoundingMode.DOWN));
         opPlayerBalanceInDto.setOperateSource("玩家提现");
-        OpPlayerBalanceOutDto outDto = playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
+        OpPlayerBalanceOutDto outDto = playerWalletInfoService.opPlayerWithdrawalMoney(opPlayerBalanceInDto);
         QueryDwDetailInfoOutDto bankWithdrawalOrder;
         if (takeWithdrawalOrderInDto.getTake_type() != null && takeWithdrawalOrderInDto.getTake_type() == 1) {
             bankWithdrawalOrder = createVirtualWithdrawalOrder(takeWithdrawalOrderInDto, playerInfo, outDto, txId);
@@ -224,7 +224,7 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         opPlayerBalanceInDto.setAgentId(player.getAgentId());
         opPlayerBalanceInDto.setOpAmount(electricityInDto.getPreAmount().negate());
         opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_PREPAID_DEDUCTION);
-        opPlayerBalanceInDto.setOperateSource(txId);
+        opPlayerBalanceInDto.setOperateSource("充电预存");
         opPlayerBalanceInDto.setTransactionId(txId);
         opPlayerBalanceInDto.setOperator(String.valueOf(player.getPlayerId()));
         //修改余额

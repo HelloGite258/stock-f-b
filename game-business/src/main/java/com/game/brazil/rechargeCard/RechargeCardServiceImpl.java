@@ -141,7 +141,7 @@ public class RechargeCardServiceImpl implements RechargeCardService{
                 opPlayerBalanceInDto.setOpAmount(totalRecharge);
                 opPlayerBalanceInDto.setOperateType(BaseConstants.WALLET_LOG_OPERATE_DEPOSIT);
                 opPlayerBalanceInDto.setOperateSource("卡密充值");
-                OpPlayerBalanceOutDto outDto = playerWalletInfoService.opPlayerWithdrawalMoney(opPlayerBalanceInDto);
+                OpPlayerBalanceOutDto outDto = playerWalletInfoService.opPlayerBalance(opPlayerBalanceInDto);
 
                 //生成充值订单
                 BrazilTranscationLogInfo log=new BrazilTranscationLogInfo();
