@@ -437,6 +437,12 @@ public class UserInfoServiceImpl implements UserInfoService {
         } else {
             playerInfoData.setAgentId(agentInfo.getDefaultAgentId() == null ? agentInfo.getId() : agentInfo.getDefaultAgentId());
         }
+        BigDecimal rate = brazilAgentInfoMapper.queryDefaultRate(playerInfoData.getAgentId());
+        if (rate != null) {
+            playerInfoData.setRate(rate);
+        } else {
+            playerInfoData.setRate(BigDecimal.ZERO);
+        }
         brazilPlayerInfoMapper.insert(playerInfoData);
         // 生成玩家钱包数据
         BrazilPlayerWalletInfo data = new BrazilPlayerWalletInfo();
