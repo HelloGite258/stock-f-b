@@ -141,7 +141,7 @@ public class UserInfoServiceImpl implements UserInfoService {
         loginLog.setLoginIp(ThreadLocalUserData.getUserIp());
         loginLog.setPlayerAccount(playerAccount);
         loginLog.setAgentId(playerInfo.getAgentId());
-        //生成玩家token
+        //生成玩家 token
         String token = UserLoginUtils.attachPlayerInfo(playerInfo, redisUtil, brazilPlayerInfoMapper);
         //返回对象
         UserLoginOutDto outDto = new UserLoginOutDto();
@@ -183,7 +183,7 @@ public class UserInfoServiceImpl implements UserInfoService {
         loginLog.setLoginIp(ThreadLocalUserData.getUserIp());
         loginLog.setPlayerAccount(playerInfo.getCustId());
         loginLog.setAgentId(playerInfo.getAgentId());
-        //生成玩家token
+        //生成玩家 token
         String authToken = UserLoginUtils.attachPlayerInfo(playerInfo, redisUtil, brazilPlayerInfoMapper);
         //返回对象
         UserLoginOutDto outDto = new UserLoginOutDto();

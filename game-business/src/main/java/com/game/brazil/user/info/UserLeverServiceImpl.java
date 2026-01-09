@@ -149,7 +149,7 @@ public class UserLeverServiceImpl implements UserLeverService {
         List<BrazilPlayerAttachBankInfo> brazilPlayerAttachBankInfos = brazilPlayerAttachBankInfoMapper.selectList(new LambdaQueryWrapper<BrazilPlayerAttachBankInfo>()
                 .eq(BrazilPlayerAttachBankInfo::getPlayerId, ThreadLocalUserData.getUser().getPlayerId())
                 .eq(BrazilPlayerAttachBankInfo::getChannelType, bankType)
-                .orderByDesc(BrazilPlayerAttachBankInfo::getDefaultWithdrawal));
+                .orderByDesc(BrazilPlayerAttachBankInfo::getCreateTime));
         List<TakeCardDto> takeCardDtoList = new ArrayList<>();
         brazilPlayerAttachBankInfos.forEach(brazilPlayerAttachBankInfo -> {
             TakeCardDto takeCardDto = getTakeCard(brazilPlayerAttachBankInfo);
