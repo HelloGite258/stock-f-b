@@ -453,6 +453,10 @@ public enum ServiceErrorCode {
      * 上传失败
      */
     ERROR4022("4022", "上传失败!"),
+    /**
+     * 开户地址不可为空
+     */
+    ERROR4023("4023", "开户地址不可为空!"),
     ;
 
     public final String errorCode;

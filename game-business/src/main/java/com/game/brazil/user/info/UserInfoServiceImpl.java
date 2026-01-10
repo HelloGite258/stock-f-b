@@ -232,6 +232,9 @@ public class UserInfoServiceImpl implements UserInfoService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1017);
         }
 
+        if (takeCardAddInDto.getType().equals("bank") && StringUtils.isEmpty(takeCardAddInDto.getAddress())) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR4023);
+        }
         BrazilPlayerAttachBankInfo bankInfo = new BrazilPlayerAttachBankInfo();
         bankInfo.setAgentId(ThreadLocalUserData.getUser().getAgentId());
         bankInfo.setPlayerId(ThreadLocalUserData.getUser().getPlayerId());
