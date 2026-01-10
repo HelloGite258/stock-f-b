@@ -331,7 +331,11 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         log.setChannelType(playerAttachBankInfo.getChannelType());
         log.setOperateStatus(BaseConstants.COMMON_ORDER_STATUS_WAIT);
         // 玩家银行信息
-        log.setTargetSourceBank(playerAttachBankInfo.getBankName());
+        if (playerAttachBankInfo.getChannelType().equals("bank")) {
+            log.setTargetSourceBank(playerAttachBankInfo.getBankAddress());
+        } else {
+            log.setTargetSourceBank(playerAttachBankInfo.getBankName());
+        }
         log.setTargetSourceBankAccountName(playerAttachBankInfo.getRealName());
         log.setTargetSourceBankAccountNum(playerAttachBankInfo.getBankCode());
         log.setTransactionId(txId);

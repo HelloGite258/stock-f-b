@@ -240,6 +240,7 @@ public class UserInfoServiceImpl implements UserInfoService {
         bankInfo.setBankCode(accountNo);
         bankInfo.setRealName(takeCardAddInDto.getName());
         bankInfo.setDefaultWithdrawal(true);
+        bankInfo.setBankAddress(takeCardAddInDto.getAddress());
         brazilPlayerAttachBankInfoMapper.insert(bankInfo);
     }
 

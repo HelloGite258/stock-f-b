@@ -18,4 +18,7 @@ public class TakeCardAddInDto {
     @NotBlank
     private String accountNo;
 
+    //开户行地址
+    private String address;
+
 }
