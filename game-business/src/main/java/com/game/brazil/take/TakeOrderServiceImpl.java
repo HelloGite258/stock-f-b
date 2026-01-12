@@ -216,7 +216,7 @@ public class TakeOrderServiceImpl implements TakeOrderService {
             Date date = new Date();
             electricityPilePlayer.setOperateStatus(BaseConstants.COMMON_ORDER_STATUS_SUCCESS);
             electricityPilePlayer.setStartTime(getOffsetTimeRandom(date, 3, 5));
-            electricityPilePlayer.setEndTime(getOffsetTimeRandom(date, 30, 120));
+//            electricityPilePlayer.setEndTime(getOffsetTimeRandom(date, 30, 120));
             electricityPilePlayer.setElectricityType(electricityInDto.getType());
             electricityPilePlayer.setOperatorAccount("SYSTEM");
             electricityPilePlayer.setOperatorTime(date);
