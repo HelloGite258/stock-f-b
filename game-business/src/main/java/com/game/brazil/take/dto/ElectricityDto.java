@@ -13,4 +13,6 @@ public class ElectricityDto {
     private Integer status;
 
     private BigDecimal amount;
+
+    private Boolean isFreeze;
 }

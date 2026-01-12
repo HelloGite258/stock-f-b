@@ -457,6 +457,10 @@ public enum ServiceErrorCode {
      * 开户地址不可为空
      */
     ERROR4023("4023", "开户地址不可为空!"),
+    /**
+     * 冻结状态不可使用
+     */
+    ERROR4024("4024", "冻结状态不可使用!"),
     ;
 
     public final String errorCode;

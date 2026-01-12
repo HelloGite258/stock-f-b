@@ -195,6 +195,10 @@ public class TakeOrderServiceImpl implements TakeOrderService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR4018);
         }
 
+        if (electricityDto.getIsFreeze() != null && electricityDto.getIsFreeze()) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR4024);
+        }
+
         if (electricityInDto.getPreAmount().compareTo(BigDecimal.ZERO) < 1 || electricityInDto.getAmount().compareTo(BigDecimal.ZERO) < 1) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1001);
         }
