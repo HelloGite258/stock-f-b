@@ -216,13 +216,14 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         electricityPilePlayer.setPreAmount(electricityInDto.getPreAmount());
         electricityPilePlayer.setRemainingAmount(electricityInDto.getPreAmount());
         electricityPilePlayer.setCreateTime(new Date());
+        electricityPilePlayer.setSiteId(ThreadLocalUserData.getAgent().getSiteId());
         if (electricityInDto.getType().equals(1)) {
             Date date = new Date();
             electricityPilePlayer.setOperateStatus(BaseConstants.COMMON_ORDER_STATUS_SUCCESS);
             electricityPilePlayer.setStartTime(getOffsetTimeRandom(date, 3, 5));
 //            electricityPilePlayer.setEndTime(getOffsetTimeRandom(date, 30, 120));
             electricityPilePlayer.setElectricityType(electricityInDto.getType());
-            electricityPilePlayer.setOperatorAccount("SYSTEM");
+            electricityPilePlayer.setOperatorAccount(player.getCustId());
             electricityPilePlayer.setOperatorTime(date);
         } else if (electricityInDto.getType().equals(2)) {
             electricityPilePlayer.setOperateStatus(BaseConstants.COMMON_ORDER_STATUS_WAIT);
