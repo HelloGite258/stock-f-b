@@ -21,6 +21,9 @@ public class ChargingOrderInfoOutDto {
     //使用状态 0.待充电 1.正在使用 2.无效 3.结束
     private Integer operateStatus;
 
+    //冻结状态
+    private Boolean isFreeze;
+
     //充电开始时间
     private String startTime;
 

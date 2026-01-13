@@ -30,6 +30,7 @@
         electricity_per_amount,
         create_time,
         operate_status,
+        is_freeze,
         start_time,
         end_time
         from game_oc_electricity_pile_player
@@ -43,8 +44,10 @@
     </select>
     <select id="chargingOrderTotal" resultType="com.game.brazil.take.dto.ChargingOrderTotal"
             parameterType="java.lang.Long">
-        select sum(electricity_per_minute) as battery,
-               sum(electricity_per_amount) as amount
+        select sum(electricity_per_minute)                          as battery,
+               sum(electricity_per_amount)                          as amount,
+               sum(if(issued = false, electricity_per_amount, 0))   as pendingAmount,
+               sum(if(is_freeze = true, electricity_per_amount, 0)) as frozenAmount
         from game_oc_electricity_pile_player
         where player_id = #{playerId}
     </select>
