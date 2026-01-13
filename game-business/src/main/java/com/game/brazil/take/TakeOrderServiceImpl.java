@@ -22,9 +22,11 @@ import org.apache.commons.lang3.ObjectUtils;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceOutDto;
 import org.jeecg.modules.system.entity.brazil.*;
+import org.jeecg.modules.system.entity.chargring.ChargringWebConfig;
 import org.jeecg.modules.system.entity.chargring.ElectricityPilePlayer;
 import org.jeecg.modules.system.mapper.brazil.*;
 import org.jeecg.modules.system.mapper.brazil.area.entity.AgentInfo;
+import org.jeecg.modules.system.mapper.chargring.ChargringWebConfigMapper;
 import org.jeecg.modules.system.mapper.chargring.ElectricityPilePlayerMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -69,6 +71,9 @@ public class TakeOrderServiceImpl implements TakeOrderService {
 
     @Resource
     private RedisUtil redisUtil;
+
+    @Resource
+    private ChargringWebConfigMapper chargringWebConfigMapper;
 
 
     @Override
@@ -150,7 +155,24 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         if (takeWithdrawalOrderInDto.getTake_money().compareTo(BigDecimal.ZERO) < 1) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1049);
         }
+        //提现最低金额和手续费配置
+        String key = "CHARGRING_WEB_CONFIG_" + player.getAgentId();
+        ChargringWebConfig chargringWebConfig;
+        if (redisUtil.hasKey(key)) {
+            chargringWebConfig = (ChargringWebConfig) redisUtil.get(key);
+        } else {
+            chargringWebConfig = chargringWebConfigMapper.selectById(player.getAgentId());
+            if (chargringWebConfig != null) {
+                redisUtil.set(key, chargringWebConfig);
+            }
+        }
 
+        if (chargringWebConfig != null
+                && chargringWebConfig.getMinAmount() != null
+                && chargringWebConfig.getMinAmount().compareTo(BigDecimal.ZERO) > 0
+                && takeWithdrawalOrderInDto.getTake_money().compareTo(chargringWebConfig.getMinAmount()) < 0) {
+            throw new ServiceBaseException(ServiceErrorCode.ERROR1028);
+        }
         // 设置订单id
         String txId = MD5Util.MD5Encode(player.getPlayerId() + ":" + new Date().getTime(), "utf8");
         if (txId.length() >= 30) {
@@ -171,7 +193,7 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         if (takeWithdrawalOrderInDto.getTake_type() != null && takeWithdrawalOrderInDto.getTake_type() == 1) {
             bankWithdrawalOrder = createVirtualWithdrawalOrder(takeWithdrawalOrderInDto, playerInfo, outDto, txId);
         } else {
-            bankWithdrawalOrder = createBankWithdrawalOrder(takeWithdrawalOrderInDto, playerInfo, outDto, txId);
+            bankWithdrawalOrder = createBankWithdrawalOrder(takeWithdrawalOrderInDto, playerInfo, outDto, txId, chargringWebConfig);
         }
         //订单推送
         bankWithdrawalOrder.setAgentId(player.getAgentId());
@@ -198,6 +220,9 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         if (electricityDto.getIsFreeze() != null && electricityDto.getIsFreeze()) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR4024);
         }
+
+        electricityInDto.setAmount(electricityInDto.getPreAmount().setScale(2, RoundingMode.DOWN));
+        electricityInDto.setPreAmount(electricityInDto.getPreAmount().setScale(2, RoundingMode.DOWN));
 
         if (electricityInDto.getPreAmount().compareTo(BigDecimal.ZERO) < 1 || electricityInDto.getAmount().compareTo(BigDecimal.ZERO) < 1) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1001);
@@ -312,7 +337,8 @@ public class TakeOrderServiceImpl implements TakeOrderService {
     private QueryDwDetailInfoOutDto createBankWithdrawalOrder(TakeWithdrawalOrderInDto takeWithdrawalOrderInDto,
                                                               BrazilPlayerInfo player,
                                                               OpPlayerBalanceOutDto outDto,
-                                                              String txId) {
+                                                              String txId,
+                                                              ChargringWebConfig chargringWebConfig) {
         Date reqDate = new Date();
         // 获取校验玩家的银行卡信息
         BrazilPlayerAttachBankInfo playerAttachBankInfo = brazilPlayerAttachBankInfoMapper.selectOne(
@@ -322,6 +348,16 @@ public class TakeOrderServiceImpl implements TakeOrderService {
                         .last(" limit 1 "));
         if (playerAttachBankInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1041);
+        }
+
+        BigDecimal operateAmount = takeWithdrawalOrderInDto.getTake_money();
+        BigDecimal exchangeFee = BigDecimal.ZERO;
+        BigDecimal exchangeDeductionFee = BigDecimal.ZERO;
+        BigDecimal operateRealAmount = takeWithdrawalOrderInDto.getTake_money();
+        if (chargringWebConfig != null && chargringWebConfig.getWithdrawRate() != null && chargringWebConfig.getWithdrawRate().compareTo(BigDecimal.ZERO) > 0) {
+            exchangeFee = chargringWebConfig.getWithdrawRate();
+            exchangeDeductionFee = operateAmount.multiply(exchangeFee).setScale(2, RoundingMode.UP);
+            operateRealAmount = operateAmount.subtract(exchangeDeductionFee);
         }
         // 生成订单信息
         BrazilTranscationLogInfo log = new BrazilTranscationLogInfo();
@@ -355,12 +391,15 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         if (player.getTotalout() != null) {
             totalOut = totalOut.add(player.getTotalout());
         }
-
         log.setRiskOrder(totalOut.compareTo(totalIn.multiply(new BigDecimal(3))) > -1);
-        // 实际金额 - 提现手续费
-        log.setOperateRealAmount(takeWithdrawalOrderInDto.getTake_money());
-        // 实际金额 - 提现手续费
-        log.setOperateAmount(takeWithdrawalOrderInDto.getTake_money());
+        //提现费率
+        log.setExchangeFee(exchangeFee);
+        //提现手续费
+        log.setExchangeDeductionFee(exchangeDeductionFee);
+        // 申请金额
+        log.setOperateAmount(operateAmount);
+        // 实际应该打款金额
+        log.setOperateRealAmount(operateRealAmount);
         log.setPlayerIp(ThreadLocalUserData.getUserIp());
         brazilTranscationLogInfoMapper.insert(log);
         return new QueryDwDetailInfoOutDto(log);

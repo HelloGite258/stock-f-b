@@ -13,7 +13,7 @@ public class ElectricityInDto {
     @NotNull
     private Integer type;
 
-    //预存金额
+    //预计消耗金额
     @NotNull
     private BigDecimal amount;
 

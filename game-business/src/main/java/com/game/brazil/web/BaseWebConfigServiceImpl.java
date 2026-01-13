@@ -1,15 +1,19 @@
 package com.game.brazil.web;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.game.brazil.user.dto.*;
 import com.game.config.ThreadLocalUserData;
+import com.game.enums.ServiceErrorCode;
+import com.game.err.ServiceBaseException;
+import com.game.utils.RedisUtil;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import lombok.extern.slf4j.Slf4j;
+import org.jeecg.modules.system.entity.chargring.ChargringWebConfig;
 import org.jeecg.modules.system.mapper.brazil.area.entity.CustomerServiceConfiguration;
-import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilCustomerServiceConfigurationMapper;
+import org.jeecg.modules.system.mapper.chargring.ChargringWebConfigMapper;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
 import java.util.*;
 
 @Service
@@ -17,48 +21,31 @@ import java.util.*;
 public class BaseWebConfigServiceImpl implements BaseWebConfigService {
 
     @Resource
-    private BrazilCustomerServiceConfigurationMapper brazilCustomerServiceConfigurationMapper;
+    private RedisUtil redisUtil;
+
+    @Resource
+    private ChargringWebConfigMapper chargringWebConfigMapper;
 
     @Override
-    public Map<String, CustomerServiceConfiguration> queryCsList() {
-        //先查主站的-主站存在 用主站的
-        Long defaultAgentId = ThreadLocalUserData.getAgent().getDefaultAgentId();
-        Long siteId = ThreadLocalUserData.getAgent().getSiteId();
-        Map<String, CustomerServiceConfiguration> defaultMap = new HashMap<>();
-        List<CustomerServiceConfiguration> defalutList = brazilCustomerServiceConfigurationMapper.selectList(
-                new LambdaQueryWrapper<CustomerServiceConfiguration>()
-                        .eq(CustomerServiceConfiguration::getAgentId, defaultAgentId)
-                        .eq(CustomerServiceConfiguration::getSiteId, siteId));
-        for (CustomerServiceConfiguration customerServiceConfiguration : defalutList) {
-            defaultMap.put(customerServiceConfiguration.getCustomerType(), customerServiceConfiguration);
-        }
+    public ChargringWebConfigOutDto queryCsList() {
+        PlayerRedisEntity player = ThreadLocalUserData.getUser();
+        ChargringWebConfig chargringWebConfig;
 
-        Long agentId = ThreadLocalUserData.getHAgentId() != null ? ThreadLocalUserData.getHAgentId() : ThreadLocalUserData.getAgent().getDefaultAgentId();
-        try {
-            PlayerRedisEntity playerRedisEntity = ThreadLocalUserData.getUser();
-            agentId = playerRedisEntity.getPlayerInfo().getAgentId();
-        } catch (Exception e) {
-            //未登录获取不到
+        String key = "CHARGRING_WEB_CONFIG_" + player.getAgentId();
+        if (redisUtil.hasKey(key)) {
+            chargringWebConfig = (ChargringWebConfig) redisUtil.get(key);
+        } else {
+            chargringWebConfig = chargringWebConfigMapper.selectById(player.getAgentId());
+            if (chargringWebConfig != null) {
+                redisUtil.set(key, chargringWebConfig);
+            }
         }
-        LambdaQueryWrapper<CustomerServiceConfiguration> lambdaQueryWrapper = new LambdaQueryWrapper();
-        lambdaQueryWrapper.eq(CustomerServiceConfiguration::getAgentId, agentId);
-        lambdaQueryWrapper.eq(CustomerServiceConfiguration::getSiteId, siteId);
-        lambdaQueryWrapper.orderByDesc(CustomerServiceConfiguration::getId);
-        //客服链接获取
-        List<CustomerServiceConfiguration> configurationList = brazilCustomerServiceConfigurationMapper.selectList(
-                lambdaQueryWrapper
-        );
-        Map<String, CustomerServiceConfiguration> dataMap = new HashMap<>();
-        for (CustomerServiceConfiguration customerServiceConfiguration : configurationList) {
-            dataMap.put(customerServiceConfiguration.getCustomerType(), customerServiceConfiguration);
+        ChargringWebConfigOutDto chargringWebConfigOutDto = new ChargringWebConfigOutDto();
+        if (chargringWebConfig != null) {
+            chargringWebConfigOutDto.setWithdrawRate(chargringWebConfig.getWithdrawRate());
+            chargringWebConfigOutDto.setMinAmount(chargringWebConfig.getMinAmount());
+            chargringWebConfigOutDto.setCustomer(chargringWebConfig.getCustomer());
         }
-        Map<String, CustomerServiceConfiguration> returnMap = new HashMap<>();
-        List<String> keys = new ArrayList<>(Arrays.asList("Telegram", "Instagram", "WhatsApp", "Facebook", "LiveChat"));
-        for (String key : keys) {
-            CustomerServiceConfiguration data = defaultMap.containsKey(key) ? defaultMap.get(key) : dataMap.get(key);
-            returnMap.put(key, data);
-        }
-
-        return returnMap;
+        return chargringWebConfigOutDto;
     }
 }
