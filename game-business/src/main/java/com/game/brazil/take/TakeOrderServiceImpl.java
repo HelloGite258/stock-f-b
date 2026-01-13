@@ -151,6 +151,9 @@ public class TakeOrderServiceImpl implements TakeOrderService {
         if (processingOrder != null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1116);
         }
+
+        // 金额格式化处理
+        takeWithdrawalOrderInDto.setTake_money(takeWithdrawalOrderInDto.getTake_money().setScale(2, RoundingMode.DOWN));
         // 提现金额校验
         if (takeWithdrawalOrderInDto.getTake_money().compareTo(BigDecimal.ZERO) < 1) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1049);
