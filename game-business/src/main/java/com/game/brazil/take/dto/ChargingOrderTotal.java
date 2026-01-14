@@ -10,6 +10,10 @@ public class ChargingOrderTotal {
     private BigDecimal battery;
     //累计金额
     private BigDecimal amount;
+    //执行金额
+    private BigDecimal executionAmount;
+    //已执行金额
+    private BigDecimal amountExecuted;
     //待下发
     private BigDecimal pendingAmount;
     //冻结金额

@@ -15,6 +15,12 @@ public class ChargingOrderInfoOutDto {
     //支付金额
     private BigDecimal electricityPerAmount;
 
+    //剩余金额
+    private BigDecimal remainingAmount;
+
+    //预存金额
+    private BigDecimal preAmount;
+
     //申请时间
     private String createTime;
 
