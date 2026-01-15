@@ -13,8 +13,10 @@ public interface TakeOrderMapper {
                                          Integer operateStatus);
 
     IPage<ChargingOrderInfoOutDto> chargingOrderList(IPage<ChargingOrderInfoOutDto> page,
-                                                Integer orderStatus,
-                                                Long playerId);
+                                                     Integer orderStatus,
+                                                     Long playerId,
+                                                     String startTime,
+                                                     String endTime);
 
-    ChargingOrderTotal chargingOrderTotal(Long playerId);
+    ChargingOrderTotal chargingOrderTotal(Long playerId, Integer orderStatus, String startTime, String endTime);
 }

@@ -291,14 +291,43 @@ public class TakeOrderServiceImpl implements TakeOrderService {
     }
 
     @Override
-    public Object chargingOrderTotal() {
-        return takeOrderMapper.chargingOrderTotal(ThreadLocalUserData.getUser().getPlayerId());
+    public Object chargingOrderTotal(ChargingOrderInfo chargingOrderInfo) {
+        try {
+            if (StringUtils.isNotEmpty(chargingOrderInfo.getStartTime()) && StringUtils.isNotEmpty(chargingOrderInfo.getEndTime())) {
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+                String start = sdf.format(sdf.parse(chargingOrderInfo.getStartTime()));
+                String end = sdf.format(sdf.parse(chargingOrderInfo.getEndTime()));
+                chargingOrderInfo.setStartTime(start);
+                chargingOrderInfo.setEndTime(end);
+            }
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        return takeOrderMapper.chargingOrderTotal(ThreadLocalUserData.getUser().getPlayerId(),
+                chargingOrderInfo.getStatus(),
+                chargingOrderInfo.getStartTime(),
+                chargingOrderInfo.getEndTime());
     }
 
     @Override
     public Object chargingOrderList(ChargingOrderInfo chargingOrderInfo) {
         IPage<ChargingOrderInfoOutDto> page = new Page<>(chargingOrderInfo.getPage(), 10);
-        return takeOrderMapper.chargingOrderList(page, chargingOrderInfo.getStatus(), ThreadLocalUserData.getUser().getPlayerId());
+        try {
+            if (StringUtils.isNotEmpty(chargingOrderInfo.getStartTime()) && StringUtils.isNotEmpty(chargingOrderInfo.getEndTime())) {
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+                String start = sdf.format(sdf.parse(chargingOrderInfo.getStartTime()));
+                String end = sdf.format(sdf.parse(chargingOrderInfo.getEndTime()));
+                chargingOrderInfo.setStartTime(start);
+                chargingOrderInfo.setEndTime(end);
+            }
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        return takeOrderMapper.chargingOrderList(page,
+                chargingOrderInfo.getStatus(),
+                ThreadLocalUserData.getUser().getPlayerId(),
+                chargingOrderInfo.getStartTime(),
+                chargingOrderInfo.getEndTime());
     }
 
     private QueryDwDetailInfoOutDto queryProcessingOrder() {

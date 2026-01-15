@@ -11,4 +11,8 @@ public class ChargingOrderInfo {
     private Integer page;
     //订单状态
     private Integer status;
+
+    private String startTime;
+
+    private String endTime;
 }

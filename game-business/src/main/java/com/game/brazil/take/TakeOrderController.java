@@ -7,7 +7,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import java.util.List;
 
 @RestController
 @RequestMapping("/user")
@@ -54,10 +53,10 @@ public class TakeOrderController {
         return ProResult.success(takeOrderService.chargingOrderList(chargingOrderInfo));
     }
 
-    @GetMapping("/chargingOrderTotal")
+    @PostMapping("/chargingOrderTotal")
     @ApiOperation(value = "总充电用量", notes = "总充电用量")
-    public ProResult<?> chargingOrderList() {
-        return ProResult.success(takeOrderService.chargingOrderTotal());
+    public ProResult<?> chargingOrderTotal(@RequestBody @Validated ChargingOrderInfo chargingOrderInfo) {
+        return ProResult.success(takeOrderService.chargingOrderTotal(chargingOrderInfo));
     }
 
 }

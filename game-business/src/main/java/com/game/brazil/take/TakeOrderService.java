@@ -19,7 +19,7 @@ public interface TakeOrderService {
 
     Object chargingOrder(ChargingOrderInDto chargingOrderInDto);
 
-    Object chargingOrderTotal();
+    Object chargingOrderTotal(ChargingOrderInfo chargingOrderInfo);
 
     Object chargingOrderList(ChargingOrderInfo chargingOrderInfo);
 }
