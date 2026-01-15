@@ -55,7 +55,7 @@ public class TakeOrderController {
 
     @PostMapping("/chargingOrderTotal")
     @ApiOperation(value = "总充电用量", notes = "总充电用量")
-    public ProResult<?> chargingOrderTotal(@RequestBody @Validated ChargingOrderInfo chargingOrderInfo) {
+    public ProResult<?> chargingOrderTotal(@RequestBody ChargingOrderInfo chargingOrderInfo) {
         return ProResult.success(takeOrderService.chargingOrderTotal(chargingOrderInfo));
     }
 
