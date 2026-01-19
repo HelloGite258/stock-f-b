@@ -7,13 +7,14 @@ import com.game.config.ThreadLocalUserData;
 import com.game.utils.StringUtils;
 import com.game.utils.login.dto.PlayerRedisEntity;
 import lombok.extern.slf4j.Slf4j;
+import org.jeecg.modules.system.entity.sys.SysAnnouncementSend;
 import org.jeecg.modules.system.mapper.brazil.area.constants.BrazilConstants;
-import org.jeecg.modules.system.mapper.brazil.area.entity.SysAnnouncementSend;
 import org.jeecg.modules.system.mapper.brazil.area.mapper.BrazilAnnouncementSendMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -25,6 +26,7 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
 
     @Resource
     private MessageMapper messageMapper;
+
 
     @Resource
     private BrazilAnnouncementSendMapper brazilAnnouncementSendMapper;
@@ -45,44 +47,33 @@ public class AnnouncementSendServiceImpl implements AnnouncementSendService {
     public void editById(String id) {
         if (StringUtils.isNotEmpty(id)) {
             PlayerRedisEntity playerRedisEntity = ThreadLocalUserData.getUser();
-            Boolean readFlagReturn = this.sysAnnouncementSendDetermine(id, String.valueOf(playerRedisEntity.getPlayerId()));
-            if (readFlagReturn) {
-                SysAnnouncementSend sysAnnouncementSend = new SysAnnouncementSend();
-                sysAnnouncementSend.setUserId(String.valueOf(playerRedisEntity.getPlayerId()));
-                sysAnnouncementSend.setAnntId(id);
+            SysAnnouncementSend sysAnnouncementSend = brazilAnnouncementSendMapper.selectOne(new LambdaQueryWrapper<SysAnnouncementSend>()
+                    .eq(SysAnnouncementSend::getPlayerId, playerRedisEntity.getPlayerId())
+                    .eq(SysAnnouncementSend::getAntId, id));
+            if (sysAnnouncementSend != null) {
+                if (!BrazilConstants.READ_FLAG_READ.equals(sysAnnouncementSend.getReadFlag())) {
+                    sysAnnouncementSend.setReadFlag(BrazilConstants.READ_FLAG_READ);
+                    sysAnnouncementSend.setReadTime(new Date());
+                    brazilAnnouncementSendMapper.updateById(sysAnnouncementSend);
+                }
+            } else {
+                sysAnnouncementSend = new SysAnnouncementSend();
+                sysAnnouncementSend.setAntId(id);
+                sysAnnouncementSend.setPlayerId(playerRedisEntity.getPlayerId());
                 sysAnnouncementSend.setReadFlag(BrazilConstants.READ_FLAG_READ);
-                brazilAnnouncementSendMapper.editById(sysAnnouncementSend);
+                sysAnnouncementSend.setReadTime(new Date());
+                brazilAnnouncementSendMapper.insert(sysAnnouncementSend);
             }
         }
     }
 
-
-    /**
-     * 判断消息在用户通告阅读标记表中是否存在
-     */
-    private Boolean sysAnnouncementSendDetermine(String id, String userId) {
-        LambdaQueryWrapper<SysAnnouncementSend> query = new LambdaQueryWrapper<>();
-        query.eq(SysAnnouncementSend::getAnntId, id);
-        query.eq(SysAnnouncementSend::getUserId, userId);
-        SysAnnouncementSend announcementSend = brazilAnnouncementSendMapper.selectOne(query);
-        if (null == announcementSend) {
-            this.sysAnnouncementSendAdd(id, userId);
-            return false;
+    @Override
+    public void editAll() {
+        List<PlayerNotice> list = messageMapper.getAll(ThreadLocalUserData.getUser().getPlayerId(), ThreadLocalUserData.getUser().getAgentId());
+        if (list != null && !list.isEmpty()) {
+            list.forEach(item -> {
+                editById(item.getId());
+            });
         }
-        return true;
-    }
-
-    /**
-     * 将消息添加到阅读标记表中
-     *
-     * @param id     邮件Id
-     * @param userId 用户Id
-     */
-    private void sysAnnouncementSendAdd(String id, String userId) {
-        SysAnnouncementSend announcementSend = new SysAnnouncementSend();
-        announcementSend.setAnntId(id);
-        announcementSend.setUserId(userId);
-        announcementSend.setReadFlag(BrazilConstants.READ_FLAG_READ);
-        brazilAnnouncementSendMapper.insert(announcementSend);
     }
 }

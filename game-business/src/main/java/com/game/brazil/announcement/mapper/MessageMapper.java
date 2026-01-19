@@ -17,4 +17,6 @@ public interface MessageMapper {
     Integer getPlayerMessageUnReadNum(@Param("playerId") Long playerId,
                                       @Param("agentId") Long agentId);
 
+    List<PlayerNotice> getAll(@Param("playerId") Long playerId,
+                               @Param("agentId") Long agentId);
 }

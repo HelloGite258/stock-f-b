@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.game.brazil.announcement.mapper.MessageMapper">
+
+    <select id="getPlayerMessage"
+            resultType="com.game.brazil.announcement.dto.PlayerNotice">
+        select sm.id,
+               sm.es_type as type,
+               sm.es_send_time as `time`,
+               sm.es_title as title,
+               sm.es_content as summary,
+               ifnull(sas.read_flag, 0) as `read`
+        from sys_announcement sm
+                 left join sys_announcement_send sas
+                           on sm.id = sas.ant_id and sas.player_id = #{playerId}
+        where sm.es_send_status = 2
+          and ((sm.agent_id = #{agentId} and sm.es_type = 3)
+            or (sm.agent_id = #{agentId} and sm.es_type = 2)
+            or (sm.es_type = 3 and sm.player_id = #{playerId})
+            or (sm.agent_id is null))
+    </select>
+    <select id="getPlayerMessageUnReadNum" resultType="java.lang.Integer">
+        select sum(if(ifnull(sas.read_flag, 0) = 0, 1, 0))
+        from sys_announcement sm
+                 left join sys_announcement_send sas
+                           on sm.id = sas.ant_id and sas.player_id = #{playerId}
+        where sm.es_send_status = 2
+          and (sas.read_flag is null or sas.read_flag = false)
+          and ((sm.agent_id = #{agentId} and sm.es_type = 3)
+            or (sm.agent_id = #{agentId} and sm.es_type = 2)
+            or (sm.es_type = 3 and sm.player_id = #{playerId})
+            or (sm.agent_id is null))
+    </select>
+    <select id="getAll" resultType="com.game.brazil.announcement.dto.PlayerNotice">
+        select sm.id
+        from sys_announcement sm
+                 left join sys_announcement_send sas
+                           on sm.id = sas.ant_id and sas.player_id = #{playerId}
+        where sm.es_send_status = 2
+          and (sas.read_flag is null or sas.read_flag = false)
+          and ((sm.agent_id = #{agentId} and sm.es_type = 3)
+            or (sm.agent_id = #{agentId} and sm.es_type = 2)
+            or (sm.es_type = 3 and sm.player_id = #{playerId})
+            or (sm.agent_id is null))
+    </select>
+</mapper>

@@ -12,4 +12,5 @@ public interface AnnouncementSendService {
 
     void editById(String id);
 
+    void editAll();
 }
