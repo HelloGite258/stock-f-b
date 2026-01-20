@@ -6,6 +6,7 @@
         epc.type as type,
         epc.usage_status as status,
         epc.amount as amount,
+        epc.area as area,
         epc.is_freeze as isFreeze
         from game_oc_electricity_pile_config epc
         left join game_oc_electricity_pile_agent epa
@@ -20,6 +21,7 @@
         epc.type as type,
         epc.usage_status as status,
         epc.amount as amount,
+        epc.area as area,
         epc.is_freeze as isFreeze
         from game_oc_electricity_pile_config epc
         left join game_oc_electricity_pile_agent epa
