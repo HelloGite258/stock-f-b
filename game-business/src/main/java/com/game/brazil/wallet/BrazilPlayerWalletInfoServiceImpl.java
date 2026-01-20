@@ -8,6 +8,8 @@ import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceInDto;
 import org.jeecg.modules.brazil.player.dto.OpPlayerBalanceOutDto;
 import org.jeecg.modules.system.entity.brazil.BrazilCoinChangeLog;
 import org.jeecg.modules.system.entity.brazil.BrazilPlayerWalletInfo;
+import org.jeecg.modules.system.entity.brazil.BrazilPlayerWithdrawalFree;
+import org.jeecg.modules.system.mapper.brazil.BrazilPlayerWithdrawalFreeMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilCoinChangeLogMapper;
 import org.jeecg.modules.system.mapper.brazil.BrazilPlayerWalletInfoMapper;
 import org.springframework.stereotype.Service;
@@ -23,6 +25,9 @@ public class BrazilPlayerWalletInfoServiceImpl extends ServiceImpl<BrazilPlayerW
 
     @Resource
     private BrazilCoinChangeLogMapper brazilCoinChangeLogMapper;
+
+    @Resource
+    private BrazilPlayerWithdrawalFreeMapper brazilPlayerWithdrawalFreeMapper;
 
 
     @Override
@@ -88,9 +93,22 @@ public class BrazilPlayerWalletInfoServiceImpl extends ServiceImpl<BrazilPlayerW
         if (playerWalletInfo == null) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1065);
         }
+        BigDecimal withdrawalFreeLimit = BigDecimal.ZERO;
+        BrazilPlayerWithdrawalFree playerWithdrawalFree = brazilPlayerWithdrawalFreeMapper.selectOne(new LambdaQueryWrapper<BrazilPlayerWithdrawalFree>()
+                .eq(BrazilPlayerWithdrawalFree::getPlayerId, dto.getPlayerId())
+                .last(" for update "));
+        if (playerWithdrawalFree == null) {
+            throw new ServiceBaseException("当前可提现额度" + withdrawalFreeLimit + "剩余额度24小时后可提现");
+        } else {
+            withdrawalFreeLimit = playerWithdrawalFree.getWithdrawalFreeLimit();
+        }
         BigDecimal beforeBalance = playerWalletInfo.getWithdrawalMoney();
         BigDecimal operateAmount = dto.getOpAmount();
         BigDecimal afterBalance = beforeBalance.add(operateAmount);
+        //可提现额度
+        if (operateAmount.negate().compareTo(withdrawalFreeLimit) > 0) {
+            throw new ServiceBaseException("当前可提现额度" + withdrawalFreeLimit + "剩余额度24小时后可提现");
+        }
         //如果操作后余额小于0 则余额不足
         if (afterBalance.compareTo(BigDecimal.ZERO) < 0) {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1002);
@@ -98,12 +116,15 @@ public class BrazilPlayerWalletInfoServiceImpl extends ServiceImpl<BrazilPlayerW
         //更新玩家钱包余额
         playerWalletInfo.setWithdrawalMoney(afterBalance);
         this.updateById(playerWalletInfo);
+        //更新免费提现额度
+        playerWithdrawalFree.setWithdrawalFreeLimit(withdrawalFreeLimit.add(operateAmount));
+        brazilPlayerWithdrawalFreeMapper.updateById(playerWithdrawalFree);
         //创建金币日志
         BrazilCoinChangeLog logEntity = new BrazilCoinChangeLog();
         logEntity.setPlayerId(dto.getPlayerId());
         logEntity.setAgentId(dto.getAgentId());
         logEntity.setBalanceBefore(beforeBalance);
-        operateAmount = operateAmount.compareTo(BigDecimal.ZERO) == -1 ? operateAmount.negate() : operateAmount;
+        operateAmount = operateAmount.compareTo(BigDecimal.ZERO) < 0 ? operateAmount.negate() : operateAmount;
         logEntity.setOperateAmount(operateAmount);
         logEntity.setBalanceAfter(afterBalance);
         logEntity.setOperateType(dto.getOperateType());
