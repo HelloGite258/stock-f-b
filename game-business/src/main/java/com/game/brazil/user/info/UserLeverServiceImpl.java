@@ -55,6 +55,7 @@ public class UserLeverServiceImpl implements UserLeverService {
         userInfo.setNow_deposit(playerInfo.getTotalin());
         userInfo.setMoney(playerInfo.getMoney());
         userInfo.setWithdrawalMoney(playerInfo.getWithdrawalMoney());
+        userInfo.setWithdrawalFreeLimit(playerInfo.getWithdrawalFreeLimit() != null ? playerInfo.getWithdrawalFreeLimit() : BigDecimal.ZERO);
         userInfo.setPhone(playerInfo.getMobile());
         userInfo.setEmail(playerInfo.getMailAddress());
         userInfo.setTake_password(StringUtils.isNotBlank(playerInfo.getSecurityPassword()));

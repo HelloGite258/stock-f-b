@@ -16,6 +16,7 @@ public class UserInfo {
     private Boolean take_password;
     private BigDecimal money;
     private BigDecimal withdrawalMoney;
+    private BigDecimal withdrawalFreeLimit;
     private BigDecimal now_deposit;
     private Integer deposit_num;
     private Integer userType;
