@@ -35,6 +35,7 @@ import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Calendar;
@@ -183,6 +184,21 @@ public class TakeOrderServiceImpl implements TakeOrderService {
                     && chargringWebConfig.getMaxAmount().compareTo(BigDecimal.ZERO) > 0
                     && takeWithdrawalOrderInDto.getTake_money().compareTo(chargringWebConfig.getMaxAmount()) > 0) {
                 throw new ServiceBaseException(ServiceErrorCode.ERROR1028);
+            }
+
+            if (chargringWebConfig.getWithdrawNum() != null && chargringWebConfig.getWithdrawNum() > 0) {
+                LocalDateTime start = LocalDateTime.now().with(LocalTime.MIN);
+                LocalDateTime end = LocalDateTime.now().with(LocalTime.MAX);
+                Long limitInfo = brazilTranscationLogInfoMapper.selectCount(
+                        new LambdaQueryWrapper<BrazilTranscationLogInfo>()
+                                .eq(BrazilTranscationLogInfo::getAgentId, player.getAgentId())
+                                .eq(BrazilTranscationLogInfo::getPlayerId, player.getPlayerId())
+                                .eq(BrazilTranscationLogInfo::getOrderType, BaseConstants.DW_COMMON_WITHDRAW)
+                                .eq(BrazilTranscationLogInfo::getOperateStatus, BaseConstants.COMMON_ORDER_STATUS_SUCCESS)
+                                .between(BrazilTranscationLogInfo::getOperateTime, start, end));
+                if (limitInfo >= chargringWebConfig.getWithdrawNum()) {
+                    throw new ServiceBaseException("今日提现已达上限!");
+                }
             }
 
             LocalTime now = LocalTime.now();

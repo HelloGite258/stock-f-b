@@ -16,7 +16,10 @@ public class ChargringWebConfigOutDto {
     // 最高提现金额
     private BigDecimal maxAmount = BigDecimal.ZERO;
 
-            // 提现开始时间
+    // 最高提现金额
+    private Integer withdrawNum = 0;
+
+    // 提现开始时间
     private String startTime;
 
     // 提现结束时间

@@ -39,6 +39,9 @@ public class BaseWebConfigServiceImpl implements BaseWebConfigService {
             if (chargringWebConfig.getWithdrawRate() != null) {
                 chargringWebConfigOutDto.setWithdrawRate(chargringWebConfig.getWithdrawRate());
             }
+            if (chargringWebConfig.getWithdrawNum() != null) {
+                chargringWebConfigOutDto.setWithdrawNum(chargringWebConfig.getWithdrawNum());
+            }
             if (chargringWebConfig.getMinAmount() != null) {
                 chargringWebConfigOutDto.setMinAmount(chargringWebConfig.getMinAmount());
             }
