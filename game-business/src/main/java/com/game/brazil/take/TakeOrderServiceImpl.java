@@ -35,6 +35,8 @@ import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.SimpleDateFormat;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -159,7 +161,7 @@ public class TakeOrderServiceImpl implements TakeOrderService {
             throw new ServiceBaseException(ServiceErrorCode.ERROR1049);
         }
         //提现最低金额和手续费配置
-        String key = "CHARGRING_WEB_CONFIG_" + player.getAgentId();
+        String key = "CHARGRING_WEB_CONFIG_" + player.getPlayerInfo().getSiteId();
         ChargringWebConfig chargringWebConfig;
         if (redisUtil.hasKey(key)) {
             chargringWebConfig = (ChargringWebConfig) redisUtil.get(key);
@@ -170,11 +172,33 @@ public class TakeOrderServiceImpl implements TakeOrderService {
             }
         }
 
-        if (chargringWebConfig != null
-                && chargringWebConfig.getMinAmount() != null
-                && chargringWebConfig.getMinAmount().compareTo(BigDecimal.ZERO) > 0
-                && takeWithdrawalOrderInDto.getTake_money().compareTo(chargringWebConfig.getMinAmount()) < 0) {
-            throw new ServiceBaseException(ServiceErrorCode.ERROR1028);
+        if (chargringWebConfig != null) {
+            if (chargringWebConfig.getMinAmount() != null
+                    && chargringWebConfig.getMinAmount().compareTo(BigDecimal.ZERO) > 0
+                    && takeWithdrawalOrderInDto.getTake_money().compareTo(chargringWebConfig.getMinAmount()) < 0) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1028);
+            }
+
+            if (chargringWebConfig.getMaxAmount() != null
+                    && chargringWebConfig.getMaxAmount().compareTo(BigDecimal.ZERO) > 0
+                    && takeWithdrawalOrderInDto.getTake_money().compareTo(chargringWebConfig.getMaxAmount()) > 0) {
+                throw new ServiceBaseException(ServiceErrorCode.ERROR1028);
+            }
+
+            LocalTime now = LocalTime.now();
+            DateTimeFormatter localTimeFormat = DateTimeFormatter.ofPattern("HH:mm:ss");
+            if (StringUtils.isNotEmpty(chargringWebConfig.getStartTime())) {
+                LocalTime start = LocalTime.parse(chargringWebConfig.getStartTime(), localTimeFormat);
+                if (start.isAfter(now)) {
+                    throw new ServiceBaseException(ServiceErrorCode.ERROR1027);
+                }
+            }
+            if (StringUtils.isNotEmpty(chargringWebConfig.getEndTime())) {
+                LocalTime end = LocalTime.parse(chargringWebConfig.getEndTime(), localTimeFormat);
+                if (end.isBefore(now)) {
+                    throw new ServiceBaseException(ServiceErrorCode.ERROR1027);
+                }
+            }
         }
         // 设置订单id
         String txId = MD5Util.MD5Encode(player.getPlayerId() + ":" + new Date().getTime(), "utf8");
