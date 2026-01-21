@@ -1,6 +1,7 @@
 package com.game.brazil.announcement;
 
 import com.game.brazil.announcement.dto.PlayerNotice;
+import com.game.common.annotation.token.PassToken;
 import com.game.utils.formatting.ProResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -23,6 +24,13 @@ public class AnnouncementSendController {
     @GetMapping("getPlayEmailList")
     public ProResult<List<PlayerNotice>> getPlayEmailList() {
         return ProResult.success(announcementSendService.getPlayEmailList());
+    }
+
+    @ApiOperation(value = "获取平台公告", notes = "获取平台公告")
+    @PassToken
+    @GetMapping("getPlatformAnnouncementList")
+    public ProResult<List<PlayerNotice>> getPlatformAnnouncementList() {
+        return ProResult.success(announcementSendService.getPlatformAnnouncementList());
     }
 
     @ApiOperation(value = "获取未读消息数量", notes = "获取未读消息数量")

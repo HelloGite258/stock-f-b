@@ -11,12 +11,14 @@ import java.util.List;
 public interface MessageMapper {
 
     List<PlayerNotice> getPlayerMessage(@Param("playerId") Long playerId,
-                                        @Param("agentId") Long agentId);
+                                        @Param("agentIds") List<Long> agentIds);
 
 
     Integer getPlayerMessageUnReadNum(@Param("playerId") Long playerId,
-                                      @Param("agentId") Long agentId);
+                                      @Param("agentIds") List<Long> agentIds);
 
     List<PlayerNotice> getAll(@Param("playerId") Long playerId,
-                               @Param("agentId") Long agentId);
+                              @Param("agentIds") List<Long> agentIds);
+
+    List<PlayerNotice> getPlatformAnnouncementList(@Param("agentIds") List<Long> agentIds);
 }

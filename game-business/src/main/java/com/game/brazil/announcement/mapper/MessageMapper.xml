@@ -5,42 +5,71 @@
     <select id="getPlayerMessage"
             resultType="com.game.brazil.announcement.dto.PlayerNotice">
         select sm.id,
-               sm.es_type as type,
-               sm.es_send_time as `time`,
-               sm.es_title as title,
-               sm.es_content as summary,
-               ifnull(sas.read_flag, 0) as `read`
+        sm.es_type as type,
+        sm.es_send_time as `time`,
+        sm.es_title as title,
+        sm.es_content as summary,
+        ifnull(sas.read_flag, 0) as `read`
         from sys_announcement sm
-                 left join sys_announcement_send sas
-                           on sm.id = sas.ant_id and sas.player_id = #{playerId}
+        left join sys_announcement_send sas
+        on sm.id = sas.ant_id and sas.player_id = #{playerId}
         where sm.es_send_status = 2
-          and ((sm.agent_id = #{agentId} and sm.es_type = 3)
-            or (sm.agent_id = #{agentId} and sm.es_type = 2)
-            or (sm.es_type = 3 and sm.player_id = #{playerId})
-            or (sm.agent_id is null))
+        and ((
+        sm.agent_id in
+        <foreach collection="agentIds" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        and (sm.es_type = 1 or sm.es_type = 2))
+        or (sm.es_type = 3 and sm.player_id = #{playerId})
+        or (sm.agent_id is null))
     </select>
     <select id="getPlayerMessageUnReadNum" resultType="java.lang.Integer">
         select sum(if(ifnull(sas.read_flag, 0) = 0, 1, 0))
         from sys_announcement sm
-                 left join sys_announcement_send sas
-                           on sm.id = sas.ant_id and sas.player_id = #{playerId}
+        left join sys_announcement_send sas
+        on sm.id = sas.ant_id and sas.player_id = #{playerId}
         where sm.es_send_status = 2
-          and (sas.read_flag is null or sas.read_flag = false)
-          and ((sm.agent_id = #{agentId} and sm.es_type = 3)
-            or (sm.agent_id = #{agentId} and sm.es_type = 2)
-            or (sm.es_type = 3 and sm.player_id = #{playerId})
-            or (sm.agent_id is null))
+        and (sas.read_flag is null or sas.read_flag = false)
+        and ((
+        sm.agent_id in
+        <foreach collection="agentIds" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        and (sm.es_type = 1 or sm.es_type = 2))
+        or (sm.es_type = 3 and sm.player_id = #{playerId})
+        or (sm.agent_id is null))
     </select>
     <select id="getAll" resultType="com.game.brazil.announcement.dto.PlayerNotice">
         select sm.id
         from sys_announcement sm
-                 left join sys_announcement_send sas
-                           on sm.id = sas.ant_id and sas.player_id = #{playerId}
+        left join sys_announcement_send sas
+        on sm.id = sas.ant_id and sas.player_id = #{playerId}
         where sm.es_send_status = 2
-          and (sas.read_flag is null or sas.read_flag = false)
-          and ((sm.agent_id = #{agentId} and sm.es_type = 3)
-            or (sm.agent_id = #{agentId} and sm.es_type = 2)
-            or (sm.es_type = 3 and sm.player_id = #{playerId})
-            or (sm.agent_id is null))
+        and (sas.read_flag is null or sas.read_flag = false)
+        and ((
+        sm.agent_id in
+        <foreach collection="agentIds" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        and (sm.es_type = 1 or sm.es_type = 2))
+        or (sm.es_type = 3 and sm.player_id = #{playerId})
+        or (sm.agent_id is null))
+    </select>
+    <select id="getPlatformAnnouncementList" resultType="com.game.brazil.announcement.dto.PlayerNotice">
+        select sm.id,
+        sm.es_type as type,
+        sm.es_send_time as `time`,
+        sm.es_title as title,
+        sm.es_content as summary
+        from sys_announcement sm
+        where sm.es_send_status = 2
+        and ((
+        sm.agent_id in
+        <foreach collection="agentIds" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        and sm.es_type = 1)
+        or (sm.agent_id is null and sm.es_type = 1))
+        limit 5
     </select>
 </mapper>
